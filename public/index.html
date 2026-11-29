@@ -262,7 +262,7 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .cx{margin-left:auto;background:none;border:1px solid var(--ln2);color:var(--mu);width:30px;height:30px;border-radius:9px;font-size:15px;line-height:1}
 .cx:hover{color:var(--tx);border-color:var(--ac)}
 .cbody{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
-.cm{max-width:86%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;animation:cin .2s ease-out}
+.cm{white-space:pre-line;max-width:88%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;animation:cin .2s ease-out}
 .cm.bot{align-self:flex-start;background:var(--s2);border:1px solid var(--ln);border-bottom-left-radius:5px}
 .cm.me{align-self:flex-end;background:var(--metal);color:#fff;border-bottom-right-radius:5px;text-shadow:0 1px 2px rgba(60,0,8,.45)}
 .cm .btn{margin-top:10px;padding:9px 16px;font-size:12.5px;display:flex}
@@ -383,8 +383,8 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 <section class="section"><div class="wrap"><div class="cta"><h2>Ready to go further?</h2><p>Need premium, support, or updates? Join the official VRILZ Discord.</p><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join VRILZ Discord ↗</a></div></div></section>
 <footer><b>VRILZZHUB</b><br>Roblox · Community · © 2026 VRILZZHUB</footer>
 <button class="cfab" id="cfab" type="button" aria-label="Chat assistant" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></button>
-<div class="cwin" id="cwin" role="dialog" aria-label="VRILZ Assistant">
- <div class="chd"><span class="mark">VH</span><div><b>VRILZ Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
+<div class="cwin" id="cwin" role="dialog" aria-label="VrilzHub Assistant">
+ <div class="chd"><span class="mark">VH</span><div><b>VrilzHub Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
  <div class="cbody" id="cbody"></div>
  <div class="cq" id="cq"></div>
 </div>
@@ -596,15 +596,15 @@ loadDaily();setInterval(loadDaily,15000);setInterval(paintDaily,1000);
 /* ===== chat assistant (template answers) ===== */
 const DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
- premium:{q:["Need premium key?","Butuh key premium?"],a:["Contact our Discord and buy now. Enjoy great gameplay and the fun of VRILZZHUB!","Hubungi Discord kami dan beli sekarang. Nikmati permainan indah dan keseruan bersama VRILZZHUB!"],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]]},
- help:{q:["Need help?","Butuh bantuan?"],a:["Join our Discord, we are always ready to help you anytime.","Masuk ke Discord kami, kami selalu siap membantu Anda kapan saja."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
- key:{q:["How to create a key?","Cara buat key?"],a:["Click Create Key, follow the mission from the provider, then claim the reward and create your key. Now you have your key!","Klik Create Key, ikuti misi dari provider, lalu claim reward dan create key. Anda sudah membuat key!"],act:["create",["Go to Create Key","Ke Buat Key"]]}
+ premium:{q:["Need a premium key?","Butuh key premium?"],a:["Looking for premium access? Contact our Discord and buy now! With premium you can enjoy beautiful gameplay and all the fun together with VrilzHub.\nPlans available: 30 days ($2), 2 months ($5), and permanent ($20). Just pick the one that suits you, and our staff will guide you through the whole purchase.","Mau akses premium? Hubungi Discord kami dan beli sekarang! Dengan premium, Anda bisa menikmati permainan yang indah dan keseruan bersama VrilzHub.\nPaket yang tersedia: 30 hari ($2), 2 bulan ($5), dan permanen ($20). Tinggal pilih yang paling cocok, nanti staf kami akan membantu proses pembeliannya dari awal sampai selesai."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]]},
+ help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Join our Discord, the VrilzHub team is always ready to help you anytime.\nYou can ask about keys, scripts, supported games, or any problem you run into while using the loader, and we will help until it is solved.","Butuh bantuan? Masuk ke Discord kami, tim VrilzHub selalu siap membantu Anda kapan saja.\nAnda bisa bertanya soal key, script, game yang didukung, atau kendala apa pun saat memakai loader, dan kami akan bantu sampai masalahnya beres."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
+ key:{q:["How to create a key?","Cara buat key?"],a:["Creating a key is easy:\n1. Click Create Key on this page.\n2. Follow the mission from the provider until it is done.\n3. Claim the reward.\n4. Click Create Key.\nThat is it, you now have your key! Copy it and paste it into the script when it asks for a key.","Membuat key itu gampang:\n1. Klik Create Key di halaman ini.\n2. Ikuti misi dari provider sampai selesai.\n3. Claim reward-nya.\n4. Klik Create Key.\nSelesai, key Anda sudah jadi! Salin key tersebut lalu tempel di script saat diminta memasukkan key."],act:["create",["Go to Create Key","Ke Buat Key"]]}
 };
 const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
 let chatLog=[],chatBusy=false;/* items: {w:"bot"|"me",k:key|"hi"} */
 function mkMsg(m){
  const d=document.createElement("div");d.className="cm "+m.w;
- if(m.k==="hi")d.textContent=X("Hi! 👋 I'm the VRILZZHUB assistant. Tap a question below.","Halo! 👋 Aku asisten VRILZZHUB. Pilih pertanyaan di bawah ya.");
+ if(m.k==="hi")d.textContent=X("Hi! 👋 I'm the VrilzHub assistant. Tap a question below and I will answer right away.","Halo! 👋 Saya asisten VrilzHub. Pilih salah satu pertanyaan di bawah, nanti langsung saya jawab.");
  else if(m.w==="me")d.textContent=X(...CHAT[m.k].q);
  else{
   const c=CHAT[m.k];d.textContent=X(...c.a);
