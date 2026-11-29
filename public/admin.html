@@ -252,7 +252,7 @@ tbody tr{transition:background .2s}tbody tr:hover{background:rgba(255,42,61,.055
     <article class="rcard" id="rcFREE"><i class="spot"></i>
      <div class="rh"><div><h3>◇ Free Respawn</h3><p>Aktif 1 hari sejak key di-claim.</p></div><span class="badge b-free">Free · 1 hari</span></div>
      <div class="rkey off" id="rkFREE">Memuat…</div>
-     <div class="rclaim" id="rcFREE">—</div>
+     <div class="rclaim" id="rcnFREE">—</div>
      <div class="rmeta"><div><small id="rtlFREE">Sisa waktu</small><b id="rtFREE">—</b></div><div><small>Status</small><b id="rsFREE">—</b></div><div><small>Respawn pada</small><b id="rpFREE" style="font-size:15px">—</b></div><div><small>Expired pada</small><b id="reFREE" style="font-size:15px">—</b></div></div>
      <div class="bar"><i id="rbFREE"></i></div>
      <div class="rf"><button class="btn ghost" type="button" data-copy-slot="FREE">⧉ Copy Key</button><button class="btn" type="button" data-respawn="FREE">⟳ Respawn Now</button></div>
@@ -261,7 +261,7 @@ tbody tr{transition:background .2s}tbody tr:hover{background:rgba(255,42,61,.055
     <article class="rcard prem" id="rcPREMIUM"><i class="spot"></i>
      <div class="rh"><div><h3>♛ Premium Respawn</h3><p>Aktif 12 jam sejak key di-claim.</p></div><span class="badge b-prem">Premium · 12 jam</span></div>
      <div class="rkey off" id="rkPREMIUM">Memuat…</div>
-     <div class="rclaim" id="rcPREMIUM">—</div>
+     <div class="rclaim" id="rcnPREMIUM">—</div>
      <div class="rmeta"><div><small id="rtlPREMIUM">Sisa waktu</small><b id="rtPREMIUM">—</b></div><div><small>Status</small><b id="rsPREMIUM">—</b></div><div><small>Respawn pada</small><b id="rpPREMIUM" style="font-size:15px">—</b></div><div><small>Expired pada</small><b id="rePREMIUM" style="font-size:15px">—</b></div></div>
      <div class="bar"><i id="rbPREMIUM"></i></div>
      <div class="rf"><button class="btn ghost" type="button" data-copy-slot="PREMIUM">⧉ Copy Key</button><button class="btn" type="button" data-respawn="PREMIUM">⟳ Respawn Now</button></div>
@@ -368,7 +368,7 @@ function fmtWib(ms){if(!ms)return"—";const d=new Date(ms+7*3600000);return`${p
 
 /* ---- respawn ---- */
 function paintSlot(slot){
- const s=rsw[slot],k=$("rk"+slot),cl=$("rc"+slot),now=Date.now()+srvOff;
+ const s=rsw[slot],k=$("rk"+slot),cl=$("rcn"+slot),now=Date.now()+srvOff;
  if(!s||!s.key){k.className="rkey off";k.textContent="Belum ada key.";cl.textContent="—";["rt","rs","rp","re"].forEach(p=>$(p+slot).textContent="—");$("rb"+slot).style.width="0";return}
  const claimed=s.status==="CLAIMED",avail=s.status==="AVAILABLE";
  const left=(s.expires_at||0)-now,live=left>0&&!s.ended;
