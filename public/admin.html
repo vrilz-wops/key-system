@@ -3,612 +3,392 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VRILZ • Premium Admin</title>
+<title>VRILZ • Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  /* ============ RESET & BASE ============ */
-  * { margin:0; padding:0; box-sizing:border-box; }
-  :root{
-    --orange:#ff7a00;
-    --gold:#ffb547;
-    --amber:#ffd078;
-    --bg:#07080c;
-    --panel:#0f1118;
-    --panel2:#14161f;
-    --line:rgba(255,255,255,0.07);
-    --muted:#8e93a3;
-    --text:#f6f7fb;
-    --green:#55e69a;
-    --red:#ff5e6e;
-    --purple:#a86bff;
-    --radius:22px;
-    color-scheme:dark;
-  }
-  body{
-    margin:0; min-height:100vh; color:var(--text);
-    font:15px/1.55 'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
-    background:
-      radial-gradient(ellipse 70% 45% at 8% -5%, rgba(255,122,0,.18), transparent 60%),
-      radial-gradient(ellipse 55% 40% at 100% 8%, rgba(168,107,255,.12), transparent 55%),
-      radial-gradient(ellipse 60% 45% at 50% 110%, rgba(255,122,0,.08), transparent 60%),
-      var(--bg);
-    overflow-x:hidden; -webkit-font-smoothing:antialiased;
-  }
-  body::before{
-    content:""; position:fixed; inset:0; pointer-events:none; opacity:.10;
-    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
-                     linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
-    background-size:44px 44px;
-    mask-image:radial-gradient(ellipse at 50% 25%,#000 25%,transparent 70%);
-    -webkit-mask-image:radial-gradient(ellipse at 50% 25%,#000 25%,transparent 70%);
-  }
-  .hidden{ display:none !important; }
-  ::-webkit-scrollbar{ width:9px; height:9px; }
-  ::-webkit-scrollbar-track{ background:transparent; }
-  ::-webkit-scrollbar-thumb{ background:#262a36; border-radius:99px; }
-  ::-webkit-scrollbar-thumb:hover{ background:#3a3f52; }
-  ::selection{ background:rgba(255,122,0,.35); color:#fff; }
+/* Satu palet: crimson. Ganti warna cukup di :root. */
+:root{
+  --bg:#070304;--s1:#12070a;--s2:#1b0a0e;--s3:#240d13;--ln:rgba(255,72,88,.15);--ln2:rgba(255,72,88,.36);
+  --ac:#ff2a3d;--ac2:#ff8f99;--tx:#fff1f2;--mu:#b39a9e;--dim:#7d6569;
+  --serif:"Cormorant Garamond",Georgia,serif;--body:"DM Sans",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --metal:linear-gradient(180deg,#ff6a77 0%,#e5112b 46%,#8f0817 100%);
+  color-scheme:dark
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;color:var(--tx);font:15px/1.6 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased;
+ background:radial-gradient(ellipse 70% 45% at 10% -5%,rgba(255,42,61,.2),transparent 60%),radial-gradient(ellipse 55% 40% at 100% 10%,rgba(190,10,35,.16),transparent 55%),var(--bg)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hidden{display:none!important}
+::selection{background:var(--ac);color:#fff}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--ac),#6a0612);border-radius:9px}::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.container{position:relative;z-index:1;width:min(1280px,100%);margin:auto;padding:clamp(14px,3vw,34px)}
 
-  /* ============ BRAND ============ */
-  .brand{ display:flex; align-items:center; gap:12px; font-weight:950; font-size:20px; letter-spacing:1.2px; color:#fff; }
-  .mark{
-    width:46px; height:46px; flex:0 0 46px; border-radius:14px; display:grid; place-items:center;
-    background:linear-gradient(145deg,#ffe6a8,var(--gold) 40%,var(--orange) 90%);
-    box-shadow:0 8px 26px rgba(255,122,0,.35), inset 0 1px 0 rgba(255,255,255,.45);
-    color:#14100a; font-size:27px; font-style:italic; font-weight:1000; line-height:1;
-  }
-  .brand small{ display:block; color:#8b90a0; font-size:9px; letter-spacing:2.4px; margin-top:2px; font-weight:600; }
+/* brand */
+.brand{display:flex;align-items:center;gap:12px;font:700 26px var(--serif);letter-spacing:.5px}
+.mark{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;background:var(--metal);color:#fff;font:700 24px var(--serif);font-style:italic;border:1px solid rgba(255,179,186,.5);box-shadow:0 0 0 3px rgba(255,42,61,.12),0 8px 28px rgba(255,42,61,.4),inset 0 1px rgba(255,255,255,.45)}
+.brand small{display:block;color:var(--dim);font:500 9px var(--body);letter-spacing:2.6px;margin-top:1px}
 
-  /* ============ BUTTONS ============ */
-  button{
-    font:inherit; border:0; border-radius:13px; min-height:46px; padding:12px 18px;
-    color:#15100a; background:linear-gradient(135deg,#ffd078,#ffb547 40%,var(--orange));
-    font-weight:900; cursor:pointer;
-    box-shadow:0 8px 26px rgba(255,115,0,.22), inset 0 1px 0 rgba(255,255,255,.3);
-    transition:transform .16s,filter .16s,box-shadow .16s; letter-spacing:.3px; white-space:nowrap;
-  }
-  button:hover{ filter:brightness(1.1); transform:translateY(-2px); box-shadow:0 12px 32px rgba(255,115,0,.3); }
-  button:active{ transform:translateY(0); }
-  button:disabled{ opacity:.5; cursor:wait; transform:none; filter:grayscale(.4); }
-  .ghost{ background:rgba(26,28,37,.9); color:#eef0f6; border:1px solid #343744; box-shadow:none; font-weight:700; }
-  .ghost:hover{ background:#232631; border-color:#454956; }
-  .danger{ background:linear-gradient(135deg,#ff6b7a,#d62d43); color:#fff; box-shadow:0 6px 20px rgba(214,45,67,.25); }
-  .danger:hover{ box-shadow:0 10px 28px rgba(214,45,67,.35); }
+/* buttons / inputs */
+button{font:inherit;border:0;cursor:pointer;color:#fff;transition:transform .18s,filter .18s,box-shadow .18s}
+.btn{position:relative;overflow:hidden;min-height:46px;padding:12px 22px;border-radius:999px;font-weight:700;letter-spacing:.4px;background:var(--metal);border:1px solid rgba(255,179,186,.55);text-shadow:0 1px 2px rgba(60,0,8,.5);box-shadow:0 10px 30px rgba(255,42,61,.3),inset 0 1px rgba(255,255,255,.5),inset 0 -2px rgba(70,0,10,.4);white-space:nowrap}
+.btn:after{content:"";position:absolute;top:-60%;left:-40%;width:26%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transition:left .7s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn:hover:after{left:130%}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.ghost{background:rgba(27,10,14,.7);border:1px solid var(--ln2);box-shadow:none;text-shadow:none;color:var(--tx)}
+.ghost:hover{background:var(--s3);border-color:var(--ac)}
+.mini{min-height:34px;padding:7px 14px;font-size:11.5px;border-radius:999px;letter-spacing:.3px}
+.dangerline{background:transparent;border:1px solid var(--ln2);box-shadow:none;text-shadow:none;color:var(--ac2)}
+.dangerline:hover{background:rgba(255,42,61,.14);border-color:var(--ac)}
+input,select{font:inherit;width:100%;min-height:50px;padding:13px 15px;border-radius:14px;border:1px solid var(--ln);background:#090305;color:#fff;outline:none;font-size:14px;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(255,42,61,.12)}
+input::placeholder{color:var(--dim)}
+.lbl{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--ac2);text-transform:uppercase;margin:0 0 9px}
 
-  /* ============ INPUTS ============ */
-  input,select{
-    font:inherit; width:100%; padding:14px 15px; border-radius:13px;
-    border:1px solid #2d303c; background:#0a0b10; color:#fff; margin:6px 0; outline:none;
-    min-height:50px; font-size:14px; transition:border-color .2s,box-shadow .2s,background .2s;
-  }
-  input:focus,select:focus{ border-color:var(--orange); box-shadow:0 0 0 4px rgba(255,122,0,.13); background:#0c0d13; }
-  input::placeholder{ color:#5f6373; }
+/* login */
+.login{width:min(450px,100%);margin:clamp(30px,10vh,100px) auto 0;text-align:center;padding:clamp(28px,5vw,46px);border-radius:28px;position:relative;
+ background:linear-gradient(160deg,rgba(36,11,17,.97),rgba(11,4,6,.98));border:1px solid var(--ln2);box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 90px rgba(255,42,61,.12),inset 0 1px rgba(255,255,255,.06);animation:rise .6s cubic-bezier(.2,.8,.2,1)}
+.login:before,.login:after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--ac);pointer-events:none}
+.login:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:28px}
+.login:after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:28px}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.login .brand{justify-content:center}
+.login h1{font:700 clamp(40px,7vw,52px)/1 var(--serif);margin:26px 0 10px;background:linear-gradient(180deg,#fff 20%,#ffb3ba 65%,#ff4658);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login p{color:var(--mu);font-size:13.5px;margin-bottom:18px}
+.login input{margin:6px 0}.login .btn{width:100%;margin-top:14px;min-height:52px}
+.error{color:var(--ac2);min-height:22px;margin-top:12px;font-size:13px}
 
-  /* ============ LOGIN ============ */
-  .container{ position:relative; z-index:1; width:min(1240px,100%); margin:auto; padding:clamp(16px,3.5vw,36px); }
-  .login{
-    width:min(450px,100%); margin:clamp(30px,10vh,110px) auto 0; text-align:center;
-    padding:clamp(28px,5vw,44px);
-    background:linear-gradient(160deg,rgba(21,23,32,.96),rgba(11,12,18,.98));
-    border:1px solid rgba(255,255,255,.07); border-radius:26px;
-    box-shadow:0 30px 90px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.05);
-    backdrop-filter:blur(20px); animation:fadeUp .5s ease;
-  }
-  @keyframes fadeUp{ from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);} }
-  .login .brand{ justify-content:center; margin-bottom:6px; }
-  .login h1{
-    font-size:clamp(27px,5vw,34px); letter-spacing:-1.2px; margin:26px 0 8px; font-weight:900;
-    background:linear-gradient(135deg,#fff 30%,#ffce7a 85%);
-    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
-  }
-  .login p{ color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:16px; }
-  .login button{ width:100%; margin-top:14px; min-height:52px; letter-spacing:.7px; }
-  .error{ color:#ff8b94; min-height:22px; margin-top:12px; font-size:13px; font-weight:500; }
+/* shell */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.card{background:linear-gradient(160deg,rgba(36,11,17,.95),rgba(12,5,7,.98));border:1px solid var(--ln);border-radius:24px;box-shadow:0 24px 64px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.05);outline:1px solid rgba(255,72,88,.08);outline-offset:5px}
+.sidebar{position:sticky;top:24px;padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.sidebar .brand{margin-bottom:20px;padding:0 4px}
+.navl{font-size:10px;letter-spacing:2px;color:var(--dim);font-weight:700;margin:12px 10px 6px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:13px;color:var(--mu);font-size:14px;font-weight:500;cursor:pointer;border:1px solid transparent;background:none;width:100%;text-align:left;transition:background .2s,color .2s}
+.nav i{font-style:normal;width:20px;text-align:center;color:var(--ac)}
+.nav:hover{background:rgba(255,42,61,.07);color:#fff}
+.nav.on{background:linear-gradient(120deg,rgba(255,42,61,.2),rgba(255,42,61,.05));border-color:var(--ln2);color:#fff}
+.side-st{margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,42,61,.04);border:1px solid var(--ln);font-size:11px;color:var(--mu)}
+.side-st b{display:block;margin-top:3px;color:var(--ac2);font-weight:700}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac);margin-right:6px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.main{min-width:0;display:flex;flex-direction:column;gap:22px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 26px}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--ac2);font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.topbar h1{font:700 clamp(32px,4vw,44px)/1 var(--serif);letter-spacing:-.01em}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
 
-  /* ============ APP SHELL (sidebar layout) ============ */
-  .app{ display:grid; grid-template-columns:250px minmax(0,1fr); gap:22px; align-items:start; }
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{position:relative;overflow:hidden;padding:20px;transition:transform .25s,border-color .25s}
+.stat:hover{transform:translateY(-3px);border-color:var(--ln2)}
+.stat:before{content:"";position:absolute;left:20px;right:20px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+.stat .l{font-size:11px;letter-spacing:1.3px;color:var(--mu);font-weight:700;text-transform:uppercase}
+.stat .v{font:700 48px/1 var(--serif);margin-top:10px;background:linear-gradient(180deg,#fff,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .v small{font:500 12px var(--body);color:var(--dim);-webkit-text-fill-color:var(--dim);margin-left:4px}
+.stat .ic{position:absolute;right:16px;top:14px;font-size:22px;color:var(--ac);opacity:.55}
 
-  /* ---- Sidebar ---- */
-  .sidebar{
-    position:sticky; top:24px;
-    background:linear-gradient(170deg,rgba(20,22,31,.95),rgba(11,12,18,.97));
-    border:1px solid var(--line); border-radius:var(--radius);
-    padding:22px 18px; box-shadow:0 20px 60px rgba(0,0,0,.5);
-    backdrop-filter:blur(18px); display:flex; flex-direction:column; gap:6px;
-  }
-  .sidebar .brand{ margin-bottom:22px; padding:0 4px; }
-  .nav-label{ font-size:9px; letter-spacing:1.8px; color:#6b7080; font-weight:800; margin:16px 8px 8px; text-transform:uppercase; }
-  .nav-item{
-    display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:12px;
-    color:#b9bdca; font-size:13.5px; font-weight:600; cursor:pointer;
-    transition:background .18s,color .18s; border:1px solid transparent;
-  }
-  .nav-item .ico{ font-size:15px; width:20px; text-align:center; opacity:.85; }
-  .nav-item:hover{ background:rgba(255,255,255,.04); color:#fff; }
-  .nav-item.active{
-    background:linear-gradient(120deg,rgba(255,122,0,.18),rgba(255,181,71,.06));
-    color:#fff; border-color:rgba(255,180,85,.25);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
-  }
-  .nav-item.active .ico{ opacity:1; }
-  .side-status{
-    margin-top:auto; padding:14px 15px; border-radius:14px;
-    background:rgba(255,255,255,.03); border:1px solid var(--line); font-size:11px; color:#9aa0b0;
-  }
-  .side-status b{ color:var(--green); font-weight:800; display:block; margin-top:3px; letter-spacing:.3px; }
-  .side-status .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); margin-right:6px; vertical-align:middle; }
+/* panels */
+.panel{padding:clamp(20px,2.6vw,30px)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.ph h2{font:700 clamp(28px,3.4vw,36px)/1 var(--serif)}
+.sub{color:var(--mu);font-size:13px;margin:8px 0 20px}
+.orn{width:100%;height:14px;margin:4px 0 14px;text-align:center;line-height:14px;font-size:10px;color:var(--ac);background:linear-gradient(90deg,transparent,var(--ln2)) left center/calc(50% - 16px) 1px no-repeat,linear-gradient(90deg,var(--ln2),transparent) right center/calc(50% - 16px) 1px no-repeat}
 
-  /* ---- Main content ---- */
-  .main{ min-width:0; display:flex; flex-direction:column; gap:20px; }
+/* type picker */
+.types{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.type{position:relative;text-align:left;padding:20px;border-radius:18px;border:1px solid var(--ln);background:rgba(9,3,5,.7);color:var(--tx);transition:border-color .2s,background .2s,transform .2s}
+.type:hover{border-color:var(--ln2);transform:translateY(-2px)}
+.type .t{font:700 28px/1 var(--serif);display:flex;align-items:center;gap:10px}
+.type .d{display:block;margin-top:8px;font-size:12.5px;color:var(--mu)}
+.type:after{content:"";position:absolute;right:18px;top:18px;width:18px;height:18px;border-radius:50%;border:2px solid var(--ln2)}
+.type[aria-pressed="true"]{border-color:var(--ac);background:linear-gradient(150deg,rgba(255,42,61,.18),rgba(255,42,61,.04));box-shadow:0 0 40px rgba(255,42,61,.15),inset 0 1px rgba(255,255,255,.08)}
+.type[aria-pressed="true"]:after{border-color:var(--ac);background:radial-gradient(circle,var(--ac) 45%,transparent 50%)}
 
-  .topbar{
-    display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
-    background:linear-gradient(150deg,rgba(20,22,31,.9),rgba(11,12,18,.95));
-    border:1px solid var(--line); border-radius:var(--radius); padding:18px 22px;
-    box-shadow:0 16px 50px rgba(0,0,0,.4); backdrop-filter:blur(16px);
-  }
-  .topbar .eyebrow{ font-size:10px; letter-spacing:2px; color:#ffb45c; font-weight:900; text-transform:uppercase; margin-bottom:6px; }
-  .topbar h1{ font-size:clamp(20px,2.6vw,26px); letter-spacing:-.5px; font-weight:900; margin:0; }
-  .topbar .actions{ display:flex; gap:10px; flex-wrap:wrap; }
+/* duration chips */
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{padding:10px 17px;border-radius:999px;border:1px solid var(--ln);background:rgba(9,3,5,.7);color:var(--mu);font-weight:500;font-size:13.5px}
+.chip:hover{border-color:var(--ln2);color:#fff}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,42,61,.3),rgba(255,42,61,.12));border-color:var(--ac);color:#fff;font-weight:700}
+.custom{margin-top:16px;max-width:320px}
+.preview{margin-top:20px;padding:14px 18px;border-radius:14px;border:1px dashed var(--ln2);background:rgba(255,42,61,.04);color:var(--mu);font-size:13.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.preview b{color:#fff}
+.gbtn{width:100%;margin-top:18px;min-height:54px;font-size:15px}
+.cstat{min-height:22px;margin-top:12px;font-size:13px;color:var(--ac2)}
+.result{display:none;margin-top:16px;padding:22px;border-radius:18px;border:1px solid var(--ac);background:linear-gradient(180deg,rgba(60,12,20,.7),rgba(14,5,8,.95));animation:rise .4s ease;box-shadow:0 0 60px rgba(255,42,61,.12)}
+.result.show{display:block}
+.result .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rl{font-size:11px;letter-spacing:1.5px;color:var(--ac2);font-weight:700;text-transform:uppercase}
+.gkey{margin-top:14px;padding:16px;background:#050203;border:1px solid var(--ln2);border-radius:13px;font:700 15px/1.5 var(--mono);word-break:break-all;color:#ffd9dc;text-shadow:0 0 16px rgba(255,42,61,.35)}
+.result .btn{margin-top:14px;width:100%}
+.note{margin-top:18px;padding:13px 16px;border-radius:14px;border:1px solid var(--ln);background:rgba(255,42,61,.04);color:var(--mu);font-size:12.5px}
 
-  /* ---- Stat cards ---- */
-  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-  .stat{
-    background:linear-gradient(160deg,rgba(21,23,32,.92),rgba(12,13,19,.96));
-    border:1px solid var(--line); border-radius:18px; padding:20px;
-    box-shadow:0 14px 40px rgba(0,0,0,.4); position:relative; overflow:hidden;
-    transition:border-color .22s, transform .22s;
-  }
-  .stat:hover{ border-color:rgba(255,180,85,.22); transform:translateY(-2px); }
-  .stat .ico{
-    width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:19px;
-    background:linear-gradient(145deg,#302010,#1f140a); color:#ffb65d; margin-bottom:14px;
-    border:1px solid rgba(255,180,85,.14);
-  }
-  .stat .label{ font-size:10px; letter-spacing:1.4px; color:#8e93a3; font-weight:800; text-transform:uppercase; }
-  .stat .value{ font-size:26px; font-weight:950; letter-spacing:-.6px; margin-top:4px; }
-  .stat .value small{ font-size:12px; font-weight:600; color:#8e93a3; letter-spacing:0; }
-  .stat.green .ico{ background:linear-gradient(145deg,#10352a,#0b1f18); color:#6af2ac; border-color:rgba(106,242,172,.16); }
-  .stat.purple .ico{ background:linear-gradient(145deg,#221436,#150d22); color:#c79bff; border-color:rgba(199,155,255,.16); }
+/* table */
+.tools{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+.tools input{flex:1 1 220px;max-width:340px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--ln);background:rgba(9,3,5,.7)}
+.seg button{padding:9px 16px;border-radius:999px;background:none;color:var(--mu);font-size:12.5px;font-weight:700}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,42,61,.32),rgba(255,42,61,.12));color:#fff}
+.tw{overflow:auto;border:1px solid var(--ln);border-radius:18px;margin-top:14px;background:rgba(7,3,4,.6)}
+table{width:100%;border-collapse:collapse;min-width:940px}
+th,td{padding:14px;text-align:left;border-bottom:1px solid rgba(255,72,88,.08);font-size:13px;vertical-align:middle}
+th{position:sticky;top:0;z-index:2;background:#0e0508;color:var(--mu);font-size:10.5px;letter-spacing:1.3px;font-weight:700;text-transform:uppercase}
+tbody tr{transition:background .2s}tbody tr:hover{background:rgba(255,42,61,.045)}tbody tr:last-child td{border:0}
+.kc{display:flex;align-items:center;gap:8px}
+.kc code{font:600 12px var(--mono);color:#ffd9dc;word-break:break-all}
+.cp{background:none;color:var(--ac2);font-size:14px;padding:4px 6px;border-radius:8px;border:1px solid transparent}.cp:hover{border-color:var(--ln2)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+.b-prem{background:var(--metal);color:#fff;border:1px solid rgba(255,179,186,.5);box-shadow:0 4px 14px rgba(255,42,61,.3),inset 0 1px rgba(255,255,255,.4)}
+.b-free{background:transparent;color:var(--ac2);border:1px solid var(--ln2)}
+.st{font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:7px}
+.st:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-on{color:#fff}.st-on:before{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.st-off{color:var(--dim)}.st-exp{color:var(--ac2)}
+.ra{display:flex;gap:7px;flex-wrap:wrap}
+.empty{padding:34px;text-align:center;color:var(--dim)}
 
-  /* ---- Panels ---- */
-  .panel{
-    background:linear-gradient(160deg,rgba(21,23,32,.92),rgba(12,13,19,.96));
-    border:1px solid var(--line); border-radius:var(--radius);
-    padding:clamp(20px,2.6vw,28px); box-shadow:0 20px 60px rgba(0,0,0,.45);
-    backdrop-filter:blur(16px);
-  }
-  .panel-head{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:6px; flex-wrap:wrap; }
-  .panel-head .h{ display:flex; align-items:center; gap:12px; }
-  .panel-head .ico{
-    width:40px; height:40px; border-radius:12px; display:grid; place-items:center; font-size:18px;
-    background:linear-gradient(145deg,#302010,#1f140a); color:#ffb65d; border:1px solid rgba(255,180,85,.14); flex:0 0 40px;
-  }
-  .panel-head h2{ font-size:18px; font-weight:900; letter-spacing:-.3px; margin:0; }
-  .panel .sub{ color:var(--muted); font-size:12.5px; line-height:1.6; margin:8px 0 16px; }
+/* modal + toast */
+.ov{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:rgba(4,1,2,.78);backdrop-filter:blur(8px)}
+.ov.show{display:grid}
+.modal{width:min(420px,100%);padding:28px;text-align:center;animation:rise .3s ease}
+.modal h3{font:700 32px var(--serif)}.modal p{color:var(--mu);margin:8px 0 22px;font-size:14px}
+.modal .acts{justify-content:center}
+.toast{position:fixed;z-index:120;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 22px;border-radius:999px;background:var(--s2);border:1px solid var(--ac);font-size:13px;font-weight:700;transition:.25s;box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 30px rgba(255,42,61,.2)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
-  /* ---- Generator form ---- */
-  .gen-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-  .field-label{ display:block; font-size:10.5px; color:#c7cad4; font-weight:800; margin:0 0 6px; letter-spacing:.6px; text-transform:uppercase; }
-  .primary-wide{ width:100%; margin-top:16px; min-height:52px; letter-spacing:.5px; }
-  .create-status{ min-height:22px; margin-top:12px; font-size:13px; color:#ffbd69; font-weight:500; }
-
-  .key-result{
-    display:none; margin-top:18px; padding:20px; border-radius:16px;
-    border:1px solid rgba(255,160,50,.35);
-    background:linear-gradient(180deg,rgba(42,26,13,.9),rgba(18,13,9,.96));
-    animation:fadeUp .4s ease;
-  }
-  .key-result.show{ display:block; }
-  .key-result-label{ font-size:10px; color:#ffbd69; font-weight:950; letter-spacing:1.4px; text-transform:uppercase; }
-  .generated-key{
-    margin-top:12px; padding:15px 16px; background:#07080c; border:1px solid #3a2e20; border-radius:12px;
-    color:#fff; font:900 15px ui-monospace,'SF Mono',monospace; word-break:break-all; letter-spacing:.4px; line-height:1.5;
-  }
-  .copy-key{ margin-top:12px; width:100%; }
-
-  .notice{
-    border:1px solid rgba(255,190,100,.18);
-    background:linear-gradient(180deg,rgba(255,180,70,.06),rgba(255,180,70,.02));
-    color:#ffce89; padding:14px 16px; border-radius:14px; font-size:12px; line-height:1.65; margin-top:16px;
-  }
-
-  /* ---- Table ---- */
-  .table-wrap{
-    overflow:auto; border:1px solid var(--line); border-radius:16px; margin-top:14px;
-    background:rgba(10,11,15,.55); -webkit-overflow-scrolling:touch;
-  }
-  table{ width:100%; border-collapse:collapse; min-width:860px; }
-  th,td{ padding:14px 14px; text-align:left; border-bottom:1px solid rgba(255,255,255,.04); font-size:12px; vertical-align:middle; }
-  th{
-    color:#9ca1b1; font-size:10px; letter-spacing:1.2px; background:#0d0f15; position:sticky; top:0;
-    font-weight:800; text-transform:uppercase; z-index:2; backdrop-filter:blur(8px);
-  }
-  tbody tr{ transition:background .2s; }
-  tbody tr:hover{ background:rgba(255,255,255,.025); }
-  tbody tr:last-child td{ border-bottom:0; }
-  td strong{ color:#fff; font-weight:800; }
-
-  .badge{ display:inline-block; padding:6px 11px; border-radius:999px; font-size:10px; font-weight:900; letter-spacing:.5px; text-transform:uppercase; }
-  .active{ background:rgba(30,120,80,.25); color:#6af2ac; border:1px solid rgba(106,242,172,.2); }
-  .inactive{ background:rgba(180,40,60,.2); color:#ff9ba6; border:1px solid rgba(255,155,166,.15); }
-  .premium{ color:#ffc66f; font-weight:800; }
-  .free{ color:#aaaeb9; font-weight:600; }
-  .key{ font-family:ui-monospace,'SF Mono',monospace; letter-spacing:.4px; word-break:break-all; font-size:11.5px; }
-  .row-actions{ display:flex; gap:7px; flex-wrap:wrap; }
-  .row-actions button{ min-height:34px; padding:7px 12px; font-size:10px; letter-spacing:.4px; border-radius:10px; font-weight:800; }
-
-  /* ============ RESPONSIVE ============ */
-  @media(max-width:980px){
-    .app{ grid-template-columns:1fr; }
-    .sidebar{
-      position:relative; top:0; flex-direction:row; flex-wrap:wrap; align-items:center; gap:10px;
-      padding:14px 16px;
-    }
-    .sidebar .brand{ margin-bottom:0; flex:1 1 100%; }
-    .nav-label{ display:none; }
-    .nav-item{ flex:0 0 auto; padding:9px 12px; }
-    .side-status{ display:none; }
-    .stats{ grid-template-columns:1fr 1fr; }
-  }
-  @media(max-width:720px){
-    .topbar{ flex-direction:column; align-items:flex-start; }
-    .topbar .actions{ width:100%; }
-    .topbar .actions button{ flex:1; }
-    .stats{ grid-template-columns:1fr; }
-    .gen-grid{ grid-template-columns:1fr; }
-  }
-  @media(max-width:600px){
-    .container{ padding:14px; }
-    .brand{ font-size:18px; gap:10px; }
-    .mark{ width:42px; height:42px; flex:0 0 42px; font-size:24px; border-radius:12px; }
-    .brand small{ font-size:8px; letter-spacing:2px; }
-    .login{ margin-top:5vh; padding:24px 20px; }
-    .login h1{ font-size:27px; }
-    .panel{ padding:18px; border-radius:20px; }
-    .sidebar{ border-radius:20px; }
-    .table-wrap{ margin-inline:-4px; }
-    th,td{ padding:11px 10px; }
-    .row-actions button{ flex:1; }
-  }
-  @media(max-width:380px){
-    .container{ padding:10px; }
-    .panel{ padding:15px; }
-  }
+@media(max-width:1020px){
+ .app{grid-template-columns:1fr}
+ .sidebar{position:relative;top:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px}
+ .sidebar .brand{flex:1 1 100%;margin-bottom:4px}.navl,.side-st{display:none}.nav{width:auto;flex:0 0 auto;padding:9px 14px}
+ .stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+ .topbar{flex-direction:column;align-items:flex-start}.topbar .acts{width:100%}.topbar .acts .btn{flex:1}
+ .types{grid-template-columns:1fr}.stat .v{font-size:40px}
+}
+@media(max-width:420px){.stats{grid-template-columns:1fr}.container{padding:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="container">
 
-  <!-- ================= LOGIN ================= -->
-  <section id="loginView" class="login">
-    <div class="brand" style="justify-content:center">
-      <div class="mark">V</div>
-      <div>VRILZ<small>SECURE ADMIN</small></div>
+<!-- LOGIN -->
+<section id="loginView" class="login">
+ <div class="brand"><div class="mark">V</div><div>VRILZ<small>SECURE ADMIN</small></div></div>
+ <h1>Admin Login</h1>
+ <p>Masukkan kredensial admin untuk mengakses panel kontrol.</p>
+ <input id="username" autocomplete="username" placeholder="Admin username">
+ <input id="password" type="password" autocomplete="current-password" placeholder="Admin password">
+ <button id="loginBtn" class="btn" type="button">Masuk ke dashboard</button>
+ <div id="loginError" class="error" role="alert"></div>
+</section>
+
+<!-- ADMIN -->
+<section id="adminView" class="hidden">
+<div class="app">
+ <aside class="sidebar card">
+  <div class="brand"><div class="mark">V</div><div>VRILZ<small>KEY SYSTEM</small></div></div>
+  <div class="navl">Menu</div>
+  <button class="nav on" data-go="top"><i>◈</i> Dashboard</button>
+  <button class="nav" data-go="generate"><i>✦</i> Generate Key</button>
+  <button class="nav" data-go="database"><i>▤</i> Key Database</button>
+  <div class="side-st"><span class="dot"></span>SYSTEM ONLINE<b>VRILZ KEY SYSTEM</b></div>
+ </aside>
+
+ <main class="main" id="top">
+  <div class="topbar card">
+   <div><div class="eyebrow">Control Center</div><h1>Admin Dashboard</h1></div>
+   <div class="acts"><button id="refreshBtn" class="btn ghost" type="button">↻ Refresh</button><button id="logoutBtn" class="btn ghost" type="button">Logout</button></div>
+  </div>
+
+  <div class="stats">
+   <div class="stat card"><span class="ic">✦</span><div class="l">Total keys</div><div class="v" id="sTotal">0</div></div>
+   <div class="stat card"><span class="ic">✓</span><div class="l">Active</div><div class="v" id="sActive">0</div></div>
+   <div class="stat card"><span class="ic">♛</span><div class="l">Premium</div><div class="v" id="sPremium">0</div></div>
+   <div class="stat card"><span class="ic">◇</span><div class="l">Free</div><div class="v" id="sFree">0</div></div>
+  </div>
+
+  <div class="panel card" id="generate">
+   <div class="ph"><h2>Generate Key</h2></div>
+   <div class="orn">◆</div>
+   <p class="sub">Pilih jenis key, lalu atur durasi dalam hari. FREE dan PREMIUM dibuat dari sini.</p>
+
+   <div class="types" id="types">
+    <button type="button" class="type" data-type="FREE" aria-pressed="false"><span class="t">◇ Free Key</span><span class="d">Key gratis dengan durasi terbatas. Atur sendiri jumlah harinya.</span></button>
+    <button type="button" class="type" data-type="PREMIUM" aria-pressed="true"><span class="t">♛ Premium Key</span><span class="d">Akses premium. Bisa berdurasi hari tertentu atau permanent.</span></button>
+   </div>
+
+   <span class="lbl">Durasi</span>
+   <div class="chips" id="chips"></div>
+   <div class="custom hidden" id="customWrap">
+    <label class="lbl" for="customDuration" id="customLbl">Jumlah hari</label>
+    <input id="customDuration" type="number" inputmode="numeric" min="1" placeholder="Contoh: 120">
+   </div>
+
+   <div class="preview" id="preview"></div>
+   <button id="generateBtn" class="btn gbtn" type="button">✦ &nbsp;Generate Key</button>
+   <div id="createStatus" class="cstat" role="status"></div>
+
+   <div id="keyResult" class="result">
+    <div class="top"><span class="rl">Key berhasil dibuat</span><span id="resBadge"></span></div>
+    <div id="generatedKey" class="gkey"></div>
+    <button id="copyBtn" class="btn" type="button">Copy Key</button>
+   </div>
+   <div class="note">Key yang dibuat di sini langsung masuk database dan tampil di tabel di bawah.</div>
+  </div>
+
+  <div class="panel card" id="database">
+   <div class="ph"><h2>Key Database</h2></div>
+   <div class="orn">◆</div>
+   <p class="sub">Cari key, filter berdasarkan jenis, lalu revoke atau hapus bila perlu.</p>
+   <div class="tools">
+    <input id="search" type="search" placeholder="Cari key atau user…" aria-label="Cari key atau user">
+    <div class="seg" id="filter">
+     <button type="button" data-f="ALL" aria-pressed="true">Semua</button>
+     <button type="button" data-f="FREE" aria-pressed="false">Free</button>
+     <button type="button" data-f="PREMIUM" aria-pressed="false">Premium</button>
     </div>
-    <h1>Admin Login</h1>
-    <p>Masukkan kredensial admin untuk mengakses panel kontrol.</p>
-    <input id="username" autocomplete="username" placeholder="Admin username">
-    <input id="password" type="password" autocomplete="current-password" placeholder="Admin password">
-    <button id="loginBtn" type="button">MASUK KE DASHBOARD <span aria-hidden="true">→</span></button>
-    <div id="loginError" class="error"></div>
-  </section>
-
-  <!-- ================= ADMIN APP ================= -->
-  <section id="adminView" class="hidden">
-    <div class="app">
-
-      <!-- Sidebar -->
-      <aside class="sidebar">
-        <div class="brand">
-          <div class="mark">V</div>
-          <div>VRILZ<small>KEY SYSTEM</small></div>
-        </div>
-
-        <div class="nav-label">Menu</div>
-        <div class="nav-item active"><span class="ico">◈</span> Dashboard</div>
-        <div class="nav-item"><span class="ico">✦</span> Generate Key</div>
-        <div class="nav-item"><span class="ico">▤</span> Key Database</div>
-        <div class="nav-item"><span class="ico">⚙</span> Settings</div>
-
-        <div class="side-status">
-          <span class="dot"></span> SYSTEM ONLINE
-          <b>VRILZ KEY SYSTEM</b>
-        </div>
-      </aside>
-
-      <!-- Main -->
-      <main class="main">
-
-        <!-- Topbar -->
-        <div class="topbar">
-          <div>
-            <div class="eyebrow">Control Center / Key Management</div>
-            <h1>Admin Dashboard</h1>
-          </div>
-          <div class="actions">
-            <button id="refreshBtn" class="ghost" type="button">↻ Refresh</button>
-            <button id="logoutBtn" class="danger" type="button">Logout</button>
-          </div>
-        </div>
-
-        <!-- Stats -->
-        <div class="stats">
-          <div class="stat">
-            <div class="ico">✦</div>
-            <div class="label">Total Keys</div>
-            <div class="value" id="statTotal">— <small>keys</small></div>
-          </div>
-          <div class="stat green">
-            <div class="ico">✓</div>
-            <div class="label">Active Keys</div>
-            <div class="value" id="statActive">— <small>active</small></div>
-          </div>
-          <div class="stat purple">
-            <div class="ico">◈</div>
-            <div class="label">Premium Keys</div>
-            <div class="value" id="statPremium">— <small>premium</small></div>
-          </div>
-        </div>
-
-        <!-- Generator -->
-        <div class="panel">
-          <div class="panel-head">
-            <div class="h">
-              <div class="ico">✦</div>
-              <h2>Generate Premium Key</h2>
-            </div>
-          </div>
-          <p class="sub">Pilih durasi siap pakai atau tentukan jumlah hari sendiri.</p>
-
-          <div class="gen-grid">
-            <div>
-              <label class="field-label" for="duration">Pilih Durasi</label>
-              <select id="duration">
-                <option value="1">1 Hari</option>
-                <option value="3">3 Hari</option>
-                <option value="7" selected>7 Hari</option>
-                <option value="30">30 Hari</option>
-                <option value="60">60 Hari</option>
-                <option value="90">90 Hari</option>
-                <option value="365">365 Hari</option>
-                <option value="custom">Custom — isi sendiri</option>
-                <option value="permanent">Permanent / Selamanya</option>
-              </select>
-            </div>
-            <div id="customDurationWrap" class="hidden">
-              <label class="field-label" for="customDuration">Jumlah Hari (1–36500)</label>
-              <input id="customDuration" type="number" inputmode="numeric" min="1" max="36500" placeholder="Contoh: 120">
-            </div>
-          </div>
-
-          <button id="generateBtn" class="primary-wide" type="button">✦ &nbsp; Generate Premium Key</button>
-          <div id="createStatus" class="create-status"></div>
-
-          <div id="keyResult" class="key-result">
-            <div class="key-result-label">Premium key berhasil dibuat</div>
-            <div id="generatedKey" class="generated-key"></div>
-            <button id="copyBtn" class="copy-key" type="button">Copy Key</button>
-          </div>
-
-          <div class="notice">Key yang dibuat di sini langsung masuk database D1 dan dapat dilihat pada tabel di bawah.</div>
-        </div>
-
-        <!-- Table -->
-        <div class="panel">
-          <div class="panel-head">
-            <div class="h">
-              <div class="ico">▤</div>
-              <h2>Key Database</h2>
-            </div>
-          </div>
-          <p class="sub">Kolom USER menampilkan username Roblox yang dipakai saat FREE key dibuat.</p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th><th>Key</th><th>Type</th><th>User</th>
-                  <th>Status</th><th>Expired</th><th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="keys">
-                <tr><td colspan="7">Loading...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-      </main>
-    </div>
-  </section>
+   </div>
+   <div class="tw"><table>
+    <thead><tr><th>ID</th><th>Key</th><th>Type</th><th>Durasi</th><th>User</th><th>Status</th><th>Expired</th><th>Action</th></tr></thead>
+    <tbody id="keys"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+   </table></div>
+  </div>
+ </main>
+</div>
+</section>
 </div>
 
+<div class="ov" id="ov"><div class="modal card"><h3 id="mTitle"></h3><p id="mText"></p><div class="acts"><button class="btn ghost" id="mNo" type="button">Batal</button><button class="btn" id="mYes" type="button">Ya, lanjut</button></div></div></div>
+<div class="toast" id="toast"></div>
+
 <script>
-  const API_BASE = window.location.origin;
-  let adminToken = sessionStorage.getItem("vrilz_admin_session") || "";
+const API_BASE=window.location.origin;
+let adminToken=sessionStorage.getItem("vrilz_admin_session")||"";
+const $=id=>document.getElementById(id);
+let allKeys=[],kType="PREMIUM",kDur=7,kFilter="ALL";
+const PRESETS={FREE:[1,3,7,14,30],PREMIUM:[1,3,7,30,60,90,365]};
+const MAXD={FREE:365,PREMIUM:36500};
 
-  function authHeaders(){
-    return { "Content-Type":"application/json", "Authorization":"Bearer " + adminToken };
-  }
-  function showAdmin(){
-    document.getElementById("loginView").classList.add("hidden");
-    document.getElementById("adminView").classList.remove("hidden");
-    loadKeys();
-  }
-  function showLogin(msg=""){
-    document.getElementById("loginView").classList.remove("hidden");
-    document.getElementById("adminView").classList.add("hidden");
-    document.getElementById("loginError").textContent = msg;
-  }
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(window.__t);window.__t=setTimeout(()=>el.classList.remove("show"),2400)}
+function esc(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;")}
+function confirmBox(title,text){return new Promise(res=>{$("mTitle").textContent=title;$("mText").textContent=text;$("ov").classList.add("show");
+ const done=v=>{$("ov").classList.remove("show");$("mYes").onclick=$("mNo").onclick=null;res(v)};$("mYes").onclick=()=>done(true);$("mNo").onclick=()=>done(false)})}
+function authHeaders(){return{"Content-Type":"application/json","Authorization":"Bearer "+adminToken}}
+function showAdmin(){$("loginView").classList.add("hidden");$("adminView").classList.remove("hidden");renderChips();loadKeys()}
+function showLogin(msg=""){$("loginView").classList.remove("hidden");$("adminView").classList.add("hidden");$("loginError").textContent=msg}
 
-  async function login(){
-    const btn = document.getElementById("loginBtn");
-    const username = document.getElementById("username").value.trim();
-    const password = document.getElementById("password").value;
-    const err = document.getElementById("loginError");
-    err.textContent = "";
-    if(!username || !password){ err.textContent = "Username dan password wajib diisi."; return; }
-    btn.disabled = true; btn.textContent = "CHECKING...";
-    try{
-      const r = await fetch(API_BASE + "/api/admin/login", {
-        method:"POST", headers:{ "Content-Type":"application/json" },
-        body: JSON.stringify({ username, password })
-      });
-      const d = await r.json();
-      if(!r.ok || !d.success){ err.textContent = d.message || "Login gagal."; return; }
-      adminToken = d.token;
-      sessionStorage.setItem("vrilz_admin_session", adminToken);
-      showAdmin();
-    }catch(e){ err.textContent = "Server tidak dapat dihubungi."; }
-    finally{ btn.disabled = false; btn.textContent = "LOGIN ADMIN"; }
-  }
+async function login(){
+ const btn=$("loginBtn"),u=$("username").value.trim(),p=$("password").value,err=$("loginError");err.textContent="";
+ if(!u||!p){err.textContent="Username dan password wajib diisi.";return}
+ btn.disabled=true;btn.textContent="Memeriksa…";
+ try{const r=await fetch(API_BASE+"/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})});
+  const d=await r.json();if(!r.ok||!d.success){err.textContent=d.message||"Login gagal.";return}
+  adminToken=d.token;sessionStorage.setItem("vrilz_admin_session",adminToken);showAdmin();
+ }catch(e){err.textContent="Server tidak dapat dihubungi."}
+ finally{btn.disabled=false;btn.textContent="Masuk ke dashboard"}
+}
+function logout(){adminToken="";sessionStorage.removeItem("vrilz_admin_session");showLogin()}
+async function api(path,options={}){
+ const r=await fetch(API_BASE+path,{...options,headers:{...(options.headers||{}),...authHeaders()}});
+ let d={};try{d=await r.json()}catch(e){}
+ if(r.status===401){logout();throw new Error("Unauthorized")}
+ return{r,d}
+}
 
-  function logout(){
-    adminToken = "";
-    sessionStorage.removeItem("vrilz_admin_session");
-    showLogin();
-  }
+/* ---- generator UI ---- */
+function durLabel(v){return v==="permanent"?"Permanent":v+" hari"}
+function renderChips(){
+ const list=[...PRESETS[kType],"custom"];if(kType==="PREMIUM")list.push("permanent");
+ if(!list.includes(kDur))kDur=kType==="FREE"?1:7;
+ $("chips").innerHTML=list.map(v=>`<button type="button" class="chip" data-d="${v}" aria-pressed="${String(v)===String(kDur)}">${v==="custom"?"Custom":v==="permanent"?"♛ Permanent":v+" hari"}</button>`).join("");
+ $("customWrap").classList.toggle("hidden",kDur!=="custom");
+ $("customDuration").max=MAXD[kType];$("customLbl").textContent=`Jumlah hari (1–${MAXD[kType]})`;
+ renderPreview();
+}
+function curDays(){return kDur==="permanent"?0:kDur==="custom"?Number($("customDuration").value):Number(kDur)}
+function renderPreview(){
+ const label=kDur==="custom"?($("customDuration").value?$("customDuration").value+" hari":"…"):durLabel(kDur);
+ $("preview").innerHTML=`Akan dibuat: <span class="badge ${kType==="PREMIUM"?"b-prem":"b-free"}">${kType==="PREMIUM"?"♛ Premium":"◇ Free"}</span> <b>${esc(label)}</b>`;
+}
+$("types").addEventListener("click",e=>{const b=e.target.closest("[data-type]");if(!b)return;kType=b.dataset.type;
+ document.querySelectorAll("#types .type").forEach(x=>x.setAttribute("aria-pressed",x===b));kDur=kType==="FREE"?1:7;renderChips()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const v=b.dataset.d;kDur=(v==="custom"||v==="permanent")?v:Number(v);renderChips();if(v==="custom")$("customDuration").focus()});
+$("customDuration").addEventListener("input",renderPreview);
 
-  async function api(path, options={}){
-    const r = await fetch(API_BASE + path, {
-      ...options,
-      headers: { ...(options.headers || {}), ...authHeaders() }
-    });
-    let d = {}; try{ d = await r.json(); }catch(e){}
-    if(r.status === 401){ logout(); throw new Error("Unauthorized"); }
-    return { r, d };
-  }
+async function createKey(){
+ const btn=$("generateBtn"),st=$("createStatus"),res=$("keyResult"),days=curDays(),perm=kDur==="permanent";
+ st.textContent="";res.classList.remove("show");
+ if(!perm&&(!Number.isInteger(days)||days<1||days>MAXD[kType])){st.textContent=`Masukkan durasi 1 sampai ${MAXD[kType]} hari.`;$("customDuration").focus();return}
+ btn.disabled=true;btn.textContent="Membuat key…";
+ try{const{r,d}=await api("/api/admin/create",{method:"POST",body:JSON.stringify({type:kType,duration_days:days,permanent:perm})});
+  if(!r.ok||!d.success){st.textContent=d.message||"Gagal membuat key.";return}
+  $("generatedKey").textContent=d.key;
+  $("resBadge").innerHTML=`<span class="badge ${kType==="PREMIUM"?"b-prem":"b-free"}">${kType==="PREMIUM"?"♛ Premium":"◇ Free"}</span> <b>${perm?"Permanent":days+" hari"}</b>`;
+  res.classList.add("show");st.textContent=`${kType==="PREMIUM"?"Premium":"Free"} key berhasil dibuat.`;loadKeys();
+ }catch(e){st.textContent="Server tidak dapat dihubungi."}
+ finally{btn.disabled=false;btn.innerHTML="✦ &nbsp;Generate Key"}
+}
+async function copyText(t,msg){
+ try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+ toast(msg||"Tersalin!")
+}
 
-  async function createKey(){
-    const selected = document.getElementById("duration").value;
-    const custom = document.getElementById("customDuration");
-    const duration = selected === "permanent" ? 0 :
-                     (selected === "custom" ? Number(custom.value) : Number(selected));
-    const btn = document.getElementById("generateBtn");
-    const status = document.getElementById("createStatus");
-    const result = document.getElementById("keyResult");
-    const keyBox = document.getElementById("generatedKey");
-    status.textContent = ""; result.classList.remove("show");
+/* ---- database ---- */
+function durText(k){const s=Number(k.duration_seconds);if(s===0)return k.type==="PREMIUM"?"Permanent":"—";const d=s/86400;return d>=1?(Math.round(d*10)/10)+" hari":Math.round(s/3600)+" jam"}
+function renderKeys(){
+ const q=$("search").value.trim().toLowerCase(),tb=$("keys");
+ const rows=allKeys.filter(k=>(kFilter==="ALL"||k.type===kFilter)&&(!q||String(k.key).toLowerCase().includes(q)||String(k.username||"").toLowerCase().includes(q)));
+ if(!rows.length){tb.innerHTML=`<tr><td colspan="8" class="empty">${allKeys.length?"Tidak ada key yang cocok.":"Belum ada key."}</td></tr>`;return}
+ tb.innerHTML=rows.map(k=>{
+  const on=Number(k.active)===1,exp=k.expires_at&&Number(k.expires_at)<Date.now();
+  const st=!on?["st-off","INACTIVE"]:exp?["st-exp","EXPIRED"]:["st-on","ACTIVE"];
+  const prem=k.type==="PREMIUM";
+  const expText=Number(k.duration_seconds)===0&&prem?"PERMANENT":(k.expires_at?new Date(Number(k.expires_at)).toLocaleString("id-ID"):"Belum diaktifkan");
+  return `<tr><td>${esc(k.id)}</td>
+  <td><div class="kc"><code>${esc(k.key)}</code><button class="cp" data-copy="${esc(k.key)}" title="Copy key" aria-label="Copy key">⧉</button></div></td>
+  <td><span class="badge ${prem?"b-prem":"b-free"}">${prem?"♛ Premium":"◇ Free"}</span></td>
+  <td>${esc(durText(k))}</td><td>${esc(k.username||"-")}</td>
+  <td><span class="st ${st[0]}">${st[1]}</span></td><td>${esc(expText)}</td>
+  <td><div class="ra"><button class="btn mini dangerline" data-act="revoke" data-id="${esc(k.id)}">Revoke</button><button class="btn mini dangerline" data-act="delete" data-id="${esc(k.id)}">Delete</button></div></td></tr>`}).join("")
+}
+function countUp(el,to){const from=Number(el.textContent)||0;if(from===to||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=to;return}
+ const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/600);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+function updateStats(){countUp($("sTotal"),allKeys.length);countUp($("sActive"),allKeys.filter(k=>Number(k.active)===1).length);
+ countUp($("sPremium"),allKeys.filter(k=>k.type==="PREMIUM").length);countUp($("sFree"),allKeys.filter(k=>k.type==="FREE").length)}
+async function loadKeys(){
+ if(!adminToken)return;
+ try{const{r,d}=await api("/api/admin/keys");
+  if(!r.ok||!d.success){toast(d.message||"Gagal mengambil data.");return}
+  allKeys=d.keys||[];renderKeys();updateStats();
+ }catch(e){}
+}
+$("keys").addEventListener("click",async e=>{
+ const c=e.target.closest("[data-copy]");if(c){copyText(c.dataset.copy,"Key disalin!");return}
+ const b=e.target.closest("[data-act]");if(!b)return;const id=Number(b.dataset.id),del=b.dataset.act==="delete";
+ if(!await confirmBox(del?"Hapus key?":"Revoke key?",del?"Key akan dihapus permanen dan tidak bisa dikembalikan.":"Key akan dinonaktifkan dan tidak bisa dipakai lagi."))return;
+ try{const{d}=await api(del?"/api/admin/delete":"/api/admin/revoke",{method:"POST",body:JSON.stringify({id})});toast(d.message||"Selesai");loadKeys()}catch(e){}
+});
+$("search").addEventListener("input",renderKeys);
+$("filter").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;kFilter=b.dataset.f;
+ document.querySelectorAll("#filter button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderKeys()});
 
-    if(selected === "custom" && (!Number.isInteger(duration) || duration < 1 || duration > 36500)){
-      status.textContent = "Masukkan durasi 1 sampai 36500 hari."; custom.focus(); return;
-    }
-
-    btn.disabled = true; btn.textContent = "MEMBUAT KEY...";
-    try{
-      const { r, d } = await api("/api/admin/create", {
-        method:"POST",
-        body: JSON.stringify({ duration_days: duration, permanent: selected === "permanent" })
-      });
-      if(!r.ok || !d.success){ status.textContent = d.message || "Gagal membuat key."; return; }
-      keyBox.textContent = d.key;
-      result.classList.add("show");
-      status.textContent = "Premium key berhasil dibuat.";
-      loadKeys();
-    }catch(e){ status.textContent = "Server tidak dapat dihubungi."; }
-    finally{ btn.disabled = false; btn.textContent = "✦   GENERATE PREMIUM KEY"; }
-  }
-
-  async function copyGeneratedKey(){
-    const key = document.getElementById("generatedKey").textContent.trim();
-    if(!key) return;
-    try{
-      await navigator.clipboard.writeText(key);
-      const b = document.querySelector(".copy-key"); const old = b.textContent;
-      b.textContent = "COPIED ✓"; setTimeout(() => b.textContent = old, 1400);
-    }catch(e){ statusCopyFallback(key); }
-  }
-  function statusCopyFallback(key){
-    const ta = document.createElement("textarea"); ta.value = key;
-    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-    const b = document.querySelector(".copy-key"); const old = b.textContent;
-    b.textContent = "COPIED ✓"; setTimeout(() => b.textContent = old, 1400);
-  }
-
-  async function loadKeys(){
-    if(!adminToken) return;
-    try{
-      const { r, d } = await api("/api/admin/keys");
-      if(!r.ok || !d.success){ alert(d.message || "Gagal mengambil data."); return; }
-      const tbody = document.getElementById("keys");
-      tbody.innerHTML = "";
-      if(!d.keys.length){
-        tbody.innerHTML = '<tr><td colspan="7">Belum ada key.</td></tr>';
-        updateStats([]);
-        return;
-      }
-      d.keys.forEach(key => {
-        const tr = document.createElement("tr");
-        const active = Number(key.active) === 1;
-        const expired = Number(key.duration_seconds) === 0 && key.type === "PREMIUM" ?
-          "PERMANENT" :
-          (key.expires_at ? new Date(Number(key.expires_at)).toLocaleString("id-ID") : "Belum diaktifkan");
-        tr.innerHTML = `
-          <td>${key.id}</td>
-          <td class="key"><strong>${escapeHtml(key.key)}</strong></td>
-          <td class="${key.type === "PREMIUM" ? "premium" : "free"}">${escapeHtml(key.type)}</td>
-          <td>${escapeHtml(key.username || "-")}</td>
-          <td><span class="badge ${active ? "active" : "inactive"}">${active ? "ACTIVE" : "INACTIVE"}</span></td>
-          <td>${escapeHtml(expired)}</td>
-          <td>
-            <div class="row-actions">
-              <button class="danger" onclick="revokeKey(${key.id})">REVOKE</button>
-              <button class="danger" onclick="deleteKey(${key.id})">DELETE</button>
-            </div>
-          </td>`;
-        tbody.appendChild(tr);
-      });
-      updateStats(d.keys);
-    }catch(e){}
-  }
-
-  function updateStats(keys){
-    const total = keys.length;
-    const active = keys.filter(k => Number(k.active) === 1).length;
-    const premium = keys.filter(k => k.type === "PREMIUM").length;
-    const set = (id, val, label) => {
-      const el = document.getElementById(id);
-      if(el) el.innerHTML = val + ' <small>' + label + '</small>';
-    };
-    set("statTotal", total, "keys");
-    set("statActive", active, "active");
-    set("statPremium", premium, "premium");
-  }
-
-  async function revokeKey(id){
-    if(!confirm("Revoke key ini?")) return;
-    try{
-      const { d } = await api("/api/admin/revoke", { method:"POST", body: JSON.stringify({ id }) });
-      alert(d.message || "Selesai"); loadKeys();
-    }catch(e){}
-  }
-  async function deleteKey(id){
-    if(!confirm("Hapus key secara permanen?")) return;
-    try{
-      const { d } = await api("/api/admin/delete", { method:"POST", body: JSON.stringify({ id }) });
-      alert(d.message || "Selesai"); loadKeys();
-    }catch(e){}
-  }
-
-  function escapeHtml(v){
-    return String(v)
-      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
-      .replaceAll('"',"&quot;").replaceAll("'","&#039;");
-  }
-
-  /* ===== EVENTS ===== */
-  document.getElementById("loginBtn").addEventListener("click", login);
-  document.getElementById("password").addEventListener("keydown", e => { if(e.key === "Enter") login(); });
-  document.getElementById("username").addEventListener("keydown", e => { if(e.key === "Enter") document.getElementById("password").focus(); });
-  document.getElementById("generateBtn").addEventListener("click", createKey);
-  document.getElementById("copyBtn").addEventListener("click", copyGeneratedKey);
-  document.getElementById("refreshBtn").addEventListener("click", loadKeys);
-  document.getElementById("logoutBtn").addEventListener("click", logout);
-  document.getElementById("duration").addEventListener("change", e => {
-    document.getElementById("customDurationWrap").classList.toggle("hidden", e.target.value !== "custom");
-  });
-
-  if(adminToken){ showAdmin(); }
+/* ---- events ---- */
+$("loginBtn").addEventListener("click",login);
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+$("username").addEventListener("keydown",e=>{if(e.key==="Enter")$("password").focus()});
+$("generateBtn").addEventListener("click",createKey);
+$("copyBtn").addEventListener("click",()=>{const k=$("generatedKey").textContent.trim();if(k)copyText(k,"Key disalin!")});
+$("refreshBtn").addEventListener("click",()=>{loadKeys();toast("Data diperbarui")});
+$("logoutBtn").addEventListener("click",logout);
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))$("mNo").click()});
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("on",x===b));
+ document.getElementById(b.dataset.go).scrollIntoView({behavior:"smooth",block:"start"})}));
+if(adminToken)showAdmin();
 </script>
 </body>
 </html>
