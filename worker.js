@@ -985,7 +985,7 @@ async function adminListKeys(request, env) {
         LIMIT 200
     `).all();
 
-    return json({ success: true, keys: result.results || [] });
+    return json({ success: true, keys: result.results || [], now: Date.now() });
 }
 
 /* =========================================
