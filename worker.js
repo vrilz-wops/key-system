@@ -471,6 +471,7 @@ async function redeemKey(request, env) {
         }
 
         await cleanupExpired(env);
+        await ensureRespawn(env);
         const now = Date.now();
 
         let row = await env.DB.prepare(`
@@ -486,6 +487,7 @@ async function redeemKey(request, env) {
         if (Number(row.active) !== 1) {
             return json({ success: false, message: "Key sudah expired atau tidak aktif." });
         }
+
 
         /*
         PREMIUM KEY
@@ -578,11 +580,15 @@ async function redeemKey(request, env) {
         const redeemedAt = now;
         const expiresAt = now + duration * 1000;
 
-        await env.DB.prepare(`
+        const act = await env.DB.prepare(`
             UPDATE keys
             SET username = ?, redeemed_at = ?, expires_at = ?, active = 1
-            WHERE id = ?
+            WHERE id = ? AND redeemed_at IS NULL AND active = 1
         `).bind(username, redeemedAt, expiresAt, row.id).run();
+
+        if (Number(act?.meta?.changes || 0) === 0) {
+            return json({ success: false, message: "Key sudah di-claim oleh pengguna lain." }, 409);
+        }
 
         return json({
             success: true,
@@ -616,15 +622,17 @@ async function verifyKey(request, env) {
         }
 
         await cleanupExpired(env);
+        await ensureRespawn(env);
         const now = Date.now();
 
         let row = await env.DB.prepare(`
-            SELECT id, key, type, username, duration_seconds, redeemed_at, expires_at, active
+            SELECT id, key, type, username, duration_seconds, claimed_at, redeemed_at, expires_at, active
             FROM keys WHERE key = ? LIMIT 1
         `).bind(key).first();
 
         if (!row) return json({ success: false, message: "Key tidak ditemukan." }, 404);
         if (Number(row.active) !== 1) return json({ success: false, message: "Key sudah tidak aktif atau dicabut." }, 403);
+
 
         // FREE: terikat ke username dan harus di-redeem dulu.
         if (row.type === "FREE") {
@@ -681,6 +689,211 @@ async function verifyKey(request, env) {
         });
     } catch (error) {
         return json({ success: false, message: "Terjadi kesalahan server saat verifikasi key." }, 500);
+    }
+}
+
+/* =========================================
+   RESPAWN KEYS (harian, otomatis 00:00 WIB)
+   - FREE    : aktif 1 hari (24 jam) sejak key di-claim
+   - PREMIUM : aktif 12 jam sejak key di-claim
+   Key tampil di index. Siapa cepat dia dapat: begitu di-redeem lewat
+   script, key terikat ke username itu dan index menampilkan
+   "Claimed by Ab****".
+   Respawn Now (admin) membuat key baru dan langsung tampil di index.
+========================================= */
+
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+const RESPAWN_SLOTS = {
+    FREE:    { type: "FREE",    seconds: 24 * 60 * 60, make: () => generateKey() },
+    PREMIUM: { type: "PREMIUM", seconds: 12 * 60 * 60, make: () => generatePremiumKey() }
+};
+let respawnReady = false;
+
+function wibDayKey(now = Date.now()) {
+    return new Date(now + WIB_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function nextWibMidnight(now = Date.now()) {
+    const wib = new Date(now + WIB_OFFSET_MS);
+    const next = Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), wib.getUTCDate() + 1);
+    return next - WIB_OFFSET_MS;
+}
+
+// "RobloxFan" -> "Ro****"
+function maskName(name) {
+    const n = String(name || "").trim();
+    if (!n) return "";
+    return n.slice(0, 2) + "****";
+}
+
+async function ensureRespawnTable(env) {
+    if (respawnReady) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS respawn_slots (
+        slot TEXT PRIMARY KEY,
+        key_id INTEGER NOT NULL DEFAULT 0,
+        day_key TEXT NOT NULL DEFAULT '',
+        spawned_at INTEGER NOT NULL DEFAULT 0
+    )`).run();
+    for (const slot of Object.keys(RESPAWN_SLOTS)) {
+        await env.DB.prepare(`INSERT OR IGNORE INTO respawn_slots (slot, key_id, day_key, spawned_at) VALUES (?, 0, '', 0)`).bind(slot).run();
+    }
+    respawnReady = true;
+}
+
+async function spawnRespawnKey(env, slot, now) {
+    const cfg = RESPAWN_SLOTS[slot];
+    const old = await env.DB.prepare(`SELECT key_id FROM respawn_slots WHERE slot = ?`).bind(slot).first();
+
+    // Key lama yang belum di-claim dimatikan. Key yang sudah di-claim tetap
+    // jalan sampai masa aktifnya habis (pemakainya tidak ikut terputus).
+    if (old && Number(old.key_id) > 0) {
+        await env.DB.prepare(`UPDATE keys SET active = 0 WHERE id = ? AND redeemed_at IS NULL`).bind(Number(old.key_id)).run();
+    }
+
+    let newKey, exists;
+    do {
+        newKey = cfg.make();
+        exists = await env.DB.prepare(`SELECT id FROM keys WHERE key = ? LIMIT 1`).bind(newKey).first();
+    } while (exists);
+
+    // Key belum di-claim berlaku sampai respawn berikutnya (00:00 WIB).
+    // Masa aktif (1 hari / 12 jam) baru mulai saat key di-redeem.
+    const windowEnd = nextWibMidnight(now);
+    await env.DB.prepare(`
+        INSERT INTO keys (key, type, username, duration_seconds, claimed_at, claim_expires_at, redeemed_at, expires_at, active, created_at)
+        VALUES (?, ?, NULL, ?, ?, ?, NULL, NULL, 1, ?)
+    `).bind(newKey, cfg.type, cfg.seconds, now, windowEnd, now).run();
+
+    const row = await env.DB.prepare(`SELECT id FROM keys WHERE key = ? LIMIT 1`).bind(newKey).first();
+    await env.DB.prepare(`UPDATE respawn_slots SET key_id = ?, day_key = ?, spawned_at = ? WHERE slot = ?`)
+        .bind(row.id, wibDayKey(now), now, slot).run();
+
+    return { slot, key: newKey, type: cfg.type, spawned_at: now, expires_at: windowEnd };
+}
+
+// Respawn otomatis: hanya jika hari (WIB) sudah berganti. Aman dari balapan request.
+async function ensureRespawn(env) {
+    await ensureRespawnTable(env);
+    const now = Date.now();
+    const today = wibDayKey(now);
+    for (const slot of Object.keys(RESPAWN_SLOTS)) {
+        const claim = await env.DB.prepare(`UPDATE respawn_slots SET day_key = ? WHERE slot = ? AND day_key <> ?`)
+            .bind(today, slot, today).run();
+        if (Number(claim?.meta?.changes || 0) > 0) {
+            await spawnRespawnKey(env, slot, now);
+        }
+    }
+}
+
+// Status gabungan untuk admin & index.
+async function respawnState(env) {
+    await cleanupExpired(env);
+    await ensureRespawn(env);
+    const now = Date.now();
+    const rows = await env.DB.prepare(`
+        SELECT s.slot, s.spawned_at, k.id AS key_id, k.key, k.type, k.username, k.active,
+               k.duration_seconds, k.claim_expires_at, k.redeemed_at, k.expires_at
+        FROM respawn_slots s LEFT JOIN keys k ON k.id = s.key_id
+    `).all();
+
+    const slots = {};
+    for (const r of (rows.results || [])) {
+        const cfg = RESPAWN_SLOTS[r.slot];
+        if (!cfg) continue;
+        const active = Number(r.active) === 1;
+        const claimed = !!r.redeemed_at;
+        const spawnedAt = Number(r.spawned_at || 0);
+        let status, endAt, windowMs, ended;
+
+        if (!r.key) {
+            status = "UNAVAILABLE"; endAt = 0; windowMs = 0; ended = true;
+        } else if (claimed) {
+            status = "CLAIMED";
+            endAt = Number(r.expires_at || 0);
+            windowMs = Number(r.duration_seconds || cfg.seconds) * 1000;
+            ended = !(active && endAt > now);
+        } else {
+            endAt = Number(r.claim_expires_at || 0);
+            const open = active && endAt > now;
+            status = open ? "AVAILABLE" : "UNAVAILABLE";
+            windowMs = Math.max(0, endAt - spawnedAt);
+            ended = !open;
+        }
+
+        slots[r.slot] = {
+            slot: r.slot,
+            type: cfg.type,
+            status,
+            ended,
+            key_id: r.key_id || null,
+            key: r.key || null,
+            username: claimed ? (r.username || "") : "",
+            redeemed_at: Number(r.redeemed_at || 0) || null,
+            spawned_at: spawnedAt,
+            expires_at: endAt || null,
+            window_ms: windowMs,
+            duration_seconds: cfg.seconds
+        };
+    }
+    return { slots, now, next: nextWibMidnight(now) };
+}
+
+// PUBLIK: dipakai index. Key hanya dikirim selama masih bisa di-claim.
+async function publicRespawn(request, env) {
+    try {
+        const { slots, now, next } = await respawnState(env);
+        const pub = {};
+        for (const [name, s] of Object.entries(slots)) {
+            pub[name] = {
+                slot: name,
+                type: s.type,
+                status: s.status,
+                ended: s.ended,
+                key: s.status === "AVAILABLE" ? s.key : null,
+                claimed_by: s.status === "CLAIMED" ? maskName(s.username) : null,
+                redeemed_at: s.redeemed_at,
+                spawned_at: s.spawned_at,
+                expires_at: s.expires_at,
+                duration_seconds: s.duration_seconds
+            };
+        }
+        return json({ success: true, slots: pub, next_respawn: next, now });
+    } catch (e) {
+        return json({ success: false, message: "Gagal memuat daily key." }, 500);
+    }
+}
+
+// ADMIN: lengkap, termasuk key & username penuh.
+async function adminRespawnList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const { slots, now, next } = await respawnState(env);
+        return json({ success: true, slots, next_auto_respawn: next, now });
+    } catch (e) {
+        return json({ success: false, message: "Gagal memuat respawn key." }, 500);
+    }
+}
+
+async function adminRespawnNow(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const body = await request.json().catch(() => ({}));
+        const target = String(body.slot || "ALL").toUpperCase();
+        if (target !== "ALL" && !RESPAWN_SLOTS[target]) {
+            return json({ success: false, message: "Slot harus FREE, PREMIUM, atau ALL." }, 400);
+        }
+        await ensureRespawnTable(env);
+        const now = Date.now();
+        const list = target === "ALL" ? Object.keys(RESPAWN_SLOTS) : [target];
+        const spawned = [];
+        for (const slot of list) spawned.push(await spawnRespawnKey(env, slot, now));
+        return json({
+            success: true,
+            message: target === "ALL" ? "Free & Premium respawn key baru sudah tampil di index." : `${target} respawn key baru sudah tampil di index.`,
+            spawned
+        });
+    } catch (e) {
+        return json({ success: false, message: "Gagal respawn key." }, 500);
     }
 }
 
@@ -926,12 +1139,20 @@ const ROUTES = {
     "/api/redeem":          ["POST", (req, env) => redeemKey(req, env)],
     "/api/admin/login":     ["POST", (req, env) => adminLogin(req, env)],
     "/api/admin/create":    ["POST", (req, env) => adminCreateKey(req, env)],
+    "/api/respawn":         ["GET",  (req, env) => publicRespawn(req, env)],
+    "/api/admin/respawn":   ["GET",  (req, env) => adminRespawnList(req, env)],
+    "/api/admin/respawn/now": ["POST", (req, env) => adminRespawnNow(req, env)],
     "/api/admin/keys":      ["GET",  (req, env) => adminListKeys(req, env)],
     "/api/admin/revoke":    ["POST", (req, env) => adminRevoke(req, env)],
     "/api/admin/delete":    ["POST", (req, env) => adminDelete(req, env)],
 };
 
 export default {
+
+    // Cron Trigger: "0 17 * * *" (UTC) = 00:00 WIB
+    async scheduled(event, env, ctx) {
+        ctx.waitUntil(ensureRespawn(env));
+    },
 
     async fetch(request, env) {
 
