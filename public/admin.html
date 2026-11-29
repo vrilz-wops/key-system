@@ -461,10 +461,10 @@ function renderKeys(){
  const rows=allKeys.filter(k=>(kFilter==="ALL"||k.type===kFilter)&&(!q||String(k.key).toLowerCase().includes(q)||String(k.username||"").toLowerCase().includes(q)));
  if(!rows.length){tb.innerHTML=`<tr><td colspan="8" class="empty">${allKeys.length?"Tidak ada key yang cocok.":"Belum ada key."}</td></tr>`;return}
  tb.innerHTML=rows.map(k=>{
-  const on=Number(k.active)===1,exp=k.expires_at&&Number(k.expires_at)<Date.now();
+  const on=Number(k.active)===1,exp=k.expires_at&&Number(k.expires_at)<Date.now()+srvOff;
   const st=!on?["st-off","INACTIVE"]:exp?["st-exp","EXPIRED"]:["st-on","ACTIVE"];
   const prem=k.type==="PREMIUM",isR=rswIds.has(String(k.id));
-  const expText=Number(k.duration_seconds)===0&&prem?"PERMANENT":(k.expires_at?new Date(Number(k.expires_at)).toLocaleString("id-ID"):"Belum diaktifkan");
+  const expText=Number(k.duration_seconds)===0&&prem?"PERMANENT":(k.expires_at?fmtWib(Number(k.expires_at))+" WIB":"Belum diaktifkan");
   return `<tr><td>${esc(k.id)}</td>
   <td><div class="kc"><code>${esc(k.key)}</code><button class="cp" data-copy="${esc(k.key)}" title="Copy key" aria-label="Copy key">⧉</button></div></td>
   <td><span class="badge ${prem?"b-prem":"b-free"}">${prem?"♛ Premium":"◇ Free"}</span>${isR?'<span class="badge b-rsw">⟳ Respawn</span>':""}</td>
@@ -480,7 +480,7 @@ async function loadKeys(){
  if(!adminToken)return;
  try{const{r,d}=await api("/api/admin/keys");
   if(!r.ok||!d.success){toast(d.message||"Gagal mengambil data.");return}
-  allKeys=d.keys||[];renderKeys();updateStats();
+  if(d.now)srvOff=d.now-Date.now();allKeys=d.keys||[];renderKeys();updateStats();
  }catch(e){}
 }
 $("keys").addEventListener("click",async e=>{
