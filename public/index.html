@@ -1,1251 +1,389 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>VRILZZHUB — Roblox Lua & Premium Key System</title>
-<meta name="description" content="VRILZZHUB official Roblox Lua key system, premium access, Discord community, Ride A Pet, Ride A Fish, and Anime Dice loaders.">
+<title>VRILZZHUB — Roblox Lua Loader & Key System</title>
+<meta name="description" content="VRILZZHUB: Roblox Lua loader, free keys, premium access and the official Discord community.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* =========================================================
-   VRILZ LUXE — PLATINUM / CHAMPAGNE GOLD DESIGN SYSTEM
-   Plain CSS: easy to edit directly in GitHub.
-   ========================================================= */
+/* One palette only: crimson. Change colors in :root. */
 :root{
-  --black:#050505;
-  --black-2:#090909;
-  --black-3:#0f0f10;
-  --panel:#111112;
-  --panel-2:#151515;
-  --gold:#d9b76c;
-  --gold-hi:#f4d994;
-  --gold-deep:#9f7a32;
-  --platinum:#e9e9e6;
-  --silver:#a9aaad;
-  --muted:#77777b;
-  --line:rgba(233,233,230,.10);
-  --line-gold:rgba(217,183,108,.28);
-  --radius:22px;
-  --ease:cubic-bezier(.2,.8,.2,1);
+  --bg:#080304;--s1:#12070a;--s2:#1c0a0e;--ln:rgba(255,72,88,.16);--ln2:rgba(255,72,88,.38);
+  --ac:#ff2a3d;--ac2:#ff8f99;--tx:#fff1f2;--mu:#b89ca0;--ink:#fff;
+  --head:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--body:"DM Sans",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--r:20px
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;color:var(--platinum);background:
-  radial-gradient(900px 500px at 50% -8%,rgba(217,183,108,.105),transparent 62%),
-  radial-gradient(700px 500px at 100% 35%,rgba(255,255,255,.035),transparent 65%),
-  var(--black);
-  font-family:"DM Sans",Arial,sans-serif;overflow-x:hidden;
-}
-body:before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:-3;opacity:.13;
-  background-image:
-    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px),
-    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px);
-  background-size:64px 64px;
-  mask-image:linear-gradient(to bottom,#000 0%,transparent 78%);
-}
-body:after{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.018;
-  background:linear-gradient(transparent 50%,#fff 50%);background-size:100% 4px;
-}
-a{text-decoration:none;color:inherit}
-button,input{font:inherit}
-button{cursor:pointer}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.65 var(--body);overflow-x:hidden;
+ background-image:radial-gradient(900px 480px at 78% -5%,rgba(255,42,61,.16),transparent 65%),radial-gradient(600px 400px at 0% 45%,rgba(255,42,61,.07),transparent 65%)}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
+.wrap{width:min(1080px,calc(100% - 36px));margin:auto}
+.section{padding:90px 0}
+h1,h2,h3,h4{font-family:var(--head);margin:0;letter-spacing:-.03em;line-height:1.05}
+h2{font-size:clamp(30px,4.4vw,46px)}
+.lead{color:var(--mu);max-width:560px;margin:12px 0 0}
+.sh{margin-bottom:38px}
+.sh:after{content:"";display:block;width:56px;height:2px;margin-top:20px;background:linear-gradient(90deg,var(--ac),transparent)}
 
-/* Top announcement */
-.announcement{
-  height:30px;display:flex;align-items:center;justify-content:center;
-  background:#030303;border-bottom:1px solid rgba(217,183,108,.14);
-  color:#777;font-size:8px;letter-spacing:1.4px;text-transform:uppercase
-}
-.announcement b{
-  margin:0 6px;color:var(--gold-hi);font-weight:900;
-  text-shadow:0 0 18px rgba(244,217,148,.18)
-}
+/* Nav */
+.nav{position:sticky;top:0;z-index:50;height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,5vw);background:rgba(8,3,4,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--ln)}
+.nav:after{content:"";position:absolute;left:8%;right:8%;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+.brand{display:flex;align-items:center;gap:10px;font:800 18px var(--head);letter-spacing:-.02em}
+.mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(145deg,var(--ac),#8a0a18);color:#fff;font:800 13px var(--head);box-shadow:0 0 24px rgba(255,42,61,.35)}
+.links{display:flex;gap:26px;color:var(--mu);font-size:14px;font-weight:500}.links a:hover{color:var(--tx)}
+.nr{display:flex;gap:8px;align-items:center}
+.pill{padding:9px 17px;border:1px solid var(--ln2);border-radius:999px;font-size:13px;font-weight:700;transition:.2s}.pill:hover{background:var(--s2);border-color:var(--ac)}
+.hamb{display:none;background:none;color:var(--tx);border:1px solid var(--ln2);border-radius:10px;padding:7px 11px}
+.mobile{display:none;position:fixed;z-index:49;top:78px;left:14px;right:14px;padding:8px;background:var(--s1);border:1px solid var(--ln2);border-radius:16px}
+.mobile.open{display:block}.mobile a{display:block;padding:13px;border-radius:10px;color:var(--mu)}.mobile a:hover{background:var(--s2);color:var(--tx)}
 
-/* Luxury navigation */
-.nav{
-  height:78px;position:sticky;top:0;z-index:80;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 max(22px,6vw);
-  background:rgba(5,5,5,.72);backdrop-filter:blur(28px);
-  border-bottom:1px solid rgba(233,233,230,.07)
-}
-.nav:after{
-  content:"";position:absolute;left:9%;right:9%;bottom:-1px;height:1px;
-  background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7
-}
-.brand{display:flex;align-items:center;gap:11px;font:800 18px Manrope;letter-spacing:-.7px}
-.mark{
-  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-  color:var(--gold-hi);font:900 14px Manrope;
-  background:linear-gradient(145deg,#1b1a17,#070707);
-  border:1px solid var(--line-gold);
-  box-shadow:inset 0 1px rgba(255,255,255,.08),0 0 28px rgba(217,183,108,.08)
-}
-.navlinks{display:flex;align-items:center;gap:28px;color:#8c8c90;font-size:9px;font-weight:800}
-.navlinks a{position:relative;padding:9px 0;transition:.25s}
-.navlinks a:after{
-  content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;
-  background:linear-gradient(90deg,var(--gold),var(--gold-hi));transition:.3s
-}
-.navlinks a:hover{color:#fff}.navlinks a:hover:after{right:0}
-.navright{display:flex;align-items:center;gap:8px}
-.navbtn,.hamb{
-  border:1px solid var(--line);border-radius:11px;
-  background:rgba(255,255,255,.025);color:#ddd;
-  padding:10px 14px;font-size:8px;font-weight:900;transition:.25s
-}
-.navbtn:hover,.hamb:hover{border-color:var(--line-gold);color:var(--gold-hi);transform:translateY(-2px)}
-.hamb{display:none}
-.mobile{
-  display:none;position:fixed;z-index:90;top:116px;left:14px;right:14px;padding:8px;
-  background:rgba(13,13,13,.96);backdrop-filter:blur(25px);
-  border:1px solid var(--line-gold);border-radius:18px;box-shadow:0 25px 80px #000
-}
-.mobile.open{display:block}
-.mobile a{display:block;padding:13px;border-radius:10px;color:#aaa;font-size:9px;font-weight:800}
-.mobile a:hover{background:rgba(217,183,108,.07);color:#fff}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid var(--ln2);background:rgba(18,7,10,.5);color:var(--tx);transition:transform .2s,background .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);border-color:var(--ac)}
+.btn.primary{background:linear-gradient(135deg,#ff3b4e,#d1001f 70%,#8a0a18);border-color:rgba(255,143,153,.5);color:#fff;box-shadow:0 10px 30px rgba(255,42,61,.25),inset 0 1px rgba(255,255,255,.25)}
+.btn.primary:hover{box-shadow:0 14px 38px rgba(255,42,61,.38),inset 0 1px rgba(255,255,255,.3)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 
-/* Hero */
-.hero{
-  min-height:700px;position:relative;display:flex;align-items:center;justify-content:center;
-  padding:105px 20px 135px;text-align:center;overflow:hidden
-}
-.hero:before{
-  content:"";position:absolute;width:850px;height:500px;left:50%;top:0;
-  transform:translateX(-50%);
-  background:radial-gradient(ellipse,rgba(217,183,108,.12),transparent 67%);
-  filter:blur(18px);pointer-events:none
-}
-.hero:after{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
-  background:
-   linear-gradient(120deg,transparent 0 47%,rgba(244,217,148,.035) 48%,transparent 49%),
-   linear-gradient(300deg,transparent 0 58%,rgba(244,217,148,.028) 59%,transparent 60%)
-}
-.heroIn{position:relative;z-index:5;max-width:970px;margin:auto}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;
-  color:var(--gold-hi);font-size:7px;font-weight:900;letter-spacing:1.8px;
-  border:1px solid var(--line-gold);background:rgba(217,183,108,.045);
-  box-shadow:inset 0 1px rgba(255,255,255,.05)
-}
-.dot{width:5px;height:5px;border-radius:50%;background:#a8f0bf;box-shadow:0 0 12px #a8f0bf}
-h1{
-  margin:25px auto 20px;max-width:960px;
-  font:800 clamp(48px,8vw,94px)/.9 Manrope;letter-spacing:-5.7px
-}
-.shine{
-  background:linear-gradient(105deg,#fff 5%,#eee 27%,#f4d994 54%,#b88c3c 78%,#fff 95%);
-  background-size:200% auto;-webkit-background-clip:text;color:transparent;
-  animation:goldSweep 7s linear infinite
-}
-@keyframes goldSweep{to{background-position:200% center}}
-.hero p{max-width:650px;margin:auto;color:#858589;font-size:11px;line-height:1.9}
-.actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:30px}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:14px 21px;border-radius:12px;font-size:8px;font-weight:900;
-  border:1px solid transparent;transition:.25s
-}
-.btn.primary{
-  color:#17120a;
-  background:linear-gradient(135deg,#fff1bd 0%,#d9b76c 45%,#a77d34 100%);
-  box-shadow:0 14px 40px rgba(217,183,108,.14),inset 0 1px rgba(255,255,255,.65)
-}
-.btn.secondary{color:#ddd;background:rgba(255,255,255,.025);border-color:var(--line)}
-.btn:hover{transform:translateY(-3px);box-shadow:0 18px 40px #0008}
-.btn:active{transform:scale(.98)}
+/* Hero with centered artwork */
+.hero{position:relative;padding:84px 0 64px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:linear-gradient(90deg,rgba(8,3,4,.9),rgba(8,3,4,.3) 50%,rgba(8,3,4,.9)),linear-gradient(0deg,var(--bg),transparent 30%,transparent 70%,var(--bg)),url('./vrilzhub-bg.png') center center/contain no-repeat;opacity:.5}
+.hg{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--ln2);border-radius:999px;background:rgba(255,42,61,.06);color:var(--ac2);font-size:13px;font-weight:500}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 12px var(--ac)}
+.hero h1{font-size:clamp(44px,6.6vw,80px);margin:22px 0 18px;font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,#fff 0%,var(--ac2) 40%,var(--ac) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:16px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.stats{display:flex;gap:34px;margin-top:36px;padding-top:22px;border-top:1px solid var(--ln)}
+.stats b{display:block;font:800 24px var(--head)}.stats span{color:var(--mu);font-size:13px}
 
-/* Scroll depth / section rhythm */
-section{scroll-margin-top:105px}
-.wrap{width:min(1120px,calc(100% - 34px));margin:auto}
-.section{padding:105px 0}
-.head{text-align:center;margin-bottom:40px}
-.kicker{color:var(--gold);font-size:7px;font-weight:900;letter-spacing:2.8px;text-transform:uppercase}
-.head h2{margin:8px 0 10px;font:800 clamp(28px,4vw,40px) Manrope;letter-spacing:-1.8px}
-.head p{max-width:610px;margin:auto;color:#77777b;font-size:10px;line-height:1.85}
+/* Loader terminal */
+.term{border:1px solid var(--ln2);border-radius:var(--r);background:rgba(18,7,10,.88);backdrop-filter:blur(14px);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 70px rgba(255,42,61,.12)}
+.term-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--ln);background:var(--s2);font:700 12px var(--mono);color:var(--ac2)}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--ac)}.dots i:nth-child(2){opacity:.55}.dots i:nth-child(3){opacity:.25}
+.term-h span:last-child{margin-left:auto;color:var(--mu)}
+.term pre{margin:0;padding:22px 18px;font:13px/1.8 var(--mono);color:#ffd9dc;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+.term pre:before{content:"> ";color:var(--ac)}
+.term pre:after{content:"▍";margin-left:3px;color:var(--ac);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.copyl{display:flex;width:calc(100% - 24px);margin:0 12px 12px;padding:14px;border:1px solid rgba(255,143,153,.5);border-radius:12px;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#ff3b4e,#d1001f 70%,#8a0a18);color:#fff;font-weight:800;font-size:13px;letter-spacing:.3px;box-shadow:inset 0 1px rgba(255,255,255,.25);transition:transform .2s,box-shadow .2s}
+.copyl:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(255,42,61,.35),inset 0 1px rgba(255,255,255,.3)}
+.term small{display:block;padding:0 18px 16px;color:var(--mu);font-size:12px}
 
-/* Elegant stats strip */
-.trust{
-  position:relative;z-index:6;width:min(960px,calc(100% - 34px));margin:-38px auto 0;
-  display:grid;grid-template-columns:repeat(3,1fr);padding:5px;
-  background:rgba(14,14,14,.88);backdrop-filter:blur(20px);
-  border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 80px #0009
-}
-.trustItem{text-align:center;padding:19px;border-right:1px solid var(--line)}
-.trustItem:last-child{border:0}
-.trustItem strong{display:block;font:800 15px Manrope;color:#eee}.trustItem span{font-size:7px;color:#6f6f73;letter-spacing:.5px}
+/* Support games */
+.band{background:linear-gradient(180deg,var(--s1),var(--bg));border-block:1px solid var(--ln)}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.game{display:flex;flex-direction:column;padding:26px;border:1px solid var(--ln);border-radius:var(--r);background:linear-gradient(160deg,var(--s2),var(--s1));transition:transform .25s,border-color .25s,box-shadow .25s}
+.game:hover{transform:translateY(-4px);border-color:var(--ln2);box-shadow:0 20px 50px rgba(255,42,61,.08)}
+.gt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gt h3{font-size:22px;line-height:1.15}
+.ok{padding:4px 10px;border-radius:999px;background:rgba(255,42,61,.14);color:var(--ac2);font-size:12px;font-weight:700;white-space:nowrap}
+.game p{color:var(--mu);margin:14px 0 18px;font-size:14px;flex:1}
+.chips{display:flex;gap:7px;flex-wrap:wrap}.chips span{padding:6px 11px;border:1px solid var(--ln);border-radius:999px;font-size:12px;color:var(--ac2)}
+.gnote{margin-top:22px;color:var(--mu);font-size:13px}
 
-/* Generator / key */
-.generator{
-  display:grid;grid-template-columns:1.05fr .95fr;overflow:hidden;
-  border:1px solid var(--line);border-radius:27px;
-  background:linear-gradient(145deg,#111112,#090909);
-  box-shadow:0 30px 100px rgba(0,0,0,.5)
-}
-.genMain{padding:39px}
-.genMain h3{margin:0 0 7px;font:800 25px Manrope;letter-spacing:-1px}
-.genMain>p{margin:0 0 22px;color:#77777b;font-size:9px;line-height:1.8}
-.field{margin-bottom:12px}.field label{display:block;margin-bottom:7px;color:#707074;font-size:7px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}
-.inputWrap input{
-  width:100%;height:50px;outline:0;border:1px solid #29292c;border-radius:12px;
-  padding:0 14px;background:#070707;color:#fff;font-size:10px;transition:.25s
-}
-.inputWrap input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,183,108,.07)}
-.genBtns{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}.genBtns .btn{min-width:145px}
-.genSide{
-  display:flex;flex-direction:column;justify-content:center;padding:39px;
-  background:
-    radial-gradient(circle at 70% 30%,rgba(217,183,108,.10),transparent 42%),
-    #0a0a0a;
-  border-left:1px solid rgba(217,183,108,.13)
-}
-.resultLabel{color:var(--gold);font-size:7px;font-weight:900;letter-spacing:1.5px}
-.keyout{
-  min-height:62px;margin-top:9px;padding:14px;display:flex;align-items:center;
-  border:1px dashed rgba(217,183,108,.35);border-radius:12px;background:#050505;
-  color:#68686c;font:600 9px/1.4 "DM Sans";word-break:break-all
-}
-.keyout.ready{color:var(--gold-hi);border-style:solid;box-shadow:0 0 40px rgba(217,183,108,.06)}
-.copy{
-  width:100%;margin-top:9px;padding:12px;border:0;border-radius:11px;
-  background:linear-gradient(135deg,#f4d994,#b78b3d);color:#100d08;
-  font-size:8px;font-weight:900;transition:.2s
-}
-.copy:hover{transform:translateY(-2px)}.hint{margin-top:14px;color:#68686c;font-size:7px;line-height:1.7}.hint b{color:var(--gold-hi)}
+/* Key generator */
+.gen{display:grid;grid-template-columns:1.05fr .95fr;border:1px solid var(--ln2);border-radius:26px;background:linear-gradient(160deg,var(--s2),var(--s1));overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.gm,.gs{padding:36px}.gs{background:rgba(0,0,0,.25);border-left:1px solid var(--ln);display:flex;flex-direction:column;justify-content:center;gap:10px}
+.gm h3{font-size:28px;margin-bottom:8px}.gm p{color:var(--mu);font-size:14px;margin:0 0 18px}
+.genb{display:flex;gap:10px;flex-wrap:wrap}
+#missionStatus{margin-top:16px;font-size:13px;color:var(--ac2)}
+.fine{font-size:12px!important;color:var(--mu)!important}
+.rl{font-size:13px;font-weight:700;color:var(--ac2)}
+.keyout{min-height:62px;padding:14px;display:flex;align-items:center;border:1px dashed var(--ln2);border-radius:12px;background:var(--bg);color:var(--mu);font:13px/1.5 var(--mono);word-break:break-all}
+.keyout.ready{color:#ffd9dc;border-style:solid;border-color:var(--ac);box-shadow:0 0 30px rgba(255,42,61,.12)}
+.copy{padding:13px;border:1px solid rgba(255,143,153,.5);border-radius:12px;background:linear-gradient(135deg,#ff3b4e,#d1001f 70%,#8a0a18);color:#fff;font-weight:800;font-size:13px}
+.copy:hover{filter:brightness(1.08)}
+.hint{color:var(--mu);font-size:12px}
+.keyTableWrap{grid-column:1/-1;padding:22px 36px 28px;border-top:1px solid var(--ln);overflow-x:auto}
+.keyTableWrap h4{margin:0 0 12px;font-size:15px}
+.keyTableWrap table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.keyTableWrap th{text-align:left;padding:10px;color:var(--mu);font-weight:500;border-bottom:1px solid var(--ln)}
+.keyTableWrap td{padding:10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.keyTableWrap code{display:inline-block;max-width:300px;overflow-wrap:anywhere;padding:6px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--ln);color:#ffd9dc;font:12px var(--mono)}
+.keyAction{padding:7px 12px;border:1px solid var(--ln2);border-radius:999px;background:transparent;color:var(--tx);font-size:12px;font-weight:700}
+.keyAction:hover{background:var(--s2)}
+.renewAction{margin-left:6px;color:var(--ac2);border-color:var(--ac)}
+.renewAction:disabled{opacity:.5;cursor:not-allowed}.renewAction.renew-ready{background:var(--ac);color:#fff}
+.keyStatus{font-weight:700;font-size:12px}.status-active{color:var(--ac2)}.status-expired{color:var(--mu);text-decoration:line-through}.status-ready{color:var(--ac)}
 
-/* Premium plans */
-.premium{background:linear-gradient(180deg,#080808,#0d0d0e);border-top:1px solid rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.04)}
-.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.plan{
-  position:relative;overflow:hidden;padding:27px;border-radius:23px;
-  background:linear-gradient(150deg,#151515,#0b0b0c);
-  border:1px solid var(--line);box-shadow:0 18px 55px #0008;transition:.3s
-}
-.plan:before{
-  content:"";position:absolute;right:-80px;top:-80px;width:180px;height:180px;border-radius:50%;
-  background:radial-gradient(circle,rgba(217,183,108,.12),transparent 65%)
-}
-.plan:hover{transform:translateY(-8px);border-color:var(--line-gold);box-shadow:0 30px 80px #000b}
-.plan.featured{border-color:rgba(217,183,108,.5);box-shadow:0 25px 80px rgba(217,183,108,.06)}
-.badge{
-  position:absolute;right:15px;top:15px;padding:6px 8px;border-radius:7px;
-  background:linear-gradient(135deg,#f4d994,#a77d34);color:#15110a;font-size:6px;font-weight:900
-}
-.planIcon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;color:var(--gold-hi);background:rgba(217,183,108,.055);border:1px solid var(--line-gold)}
-.plan h3{margin:17px 0 5px;font:800 17px Manrope}.price{font:800 34px Manrope;letter-spacing:-1.8px}.price small{font:500 8px "DM Sans";color:#666;letter-spacing:0}
-.desc{min-height:32px;margin-top:5px;color:#707074;font-size:8px;line-height:1.6}.features{border-top:1px solid var(--line);margin-top:17px;padding-top:9px}.features div{margin:9px 0;color:#919195;font-size:8px}.check{color:var(--gold-hi);margin-right:6px;font-weight:900}
-.order{display:block;margin-top:17px;padding:12px;text-align:center;border-radius:10px;background:#171717;border:1px solid var(--line);color:#eee;font-size:7px;font-weight:900;transition:.2s}
-.plan.featured .order{border:0;background:linear-gradient(135deg,#f4d994,#a77d34);color:#161109}.order:hover{transform:translateY(-2px)}
+/* Premium */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.plan{position:relative;padding:30px;border:1px solid var(--ln);border-radius:var(--r);background:linear-gradient(160deg,var(--s2),var(--s1));display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
+.plan:hover{transform:translateY(-4px);border-color:var(--ln2)}
+.plan.hot{border-color:var(--ac);box-shadow:0 20px 60px rgba(255,42,61,.14)}
+.badge{position:absolute;top:16px;right:16px;padding:4px 10px;border-radius:999px;background:var(--ac);color:#fff;font-size:11px;font-weight:800}
+.plan h3{font-size:20px}.price{font:800 42px var(--head);letter-spacing:-.04em;margin:12px 0 4px}.price small{font:500 13px var(--body);color:var(--mu)}
+.plan ul{list-style:none;margin:16px 0 22px;padding:16px 0 0;border-top:1px solid var(--ln);color:var(--mu);font-size:14px;flex:1}
+.plan li{margin:8px 0}.plan li:before{content:"✓";color:var(--ac);font-weight:800;margin-right:9px}
 
-/* Steps / guides / FAQ */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
-.step,.guide,.faqItem{
-  position:relative;overflow:hidden;padding:22px;border:1px solid var(--line);
-  border-radius:18px;background:linear-gradient(145deg,#111112,#0a0a0b);transition:.25s
-}
-.step:hover,.guide:hover,.faqItem:hover{transform:translateY(-5px);border-color:var(--line-gold);box-shadow:0 25px 70px #0009}
-.num{color:var(--gold);font:800 7px Manrope;letter-spacing:1.4px}.step h3{margin:9px 0 5px;font:800 14px Manrope}.step p{margin:0;color:#727276;font-size:8px;line-height:1.8}
-.guides{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.guide.full{grid-column:1/-1}
-.guideHead{display:flex;align-items:center;gap:10px;margin-bottom:13px}.guideIcon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;color:var(--gold-hi);background:rgba(217,183,108,.05);border:1px solid var(--line-gold)}.guide h3{margin:0;font:800 15px Manrope}.guide small{color:#69696d;font-size:7px}.guide ol{margin:0;padding-left:20px}.guide li{margin:5px 0;color:#818185;font-size:8px;line-height:1.8}.note{margin-top:11px;padding:10px;border-radius:10px;background:rgba(217,183,108,.035);border:1px dashed rgba(217,183,108,.18);color:#707074;font-size:7px;line-height:1.7}
-.faq{display:grid;grid-template-columns:1fr 1fr;gap:10px}.faqItem h3{margin:0 0 6px;font-size:9px}.faqItem p{margin:0;color:#737377;font-size:8px;line-height:1.8}
+/* Steps, FAQ */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.step,.faqi{padding:26px;border:1px solid var(--ln);border-radius:var(--r);background:linear-gradient(160deg,var(--s2),var(--s1))}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;margin-bottom:14px;border-radius:50%;background:var(--ac);color:#fff;font:800 14px var(--head)}
+.step h3,.faqi h3{font-size:18px;margin-bottom:7px}.step p,.faqi p{margin:0;color:var(--mu);font-size:14px}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.faqi h3{font-family:var(--body);font-weight:700;letter-spacing:0;font-size:15px}
 
-/* Support / footer */
-.support{
-  margin:0 0 75px;padding:52px 24px;text-align:center;border-radius:27px;
-  background:
-    radial-gradient(circle at 50% 0,rgba(217,183,108,.13),transparent 55%),
-    linear-gradient(145deg,#111112,#090909);
-  border:1px solid var(--line);box-shadow:0 30px 100px #000b
-}
-.support h2{margin:0 0 7px;font:800 29px Manrope}.support p{margin:0 0 19px;color:#777;font-size:9px}.support .btn{background:linear-gradient(135deg,#f4d994,#a77d34);color:#151109}
-footer{padding:31px 20px;text-align:center;background:#030303;border-top:1px solid var(--line);color:#5e5e62;font-size:7px}.footerLogo{margin-bottom:5px;color:var(--gold);font:800 17px Manrope}
-.toast{position:fixed;z-index:100;left:50%;bottom:24px;transform:translate(-50%,25px);opacity:0;pointer-events:none;padding:12px 16px;border-radius:12px;background:#0c0c0c;color:#eee;border:1px solid var(--line-gold);font-size:8px;font-weight:800;box-shadow:0 18px 50px #000;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
-.shake{animation:shake .35s ease}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* CTA, footer */
+.cta{padding:60px 24px;text-align:center;border:1px solid var(--ln2);border-radius:28px;background:radial-gradient(circle at 50% 0,rgba(255,42,61,.22),transparent 60%),var(--s1)}
+.cta p{color:var(--mu);margin:10px 0 24px}
+footer{padding:30px 18px;text-align:center;border-top:1px solid var(--ln);color:var(--mu);font-size:13px}
+.toast{position:fixed;z-index:99;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 20px;border-radius:999px;background:var(--s2);border:1px solid var(--ac);color:var(--tx);font-size:13px;font-weight:700;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* Hero lightning — subtle, premium, not gaming-cartoon */
-.lightning-field{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
-.lightning{position:absolute;width:2px;height:170px;opacity:0;filter:drop-shadow(0 0 7px rgba(244,217,148,.8))}
-.lightning i{position:absolute;inset:0;background:linear-gradient(#fff,#f4d994 35%,#a77d34 70%,transparent);clip-path:polygon(48% 0,100% 0,64% 31%,82% 31%,36% 68%,54% 68%,0 100%,24% 57%,8% 57%,40% 23%,20% 23%)}
-.lightning.one{left:14%;top:5%;transform:rotate(19deg) scale(.75);animation:strike 6s 1.2s infinite}.lightning.two{right:14%;top:9%;transform:rotate(-22deg) scale(.65);animation:strike 7s 3.4s infinite}.lightning.three{left:50%;top:0;transform:rotate(4deg) scale(.4);animation:strike 8s 5.2s infinite}
-@keyframes strike{0%,72%,100%{opacity:0}73%{opacity:.05}74%{opacity:.9}75%{opacity:.1}76%{opacity:.75}77%{opacity:0}}
+.hero .hg>*{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}.hero .hg>*:nth-child(2){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-/* Ride A Pet — premium game card */
-.gamesSection{background:radial-gradient(circle at 12% 35%,rgba(217,183,108,.055),transparent 30%),#080808}
-.gameGrid{display:grid;grid-template-columns:minmax(0,900px);justify-content:center}
-.gameCard{
-  position:relative;display:grid;grid-template-columns:.92fr 1.08fr;min-height:355px;overflow:hidden;
-  border:1px solid var(--line);border-radius:27px;background:linear-gradient(145deg,#151515,#090909);
-  box-shadow:0 30px 100px #000b;transition:.3s
-}
-.gameCard:hover{transform:translateY(-8px);border-color:var(--line-gold);box-shadow:0 40px 110px #000c,0 0 60px rgba(217,183,108,.06)}
-.gameVisual{
-  position:relative;min-height:355px;display:grid;place-items:center;overflow:hidden;
-  background:
-    radial-gradient(circle at 50% 45%,rgba(217,183,108,.15),transparent 24%),
-    radial-gradient(circle,rgba(255,255,255,.035),transparent 54%),#090909;
-  border-right:1px solid rgba(217,183,108,.12)
-}
-.gameVisual:before{
-  content:"";position:absolute;inset:0;opacity:.25;
-  background-image:linear-gradient(120deg,transparent 48%,#d9b76c 49%,transparent 50%),linear-gradient(300deg,transparent 47%,#fff 48%,transparent 49%)
-}
-.gameGlow{position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(217,183,108,.12);filter:blur(45px);animation:gameGlow 3.5s ease-in-out infinite}
-@keyframes gameGlow{50%{transform:scale(1.15);opacity:.65}}
-.robloxCube{
-  position:relative;z-index:2;width:125px;height:125px;border-radius:31px;display:grid;place-items:center;
-  color:#fff;font:800 68px Manrope;transform:rotate(-5deg);
-  background:linear-gradient(145deg,#f4d994,#a77d34);
-  border:1px solid rgba(255,255,255,.42);
-  box-shadow:0 28px 65px #000b,0 0 55px rgba(217,183,108,.15)
-}
-.robloxCube:before,.robloxCube:after{content:"";position:absolute;width:20px;height:20px;top:35px;border-radius:7px;background:#090909}.robloxCube:before{left:31px}.robloxCube:after{right:31px}
-.gameTag{position:absolute;left:20px;top:20px;padding:7px 9px;border-radius:8px;background:#080808dd;border:1px solid var(--line-gold);color:var(--gold-hi);font-size:6px;font-weight:900;letter-spacing:1.2px}
-.gameBody{padding:39px;display:flex;flex-direction:column;justify-content:center}.gameStatus{display:inline-flex;align-items:center;gap:6px;color:var(--gold-hi);font-size:7px;font-weight:900;letter-spacing:1.4px}.gameStatus i{width:6px;height:6px;border-radius:50%;background:#a8f0bf;box-shadow:0 0 10px #a8f0bf}
-.gameTop{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}.gameTop h3{margin:8px 0 0;font:800 34px Manrope;letter-spacing:-1.6px}.gameVersion{padding:7px 9px;border:1px solid #303030;border-radius:999px;color:#777;font-size:6px;font-weight:900}
-.gameBody>p{max-width:500px;margin:15px 0 17px;color:#858589;font-size:9px;line-height:1.9}.gameFeatures{display:flex;gap:7px;flex-wrap:wrap}.gameFeatures span{padding:8px 10px;border:1px solid #2d2d2f;background:#0a0a0a;border-radius:9px;color:#aaa;font-size:7px;font-weight:800}.gameButton{display:inline-flex;align-items:center;justify-content:space-between;max-width:270px;width:100%;margin-top:20px;padding:13px 14px;border-radius:11px;background:linear-gradient(135deg,#f4d994,#a77d34);color:#151109;font-size:8px;font-weight:900;transition:.2s}.gameButton:hover{transform:translateY(-2px);box-shadow:0 14px 35px rgba(217,183,108,.12)}
-
-/* True per-card replay on both downward and upward scroll */
-[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .65s var(--ease),transform .65s var(--ease)}
-[data-reveal].visible{opacity:1;transform:none}
-.stagger>[data-scroll],.stagger>.plan,.stagger>.step,.stagger>.guide,.stagger>.faqItem,.gameGrid>.gameCard{
-  opacity:0;transform:translateY(32px) scale(.985);
-  transition:opacity .58s var(--ease),transform .58s var(--ease)
-}
-.stagger.visible>[data-scroll],.stagger.visible>.plan,.stagger.visible>.step,.stagger.visible>.guide,.stagger.visible>.faqItem,.gameGrid.visible>.gameCard{opacity:1;transform:none}
-.stagger.visible>*:nth-child(1){transition-delay:.03s}.stagger.visible>*:nth-child(2){transition-delay:.15s}.stagger.visible>*:nth-child(3){transition-delay:.27s}.stagger.visible>*:nth-child(4){transition-delay:.39s}.stagger.visible>*:nth-child(5){transition-delay:.51s}.stagger.visible>*:nth-child(6){transition-delay:.63s}
-
-@media(max-width:800px){
-  .navlinks{display:none}.navright .navbtn{display:none}.hamb{display:block}
-  .hero{min-height:610px;padding-top:75px}.hero h1{letter-spacing:-3.5px}
-  .trust{grid-template-columns:1fr}.trustItem{padding:12px;border-right:0;border-bottom:1px solid var(--line)}.trustItem:last-child{border-bottom:0}
-  .generator{grid-template-columns:1fr}.genSide{padding:27px;border-left:0;border-top:1px solid rgba(217,183,108,.13)}
-  .plans,.steps{grid-template-columns:1fr}.guides,.faq{grid-template-columns:1fr}.guide.full{grid-column:auto}.section{padding:76px 0}
-  .gameCard{grid-template-columns:1fr;min-height:0}.gameVisual{min-height:250px;border-right:0;border-bottom:1px solid rgba(217,183,108,.12)}.gameBody{padding:28px}.gameTop h3{font-size:28px}.gameButton{max-width:none}
-  .lightning.one{left:2%}.lightning.two{right:1%}.lightning.three{left:47%}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  [data-reveal],.stagger>*{opacity:1!important;transform:none!important}
+@media(max-width:860px){
+ .links,.nr .pill{display:none}.hamb{display:block}
+ .hg,.gen{grid-template-columns:1fr}.gs{border-left:0;border-top:1px solid var(--ln)}
+ .plans,.steps,.faq,.games{grid-template-columns:1fr}
+ .section{padding:64px 0}.hero{padding-top:52px}.gm,.gs{padding:24px}.keyTableWrap{padding:18px 16px 22px}.stats{gap:20px}
+ .hero:before{background-size:cover,cover,contain}
 }
 
-/* VRILZZHUB red-neon visual upgrade — original key-generation logic retained */
-:root{--gold:#ff2438;--gold-hi:#ff6672;--gold-deep:#9f1020;--line-gold:rgba(255,36,56,.38);--ease:cubic-bezier(.2,.8,.2,1)}
-body{background:radial-gradient(900px 500px at 50% -8%,rgba(255,20,45,.13),transparent 62%),radial-gradient(700px 500px at 100% 35%,rgba(255,255,255,.025),transparent 65%),#050303}
-body:before{opacity:.12;background-image:linear-gradient(90deg,rgba(255,40,55,.05) 1px,transparent 1px),linear-gradient(rgba(255,40,55,.035) 1px,transparent 1px)}
-.announcement{border-bottom-color:rgba(255,36,56,.28)}
-.nav{background:rgba(5,2,3,.82);border-bottom-color:rgba(255,36,56,.18)}
-.nav:after{background:linear-gradient(90deg,transparent,#ff2438,transparent)}
-.brand{gap:12px;letter-spacing:-.6px}.brandSub{display:block;margin-top:3px;color:#8e7377;font:800 6px/1.4 "DM Sans",Arial,sans-serif;letter-spacing:1.6px}
-.mark{color:#fff;background:linear-gradient(145deg,#ff3145,#690611);border-color:rgba(255,100,110,.55);box-shadow:inset 0 1px rgba(255,255,255,.15),0 0 28px rgba(255,20,45,.2)}
-.hero{min-height:690px;background:#070203}
-.hero:before{content:"";position:absolute;inset:0;width:auto;height:auto;left:0;top:0;transform:none;filter:none;opacity:.37;background:linear-gradient(90deg,rgba(4,0,1,.94) 0%,rgba(5,0,1,.72) 44%,rgba(5,0,1,.35) 100%),linear-gradient(0deg,#050303 0%,transparent 28%,rgba(5,0,1,.08) 70%,#050303 100%),url('./vrilzhub-bg.png') center 42%/cover no-repeat}
-.hero:after{opacity:.7;background:linear-gradient(120deg,transparent 0 47%,rgba(255,36,56,.05) 48%,transparent 49%),linear-gradient(300deg,transparent 0 58%,rgba(255,36,56,.04) 59%,transparent 60%)}
-.heroIn{max-width:940px}.eyebrow{color:#ff7c86;background:rgba(255,20,45,.06);border-color:rgba(255,36,56,.4)}
-.shine{background:linear-gradient(105deg,#fff 5%,#ffc5ca 27%,#ff263e 54%,#a50b1d 78%,#fff 95%);background-size:200% auto}
-.btn.primary,.support .btn,.gameButton{color:#fff;background:linear-gradient(135deg,#ff394d,#c40020 65%,#700010);box-shadow:0 14px 40px rgba(255,20,45,.16),inset 0 1px rgba(255,255,255,.22)}
-.btn.secondary{border-color:rgba(255,36,56,.3)}.btn:hover{box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 22px rgba(255,36,56,.12)}
-.heroBadges{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:27px}.heroBadges span{padding:9px 12px;border:1px solid rgba(255,36,56,.23);border-radius:999px;background:rgba(7,2,3,.72);color:#c9aeb2;font-size:7px;font-weight:900;letter-spacing:1px}
-.trust{border-color:rgba(255,36,56,.2);background:rgba(12,5,6,.91)}.trustItem strong{color:#fff}.trustItem span{color:#98868a}
-.generator{border-color:rgba(255,36,56,.24);background:linear-gradient(145deg,#15090b,#080304)}.genSide{background:radial-gradient(circle at 70% 30%,rgba(255,36,56,.12),transparent 42%),#0a0506;border-left-color:rgba(255,36,56,.18)}
-.inputWrap input:focus{border-color:#ff394d;box-shadow:0 0 0 4px rgba(255,36,56,.09)}.keyout{border-color:rgba(255,36,56,.38)}.keyout.ready{color:#ff8c96;box-shadow:0 0 40px rgba(255,36,56,.08)}
-.copy{color:#fff;background:linear-gradient(135deg,#ff394d,#a80b20)}
-.plan,.step,.guide,.faqItem{border-color:rgba(255,36,56,.17)}.plan.featured{border-color:rgba(255,36,56,.58);box-shadow:0 20px 70px rgba(255,20,45,.08)}.badge{background:#d20d27;color:#fff}.planIcon,.guideIcon{color:#ff5364;background:rgba(255,36,56,.08);border-color:rgba(255,36,56,.22)}
-.gamesSection{background:radial-gradient(circle at 12% 35%,rgba(255,36,56,.08),transparent 30%),#080304}.gameCard{border-color:rgba(255,36,56,.26);background:linear-gradient(145deg,#16080b,#090304)}.gameVisual{background:radial-gradient(circle at 50% 45%,rgba(255,36,56,.19),transparent 35%),linear-gradient(145deg,#17070a,#050203);border-right-color:rgba(255,36,56,.18)}.gameVisual:before{opacity:.17;background-image:linear-gradient(120deg,transparent 48%,#ff2438 49%,transparent 50%),linear-gradient(300deg,transparent 47%,#ff2438 48%,transparent 49%)}
-.rideLogo{position:relative;z-index:2;width:min(86%,390px);max-height:290px;object-fit:contain;filter:drop-shadow(0 18px 35px rgba(0,0,0,.7));transition:transform .4s var(--ease)}.gameCard:hover .rideLogo{transform:translateY(-5px) scale(1.025)}.gameTag{border-color:rgba(255,36,56,.35);color:#ff9ba3}.gameStatus{color:#ff8c96}.gameFeatures span{border-color:#382025}.gameButton{border:1px solid rgba(255,120,130,.2)}
-.support{border-color:rgba(255,36,56,.24);background:radial-gradient(circle at 50% 0,rgba(255,36,56,.14),transparent 55%),linear-gradient(145deg,#130609,#080304)}footer{border-top-color:rgba(255,36,56,.2)}.footerLogo{color:#ff5364}.toast{border-color:rgba(255,36,56,.4)}
-@media(min-width:801px){.hero{text-align:left;justify-content:flex-start;padding-left:max(28px,8vw);padding-right:max(28px,8vw)}.heroIn{margin:0;max-width:700px}.hero .actions,.heroBadges{justify-content:flex-start}.hero h1{font-size:clamp(52px,6.8vw,88px);letter-spacing:-4.5px}.hero p{margin:0;max-width:580px}.hero:before{background-position:center 42%}.heroBadges span{font-size:7px}}
-@media(max-width:800px){.hero{min-height:620px;padding:80px 22px 105px;text-align:center}.hero:before{opacity:.29;background-position:56% center}.hero h1{font-size:clamp(42px,12vw,66px);letter-spacing:-2.8px}.hero p{font-size:12px}.brandSub{font-size:5px}.rideLogo{width:min(90%,330px);max-height:235px}.heroBadges{gap:6px}.heroBadges span{font-size:6px;padding:8px 9px}}
-@media(prefers-reduced-motion:reduce){.rideLogo{transition:none}}
+/* ===== Luxury layer ===== */
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero h1{font-size:clamp(46px,7vw,88px);line-height:.98}
+.hero h1 em{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:700;letter-spacing:-.01em;padding-right:.06em;background:linear-gradient(100deg,#fff 0%,#ffb3ba 30%,#ff2a3d 60%,#fff 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+@keyframes sheen{to{background-position:220% center}}
+.sh h2{font-size:clamp(32px,4.8vw,54px)}
+.sh:after{width:84px;height:1px;background:linear-gradient(90deg,var(--ac),transparent);box-shadow:0 0 14px var(--ac)}
+.tag{background:linear-gradient(90deg,rgba(255,42,61,.12),rgba(255,42,61,.03));box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.btn.primary,.copyl,.copy{position:relative;overflow:hidden}
+.btn.primary:after,.copyl:after{content:"";position:absolute;top:-60%;left:-40%;width:28%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transition:left .7s ease}
+.btn.primary:hover:after,.copyl:hover:after{left:130%}
+/* corner brackets on the Loader */
+.term{position:relative;border-color:rgba(255,72,88,.5);box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 90px rgba(255,42,61,.16),inset 0 1px rgba(255,255,255,.06)}
+.term:before,.term:after{content:"";position:absolute;width:22px;height:22px;pointer-events:none;border:2px solid var(--ac);z-index:3}
+.term:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:var(--r)}
+.term:after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:var(--r)}
+.stats{gap:0}.stats>div{flex:1;padding-right:18px;margin-right:18px;border-right:1px solid var(--ln)}.stats>div:last-child{border:0;margin:0;padding:0}
+.stats b{font-size:30px;background:linear-gradient(180deg,#fff,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* spotlight cards */
+.game,.plan,.step,.faqi,.gen{position:relative;overflow:hidden}
+.game:before,.plan:before,.step:before{--x:50%;--y:0%}
+.spot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(255,42,61,.16),transparent 60%)}
+.game:hover .spot,.plan:hover .spot,.faqi:hover .spot,.step:hover .spot{opacity:1}
+.game{padding:30px;border-color:rgba(255,72,88,.22);background:linear-gradient(160deg,rgba(32,10,15,.95),rgba(14,6,8,.98))}
+.game:after{content:"";position:absolute;left:30px;right:30px;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.7}
+.gt h3{font-size:23px}
+.ok{background:linear-gradient(135deg,rgba(255,42,61,.22),rgba(255,42,61,.08));border:1px solid var(--ln2)}
+.chips span{background:rgba(255,42,61,.05)}
+.plan.hot{background:linear-gradient(160deg,#2a0b11,var(--s1));box-shadow:0 30px 80px rgba(255,42,61,.18),inset 0 1px rgba(255,255,255,.08)}
+.plan.hot:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--ac2),transparent 40%,var(--ac) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.price{background:linear-gradient(180deg,#fff,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}.price small{-webkit-text-fill-color:var(--mu)}
+.gen{box-shadow:0 40px 100px rgba(0,0,0,.5),0 0 70px rgba(255,42,61,.07)}
+.cta{position:relative;overflow:hidden;padding:76px 24px;border-color:rgba(255,72,88,.5);box-shadow:0 0 90px rgba(255,42,61,.12)}
+.cta h2{font-size:clamp(32px,5vw,56px)}
+.cta:before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac2),transparent)}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:.5}
+@media(prefers-reduced-motion:reduce){.hero h1 em{animation:none}}
+@media(max-width:860px){.stats>div{padding-right:10px;margin-right:10px}.stats b{font-size:24px}.game{padding:22px}}
 
-
-/* ===== VRILZZHUB CINEMATIC RED UI — VISUAL ONLY ===== */
-:root{--gold:#ff263f;--gold-hi:#fff0f2;--gold-deep:#a80b20;--line-gold:rgba(255,38,63,.28)}
-body{background:radial-gradient(900px 540px at 5% 18%,rgba(150,0,18,.22),transparent 68%),radial-gradient(800px 480px at 95% 42%,rgba(255,0,35,.08),transparent 65%),#030305}
-body:before{opacity:.10;background-image:linear-gradient(90deg,rgba(255,35,55,.08) 1px,transparent 1px),linear-gradient(rgba(255,35,55,.06) 1px,transparent 1px)}
-.announcement{border-bottom-color:rgba(255,35,55,.24)}
-.nav{border-bottom-color:rgba(255,35,55,.17);background:rgba(3,3,5,.86)}
-.nav:after{background:linear-gradient(90deg,transparent,#ff263f,transparent)}
-.mark{color:#fff;background:linear-gradient(145deg,#2a070d,#080507);border-color:rgba(255,38,63,.45);box-shadow:0 0 26px rgba(255,20,45,.13)}
-.navbtn:hover,.hamb:hover{border-color:rgba(255,38,63,.5);color:#fff}
-.hero{min-height:570px;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.92fr);align-items:center;justify-content:stretch;gap:clamp(24px,4vw,62px);padding:64px max(24px,5vw) 82px;text-align:left;background:linear-gradient(90deg,rgba(7,2,4,.96),rgba(7,2,4,.78) 46%,rgba(3,3,5,.25))}
-.hero:before{width:900px;height:600px;left:12%;top:0;transform:none;background:radial-gradient(ellipse,rgba(255,20,45,.2),transparent 68%)}
-.hero:after{opacity:.35;background:linear-gradient(120deg,transparent 0 47%,rgba(255,36,56,.08) 48%,transparent 49%),linear-gradient(300deg,transparent 0 58%,rgba(255,36,56,.06) 59%,transparent 60%)}
-.heroIn{width:100%;max-width:680px;margin:0;align-self:center}
-.eyebrow{color:#ffb6bf;border-color:rgba(255,38,63,.32);background:rgba(255,20,45,.07)}
-.hero h1{font-size:clamp(46px,5.7vw,78px);letter-spacing:-3.8px;line-height:.96;margin:24px 0 19px;max-width:680px}
-.shine{
-  display:inline-block;
-  background:linear-gradient(105deg,#fff 4%,#ffb9c0 25%,#ff243e 54%,#a00018 78%,#fff 96%);
-  background-size:200% auto;
-  -webkit-background-clip:text;
-  background-clip:text;
-  -webkit-text-fill-color:transparent;
-  color:transparent;
+/* ===== EXTREME LUXURY LAYER (crimson only) ===== */
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+::selection{background:var(--ac);color:#fff}
+html{scrollbar-color:var(--ac) var(--bg)}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:linear-gradient(var(--ac),#6a0612);border-radius:10px;border:2px solid var(--bg)}
+:root{--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif}
+.cglow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:0;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,42,61,.11),transparent 65%);will-change:transform;transition:transform .12s ease-out}
+/* nav */
+.brand{font-size:19px}
+.mark{box-shadow:0 0 0 3px rgba(255,42,61,.12),0 0 30px rgba(255,42,61,.45),inset 0 1px rgba(255,255,255,.35)}
+.links a{position:relative;padding:6px 0}.links a:after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:right .3s}.links a:hover:after{right:0}
+/* hero atmosphere */
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.o1{width:460px;height:460px;left:-120px;top:-80px;background:rgba(255,42,61,.28);animation:drift 14s ease-in-out infinite alternate}
+.o2{width:380px;height:380px;right:-80px;bottom:-60px;background:rgba(190,10,35,.32);animation:drift 17s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(60px,40px) scale(1.15)}}
+.beams{position:absolute;left:50%;top:-30%;width:1200px;height:950px;transform:translateX(-50%);z-index:0;pointer-events:none;background:conic-gradient(from 180deg at 50% 0,transparent 0 40%,rgba(255,60,80,.11) 46%,transparent 50%,rgba(255,60,80,.07) 54%,transparent 60% 100%);-webkit-mask-image:linear-gradient(#000,transparent 80%);mask-image:linear-gradient(#000,transparent 80%);animation:beam 9s ease-in-out infinite alternate}
+@keyframes beam{to{opacity:.4}}
+#embers{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hero{padding:100px 0 84px}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(56px,8.6vw,112px);line-height:.9;letter-spacing:-.02em;text-shadow:0 8px 60px rgba(255,42,61,.25)}
+.hero h1 em{font-weight:700}
+.tag{letter-spacing:.2px;border-color:rgba(255,72,88,.5);box-shadow:0 0 30px rgba(255,42,61,.12),inset 0 1px rgba(255,255,255,.08)}
+.stats b{font-family:var(--serif);font-size:42px;font-weight:700;line-height:1}
+/* metallic buttons */
+.btn{letter-spacing:.4px}
+.btn.primary,.copyl,.copy{background:linear-gradient(180deg,#ff6a77 0%,#e5112b 46%,#8f0817 100%)!important;border:1px solid rgba(255,179,186,.55)!important;color:#fff;text-shadow:0 1px 2px rgba(60,0,8,.55);box-shadow:0 12px 34px rgba(255,42,61,.32),inset 0 1px rgba(255,255,255,.5),inset 0 -2px rgba(70,0,10,.45)!important}
+.btn.primary{padding:15px 30px}
+.btn:not(.primary){background:rgba(28,10,14,.6);backdrop-filter:blur(8px)}
+/* loader: glowing frame */
+.term{animation:termGlow 4s ease-in-out infinite alternate}
+@keyframes termGlow{to{box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 120px rgba(255,42,61,.28),inset 0 1px rgba(255,255,255,.08)}}
+.term-h{background:linear-gradient(90deg,#2a0810,#1c0a0e)}
+.term pre{font-size:13.5px;text-shadow:0 0 18px rgba(255,42,61,.35)}
+/* marquee */
+.marq{overflow:hidden;padding:16px 0;background:linear-gradient(90deg,#16040a,#2c0911 50%,#16040a);border-block:1px solid var(--ln2);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mt{display:flex;align-items:center;width:max-content;animation:mq 40s linear infinite}
+.mt span{font:italic 700 26px var(--serif);color:var(--ac2);padding:0 26px;white-space:nowrap}
+.mt span.d{font:400 12px var(--body);color:var(--ac);padding:0;text-shadow:0 0 12px var(--ac)}
+@keyframes mq{to{transform:translateX(-25%)}}
+/* section headings: regal serif with ornament */
+.sh{text-align:center;margin-bottom:54px}
+.sh .lead{margin-left:auto;margin-right:auto}
+.sh h2,.cta h2{font-family:var(--serif);font-weight:700;letter-spacing:-.01em;line-height:1;font-size:clamp(40px,5.8vw,70px);background:linear-gradient(180deg,#fff 15%,#ffb3ba 65%,#ff4658);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sh:after{content:"◆";display:block;width:260px;height:14px;margin:24px auto 0;line-height:14px;text-align:center;font-size:11px;color:var(--ac);text-shadow:0 0 12px var(--ac);box-shadow:none;background:linear-gradient(90deg,transparent,var(--ac)) left center/calc(50% - 18px) 1px no-repeat,linear-gradient(90deg,var(--ac),transparent) right center/calc(50% - 18px) 1px no-repeat}
+.lead{font-size:16px}
+/* framed cards */
+.game,.plan,.step,.faqi{outline:1px solid rgba(255,72,88,.10);outline-offset:5px}
+.game,.plan,.step,.faqi,.gen{background:linear-gradient(160deg,rgba(36,11,17,.96),rgba(12,5,7,.98));box-shadow:0 24px 60px rgba(0,0,0,.4),inset 0 1px rgba(255,255,255,.05)}
+.gt h3{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:0}
+.gm h3{font-family:var(--serif);font-size:38px;font-weight:700;letter-spacing:0}
+.plan h3{font-family:var(--serif);font-size:30px;font-weight:700;letter-spacing:0}
+.price{font-family:var(--serif);font-size:64px;font-weight:700;line-height:1;letter-spacing:-.01em;margin:14px 0 6px}
+.step h3{font-family:var(--serif);font-size:24px;font-weight:700;letter-spacing:0}
+.step:before{box-shadow:0 0 24px rgba(255,42,61,.5),inset 0 1px rgba(255,255,255,.4);background:linear-gradient(180deg,#ff6a77,#a30c1c)}
+.plan.hot:after{background:conic-gradient(from var(--a),transparent 0 50%,var(--ac2) 72%,var(--ac) 86%,transparent);animation:spin 5s linear infinite}
+@keyframes spin{to{--a:360deg}}
+.plan.hot{outline-color:rgba(255,72,88,.28)}
+.cta{padding:96px 24px;border:0;box-shadow:0 0 120px rgba(255,42,61,.16)}
+.cta:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--a),transparent 0 50%,var(--ac2) 72%,var(--ac) 86%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
+.cta p{font-size:17px}
+.band{background:radial-gradient(ellipse at 50% 0,rgba(255,42,61,.09),transparent 60%),linear-gradient(180deg,var(--s1),var(--bg))}
+/* footer */
+footer{position:relative;overflow:hidden;padding:64px 18px 70px}
+footer:before{content:"VRILZZHUB";position:absolute;left:50%;bottom:-.24em;transform:translateX(-50%);font:700 clamp(70px,19vw,230px)/1 var(--serif);color:rgba(255,42,61,.07);pointer-events:none;white-space:nowrap}
+footer>*{position:relative}
+footer b{font:700 28px var(--serif)!important;letter-spacing:.5px}
+/* scroll reveal */
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}.o1,.o2,.beams,.term,.mt,.plan.hot:after,.cta:after{animation:none!important}}
+@media(max-width:860px){
+ .hero{padding:60px 0 56px}.hero h1{font-size:clamp(50px,14vw,76px)}.stats b{font-size:32px}
+ .o1,.o2{width:260px;height:260px}.beams{width:700px}
+ .sh{margin-bottom:38px}.sh h2,.cta h2{font-size:clamp(36px,10vw,52px)}
+ .price{font-size:54px}.cta{padding:64px 20px}.mt span{font-size:21px}
+ .game,.plan,.step,.faqi{outline-offset:4px}
 }
-.hero p{max-width:570px;margin:0;color:#b0a5a8;font-size:clamp(12px,1vw,15px);line-height:1.8}
-.actions{justify-content:flex-start;margin-top:26px}
-.btn{font-size:10px;border-radius:14px;padding:14px 20px}
-.btn.primary,.support .btn,.gameButton{color:#fff;background:linear-gradient(135deg,#ff344b,#cf001f 65%,#710010);box-shadow:0 14px 40px rgba(255,20,45,.2),inset 0 1px rgba(255,255,255,.22)}
-.btn.secondary{border-color:rgba(255,36,56,.28);background:rgba(10,5,7,.65)}
-.heroBadges{justify-content:flex-start}.heroBadges span{border-color:rgba(255,36,56,.25);color:#d6bfc2}
-.heroShowcase{position:relative;z-index:5;width:100%;max-width:620px;justify-self:end;display:flex;flex-direction:column;gap:13px}
-.showcaseImage{position:relative;min-height:270px;aspect-ratio:1.55;overflow:hidden;border:1px solid rgba(255,38,63,.5);border-radius:23px;background:#090507;box-shadow:0 24px 80px #000b,0 0 45px rgba(255,20,45,.12)}
-.showcaseImage:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,2,4,.94),transparent 54%),linear-gradient(100deg,rgba(255,15,40,.15),transparent 65%);pointer-events:none}
-.showcaseImage img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transition:transform .6s ease}
-.showcaseImage:hover img{transform:scale(1.045)}
-.showcaseFlag{position:absolute;z-index:2;top:14px;left:14px;padding:8px 11px;border-radius:999px;background:#e5092c;color:white;font-size:9px;font-weight:900;letter-spacing:.8px;box-shadow:0 0 20px #ff173955}
-.showcaseCaption{position:absolute;z-index:2;left:20px;right:20px;bottom:17px;display:flex;flex-direction:column;gap:4px}
-.showcaseCaption span{color:#ff9aa5;font-size:8px;font-weight:900;letter-spacing:2px}
-.showcaseCaption strong{font:900 clamp(24px,3vw,38px)/1 Manrope,sans-serif;color:#fff;text-shadow:0 3px 18px #000;letter-spacing:-1.4px}
-.showcaseCaption small{color:#eee;font-size:11px}
-.discordPromo{display:flex;align-items:center;gap:13px;padding:15px 17px;border:1px solid rgba(255,38,63,.3);border-radius:17px;background:linear-gradient(110deg,rgba(17,8,11,.96),rgba(5,5,8,.96));box-shadow:0 15px 45px #0007;transition:.25s}
-.discordPromo:hover{transform:translateY(-3px);border-color:#ff354b}
-.discordGlyph{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:14px;background:#5865f2;color:#fff;font-size:24px;box-shadow:0 0 25px #5865f244}
-.discordText{display:flex;flex:1;flex-direction:column;gap:4px}.discordText b{font-size:13px;color:#fff}.discordText small{font-size:10px;color:#a59a9e}
-.discordArrow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ed1231;color:#fff;font-size:18px}
-.creatorStamp{display:flex;align-items:center;gap:10px;align-self:flex-end;padding:7px 12px 7px 8px;border:1px solid rgba(255,38,63,.22);border-radius:15px;background:rgba(7,4,6,.82)}
-.creatorMark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#ff3148,#5e0010);font:900 12px Manrope;color:#fff}
-.creatorStamp>span:nth-child(2){display:flex;flex-direction:column;gap:2px}.creatorStamp small{font-size:7px;letter-spacing:1.4px;color:#8f7d82}.creatorStamp b{font:900 15px Manrope;color:#fff}.creatorDiscord{margin-left:15px;color:#9ca8ff;font-size:24px}
-.trust{border-color:rgba(255,36,56,.2);background:rgba(12,5,6,.91)}.trustItem strong{color:#fff}.trustItem span{color:#98868a}
-.generator{border-color:rgba(255,36,56,.24);background:linear-gradient(145deg,#15090b,#080304)}.genSide{background:radial-gradient(circle at 70% 30%,rgba(255,36,56,.12),transparent 42%),#0a0506;border-left-color:rgba(255,36,56,.18)}
-.inputWrap input:focus{border-color:#ff394d;box-shadow:0 0 0 4px rgba(255,36,56,.09)}.keyout{border-color:rgba(255,36,56,.38)}.keyout.ready{color:#ff8c96;box-shadow:0 0 40px rgba(255,36,56,.08)}.copy{color:#fff;background:linear-gradient(135deg,#ff394d,#a80b20)}
-.plan,.step,.guide,.faqItem{border-color:rgba(255,36,56,.17)}.plan.featured{border-color:rgba(255,36,56,.58);box-shadow:0 20px 70px rgba(255,20,45,.08)}.badge{background:#d20d27;color:#fff}.planIcon,.guideIcon{color:#ff5364;background:rgba(255,36,56,.08);border-color:rgba(255,36,56,.22)}
-.gamesSection{background:radial-gradient(circle at 12% 35%,rgba(255,36,56,.08),transparent 30%),#080304}.gameCard{border-color:rgba(255,36,56,.26);background:linear-gradient(145deg,#16080b,#090304)}.gameVisual{background:radial-gradient(circle at 50% 45%,rgba(255,36,56,.19),transparent 35%),linear-gradient(145deg,#17070a,#050203);border-right-color:rgba(255,36,56,.18)}
-.rideLogo{width:90%;max-height:300px}.support{border-color:rgba(255,36,56,.24);background:radial-gradient(circle at 50% 0,rgba(255,36,56,.14),transparent 55%),linear-gradient(145deg,#130609,#080304)}footer{border-top-color:rgba(255,36,56,.2)}.footerLogo{color:#ff5364}.toast{border-color:rgba(255,36,56,.4)}
-@media(max-width:900px){.hero{grid-template-columns:1fr;gap:30px;padding:58px 22px 85px;text-align:center}.heroIn{max-width:720px;margin:auto}.hero .actions,.heroBadges{justify-content:center}.hero p{margin:0 auto}.heroShowcase{justify-self:center;max-width:650px}.showcaseImage{min-height:0}.creatorStamp{align-self:center}}
-@media(max-width:800px){.hero{min-height:auto;padding-top:60px;padding-bottom:80px}.hero h1{font-size:clamp(42px,11vw,66px);letter-spacing:-2.5px}.showcaseCaption strong{font-size:clamp(22px,7vw,34px)}.discordText b{font-size:12px}.discordText small{font-size:9px}.nav{padding:0 16px}.navlinks{gap:12px}}
-@media(max-width:520px){.hero{padding-left:17px;padding-right:17px}.showcaseImage{border-radius:17px}.showcaseFlag{top:9px;left:9px;font-size:7px;padding:7px 9px}.showcaseCaption{left:13px;right:13px;bottom:12px}.showcaseCaption small{font-size:9px}.discordPromo{padding:12px;gap:10px}.discordGlyph{width:36px;height:36px}.creatorStamp{align-self:center}.hero .actions .btn{flex:1;min-width:0;padding:13px 10px}}
-
-
-/* ===== HOTFIX: image paths, Ride a Pet card, and real Discord mark ===== */
-.hero:before{background-image:linear-gradient(90deg,rgba(4,0,1,.92) 0%,rgba(5,0,1,.66) 44%,rgba(5,0,1,.25) 100%),linear-gradient(0deg,#050303 0%,transparent 28%,rgba(5,0,1,.08) 70%,#050303 100%),url('./vrilzhub-bg.png') !important;background-position:center 42%;background-size:cover;background-repeat:no-repeat}
-.discordGlyph svg{display:block;width:25px;height:22px;color:#fff}
-.creatorDiscord{display:grid;place-items:center;width:27px;height:27px;color:#aeb5ff}
-.creatorDiscord svg{width:24px;height:19px;display:block}
-.showcaseImage{min-height:0;aspect-ratio:1.62}
-.showcaseImage img{display:block;object-fit:cover;object-position:center;width:100%;height:100%}
-.gameCard{overflow:hidden;min-width:0}
-.gameVisual{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;aspect-ratio:16/9;padding:0;overflow:hidden}
-.gameVisual .rideLogo{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center;display:block;border-radius:0;filter:none}
-.gameVisual:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(5,2,4,.62),transparent 46%)}
-.gameVisual .gameTag{z-index:3;position:absolute;left:16px;top:15px;background:rgba(7,3,5,.78);padding:8px 11px;border-radius:999px}
-.gameBody{position:relative;z-index:2}
-@media(max-width:900px){.heroShowcase{width:100%}.showcaseImage{aspect-ratio:1.55}.gameVisual{aspect-ratio:16/9}}
-@media(max-width:520px){.showcaseImage{aspect-ratio:1.42}.gameVisual .gameTag{left:10px;top:10px;font-size:7px}.gameVisual{aspect-ratio:4/3}}
-
-
-/* ===== FINAL HERO FIX ===== */
-@media(min-width:901px){
-  .hero{
-    grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);
-    gap:clamp(22px,3vw,42px);
-    padding-left:max(22px,4vw);
-    padding-right:max(22px,4vw);
-    overflow:hidden;
-  }
-  .heroIn{
-    position:relative;
-    z-index:20;
-    min-width:0;
-    width:100%;
-    max-width:620px;
-  }
-  .heroIn h1{
-    max-width:620px;
-    overflow:visible;
-    position:relative;
-    z-index:21;
-  }
-  .heroIn p{
-    max-width:560px;
-    position:relative;
-    z-index:21;
-  }
-  .hero .actions,.hero .heroBadges{
-    position:relative;
-    z-index:21;
-  }
-  .heroShowcase{
-    position:relative;
-    z-index:8;
-    min-width:0;
-    width:100%;
-    max-width:none;
-    justify-self:stretch;
-  }
-  .showcaseImage{
-    width:100%;
-    min-width:0;
-  }
-}
-
-/* Keep the complete VRILZZHUB artwork visible instead of cropping its center. */
-.hero:before{
-  background-position:center center !important;
-  background-size:contain !important;
-  background-repeat:no-repeat !important;
-  background-color:#070203;
-  opacity:.42 !important;
-}
-
-/* Make the hero artwork sit behind all readable content. */
-.hero:after{z-index:1}
-.hero .lightning-field{z-index:3}
-
-
-/* ===== MIDDLE ARTWORK ONLY FIX — DO NOT MOVE HERO TEXT ===== */
-.hero{position:relative;}
-.hero:before{
-  content:"" !important;
-  position:absolute !important;
-  z-index:0 !important;
-  left:50% !important;
-  top:50% !important;
-  width:100% !important;
-  height:100% !important;
-  transform:translate(-50%,-50%) !important;
-  filter:none !important;
-  opacity:.30 !important;
-  pointer-events:none !important;
-  background-image:
-    linear-gradient(90deg,rgba(4,0,1,.88),rgba(5,0,1,.38) 50%,rgba(5,0,1,.88)),
-    linear-gradient(0deg,rgba(5,3,3,.72),transparent 28%,transparent 72%,rgba(5,3,3,.72)),
-    url('./vrilzhub-bg.png') !important;
-  background-position:center center !important;
-  background-size:cover,cover,contain !important;
-  background-repeat:no-repeat !important;
-  background-color:#050303 !important;
-}
-.hero:after{z-index:1 !important;}
-.heroIn{position:relative !important;z-index:5 !important;}
-.heroShowcase{position:relative !important;z-index:5 !important;}
-.hero h1,.hero p,.hero .eyebrow,.hero .actions,.heroBadges{position:relative;z-index:6;}
-
-/* ===== VRILZ Game Hub refresh: individual game identities + copy loaders ===== */
-.gameHeadingAccent{background:linear-gradient(100deg,#4de8f4,#638cff 55%,#d6a4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.gameGridMulti{grid-template-columns:1fr;gap:24px;max-width:1000px;margin-inline:auto}
-.gameGridMulti .gameCard{grid-template-columns:.78fr 1.22fr;min-height:0;border-color:rgba(255,255,255,.1);background:linear-gradient(140deg,#11131b,#07080d)}
-.gameGridMulti .gameVisual{min-height:100%;min-height:410px;border-right-color:rgba(255,255,255,.09)}
-.gameGridMulti .gameBody{padding:clamp(18px,3vw,34px);min-width:0}
-.gameGridMulti .gameTop h3{font-size:clamp(25px,3vw,34px);letter-spacing:-1.2px}
-.gameGridMulti .gameBody>p{font-size:13px;line-height:1.8}
-.gameGridMulti .gameFeatures span{font-size:10px;border-radius:9px}
-.gameGridMulti .gameTag{top:18px;left:18px;z-index:3;font-size:9px;letter-spacing:1.2px}
-.gameGridMulti .rideLogo{width:min(78%,280px);height:auto;max-height:245px;object-fit:contain;filter:drop-shadow(0 20px 30px #0009);z-index:2}
-.gameVisualPet{background:radial-gradient(ellipse at 50% 35%,#17495b 0,transparent 50%),linear-gradient(145deg,#071c2c,#071018 75%)}
-.gameCardPet{--accent:#37d8ee;--accent2:#2379ff}
-.gameCardFish{--accent:#4cf4cf;--accent2:#1689d8}
-.gameCardDice{--accent:#e0a2ff;--accent2:#8b5cf6}
-.gameVisualFish{background:radial-gradient(ellipse at 50% 45%,#075d72 0,transparent 48%),linear-gradient(145deg,#041e2d,#050d1a 78%)}
-.gameVisualDice{background:radial-gradient(ellipse at 50% 45%,#56218b 0,transparent 48%),linear-gradient(145deg,#190d31,#090713 78%)}
-.gameGridMulti .gameGlow{background:color-mix(in srgb,var(--accent) 38%,transparent);width:230px;height:230px}
-.gameGridMulti .gameStatus{color:var(--accent);font-size:9px}
-.gameGridMulti .gameVersion{font-size:9px;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
-.gameGridMulti .gameButton{max-width:none;background:linear-gradient(110deg,var(--accent),var(--accent2));color:#071018;font-size:11px}
-.coverLabel{position:absolute;z-index:2;left:18px;right:18px;bottom:19px;display:flex;flex-direction:column;align-items:center;text-align:center;text-shadow:0 2px 18px #000}
-.coverLabel span{font-size:8px;letter-spacing:2px;font-weight:900;color:var(--accent,#55dff0)}
-.coverLabel strong{font:800 clamp(22px,3vw,34px) Manrope;letter-spacing:1px;color:#fff;margin:4px 0}
-.coverLabel small{font-size:10px;color:#b8c5d5;letter-spacing:.5px}
-.gameVisualPet .coverLabel{display:none}
-.artFish{position:absolute;inset:0;display:grid;place-items:center}
-.fishShape{position:absolute;font-size:145px;line-height:1;color:#5fffe0;text-shadow:0 0 20px #30d8ff,0 0 60px #007cbe;transform:rotate(-30deg) scaleX(1.25);font-family:Arial;filter:drop-shadow(0 16px 25px #0008)}
-.fishTail{position:absolute;font-size:94px;color:#20bce9;transform:translate(78px,12px) rotate(180deg);text-shadow:0 0 25px #1cc9ff}
-.fishStar{position:absolute;font-size:28px;color:#d8fff9;transform:translate(-88px,-70px);text-shadow:0 0 25px #53f4ff}
-.fishBubble{position:absolute;border:1px solid #8ff8ff88;border-radius:50%;width:15px;height:15px;box-shadow:0 0 16px #2ccfff66}
-.bubbleOne{transform:translate(-90px,45px)}.bubbleTwo{width:8px;height:8px;transform:translate(100px,-65px)}
-.diceArt{position:absolute;inset:0;display:grid;place-items:center}
-.diceCube{z-index:1;width:145px;height:145px;display:grid;place-items:center;transform:rotate(-12deg);border-radius:28px;background:linear-gradient(145deg,#e8c6ff,#9855f5 55%,#4b1c98);border:2px solid #f5dcff;box-shadow:inset 0 2px 18px #fff7,0 0 60px #a855f788,0 25px 55px #0008}
-.diceCube span{font-size:90px;color:#fff;text-shadow:0 3px 10px #5d218a}
-.diceGlowOrb{position:absolute;width:190px;height:190px;border-radius:50%;background:#9d4edd55;filter:blur(35px)}
-.diceSpark{position:absolute;color:#f5dcff;text-shadow:0 0 18px #df9aff;font-size:32px}
-.diceSparkA{transform:translate(105px,-85px)}.diceSparkB{transform:translate(-115px,70px)}
-.loaderBox{margin-top:22px;padding:15px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:linear-gradient(145deg,#090d17,#080910);box-shadow:inset 0 1px #ffffff08,0 12px 35px #0003;min-width:0}
-.loaderHead{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #ffffff12;color:var(--accent);font:800 10px Manrope;letter-spacing:.7px}
-.loaderDots{display:flex;gap:4px}.loaderDots i{width:7px;height:7px;border-radius:50%;background:var(--accent);opacity:.95}.loaderDots i:nth-child(2){opacity:.65}.loaderDots i:nth-child(3){opacity:.35}
-.loaderCode{display:block;margin:12px 0;padding:13px;border-radius:10px;background:#04060c;border:1px solid #ffffff0d;color:#c7d9ee;font:11px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;user-select:all}
-.loaderCopy{width:100%;border:0;border-radius:10px;padding:13px 12px;background:linear-gradient(105deg,var(--accent),var(--accent2));color:#06111a;font-size:11px;font-weight:1000;letter-spacing:1px;box-shadow:0 8px 25px color-mix(in srgb,var(--accent) 18%,transparent);transition:transform .2s,filter .2s}
-.loaderCopy:hover{transform:translateY(-2px);filter:brightness(1.1)}
-.loaderCopy:active{transform:scale(.99)}
-.loaderCopy span{font-size:16px;vertical-align:-1px;margin-right:7px}
-.loaderToastLine{margin-top:10px;text-align:center;color:#777d8b;font-size:10px;letter-spacing:.2px}
-.loaderFish .loaderCode{color:#c6fff4}.loaderDice .loaderCode{color:#e9d5ff}
-@media(max-width:720px){
- .gameGridMulti{gap:18px}
- .gameGridMulti .gameCard{grid-template-columns:1fr}
- .gameGridMulti .gameVisual{min-height:265px;height:265px;border-right:0;border-bottom:1px solid rgba(255,255,255,.08)}
- .gameGridMulti .gameBody{padding:19px}
- .gameGridMulti .gameTop h3{font-size:27px}
- .gameGridMulti .gameBody>p{font-size:12px}
- .gameGridMulti .gameTag{font-size:8px}
- .gameGridMulti .rideLogo{max-height:160px;width:auto;max-width:72%}
- .coverLabel{bottom:13px}
- .coverLabel strong{font-size:25px}
- .fishShape{font-size:110px}.fishTail{font-size:70px;transform:translate(62px,8px) rotate(180deg)}
- .diceCube{width:112px;height:112px;border-radius:23px}.diceCube span{font-size:70px}
- .loaderBox{padding:12px;margin-top:18px}.loaderCode{font-size:10px;padding:11px}
-}
-@media(min-width:721px) and (max-width:980px){
- .gameGridMulti .gameCard{grid-template-columns:.7fr 1.3fr}
- .gameGridMulti .gameVisual{min-height:390px}
- .gameGridMulti .gameBody{padding:22px}
-}
-
-
-/* ===== PREMIUM LOADER-FIRST REDESIGN ===== */
-:root{
- --gold:#f1ce79;--gold-hi:#fff0bc;--cyan:#65f5ff;--violet:#b89aff;
- --line:rgba(255,255,255,.105);
-}
-body{background:radial-gradient(ellipse at 50% 0%,rgba(94,57,130,.20),transparent 42%),radial-gradient(ellipse at 10% 35%,rgba(26,151,171,.09),transparent 36%),#06070b}
-.announcement{height:32px;color:#a9aab7;letter-spacing:1.8px;font-size:9px;background:#06070b}
-.nav{height:74px;background:rgba(6,7,11,.82);border-bottom-color:rgba(255,255,255,.08)}
-.mark{border-radius:13px;background:linear-gradient(145deg,#27202d,#0b0c12);border-color:rgba(241,206,121,.42);box-shadow:0 0 30px #f1ce7914}
-.hero{min-height:610px;padding-top:88px;padding-bottom:90px}
-.hero:before{opacity:.23!important}
-.heroIn .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #f1ce7938;border-radius:999px;background:#f1ce790b;letter-spacing:1.7px}
-.hero h1{font-size:clamp(42px,6.5vw,84px);line-height:.99;letter-spacing:-.065em;text-wrap:balance}
-.hero .shine{background:linear-gradient(105deg,#fff4cb 0%,#f1ce79 36%,#fff 54%,#b9954d 76%,#fff0bc);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldSweep 7s linear infinite}
-@keyframes goldSweep{to{background-position:220% center}}
-.heroIn p{font-size:clamp(14px,1.4vw,17px);line-height:1.9;color:#b3b4c0}
-.btn{border-radius:13px!important;padding:15px 20px!important;letter-spacing:.7px;transition:transform .25s,box-shadow .25s}
-.btn.primary{box-shadow:0 8px 34px #d9b76c20}
-.btn:hover{transform:translateY(-3px)}
-.section.gamesSection{position:relative;padding-top:72px;padding-bottom:88px;background:linear-gradient(180deg,#0a0b11,#08090d 75%,transparent);border-top:1px solid #ffffff0c;border-bottom:1px solid #ffffff0c}
-.gamesSection:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#6c57b51b,transparent 55%)}
-.gamesSection .wrap{position:relative;z-index:1}
-.gamesSection .head{max-width:760px;margin:0 auto 34px;text-align:center}
-.gamesSection .kicker{display:inline-flex;padding:8px 12px;border:1px solid #8d8bff40;border-radius:999px;background:#8d8bff0d;color:#c5b7ff;font-size:10px;letter-spacing:2px;font-weight:900}
-.gamesSection .head h2{font-size:clamp(34px,5vw,58px);letter-spacing:-.055em;line-height:1.05;margin:18px 0}
-.gameHeadingAccent{background:linear-gradient(100deg,#65f5ff,#8ea6ff 48%,#d8a4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.gamesSection .head p{max-width:590px;margin:0 auto;color:#a4a6b5;font-size:14px;line-height:1.8}
-.gameGridMulti{max-width:1080px;gap:22px}
-.gameGridMulti .gameCard{position:relative;overflow:hidden;border-radius:25px;border:1px solid #ffffff14;background:linear-gradient(125deg,#12141e 0%,#0b0c12 62%,#101018);box-shadow:0 22px 70px #0005;transition:transform .3s,border-color .3s,box-shadow .3s}
-.gameGridMulti .gameCard:hover{transform:translateY(-4px);border-color:#b5a5ff55;box-shadow:0 28px 85px #0008,0 0 36px #8f7bff0b}
-.gameGridMulti .gameVisual{position:relative;min-height:390px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#213448,#0a0c14 70%);border-right:1px solid #ffffff12}
-.gameGridMulti .gameVisual:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent 55%,#0c0d13a6),linear-gradient(0deg,#090a10 0%,transparent 60%)}
-.gameGridMulti .gameVisual .rideLogo{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.gameGridMulti .gameCard:hover .rideLogo{transform:scale(1.045)}
-.gameGridMulti .gameTag{z-index:3;border:1px solid #ffffff22;background:#080a11c9;color:#e4e7f3;backdrop-filter:blur(12px);font-size:9px;letter-spacing:1.2px}
-.gameGridMulti .coverLabel{z-index:3}
-.gameGridMulti .coverLabel strong{font-size:clamp(26px,3vw,38px);letter-spacing:-1.5px}
-.gameGridMulti .gameBody{padding:clamp(22px,3vw,36px)}
-.gameGridMulti .gameTop h3{font-size:clamp(26px,3vw,35px);letter-spacing:-1.3px}
-.gameStatus{color:#8fffd3!important;letter-spacing:1.1px!important;font-size:9px!important}
-.gameStatus i{box-shadow:0 0 12px #62ffc4}
-.gameVersion{border:1px solid #ffffff16!important;border-radius:9px!important;padding:8px 10px!important;background:#ffffff05;color:#b8b9ca!important}
-.gameGridMulti .gameBody>p{color:#a8abba;font-size:13px;line-height:1.85}
-.gameFeatures{gap:7px!important}
-.gameFeatures span{border:1px solid #ffffff12!important;background:#ffffff05!important;color:#c3c6d5!important;padding:8px 10px!important}
-.loaderBox{margin-top:22px!important;padding:16px!important;border-radius:17px!important;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)!important;background:linear-gradient(145deg,#111522,#090a10)!important;box-shadow:inset 0 1px #ffffff0c,0 16px 38px #0003!important}
-.loaderHead{padding-bottom:13px!important;font-size:10px!important;letter-spacing:1.2px!important}
-.loaderDots{gap:5px!important}
-.loaderDots i{width:6px!important;height:6px!important;box-shadow:0 0 10px color-mix(in srgb,var(--accent) 50%,transparent)}
-.loaderCode{margin:14px 0!important;padding:15px!important;border-radius:12px!important;background:#05070c!important;border:1px solid #ffffff13!important;color:#e0e8f7!important;font-size:11px!important;line-height:1.9!important;overflow-wrap:anywhere!important;user-select:all}
-.loaderCopy{border-radius:12px!important;padding:14px!important;letter-spacing:1px!important;box-shadow:0 8px 25px color-mix(in srgb,var(--accent) 15%,transparent);transition:filter .2s,transform .2s!important}
-.loaderCopy:hover{filter:brightness(1.12);transform:translateY(-2px)}
-.loaderToastLine{margin-top:11px!important;color:#777d90!important;font-size:10px!important;letter-spacing:.35px}
-@media(max-width:900px){
- .hero{min-height:0;padding:75px 20px 80px}
- .gameGridMulti .gameCard{grid-template-columns:1fr}
- .gameGridMulti .gameVisual{min-height:0;min-height:280px;border-right:0;border-bottom:1px solid #ffffff12}
- .gameGridMulti .gameVisual .rideLogo{object-fit:cover}
-}
-@media(max-width:520px){
- .announcement{font-size:7px;letter-spacing:1px}
- .nav{height:66px;padding:0 16px}
- .brand{font-size:15px}
- .mark{width:34px;height:34px}
- .hero{padding:62px 18px 65px}
- .hero h1{font-size:clamp(39px,12vw,58px)}
- .heroIn .eyebrow{font-size:8px;letter-spacing:1px}
- .hero .actions{gap:10px}
- .btn{width:100%;justify-content:center}
- .section.gamesSection{padding:55px 0 62px}
- .gameGridMulti{gap:18px}
- .gameGridMulti .gameVisual{min-height:230px}
- .gameGridMulti .gameBody{padding:19px}
- .loaderCode{font-size:10px!important;padding:12px!important}
-}
-@media(prefers-reduced-motion:reduce){.hero .shine{animation:none}.gameGridMulti .gameCard,.btn{transition:none}}
-
-
-/* =========================================================
-   VRILZHUB REFINED PREMIUM — responsive image + balanced layout
-   Visual-only overrides; key system / loader handlers untouched.
-   ========================================================= */
-:root{
-  --black:#070910;--black-2:#0a0d16;--black-3:#101522;
-  --panel:#111725;--panel-2:#151d2d;
-  --gold:#9aaeff;--gold-hi:#d9e2ff;--gold-deep:#667fc9;
-  --platinum:#f2f5ff;--silver:#aab4ca;--muted:#77829b;
-  --line:rgba(202,215,255,.13);--line-gold:rgba(145,169,255,.28);
-  --radius:18px;
-}
-body{background:radial-gradient(900px 500px at 50% -8%,rgba(94,125,255,.15),transparent 62%),radial-gradient(650px 480px at 100% 35%,rgba(35,202,225,.055),transparent 65%),#070910}
-body:before{opacity:.07;background-size:54px 54px}
-body:after{opacity:.008}
-.announcement{background:#080b13;border-bottom-color:rgba(145,169,255,.18)}
-.nav{background:rgba(7,9,16,.86);border-bottom-color:rgba(202,215,255,.1)}
-.nav:after{background:linear-gradient(90deg,transparent,#839bff,#4bd8e8,transparent)}
-.mark{color:#e3e9ff;background:linear-gradient(145deg,#1b2440,#090d18);border-color:rgba(157,178,255,.42);box-shadow:inset 0 1px rgba(255,255,255,.1),0 0 25px rgba(89,119,255,.12)}
-.navbtn,.hamb{background:#0d1220;border-color:rgba(202,215,255,.16)}
-.hero:before{background:radial-gradient(ellipse,rgba(91,122,255,.14),transparent 67%)}
-.btn.primary,.gameButton,.loaderCopy{background:linear-gradient(110deg,#dfe7ff,#9eafff 60%,#a2e9f2)!important;color:#080c18!important;border-color:transparent!important;box-shadow:0 8px 24px rgba(96,124,255,.17)!important}
-.btn.primary:hover,.gameButton:hover,.loaderCopy:hover{filter:brightness(1.06);transform:translateY(-2px)}
-/* Desktop game cards: landscape art with sensible proportions */
-.gameGridMulti{max-width:1060px;gap:22px}
-.gameGridMulti .gameCard{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);border:1px solid rgba(163,181,255,.19);border-radius:20px;overflow:hidden;background:linear-gradient(145deg,#111827,#090c14);box-shadow:0 22px 65px rgba(0,0,0,.22)}
-.gameGridMulti .gameVisual{position:relative;min-height:0!important;height:auto;aspect-ratio:1.02/1;align-self:stretch;overflow:hidden;border-right:1px solid rgba(202,215,255,.1);background:#0b1220}
-.gameGridMulti .gameVisual:before{opacity:.12;background-image:linear-gradient(120deg,transparent 48%,#9eb0ff 49%,transparent 50%),linear-gradient(300deg,transparent 47%,#7fe4f1 48%,transparent 49%)}
-.gameGridMulti .rideLogo{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center;filter:none;transform:none;border-radius:0}
-.gameGridMulti .gameCard:hover .rideLogo{transform:scale(1.025)}
-.gameGridMulti .gameTag{top:16px;left:16px;padding:10px 13px;border-radius:8px;background:rgba(7,11,21,.88);border:1px solid rgba(170,190,255,.5);color:#e5ebff;font-size:9px;letter-spacing:1.5px;box-shadow:0 8px 28px #0005}
-.gameGridMulti .coverLabel{left:16px;right:16px;bottom:16px;padding:15px 16px;border:1px solid rgba(202,215,255,.18);border-radius:12px;background:linear-gradient(180deg,rgba(7,10,18,.2),rgba(7,10,18,.94));backdrop-filter:blur(8px)}
-.gameGridMulti .coverLabel strong{font-size:clamp(22px,2.7vw,34px);letter-spacing:-1px}
-.gameGridMulti .gameBody{padding:clamp(20px,3vw,34px);background:linear-gradient(155deg,rgba(20,28,45,.94),rgba(9,12,20,.98));min-width:0}
-.gameGridMulti .gameTop h3{font-size:clamp(25px,2.7vw,34px);letter-spacing:-1.2px}
-.gameGridMulti .gameStatus{color:#a9baff}
-.gameGridMulti .gameVersion{border-color:rgba(161,180,255,.32);color:#d5deff;background:rgba(112,140,255,.07)}
-.gameGridMulti .gameBody>p{color:#aeb8ce;line-height:1.75}
-.gameGridMulti .gameFeatures span{background:rgba(255,255,255,.025);border-color:rgba(202,215,255,.12);color:#c9d3eb}
-.loaderBox{border:1px solid rgba(149,173,255,.22);border-radius:13px;background:linear-gradient(145deg,#0a1020,#080b13);padding:14px;box-shadow:inset 0 1px #ffffff08,0 12px 30px #0002}
-.loaderHead{color:#b5c4ff;border-bottom-color:rgba(202,215,255,.13);font-size:10px;letter-spacing:1px}
-.loaderCode{background:#060912;border:1px solid rgba(202,215,255,.1);border-radius:9px;color:#d2e5ff;font-size:11px;line-height:1.7;max-height:130px;overflow:auto}
-.gameGridMulti .gameButton{width:100%;min-height:46px;border-radius:10px;font-weight:900;letter-spacing:.7px}
-.discordPromo,.plan,.support,.guideCard{border-color:rgba(157,178,255,.17)}
-/* Mobile: compact landscape image, no giant/tall crop or empty side strip */
-@media(max-width:700px){
- .hero{min-height:0;padding:70px 18px 75px}
- .gameGridMulti{width:100%;max-width:520px;gap:18px}
- .gameGridMulti .gameCard{display:flex;flex-direction:column;min-height:0;border-radius:16px}
- .gameGridMulti .gameVisual{width:100%;height:auto;min-height:0!important;aspect-ratio:16/9;flex:none;border-right:0;border-bottom:1px solid rgba(202,215,255,.12)}
- .gameGridMulti .rideLogo{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center}
- .gameGridMulti .gameTag{top:11px;left:11px;padding:8px 10px;font-size:8px;letter-spacing:1px}
- .gameGridMulti .coverLabel{left:11px;right:11px;bottom:10px;padding:10px 12px;border-radius:9px}
- .gameGridMulti .coverLabel strong{font-size:23px;line-height:1.05}
- .gameGridMulti .coverLabel small{font-size:10px}
- .gameGridMulti .gameBody{padding:19px 16px 17px}
- .gameGridMulti .gameTop{gap:10px;align-items:flex-start}
- .gameGridMulti .gameTop h3{font-size:27px;line-height:1.1}
- .gameGridMulti .gameVersion{font-size:9px;padding:8px 9px;white-space:nowrap}
- .gameGridMulti .gameBody>p{font-size:13px;line-height:1.7;margin:13px 0}
- .gameGridMulti .gameFeatures{gap:7px}
- .gameGridMulti .gameFeatures span{font-size:9px;padding:8px 9px}
- .loaderBox{margin-top:17px;padding:12px}
- .loaderCode{font-size:10px;padding:11px;max-height:112px}
- .gameGridMulti .gameButton{min-height:45px}
-}
-@media(max-width:380px){
- .gameGridMulti .coverLabel strong{font-size:20px}
- .gameGridMulti .gameBody{padding:16px 13px}
- .gameGridMulti .gameTop h3{font-size:24px}
- .gameGridMulti .gameVersion{font-size:8px;padding:7px}
-}
-
-
-/* ===== PREMIUM LOADER POLISH: compact, refined, responsive ===== */
-.gameGridMulti .loaderBox{margin-top:12px!important;padding:0!important;border:1px solid rgba(135,125,255,.25)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(19,20,35,.96),rgba(10,13,22,.98))!important;box-shadow:0 10px 28px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035)!important;overflow:hidden!important}
-.gameGridMulti .loaderHead{min-height:34px!important;padding:9px 12px!important;display:flex!important;gap:9px!important;align-items:center!important;background:linear-gradient(90deg,rgba(105,91,220,.18),rgba(42,183,190,.08))!important;border-bottom:1px solid rgba(151,145,255,.14)!important;color:#c9c5ff!important;font-size:9px!important;letter-spacing:1.1px!important;font-weight:800!important}
-.gameGridMulti .loaderDots{gap:4px!important}.gameGridMulti .loaderDots i{width:6px!important;height:6px!important;border-radius:50%!important;background:#8e85ff!important;box-shadow:0 0 8px rgba(142,133,255,.5)!important}
-.gameGridMulti .loaderCode{position:relative!important;display:block!important;min-height:0!important;max-height:54px!important;margin:0!important;padding:10px 12px!important;background:rgba(5,8,15,.78)!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.055)!important;border-radius:0!important;color:#a9e9df!important;font:500 9px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;user-select:all!important}
-.gameGridMulti .loaderCopy{position:relative!important;isolation:isolate!important;width:calc(100% - 18px)!important;min-height:37px!important;margin:9px!important;padding:9px 12px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;overflow:hidden!important;border:1px solid rgba(174,166,255,.35)!important;border-radius:11px!important;background:linear-gradient(105deg,#7669e8,#5c72db 52%,#39a9ad)!important;color:#fff!important;box-shadow:0 5px 14px rgba(88,91,208,.18),inset 0 1px rgba(255,255,255,.22)!important;font-size:10px!important;font-weight:850!important;letter-spacing:1.2px!important;transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important}
-.gameGridMulti .loaderCopy:before{content:"";position:absolute;z-index:-1;top:-60%;left:-45%;width:28%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transition:left .55s ease}
-.gameGridMulti .loaderCopy:hover{filter:brightness(1.09)!important;transform:translateY(-1px)!important;box-shadow:0 8px 20px rgba(88,91,208,.28),inset 0 1px rgba(255,255,255,.25)!important}
-.gameGridMulti .loaderCopy:hover:before{left:130%}.gameGridMulti .loaderCopy:active{transform:scale(.985)!important}
-.gameGridMulti .loaderCopy.copying{animation:loaderCopyPulse .65s ease!important;background:linear-gradient(105deg,#268b7d,#4baea0)!important;border-color:rgba(130,255,222,.48)!important;box-shadow:0 0 0 3px rgba(65,206,174,.10),0 0 20px rgba(65,206,174,.18)!important}
-@keyframes loaderCopyPulse{0%{filter:brightness(1);transform:scale(1)}35%{filter:brightness(1.22);transform:scale(.975)}100%{filter:brightness(1);transform:scale(1)}}
-.gameGridMulti .loaderToastLine{margin:7px 2px 0!important;color:#8994aa!important;font-size:9px!important;line-height:1.5!important;letter-spacing:.1px!important;text-transform:none!important}
-.gameGridMulti .gameBody>p{font-size:12px!important;line-height:1.7!important;color:#c0c6d4!important}
-.gameGridMulti .gameFeatures span{font-size:9px!important;letter-spacing:.2px!important;border-color:rgba(151,145,255,.13)!important;background:rgba(117,108,221,.055)!important;color:#d3d4e7!important}
-.gameGridMulti .gameStatus{color:#8fe1d1!important}.gameGridMulti .gameStatus i{background:#69d6c2!important;box-shadow:0 0 9px rgba(105,214,194,.35)!important}
-.gameGridMulti .gameVersion{color:#c9c5ff!important;border-color:rgba(151,145,255,.25)!important;background:rgba(117,108,221,.08)!important}
-/* Keep artwork framed like a featured game thumbnail on both mobile and desktop. */
-.gameGridMulti .gameVisual{position:relative!important;overflow:hidden!important;aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:250px!important;border-radius:20px 20px 0 0!important}
-.gameGridMulti .rideLogo{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 46%!important}
-.gameGridMulti .gameTag{border-radius:999px!important;backdrop-filter:blur(12px)!important;background:rgba(12,15,26,.72)!important;border:1px solid rgba(255,255,255,.15)!important;color:#f1efff!important;font-size:8px!important;padding:7px 10px!important}
-.gameGridMulti .coverLabel{max-width:calc(100% - 24px)!important;padding:10px 12px!important;border-radius:13px!important;background:linear-gradient(90deg,rgba(8,11,20,.82),rgba(8,11,20,.25))!important;backdrop-filter:blur(8px)!important}
-@media(min-width:701px){.gameGridMulti .gameCard{overflow:hidden!important;border-radius:22px!important}.gameGridMulti .gameVisual{max-height:210px!important}.gameGridMulti .gameBody{padding:20px!important}.gameGridMulti .loaderCode{font-size:9px!important;max-height:54px!important}}
-@media(max-width:700px){.gameGridMulti{max-width:440px!important;margin-inline:auto!important;gap:16px!important}.gameGridMulti .gameCard{border-radius:20px!important;overflow:hidden!important}.gameGridMulti .gameVisual{aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:190px!important;border-radius:20px 20px 0 0!important}.gameGridMulti .rideLogo{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 46%!important}.gameGridMulti .gameBody{padding:15px 15px 16px!important}.gameGridMulti .gameTop h3{font-size:22px!important}.gameGridMulti .loaderCode{font-size:8px!important;line-height:1.6!important;padding:9px 10px!important;max-height:48px!important}.gameGridMulti .loaderCopy{min-height:36px!important;margin:8px!important;width:calc(100% - 16px)!important;font-size:9px!important}.gameGridMulti .loaderHead{padding:8px 10px!important;font-size:8px!important}.gameGridMulti .coverLabel strong{font-size:20px!important}}
-@media(prefers-reduced-motion:reduce){.gameGridMulti .loaderCopy,.gameGridMulti .loaderCopy:before{transition:none!important}.gameGridMulti .loaderCopy.copying{animation:none!important}}
-
 </style>
-<style>
-
-/* ===== VRILZHUB: PREMIUM TERMINAL / FEATURED GAME POLISH ===== */
-:root{--terminal-green:#7cf7c5;--terminal-mint:#b4ffe1;--terminal-panel:#0b1112;--terminal-line:rgba(124,247,197,.16)}
-/* Featured game is a compact banner, not a giant half-empty poster */
-.gameGridMulti{max-width:980px!important;gap:24px!important}
-.gameGridMulti .gameCard{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr!important;border-radius:24px!important;border:1px solid rgba(175,211,196,.15)!important;background:linear-gradient(145deg,#111819 0%,#0b1011 72%)!important;box-shadow:0 24px 70px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.035)!important}
-.gameGridMulti .gameCard:hover{border-color:rgba(124,247,197,.35)!important;box-shadow:0 28px 75px rgba(0,0,0,.4),0 0 32px rgba(124,247,197,.055)!important}
-.gameGridMulti .gameVisual{width:100%!important;min-height:0!important;height:auto!important;aspect-ratio:16/5!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;background:#111a19!important}
-.gameGridMulti .gameVisual:before{background:linear-gradient(0deg,rgba(5,10,9,.8),transparent 55%)!important;opacity:1!important}
-.gameGridMulti .rideLogo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 48%!important;filter:saturate(.94) contrast(1.03)!important}
-.gameGridMulti .gameTag{top:14px!important;left:14px!important;border-radius:999px!important;padding:8px 12px!important;background:rgba(8,15,13,.78)!important;border:1px solid rgba(190,255,226,.28)!important;color:#dfffee!important;letter-spacing:1.2px!important;backdrop-filter:blur(14px)!important}
-.gameGridMulti .coverLabel{left:auto!important;right:15px!important;bottom:14px!important;max-width:56%!important;padding:12px 16px!important;border-radius:16px!important;border:1px solid rgba(255,255,255,.16)!important;background:rgba(7,13,12,.65)!important;backdrop-filter:blur(14px)!important}
-.gameGridMulti .coverLabel span{font-size:8px!important;letter-spacing:1.7px!important;color:#a9e9cf!important}
-.gameGridMulti .coverLabel strong{font-size:clamp(20px,3vw,30px)!important;line-height:1.05!important;letter-spacing:-.8px!important;color:#fff!important}
-.gameGridMulti .coverLabel small{font-size:10px!important;color:#d0d8d3!important}
-.gameGridMulti .gameBody{padding:25px clamp(18px,3vw,34px) 27px!important}
-.gameGridMulti .gameTop h3{color:#f3f7f4!important;font-size:clamp(25px,3vw,32px)!important;letter-spacing:-1px!important}
-.gameStatus{color:#8fffd0!important}
-.gameVersion{border-radius:999px!important;border-color:rgba(124,247,197,.2)!important;background:rgba(124,247,197,.055)!important;color:#b4ffe1!important}
-.gameGridMulti .gameBody>p{color:#a8b5af!important;max-width:650px;line-height:1.75!important}
-.gameFeatures span{border-radius:999px!important;background:rgba(255,255,255,.035)!important;border-color:rgba(255,255,255,.08)!important;color:#c5d2cb!important}
-/* Animated hacker-style terminal, while preserving the original copy buttons and scripts */
-.loaderBox{position:relative!important;isolation:isolate;overflow:hidden!important;margin-top:21px!important;padding:0!important;border-radius:20px!important;border:1px solid rgba(124,247,197,.23)!important;background:linear-gradient(145deg,#101918,#080d0d 72%)!important;box-shadow:0 16px 38px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045)!important}
-.loaderBox:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(124,247,197,.025) 5px 6px);opacity:.65}
-.loaderBox:after{content:"";position:absolute;left:0;right:0;top:-40%;height:35%;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(124,247,197,.075),transparent);animation:terminalScan 5.5s linear infinite}
-@keyframes terminalScan{0%{top:-40%}100%{top:120%}}
-.loaderHead{position:relative;display:flex!important;align-items:center!important;gap:10px!important;padding:15px 17px!important;border-bottom:1px solid rgba(124,247,197,.14)!important;background:rgba(124,247,197,.035)!important;color:#c7fbe4!important;font-size:10px!important;letter-spacing:1.35px!important}
-.loaderHead:after{content:"● LIVE TERMINAL";margin-left:auto;color:#79dcb3;font:800 8px ui-monospace,monospace;letter-spacing:1px;opacity:.8;animation:terminalPulse 2s ease-in-out infinite}
-@keyframes terminalPulse{0%,100%{opacity:.45}50%{opacity:1}}
-.loaderDots{gap:5px!important}.loaderDots i{width:7px!important;height:7px!important;background:#7cf7c5!important;box-shadow:0 0 9px rgba(124,247,197,.35)!important}
-.loaderCode{position:relative!important;margin:0!important;padding:18px 18px 19px!important;min-height:70px!important;max-height:145px!important;overflow:auto!important;border:0!important;border-radius:0!important;background:rgba(3,8,8,.72)!important;color:#a8f7d2!important;font:11px/1.9 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;user-select:all!important}
-.loaderCode:before{content:"❯ ";color:#68e7aa;font-weight:900}
-.loaderCode:after{content:"▋";display:inline-block;margin-left:3px;color:#b8ffdd;animation:terminalCursor 1s steps(2,end) infinite}
-@keyframes terminalCursor{50%{opacity:0}}
-.loaderCopy{display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:calc(100% - 28px)!important;margin:14px!important;padding:14px 18px!important;border:1px solid rgba(124,247,197,.3)!important;border-radius:14px!important;background:linear-gradient(110deg,#b5f7d7,#72ddb0 55%,#a6efd0)!important;color:#092018!important;font-size:11px!important;font-weight:1000!important;letter-spacing:1.4px!important;box-shadow:0 7px 22px rgba(67,209,150,.12),inset 0 1px rgba(255,255,255,.5)!important;transition:transform .2s,box-shadow .2s,filter .2s!important}
-.loaderCopy span{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0!important;border-radius:8px;background:rgba(7,42,28,.1);font-size:14px!important}
-.loaderCopy:hover{transform:translateY(-1px)!important;filter:brightness(1.04)!important;box-shadow:0 10px 26px rgba(67,209,150,.2)!important}
-.loaderCopy:active{transform:scale(.985)!important}
-.loaderToastLine{margin:0!important;padding:0 12px 14px!important;color:#788d83!important;font:9px ui-monospace,monospace!important;letter-spacing:.45px!important}
-.loaderFish .loaderCode{color:#a8f7e9!important}.loaderDice .loaderCode{color:#d8c8ff!important}
-@media(max-width:900px){.gameGridMulti .gameVisual{aspect-ratio:16/6!important;min-height:0!important}.gameGridMulti .gameCard{grid-template-columns:minmax(0,1fr)!important}}
-@media(max-width:520px){
- .gamesSection .head{margin-bottom:23px!important}
- .gameGridMulti{gap:17px!important;padding:0 1px}
- .gameGridMulti .gameCard{border-radius:20px!important}
- .gameGridMulti .gameVisual{aspect-ratio:16/7!important;min-height:0!important}
- .gameGridMulti .gameTag{top:10px!important;left:10px!important;padding:7px 10px!important;font-size:8px!important}
- .gameGridMulti .coverLabel{right:10px!important;bottom:9px!important;max-width:64%!important;padding:9px 11px!important;border-radius:12px!important}
- .gameGridMulti .coverLabel strong{font-size:19px!important}.gameGridMulti .coverLabel small{font-size:9px!important}
- .gameGridMulti .gameBody{padding:19px 15px 20px!important}
- .gameGridMulti .gameTop h3{font-size:25px!important}
- .loaderBox{margin-top:16px!important;border-radius:17px!important}
- .loaderHead{padding:13px 13px!important;font-size:9px!important;letter-spacing:.8px!important}
- .loaderHead:after{font-size:7px;letter-spacing:.4px}
- .loaderCode{padding:15px 13px!important;font-size:10px!important;line-height:1.8!important;max-height:120px!important}
- .loaderCopy{width:calc(100% - 22px)!important;margin:11px!important;padding:13px!important;border-radius:12px!important}
-}
-@media(prefers-reduced-motion:reduce){.loaderBox:after,.loaderHead:after,.loaderCode:after{animation:none!important}}
-
-</style>
-
-<style id="vrilzhub-compact-featured-loader-fix">
-/* Compact, polished featured-game cards: landscape artwork, never split into a side panel. */
-.gameGridMulti{width:100%!important;max-width:850px!important;margin-inline:auto!important;gap:16px!important}
-.gameGridMulti .gameCard{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;min-height:0!important;overflow:hidden!important;border-radius:22px!important;border:1px solid rgba(177,202,188,.15)!important;background:linear-gradient(145deg,#151b19,#0d1210 72%)!important;box-shadow:0 18px 48px rgba(0,0,0,.28)!important}
-.gameGridMulti .gameVisual{position:relative!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/7!important;overflow:hidden!important;align-self:stretch!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.09)!important;border-radius:0!important;background:#111815!important}
-.gameGridMulti .rideLogo{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center 48%!important;border-radius:0!important;filter:none!important;transform:none!important}
-.gameGridMulti .gameVisual:after{content:""!important;position:absolute!important;inset:0!important;z-index:1!important;pointer-events:none!important;background:linear-gradient(0deg,rgba(5,10,8,.72),transparent 62%)!important}
-.gameGridMulti .gameTag{position:absolute!important;z-index:3!important;top:12px!important;left:12px!important;padding:6px 9px!important;border:1px solid rgba(226,238,230,.24)!important;border-radius:999px!important;background:rgba(9,15,12,.72)!important;color:#e1eee6!important;font-size:8px!important;letter-spacing:1px!important;backdrop-filter:blur(8px)!important}
-.gameGridMulti .coverLabel{position:absolute!important;z-index:2!important;left:16px!important;right:16px!important;bottom:12px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-.gameGridMulti .coverLabel span{font-size:7px!important;letter-spacing:1.6px!important;color:#c1d7ca!important}
-.gameGridMulti .coverLabel strong{display:block!important;margin-top:3px!important;font-size:clamp(18px,3vw,25px)!important;line-height:1.05!important;letter-spacing:-.5px!important;color:#fff!important}
-.gameGridMulti .coverLabel small{font-size:9px!important;color:#d0d9d3!important}
-.gameGridMulti .gameBody{min-width:0!important;padding:17px 18px 18px!important}
-.gameGridMulti .gameTop{gap:10px!important;align-items:center!important}
-.gameGridMulti .gameTop h3{font-size:clamp(19px,2.5vw,24px)!important;letter-spacing:-.6px!important}
-.gameGridMulti .gameStatus{font-size:8px!important;letter-spacing:1.15px!important;color:#a5d9bb!important}
-.gameGridMulti .gameVersion{font-size:8px!important;padding:6px 9px!important;border-radius:999px!important;color:#d7e5dc!important;background:rgba(255,255,255,.035)!important;border-color:rgba(255,255,255,.12)!important}
-.gameGridMulti .gameBody>p{font-size:11px!important;line-height:1.65!important;margin:9px 0 11px!important;color:#aab6ae!important;max-width:620px!important}
-.gameGridMulti .gameFeatures{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:0!important}
-.gameGridMulti .gameFeatures span{font-size:8px!important;padding:6px 9px!important;border-radius:999px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.09)!important;color:#c6d2ca!important}
-/* Short, elegant terminal panel — no oversized LIVE TERMINAL label or huge code block. */
-.gameGridMulti .loaderBox{margin-top:13px!important;padding:0!important;border-radius:14px!important;border:1px solid rgba(141,190,160,.19)!important;background:#0a100d!important;box-shadow:0 10px 25px rgba(0,0,0,.18)!important}
-.gameGridMulti .loaderBox:before{opacity:.28!important;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(133,220,169,.035) 6px 7px)!important}
-.gameGridMulti .loaderBox:after{height:22%!important;opacity:.6!important;animation:vrCompactScan 4.2s linear infinite!important;background:linear-gradient(180deg,transparent,rgba(131,227,170,.08),transparent)!important}
-@keyframes vrCompactScan{0%{top:-24%}100%{top:115%}}
-.gameGridMulti .loaderHead{display:flex!important;align-items:center!important;gap:8px!important;padding:10px 12px!important;min-height:0!important;background:rgba(255,255,255,.018)!important;border-bottom:1px solid rgba(255,255,255,.07)!important;color:#c9d9ce!important;font-size:8px!important;letter-spacing:.8px!important}
-.gameGridMulti .loaderHead:after{content:"READY"!important;margin-left:auto!important;color:#91d6aa!important;font:700 7px ui-monospace,monospace!important;letter-spacing:1px!important;opacity:1!important;animation:none!important}
-.gameGridMulti .loaderDots{display:flex!important;gap:4px!important}.gameGridMulti .loaderDots i{width:5px!important;height:5px!important;background:#8fd9aa!important;box-shadow:0 0 6px rgba(143,217,170,.18)!important}
-.gameGridMulti .loaderCode{position:relative!important;display:block!important;min-height:0!important;max-height:62px!important;margin:0!important;padding:11px 12px!important;overflow:auto!important;border:0!important;border-radius:0!important;background:rgba(0,0,0,.16)!important;color:#c5e8d0!important;font:10px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
-.gameGridMulti .loaderCopy{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:calc(100% - 20px)!important;min-height:38px!important;margin:9px 10px 10px!important;padding:10px 13px!important;border:1px solid rgba(163,218,181,.3)!important;border-radius:10px!important;background:linear-gradient(120deg,#c6e6d0,#9cc9ad)!important;color:#102018!important;box-shadow:0 5px 15px rgba(99,170,125,.1)!important;font-size:9px!important;font-weight:900!important;letter-spacing:1px!important;transition:transform .2s,box-shadow .2s,filter .2s!important}
-.gameGridMulti .loaderCopy:hover{transform:translateY(-1px)!important;box-shadow:0 8px 20px rgba(99,170,125,.18)!important;filter:brightness(1.04)!important}
-.gameGridMulti .loaderCopy:active{transform:scale(.985)!important}
-.gameGridMulti .loaderCopy.copying{animation:vrCopyPulse .65s ease-in-out!important}
-@keyframes vrCopyPulse{0%{box-shadow:0 0 0 0 rgba(151,230,177,.0)}45%{box-shadow:0 0 0 5px rgba(151,230,177,.18),0 0 22px rgba(151,230,177,.2)}100%{box-shadow:0 0 0 0 rgba(151,230,177,0)}}
-.gameGridMulti .loaderToastLine{font-size:8px!important;margin-top:7px!important;color:#73877a!important;letter-spacing:.2px!important}
-@media(max-width:700px){
- .gameGridMulti{max-width:420px!important;gap:14px!important}
- .gameGridMulti .gameCard{border-radius:18px!important}
- .gameGridMulti .gameVisual{aspect-ratio:16/7!important;min-height:0!important;height:auto!important}
- .gameGridMulti .gameBody{padding:14px 14px 15px!important}
- .gameGridMulti .gameTop h3{font-size:21px!important}
- .gameGridMulti .gameBody>p{font-size:10px!important;line-height:1.55!important;margin:8px 0 10px!important}
- .gameGridMulti .coverLabel{left:12px!important;right:12px!important;bottom:9px!important}
- .gameGridMulti .coverLabel strong{font-size:19px!important}
- .gameGridMulti .coverLabel small{font-size:8px!important}
- .gameGridMulti .gameTag{top:9px!important;left:9px!important;font-size:7px!important;padding:5px 8px!important}
- .gameGridMulti .loaderHead{padding:9px 10px!important}
- .gameGridMulti .loaderCode{font-size:9px!important;padding:10px!important;max-height:58px!important}
- .gameGridMulti .loaderCopy{min-height:36px!important;margin:8px 9px 9px!important;width:calc(100% - 18px)!important;font-size:8px!important}
-}
-@media(prefers-reduced-motion:reduce){.gameGridMulti .loaderBox:after,.gameGridMulti .loaderCopy.copying{animation:none!important}}
-</style>
-
 </head>
 <body>
-<div class="announcement">✦ <b>VRILZ KEY SYSTEM</b> — Secure access · Premium plans · Discord support</div>
 <nav class="nav">
-<a class="brand" href="#home"><span class="mark">VH</span><span>VRILZZHUB<small class="brandSub">EXPLOIT · COMMUNITY · ROBLOX</small></span></a>
-<div class="navlinks"><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#games">Games</a><a href="#guide">How To</a><a href="#faq">FAQ</a></div>
-<div class="navright"><a class="navbtn gold" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Discord ↗</a><button class="hamb" id="hamb">☰</button></div>
+ <a class="brand" href="#home"><span class="mark">VH</span>VRILZZHUB</a>
+ <div class="links"><a href="#loader">Loader</a><a href="#games">Support Games</a><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#guide">Guide</a><a href="#faq">FAQ</a></div>
+ <div class="nr"><a class="pill" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Discord ↗</a><button class="hamb" id="hamb" aria-label="Menu">☰</button></div>
 </nav>
-<div class="mobile" id="mobile"><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#games">Games</a><a href="#guide">How To</a><a href="#faq">FAQ</a><a href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join Discord ↗</a></div>
+<div class="mobile" id="mobile"><a href="#loader">Loader</a><a href="#games">Support Games</a><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#guide">Guide</a><a href="#faq">FAQ</a><a href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join Discord ↗</a></div>
 
-<section class="hero" id="home"><div class="lightning-field"><span class="lightning one"><i></i></span><span class="lightning two"><i></i></span><span class="lightning three"><i></i></span></div><span class="orb a"></span><span class="orb b"></span><span class="bolt a"></span><span class="bolt b"></span><span class="bolt c"></span><span class="bolt d"></span><div class="heroIn">
-<div class="eyebrow"><span class="dot"></span> OFFICIAL VRILZZHUB COMMUNITY</div>
-<h1>UNLOCK THE <span class="shine">ADVANTAGE.</span></h1>
-<p>Explore Roblox Lua tools, premium scripts, and the VRILZZHUB community. Create a free key or join Discord for premium access and updates.</p>
-<div class="actions"><a class="btn primary" href="#create">✦ CREATE FREE KEY</a><a class="btn secondary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">◈ JOIN DISCORD ↗</a></div>
-<div class="heroBadges"><span>⚡ ROBLOX LUA</span><span>♛ PREMIUM ACCESS</span><span>◉ COMMUNITY</span></div>
-</div>
-<div class="heroShowcase" aria-label="Ride a Pet and Discord community">
-  <div class="showcaseImage">
-    <img src="./ride-a-pet.png" alt="Ride a Pet Roblox game thumbnail" fetchpriority="high">
-    <span class="showcaseFlag">✦ FEATURED GAME</span>
-    <div class="showcaseCaption"><span>NOW FEATURED</span><strong>RIDE A PET</strong><small>Ride pets, explore faster, and enjoy the adventure.</small></div>
-  </div>
-  <a class="discordPromo" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">
-    <span class="discordGlyph"><svg viewBox="0 0 127.14 96.36" aria-hidden="true" focusable="false"><path fill="currentColor" d="M107.7 8.07A105.15 105.15 0 0 0 81.5 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.1 0A72.37 72.37 0 0 0 45.68 0a105.89 105.89 0 0 0-26.22 8.09C2.86 32.55-1.62 56.4.62 79.91a105.73 105.73 0 0 0 32.12 16.25 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.17c.91-.67 1.8-1.37 2.66-2.08 20.92 9.8 43.6 9.8 64.27 0 .87.71 1.76 1.41 2.66 2.08a68.68 68.68 0 0 1-10.87 5.18 77.2 77.2 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.14-16.24c2.63-27.26-4.5-50.89-18.83-71.85ZM42.45 65.65c-6.28 0-11.45-5.76-11.45-12.82s5.06-12.82 11.45-12.82 11.56 5.81 11.45 12.82c0 7.06-5.06 12.82-11.45 12.82Zm42.24 0c-6.28 0-11.45-5.76-11.45-12.82s5.06-12.82 11.45-12.82 11.56 5.81 11.45 12.82c0 7.06-5.06 12.82-11.45 12.82Z"/></svg></span><span class="discordText"><b>Join VRILZZHUB Discord</b><small>Updates, support, and the official community</small></span><span class="discordArrow">↗</span>
-  </a>
-  <div class="creatorStamp"><span class="creatorMark">VH</span><span><small>CREATED BY</small><b>VRILZ</b></span><span class="creatorDiscord"><svg viewBox="0 0 127.14 96.36" aria-hidden="true" focusable="false"><path fill="currentColor" d="M107.7 8.07A105.15 105.15 0 0 0 81.5 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.1 0A72.37 72.37 0 0 0 45.68 0a105.89 105.89 0 0 0-26.22 8.09C2.86 32.55-1.62 56.4.62 79.91a105.73 105.73 0 0 0 32.12 16.25 77.7 77.7 0 0 0 6.89-11.11 68.42 68.42 0 0 1-10.85-5.17c.91-.67 1.8-1.37 2.66-2.08 20.92 9.8 43.6 9.8 64.27 0 .87.71 1.76 1.41 2.66 2.08a68.68 68.68 0 0 1-10.87 5.18 77.2 77.2 0 0 0 6.89 11.1 105.25 105.25 0 0 0 32.14-16.24c2.63-27.26-4.5-50.89-18.83-71.85ZM42.45 65.65c-6.28 0-11.45-5.76-11.45-12.82s5.06-12.82 11.45-12.82 11.56 5.81 11.45 12.82c0 7.06-5.06 12.82-11.45 12.82Zm42.24 0c-6.28 0-11.45-5.76-11.45-12.82s5.06-12.82 11.45-12.82 11.56 5.81 11.45 12.82c0 7.06-5.06 12.82-11.45 12.82Z"/></svg></span></div>
+<header class="hero" id="home"><span class="orb o1"></span><span class="orb o2"></span><span class="beams"></span><canvas id="embers"></canvas><div class="wrap hg">
+ <div>
+  <div class="tag"><i></i>Official VRILZZHUB community</div>
+  <h1>Copy the loader. <em>Paste. Play.</em></h1>
+  <p class="lead">Roblox Lua loader, free keys through a LootLabs mission, and premium access through Discord. Everything in one place.</p>
+  <div class="acts"><a class="btn primary" href="#create">Create free key</a><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join Discord ↗</a></div>
+  <div class="stats"><div><b>3</b><span>Supported games</span></div><div><b>3</b><span>Premium plans</span></div><div><b>24/7</b><span>Discord support</span></div></div>
+ </div>
+ <div class="term" id="loader">
+  <div class="term-h"><span class="dots"><i></i><i></i><i></i></span><span>Loader</span><span>ready</span></div>
+  <pre>loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-bot-exploit/vrilzhub/main/loader_universal.lua"))()</pre>
+  <button class="copyl" type="button" data-copy-loader>▣ Copy Loader</button>
+  <small>Copy the script, then paste it into your executor.</small>
+ </div>
+</div></header>
+<div class="marq" aria-hidden="true"><div class="mt"><span>VRILZZHUB</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VRILZZHUB</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VRILZZHUB</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VRILZZHUB</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span></div></div>
+
+<section class="section band" id="games"><div class="wrap">
+ <div class="sh"><h2>Support games</h2><p class="lead">Games currently supported by VRILZZHUB. One Loader covers them all.</p></div>
+ <div class="games">
+  <article class="game"><i class="spot"></i><div class="gt"><h3>Ride A Pet</h3><span class="ok">Supported</span></div>
+   <p>Ride pets and move faster while hunting eggs, with a smoother run and fewer interruptions.</p>
+   <div class="chips"><span>Pet riding</span><span>Fast egg runs</span><span>Smooth play</span></div></article>
+  <article class="game"><i class="spot"></i><div class="gt"><h3>Mount Soreya</h3><span class="ok">Supported</span></div>
+   <p>Climb faster and fish quicker, with automatic summit runs and an anti-AFK option to keep your session going.</p>
+   <div class="chips"><span>Auto summit</span><span>Fast fishing</span><span>Anti-AFK</span></div></article>
+  <article class="game"><i class="spot"></i><div class="gt"><h3>Throw Food For Animals</h3><span class="ok">Supported</span></div>
+   <p>Grow your stand on autopilot: upgrades, the best food purchases, and instant throwing, all handled for you.</p>
+   <div class="chips"><span>Auto upgrade stand</span><span>Auto best buy food</span><span>Auto throw instant</span></div></article>
+ </div>
+ <p class="gnote">Use the <a href="#loader" style="color:var(--ac2);font-weight:700">Loader</a> at the top of the page for every game above.</p>
 </div></section>
 
-<section class="section gamesSection" id="games"><div class="wrap">
-  <div class="head reveal" data-reveal>
-    <div class="kicker">03 — VRILZ GAME HUB</div>
-    <h2>Choose Your <span class="gameHeadingAccent">Adventure.</span></h2>
-    <p>Choose a game below and copy its loader to get started.</p>
-  </div>
-
-  <div class="gameGrid gameGridMulti stagger" data-reveal>
-    <article class="gameCard gameCardPet">
-      <div class="gameVisual gameVisualPet">
-        <div class="gameGlow"></div>
-        <img class="rideLogo" src="./ride-a-pet.png" alt="Ride A Pet artwork" loading="lazy">
-        <span class="gameTag">✦ FEATURED GAME</span>
-        <div class="coverLabel"><span>ROBLOX EXPERIENCE</span><strong>RIDE A PET</strong><small>Collect • Ride • Explore</small></div>
-      </div>
-      <div class="gameBody">
-        <div class="gameTop"><div><span class="gameStatus"><i></i> LOADER AVAILABLE</span><h3>Ride A Pet</h3></div><span class="gameVersion">RAP / 01</span></div>
-        <p>Ride pets and move faster while hunting eggs. Designed for a smoother run with fewer interruptions, so you can keep exploring and stealing eggs throughout your session.</p>
-        <div class="gameFeatures"><span>Pet Riding</span><span>Fast Egg Runs</span><span>Smooth Play</span></div>
-        <div class="loaderBox loaderPet">
-          <div class="loaderHead"><span class="loaderDots"><i></i><i></i><i></i></span><b>RIDE A PET · LOADER</b></div>
-          <div class="terminalFeed" aria-hidden="true"><span><i>01</i> <b>BOOT</b> / vrilzhub.client</span><span><i>02</i> <em>require</em>("game.services") <u>✓</u></span><span><i>03</i> <b>MODULE</b> / pet.runtime <u>READY</u></span></div><pre class="loaderCode">loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-bot-exploit/vrilzhub/main/loader_universal.lua"))()</pre>
-          <button class="loaderCopy" type="button" data-copy-loader="pet"><span>▣</span> COPY LOADER</button>
-        </div>
-        <div class="loaderToastLine">Copy the script, then paste it into your executor.</div>
-      </div>
-    </article>
-
-    <article class="gameCard gameCardFish">
-      <div class="gameVisual gameVisualFish">
-        <img class="gameArtwork" src="./images%20(1).jpe" alt="Ride A Fish game artwork" loading="lazy">
-        <span class="gameTag">✦ FEATURED GAME</span>
-        <div class="coverLabel"><span>VRILZ GAME LOADER</span><strong>RIDE A FISH</strong><small>Deep sea • Discover • Ride</small></div>
-      </div>
-      <div class="gameBody">
-        <div class="gameTop"><div><span class="gameStatus"><i></i> LOADER AVAILABLE</span><h3>Ride A Fish</h3></div><span class="gameVersion">RAF / 02</span></div>
-        <p>Explore the Ride A Fish event with a smooth script, quick routes, and an auto-return-to-base feature to help keep your run moving.</p>
-        <div class="gameFeatures"><span>Auto Return</span><span>Event Ready</span><span>Smooth Script</span></div>
-        <div class="loaderBox loaderFish">
-          <div class="loaderHead"><span class="loaderDots"><i></i><i></i><i></i></span><b>RIDE A FISH · LOADER</b></div>
-          <div class="terminalFeed" aria-hidden="true"><span><i>01</i> <b>BOOT</b> / rideafish.client</span><span><i>02</i> <em>load</em>("event.runtime") <u>✓</u></span><span><i>03</i> <b>MODULE</b> / auto-return <u>READY</u></span></div><pre class="loaderCode">loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-vd/rideafish/main/loader.lua"))()</pre>
-          <button class="loaderCopy" type="button" data-copy-loader="fish"><span>▣</span> COPY LOADER</button>
-        </div>
-        <div class="loaderToastLine">Copy the script, then paste it into your executor.</div>
-      </div>
-    </article>
-
-    <article class="gameCard gameCardDice">
-      <div class="gameVisual gameVisualDice">
-        <img class="gameArtwork" src="./anime.jpe" alt="Anime Dice Roll game artwork" loading="lazy">
-        <span class="gameTag">✦ FEATURED GAME</span>
-        <div class="coverLabel"><span>VRILZ GAME LOADER</span><strong>ANIME DICE</strong><small>Roll • Power up • Ascend</small></div>
-      </div>
-      <div class="gameBody">
-        <div class="gameTop"><div><span class="gameStatus"><i></i> LOADER AVAILABLE</span><h3>Anime Dice</h3></div><span class="gameVersion">AD / 03</span></div>
-        <p>Roll for anime characters and keep collecting without limits. Includes an anti-AFK option to help you stay active while enjoying a smoother experience.</p>
-        <div class="gameFeatures"><span>Unlimited Rolls</span><span>Anti-AFK</span><span>Smooth Play</span></div>
-        <div class="loaderBox loaderDice">
-          <div class="loaderHead"><span class="loaderDots"><i></i><i></i><i></i></span><b>ANIME DICE · LOADER</b></div>
-          <div class="terminalFeed" aria-hidden="true"><span><i>01</i> <b>BOOT</b> / anime-dice.client</span><span><i>02</i> <em>require</em>("roll.engine") <u>✓</u></span><span><i>03</i> <b>MODULE</b> / session.guard <u>READY</u></span></div><pre class="loaderCode">loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-vd/violence-district/refs/heads/main/loader.lua"))()</pre>
-          <button class="loaderCopy" type="button" data-copy-loader="dice"><span>▣</span> COPY LOADER</button>
-        </div>
-        <div class="loaderToastLine">Copy the script, then paste it into your executor.</div>
-      </div>
-    </article>
-  </div>
-</div></section>
-
-
-<div class="trust reveal" data-reveal><div class="trustItem"><strong>Instant</strong><span>Free key generation</span></div><div class="trustItem"><strong>3 Premium Plans</strong><span>Flexible access options</span></div><div class="trustItem"><strong>24 / 7</strong><span>Discord support</span></div></div>
-
-
-<style>
-.keyTableWrap th,.keyTableWrap td{border-bottom:1px solid rgba(255,255,255,.10);text-align:left;padding:10px;white-space:nowrap}.keyTableWrap .keyAction{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;border-radius:8px;padding:7px 10px;cursor:pointer}.keyTableWrap .keyStatus{font-weight:800;letter-spacing:.6px}.keyTableWrap .status-active{color:#8ff0b0}.keyTableWrap .status-expired{color:#ff9c9c}.keyTableWrap .status-ready{color:#ffd889}
-.keyTableWrap{box-shadow:0 18px 50px rgba(0,0,0,.18)}.keyTableWrap table{table-layout:auto}.keyTableWrap code{display:inline-block;max-width:300px;overflow-wrap:anywhere;white-space:normal;color:#ffe0a0;background:rgba(255,180,60,.08);border:1px solid rgba(255,180,60,.18);padding:7px 9px;border-radius:8px}.keyTableWrap .keyAction{font-weight:800;font-size:10px;letter-spacing:.5px}.keyTableWrap .renewAction{border:1px solid rgba(255,72,82,.55);background:linear-gradient(135deg,rgba(255,55,70,.20),rgba(120,20,30,.24));color:#ff737d;margin-left:5px;transition:background .2s,border-color .2s,color .2s,box-shadow .2s}.keyTableWrap .renewAction:disabled{opacity:.8;cursor:not-allowed;filter:saturate(.8)}.keyTableWrap .renewAction.renew-ready{border-color:rgba(80,255,155,.6);background:linear-gradient(135deg,rgba(58,235,133,.24),rgba(255,70,90,.2));color:#b8ffd0;box-shadow:0 0 12px rgba(75,255,155,.12);cursor:pointer}.keyTableWrap .renewAction.renew-ready:hover{border-color:rgba(80,255,155,.9);box-shadow:0 0 16px rgba(75,255,155,.22)}
-/* Key table stays a compact PC-style table on phones (no stacked cards). */
-.keyTableWrap{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
-.keyTableWrap table{width:100%;min-width:0!important;table-layout:fixed}
-.keyTableWrap th,.keyTableWrap td{overflow-wrap:anywhere}
-@media(max-width:650px){.keyTableWrap{padding:10px!important;margin-left:-2px;margin-right:-2px}.keyTableWrap table{font-size:10px!important}.keyTableWrap th,.keyTableWrap td{padding:7px 4px!important;white-space:normal!important}.keyTableWrap th:nth-child(1),.keyTableWrap td:nth-child(1){width:39%}.keyTableWrap th:nth-child(2),.keyTableWrap td:nth-child(2){width:20%}.keyTableWrap th:nth-child(3),.keyTableWrap td:nth-child(3){width:17%}.keyTableWrap th:nth-child(4),.keyTableWrap td:nth-child(4){width:24%}.keyTableWrap code{font-size:9px!important;padding:5px 4px!important;max-width:100%;word-break:break-all}.keyTableWrap .keyAction{font-size:8px!important;padding:5px 5px!important;letter-spacing:0!important;margin:2px 0!important}.keyTableWrap .renewAction{margin-left:0!important}.genBtns{flex-wrap:wrap}.genBtns .btn{flex:1 1 140px}}
-
-/* ===== VRILZHUB BRUTAL / FULL-COVER LOADER REDESIGN ===== */
-:root{--black:#080a08;--black-2:#0b0e0b;--black-3:#111511;--panel:#111511;--panel-2:#171c16;--gold:#c7ff35;--gold-hi:#e3ff9b;--gold-deep:#78a900;--platinum:#f5f7ef;--silver:#b4b9ad;--muted:#858d7d;--line:rgba(245,247,239,.16);--line-gold:rgba(199,255,53,.48);--radius:4px}
-body{background:#080a08!important;color:#f5f7ef;background-image:radial-gradient(ellipse at 50% -12%,rgba(199,255,53,.13),transparent 42%),linear-gradient(180deg,#080a08,#0d100c 50%,#080a08)!important}
-::selection{background:#c7ff35;color:#080a08}
-.announc{border-bottom:1px solid #c7ff35!important}
-.nav,.navbar{backdrop-filter:blur(18px)}
-.hero{background:linear-gradient(135deg,#10150c 0%,#080a08 60%,#141b0d 100%)!important}
-.hero h1,.hero h2{letter-spacing:-.065em!important;text-transform:uppercase!important;font-weight:1000!important}
-.hero .shine{background:linear-gradient(100deg,#f5f7ef 0%,#c7ff35 45%,#f5f7ef 90%)!important;-webkit-background-clip:text!important;background-clip:text!important}
-.btn,.gameButton{border-radius:3px!important;text-transform:uppercase;letter-spacing:1px;font-weight:900!important}
-.section .head h2{text-transform:uppercase;letter-spacing:-.055em;font-weight:1000}
-.gameGridMulti{max-width:1120px!important;gap:30px!important}
-.gameGridMulti .gameCard{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;border:1px solid #333b2c!important;border-radius:5px!important;background:#0d100c!important;box-shadow:10px 10px 0 rgba(199,255,53,.09),0 28px 80px #0009!important;transition:transform .22s,border-color .22s,box-shadow .22s!important}
-.gameGridMulti .gameCard:hover{transform:translateY(-5px)!important;border-color:#c7ff35!important;box-shadow:12px 14px 0 rgba(199,255,53,.16),0 30px 90px #000c!important}
-.gameGridMulti .gameVisual{position:relative!important;width:100%!important;height:clamp(300px,42vw,470px)!important;min-height:0!important;flex:none!important;border:0!important;border-bottom:2px solid #c7ff35!important;overflow:hidden!important;isolation:isolate}
-.gameGridMulti .gameVisual:before{z-index:1!important;opacity:.23!important;background-image:linear-gradient(90deg,rgba(199,255,53,.2) 1px,transparent 1px),linear-gradient(rgba(199,255,53,.2) 1px,transparent 1px)!important;background-size:34px 34px!important;mask-image:linear-gradient(to bottom,#000,transparent 90%)}
-.gameGridMulti .gameVisual:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.04) 35%,rgba(0,0,0,.88) 100%);pointer-events:none}
-.gameGridMulti .gameVisualPet{background:linear-gradient(135deg,#17331a,#070a07 75%)!important}
-.gameGridMulti .gameVisualFish{background:linear-gradient(135deg,#073e3b,#06100f 75%)!important}
-.gameGridMulti .gameVisualDice{background:linear-gradient(135deg,#372009,#0b0906 75%)!important}
-.gameGridMulti .gameVisual .rideLogo{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;z-index:0!important;filter:saturate(1.12) contrast(1.06)!important;transform:scale(1.015)}
-.gameGridMulti .gameVisual .gameGlow{width:55%!important;height:55%!important;filter:blur(75px)!important;opacity:.32}
-.gameGridMulti .gameTag{position:absolute!important;z-index:3!important;top:18px!important;left:18px!important;padding:10px 12px!important;background:#c7ff35!important;color:#080a08!important;border:1px solid #080a08!important;border-radius:2px!important;font-size:9px!important;font-weight:1000!important;letter-spacing:1.4px!important}
-.gameGridMulti .coverLabel{z-index:3!important;left:clamp(20px,4vw,42px)!important;right:20px!important;bottom:26px!important;align-items:flex-start!important;text-align:left!important}
-.gameGridMulti .coverLabel span{color:#c7ff35!important;font-size:10px!important;letter-spacing:2.8px!important;font-weight:900!important}
-.gameGridMulti .coverLabel strong{font-size:clamp(36px,7vw,76px)!important;line-height:.9!important;letter-spacing:-.07em!important;font-weight:1000!important;color:#fff!important;text-transform:uppercase!important}
-.gameGridMulti .coverLabel small{margin-top:12px!important;font-size:11px!important;letter-spacing:1.8px!important;text-transform:uppercase;color:#d4d9cc!important}
-.gameGridMulti .gameBody{padding:clamp(20px,4vw,38px)!important;display:flex!important;flex-direction:column!important;min-width:0!important}
-.gameGridMulti .gameTop{align-items:flex-start!important;border-bottom:1px solid #293023;padding-bottom:17px;margin-bottom:15px}
-.gameGridMulti .gameTop h3{font-size:clamp(30px,4vw,44px)!important;line-height:.95!important;letter-spacing:-.065em!important;text-transform:uppercase!important;font-weight:1000!important;color:#f5f7ef!important}
-.gameGridMulti .gameStatus{display:inline-flex!important;align-items:center;gap:8px;color:#c7ff35!important;font-size:9px!important;letter-spacing:1.8px!important;font-weight:1000!important}
-.gameGridMulti .gameStatus i{background:#c7ff35!important;box-shadow:0 0 12px #c7ff3580}
-.gameGridMulti .gameVersion{border:1px solid #c7ff35!important;border-radius:2px!important;color:#c7ff35!important;padding:8px 10px!important;font-size:9px!important;letter-spacing:1px}
-.gameGridMulti .gameBody>p{color:#aeb6a4!important;font-size:13px!important;line-height:1.85!important;max-width:68ch}
-.gameGridMulti .gameFeatures{gap:8px!important}
-.gameGridMulti .gameFeatures span{border:1px solid #30382a!important;background:#121710!important;color:#dfe5d6!important;border-radius:2px!important;padding:8px 10px!important;font-size:9px!important;letter-spacing:.7px!important;text-transform:uppercase;font-weight:800}
-.gameGridMulti .loaderBox{position:relative!important;margin-top:22px!important;padding:0!important;border:1px solid #3a452f!important;border-radius:4px!important;background:#080a08!important;box-shadow:none!important;overflow:hidden!important}
-.gameGridMulti .loaderHead{display:flex!important;align-items:center!important;gap:10px!important;padding:15px 16px!important;background:#c7ff35!important;color:#080a08!important;border:0!important;font-size:10px!important;letter-spacing:1.5px!important;font-weight:1000!important}
-.gameGridMulti .loaderDots{gap:4px!important}.gameGridMulti .loaderDots i{width:7px!important;height:7px!important;background:#080a08!important;opacity:1!important;border-radius:0!important;box-shadow:none!important}
-.gameGridMulti .loaderCode{margin:0!important;padding:20px!important;min-height:94px!important;display:flex!important;align-items:center!important;border:0!important;border-bottom:1px solid #2a3324!important;border-radius:0!important;background:#0b0e0a!important;color:#d9ff9a!important;font:500 12px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;user-select:all!important}
-.gameGridMulti .loaderCopy{position:relative!important;width:calc(100% - 24px)!important;margin:12px!important;padding:17px 18px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;border:1px solid #c7ff35!important;border-radius:3px!important;background:#c7ff35!important;color:#080a08!important;box-shadow:5px 5px 0 #4b6517!important;font-size:12px!important;font-weight:1000!important;letter-spacing:2px!important;transition:transform .15s,box-shadow .15s,background .15s!important}
-.gameGridMulti .loaderCopy:hover{background:#e3ff9b!important;filter:none!important;transform:translate(2px,2px)!important;box-shadow:3px 3px 0 #4b6517!important}
-.gameGridMulti .loaderCopy:active{transform:translate(5px,5px)!important;box-shadow:0 0 0 #4b6517!important}
-.gameGridMulti .loaderCopy span{font-size:17px!important;margin:0!important}
-.gameGridMulti .loaderToastLine{margin:12px 0 0!important;color:#78816e!important;text-align:left!important;font-size:10px!important;letter-spacing:.8px!important;text-transform:uppercase}
-.gameGridMulti .loaderFish .loaderCode,.gameGridMulti .loaderDice .loaderCode{color:#d9ff9a!important}
-@media(max-width:720px){.gameGridMulti{gap:24px!important}.gameGridMulti .gameVisual{height:300px!important;min-height:300px!important}.gameGridMulti .gameBody{padding:20px!important}.gameGridMulti .gameTop h3{font-size:30px!important}.gameGridMulti .loaderCode{font-size:10px!important;padding:15px!important;min-height:86px!important}.gameGridMulti .loaderCopy{padding:16px!important}.gameGridMulti .coverLabel strong{font-size:44px!important}}
-@media(min-width:721px){.gameGridMulti .gameVisual{height:clamp(360px,40vw,500px)!important}}
-
-
-
-/* ===== PREMIUM ROUND REFINEMENT — layout only, key logic untouched ===== */
-:root{--black:#0b0e0d;--black-2:#101513;--black-3:#151c18;--panel:#141a17;--panel-2:#19211c;--gold:#c8b995;--gold-hi:#f1e7d2;--gold-deep:#8d7d5e;--platinum:#f6f3eb;--silver:#b9c0b8;--muted:#858e86;--line:rgba(225,232,218,.12);--line-gold:rgba(200,185,149,.28);--radius:22px}
-body{background:radial-gradient(850px 480px at 50% -8%,rgba(178,155,105,.10),transparent 65%),#0b0e0d;color:#f6f3eb}
-body:before{opacity:.025;background-size:64px 64px}
-.announcement{background:#0c100e;border-bottom:1px solid rgba(200,185,149,.12)}
-.nav{background:rgba(11,14,13,.86);border-bottom-color:rgba(225,232,218,.09);backdrop-filter:blur(18px)}
-.nav:after{background:linear-gradient(90deg,transparent,#c8b995,#f1e7d2,transparent)}
-.mark{border-radius:17px;color:#f4ecdb;background:linear-gradient(145deg,#252a24,#111511);border:1px solid rgba(200,185,149,.48);box-shadow:inset 0 1px #ffffff12,0 8px 28px #0004}
-.navbtn,.hamb{border-radius:999px;background:#151a16;border-color:rgba(225,232,218,.14)}
-.hero:before{background:radial-gradient(ellipse at 65% 30%,rgba(200,185,149,.09),transparent 64%)}
-.hero h1{letter-spacing:-.045em;line-height:.98}
-.shine{background:linear-gradient(105deg,#fffdf7 0%,#e8d9b8 43%,#b6a174 75%,#f7efdc 100%);background-size:180% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.eyebrow{border-radius:999px;color:#e0d2b2;background:rgba(200,185,149,.07);border-color:rgba(200,185,149,.22)}
-.btn{border-radius:999px;font-size:11px;letter-spacing:.35px}
-.btn.primary,.gameButton,.loaderCopy{background:linear-gradient(120deg,#e8dcc0,#c8b995 58%,#a99367)!important;color:#171912!important;border:1px solid #e5d7b5!important;box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px #ffffff55!important;border-radius:999px!important}
-.btn.secondary{border-radius:999px;background:rgba(255,255,255,.025);border-color:rgba(225,232,218,.16)}
-.heroShowcase{max-width:470px;width:100%;gap:12px}
-.showcaseImage{aspect-ratio:16/9!important;min-height:0!important;border:1px solid rgba(200,185,149,.32);border-radius:24px!important;background:#101511;box-shadow:0 24px 65px #0005;isolation:isolate}
-.showcaseImage img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
-.showcaseImage:after{background:linear-gradient(0deg,rgba(6,9,7,.84),transparent 58%),linear-gradient(110deg,rgba(200,185,149,.08),transparent 60%)}
-.showcaseFlag{border-radius:999px;background:rgba(12,16,13,.8);border:1px solid rgba(238,225,194,.32);color:#eee2c5;box-shadow:none;backdrop-filter:blur(10px)}
-.showcaseCaption{left:20px;bottom:17px}.showcaseCaption span{color:#d9c9a3}.showcaseCaption strong{font-size:clamp(23px,2.4vw,32px);letter-spacing:-1px}
-.discordPromo,.creatorStamp{border-radius:18px;background:rgba(17,22,18,.9);border-color:rgba(225,232,218,.12);box-shadow:0 12px 35px #0003}
-.discordGlyph{border-radius:14px}.discordArrow{border-radius:50%;background:#c8b995;color:#171912}
-.creatorMark{border-radius:12px;background:linear-gradient(145deg,#d9c8a1,#8e7b53);color:#171912}
-.trust,.generator,.plan,.step,.guide,.faqItem,.support{border-radius:24px!important;border-color:rgba(225,232,218,.11)!important;background:linear-gradient(145deg,rgba(24,31,26,.95),rgba(13,17,14,.98))!important;box-shadow:0 16px 45px #0002}
-.inputWrap input,.keyout,.loaderBox,.loaderCode{border-radius:15px!important}
-.copy{border-radius:999px!important;background:linear-gradient(120deg,#e8dcc0,#c8b995)!important;color:#171912!important}
-.gamesSection{background:radial-gradient(ellipse at 10% 0,rgba(200,185,149,.055),transparent 45%),#0b0e0d}
-.gameGridMulti{max-width:920px!important;gap:20px!important}
-.gameGridMulti .gameCard{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:stretch;min-height:0!important;overflow:hidden;border:1px solid rgba(200,185,149,.22)!important;border-radius:26px!important;background:linear-gradient(145deg,#171d18,#101411)!important;box-shadow:0 22px 60px #0004}
-.gameGridMulti .gameVisual{position:relative;min-height:0!important;height:auto!important;aspect-ratio:3/2!important;align-self:center;overflow:hidden;border:0!important;border-radius:0!important;background:#101511}
-.gameGridMulti .rideLogo{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:center!important;border-radius:0!important;filter:none!important;transform:none!important}
-.gameGridMulti .gameVisual:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,12,9,.55),transparent 55%);pointer-events:none}
-.gameGridMulti .gameTag{top:14px!important;left:14px!important;padding:8px 11px!important;border-radius:999px!important;background:rgba(12,16,13,.78)!important;border:1px solid rgba(238,225,194,.28)!important;color:#e8dcc0!important;font-size:8px!important;letter-spacing:1px!important;backdrop-filter:blur(10px);box-shadow:none!important}
-.gameGridMulti .coverLabel{left:15px!important;right:15px!important;bottom:14px!important;padding:12px 14px!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:16px!important;background:rgba(11,15,12,.72)!important;backdrop-filter:blur(12px)}
-.gameGridMulti .coverLabel span{color:#d8c7a1!important;letter-spacing:1.4px}
-.gameGridMulti .coverLabel strong{font-size:clamp(19px,2.2vw,27px)!important;letter-spacing:-.7px!important}
-.gameGridMulti .coverLabel small{font-size:10px!important}
-.gameGridMulti .gameBody{padding:clamp(19px,2.5vw,29px)!important;background:transparent!important;min-width:0}
-.gameGridMulti .gameTop h3{font-size:clamp(23px,2.5vw,31px)!important;letter-spacing:-1px!important}
-.gameGridMulti .gameStatus{color:#d7c49a!important;letter-spacing:1.5px}
-.gameGridMulti .gameVersion{border-radius:999px!important;border-color:rgba(200,185,149,.3)!important;color:#e5d8b9!important;background:rgba(200,185,149,.06)!important}
-.gameGridMulti .gameBody>p{color:#b9c0b8!important;line-height:1.75}
-.gameGridMulti .gameFeatures span{border-radius:999px!important;background:rgba(255,255,255,.025)!important;border-color:rgba(225,232,218,.1)!important;color:#d8ded6!important}
-.loaderBox{margin-top:16px!important;padding:13px!important;border:1px solid rgba(200,185,149,.18)!important;border-radius:17px!important;background:rgba(7,10,8,.55)!important;box-shadow:none!important}
-.loaderHead{color:#d8c7a1!important;border-bottom-color:rgba(225,232,218,.1)!important}
-.loaderCode{background:#090d0a!important;border:1px solid rgba(225,232,218,.09)!important;color:#d9e3d7!important;border-radius:12px!important;font-size:10px!important;max-height:105px!important}
-.gameGridMulti .gameButton,.gameGridMulti .loaderCopy{min-height:43px!important;border-radius:999px!important;letter-spacing:.8px}
-.discordPromo:hover,.gameCard:hover,.plan:hover{transform:translateY(-3px);transition:transform .25s,border-color .25s}
-/* Responsive artwork: a compact featured thumbnail, never a tall poster */
-@media(max-width:700px){
- .hero{padding-top:44px!important;padding-bottom:54px!important;gap:24px!important}
- .heroShowcase{max-width:390px!important;width:100%!important;margin-inline:auto!important;gap:10px!important}
- .showcaseImage{width:100%!important;aspect-ratio:16/9!important;min-height:0!important;border-radius:20px!important}
- .showcaseCaption{left:14px!important;right:14px!important;bottom:12px!important}.showcaseCaption strong{font-size:23px!important}.showcaseCaption small{font-size:9px!important}
- .creatorStamp{align-self:center!important}
- .gameGridMulti{max-width:440px!important;margin-inline:auto!important;gap:17px!important}
- .gameGridMulti .gameCard{display:flex!important;flex-direction:column!important;border-radius:23px!important;min-height:0!important}
- .gameGridMulti .gameVisual{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;flex:none!important;border:0!important;border-bottom:1px solid rgba(225,232,218,.1)!important}
- .gameGridMulti .rideLogo{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
- .gameGridMulti .gameBody{padding:19px 17px 18px!important}
- .gameGridMulti .gameTop h3{font-size:25px!important}.gameGridMulti .gameBody>p{font-size:12px!important;margin:12px 0!important}
- .gameGridMulti .gameTag{top:11px!important;left:11px!important;font-size:7px!important;padding:7px 9px!important}
- .gameGridMulti .coverLabel{left:11px!important;right:11px!important;bottom:10px!important;padding:9px 11px!important;border-radius:13px!important}
- .gameGridMulti .coverLabel strong{font-size:21px!important}.gameGridMulti .coverLabel small{font-size:9px!important}
- .loaderBox{padding:11px!important}.loaderCode{font-size:9px!important;max-height:90px!important}
-}
-@media(max-width:380px){.heroShowcase{max-width:100%!important}.gameGridMulti .gameBody{padding:16px 14px!important}.gameGridMulti .gameTop h3{font-size:23px!important}}
-
-
-
-/* ===== PREMIUM CYBER TERMINAL — compact, cool-toned, animated ===== */
-:root{--terminal-accent:#8b9dff;--terminal-cyan:#72e5f5;--terminal-violet:#b8a1ff}
-.gameGridMulti .loaderBox{
-  position:relative!important;isolation:isolate!important;overflow:hidden!important;
-  border:1px solid rgba(126,151,255,.26)!important;border-radius:13px!important;
-  background:linear-gradient(145deg,rgba(12,17,32,.98),rgba(8,12,23,.98))!important;
-  box-shadow:0 8px 22px rgba(3,6,20,.22),inset 0 1px rgba(255,255,255,.035)!important
-}
-.gameGridMulti .loaderBox:before{
-  content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;opacity:1!important;
-  background:linear-gradient(110deg,transparent 0%,rgba(100,130,255,.035) 45%,transparent 70%),repeating-linear-gradient(0deg,transparent 0 5px,rgba(120,150,255,.025) 6px 7px)!important
-}
-.gameGridMulti .loaderBox:after{
-  content:""!important;position:absolute!important;z-index:2!important;left:0!important;right:0!important;top:-35%!important;height:25%!important;pointer-events:none!important;
-  background:linear-gradient(180deg,transparent,rgba(100,204,255,.105),rgba(151,125,255,.055),transparent)!important;
-  opacity:.9!important;animation:vrCyberScan 5s linear infinite!important
-}
-@keyframes vrCyberScan{0%{top:-35%}100%{top:130%}}
-.gameGridMulti .loaderHead{
-  position:relative!important;display:flex!important;align-items:center!important;gap:8px!important;min-height:0!important;
-  padding:9px 11px!important;background:linear-gradient(90deg,rgba(80,103,190,.12),rgba(255,255,255,.012))!important;
-  color:#d4ddff!important;border-bottom:1px solid rgba(132,153,255,.15)!important;
-  font:700 8px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.65px!important
-}
-.gameGridMulti .loaderHead:after{content:"SYS:// ACTIVE"!important;margin-left:auto!important;color:#7fe3f4!important;font:700 7px/1 ui-monospace,monospace!important;letter-spacing:.65px!important;animation:vrSysBlink 1.7s steps(2,end) infinite!important}
-@keyframes vrSysBlink{50%{opacity:.42}}
-.gameGridMulti .loaderDots{display:flex!important;gap:4px!important}
-.gameGridMulti .loaderDots i{width:5px!important;height:5px!important;border-radius:50%!important;background:#8b9dff!important;box-shadow:0 0 7px rgba(139,157,255,.48)!important;animation:vrDotPulse 1.5s ease-in-out infinite!important}
-.gameGridMulti .loaderDots i:nth-child(2){background:#72e5f5!important;animation-delay:.2s!important}.gameGridMulti .loaderDots i:nth-child(3){background:#b8a1ff!important;animation-delay:.4s!important}
-@keyframes vrDotPulse{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:1;transform:scale(1.12)}}
-.gameGridMulti .loaderCode{
-  position:relative!important;display:block!important;min-height:0!important;max-height:58px!important;overflow:auto!important;
-  margin:0!important;padding:10px 12px!important;border:0!important;border-radius:0!important;border-bottom:1px solid rgba(126,151,255,.12)!important;
-  background:rgba(3,6,14,.42)!important;color:#b9d7ff!important;
-  font:9px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;
-  text-shadow:0 0 12px rgba(110,159,255,.12)!important
-}
-.gameGridMulti .loaderCode:after{content:"▍"!important;display:inline-block!important;margin-left:3px!important;color:#72e5f5!important;text-shadow:0 0 8px rgba(114,229,245,.65)!important;animation:vrCodeCursor .9s steps(2,end) infinite!important}
-@keyframes vrCodeCursor{50%{opacity:0}}
-.gameGridMulti .loaderCopy{
-  position:relative!important;isolation:isolate!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
-  width:calc(100% - 20px)!important;min-height:36px!important;margin:8px 10px 9px!important;padding:9px 12px!important;
-  border:1px solid rgba(142,164,255,.44)!important;border-radius:999px!important;
-  background:linear-gradient(105deg,#6479e8 0%,#8171e8 48%,#4d9ed7 100%)!important;color:#fff!important;
-  box-shadow:0 5px 16px rgba(76,95,204,.22),inset 0 1px rgba(255,255,255,.22)!important;
-  font:800 8px/1.2 system-ui,sans-serif!important;letter-spacing:1.15px!important;
-  transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important
-}
-.gameGridMulti .loaderCopy:before{content:""!important;position:absolute!important;z-index:-1!important;top:-70%!important;left:-45%!important;width:35%!important;height:240%!important;transform:rotate(22deg)!important;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent)!important;transition:left .55s ease!important}
-.gameGridMulti .loaderCopy:hover{transform:translateY(-1px)!important;filter:brightness(1.08)!important;box-shadow:0 8px 21px rgba(76,95,204,.3),inset 0 1px rgba(255,255,255,.25)!important}
-.gameGridMulti .loaderCopy:hover:before{left:120%!important}
-.gameGridMulti .loaderCopy:active{transform:scale(.985)!important}
-.gameGridMulti .loaderCopy span{font-size:12px!important;color:#fff!important}
-.gameGridMulti .loaderCopy.copying{animation:vrCyberCopied .7s ease-out!important;background:linear-gradient(100deg,#3e9bc4,#6c79e8,#8b73d9)!important}
-@keyframes vrCyberCopied{0%{box-shadow:0 0 0 0 rgba(114,229,245,0),0 5px 16px rgba(76,95,204,.22)}45%{box-shadow:0 0 0 4px rgba(114,229,245,.17),0 0 24px rgba(114,156,255,.48)}100%{box-shadow:0 0 0 0 rgba(114,229,245,0),0 5px 16px rgba(76,95,204,.22)}}
-.gameGridMulti .loaderToastLine{margin-top:6px!important;color:#8995b5!important;font-size:8px!important;letter-spacing:.1px!important}
-@media(max-width:700px){.gameGridMulti .loaderHead{padding:8px 10px!important}.gameGridMulti .loaderCode{font-size:8px!important;padding:9px 10px!important;max-height:54px!important}.gameGridMulti .loaderCopy{min-height:34px!important;margin:7px 9px 8px!important;width:calc(100% - 18px)!important;font-size:8px!important}}
-@media(prefers-reduced-motion:reduce){.gameGridMulti .loaderBox:after,.gameGridMulti .loaderHead:after,.gameGridMulti .loaderDots i,.gameGridMulti .loaderCode:after,.gameGridMulti .loaderCopy.copying{animation:none!important}}
-
-</style>
 <section class="section" id="create"><div class="wrap">
-<div class="head reveal" data-reveal><div class="kicker">01 — Key System</div><h2>Create your VRILZ key</h2><p>Complete the LootLabs mission and create your key after server verification succeeds.</p></div>
-<div class="generator reveal" data-reveal>
-<div class="genMain"><h3>Free Key Generator</h3><p><b>ID:</b> No username is required on this website. Complete the LootLabs mission first. <b>EN:</b> Complete the LootLabs mission to unlock key creation.</p>
-<div class="genBtns"><button class="btn primary" id="startMissionBtn">✦ START MISSION</button><button class="btn secondary" id="createBtn" aria-disabled="true" hidden style="display:none">CREATE KEY</button><a class="btn secondary" href="#premium">View Premium</a></div><p id="missionStatus" role="status" style="margin-top:14px;color:var(--muted)">Status: mission has not started.</p><p style="font-size:12px;color:var(--muted)">Create Key maksimal 3 kali per bulan per sesi browser. Key yang expired bisa diperbarui setelah menyelesaikan misi baru.</p></div>
-<div class="genSide"><div class="resultLabel">YOUR KEY</div><div class="keyout" id="keyOut">Your key will appear here after verification.</div><button class="copy" id="copyBtn">COPY KEY</button><div class="hint">Keys are valid for 24 hours after redemption. Expired keys remain listed and can be renewed after a new mission is verified.</div></div>
-<div class="keyTableWrap" style="grid-column:1/-1;margin-top:22px;overflow-x:auto;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;padding:16px;background:rgba(0,0,0,.15)"><div style="font-size:12px;font-weight:900;letter-spacing:1.5px;margin-bottom:12px">YOUR KEYS</div><table style="width:100%;border-collapse:collapse;min-width:580px;font-size:12px"><thead><tr style="text-align:left;opacity:.7"><th style="padding:10px">YOUR KEY</th><th style="padding:10px">TIME LEFT</th><th style="padding:10px">STATUS</th><th style="padding:10px">ACTIONS</th></tr></thead><tbody id="keysTableBody"><tr><td colspan="4" style="padding:14px;opacity:.65">No keys yet.</td></tr></tbody></table></div>
-</div>
+ <div class="sh"><h2>Create your key</h2><p class="lead">Complete the LootLabs mission, then create your key once server verification succeeds.</p></div>
+ <div class="gen">
+  <div class="gm"><h3>Free key generator</h3>
+   <p>No username is required. Complete the LootLabs mission first to unlock key creation.</p>
+   <div class="genb"><button class="btn primary" id="startMissionBtn">Start mission</button><button class="btn" id="createBtn" aria-disabled="true" hidden style="display:none">Create key</button><a class="btn" href="#premium">View premium</a></div>
+   <p id="missionStatus" role="status">Status: mission has not started.</p>
+   <p class="fine">Free key creation is limited to 3 keys per week and resets every 7 days. Expired keys can be renewed without limit: each renewal needs one completed mission.</p></div>
+  <div class="gs"><div class="rl">Your key</div><div class="keyout" id="keyOut">Your key will appear here after verification.</div><button class="copy" id="copyBtn">Copy key</button><div class="hint">Keys are valid for 24 hours after creation. Expired keys stay listed and can be renewed without limit. Each renewal needs one completed mission.</div></div>
+  <div class="keyTableWrap"><h4>Your keys</h4><table><thead><tr><th>Key</th><th>Time left</th><th>Status</th><th>Actions</th></tr></thead><tbody id="keysTableBody"><tr><td colspan="4" style="color:var(--mu)">No keys yet.</td></tr></tbody></table></div>
+ </div>
 </div></section>
 
-<section class="section premium" id="premium"><div class="wrap">
-<div class="head reveal" data-reveal><div class="kicker">02 — Premium</div><h2>Premium, without the clutter.</h2><p>Pilih paket premium lalu lanjutkan melalui Discord resmi VRILZ.</p></div>
-<div class="plans stagger" data-reveal>
-<div class="plan" data-scroll="#guide"><div class="planIcon">◈</div><h3>30 Days</h3><div class="price">$2 <small>/ 30 days</small></div><div class="desc">Premium access for one month.</div><div class="features"><div><span class="check">✓</span>Premium Lua access</div><div><span class="check">✓</span>30-day access</div><div><span class="check">✓</span>Discord support</div></div><a class="order" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">ORDER ON DISCORD ↗</a></div>
-<div class="plan featured" data-scroll="#guide"><span class="badge">MOST POPULAR</span><div class="planIcon">✦</div><h3>2 Months</h3><div class="price">$5 <small>/ 2 months</small></div><div class="desc">Extended access for regular users.</div><div class="features"><div><span class="check">✓</span>Premium Lua access</div><div><span class="check">✓</span>2-month access</div><div><span class="check">✓</span>Discord support</div></div><a class="order" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">ORDER ON DISCORD ↗</a></div>
-<div class="plan" data-scroll="#guide"><div class="planIcon">♛</div><h3>Permanent</h3><div class="price">$20 <small>/ lifetime</small></div><div class="desc">One-time premium access with no expiry.</div><div class="features"><div><span class="check">✓</span>Permanent Lua access</div><div><span class="check">✓</span>No expiry</div><div><span class="check">✓</span>Discord support</div></div><a class="order" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">ORDER ON DISCORD ↗</a></div>
-</div></div></section>
-
-
-
+<section class="section band" id="premium"><div class="wrap">
+ <div class="sh"><h2>Premium, without the clutter</h2><p class="lead">Pick a plan and continue through the official VRILZ Discord.</p></div>
+ <div class="plans">
+  <div class="plan"><i class="spot"></i><h3>30 Days</h3><div class="price">$2 <small>/ 30 days</small></div><ul><li>Premium Lua access</li><li>30-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
+  <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>2 Months</h3><div class="price">$5 <small>/ 2 months</small></div><ul><li>Premium Lua access</li><li>2-month access</li><li>Discord support</li></ul><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
+  <div class="plan"><i class="spot"></i><h3>Permanent</h3><div class="price">$20 <small>/ lifetime</small></div><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
+ </div>
+</div></section>
 
 <section class="section" id="guide"><div class="wrap">
-<div class="head reveal" data-reveal><div class="kicker">03 — How To</div><h2>Everything, step by step.</h2><p>Panduan Bahasa Indonesia + English. Tidak ada redeem key di website.</p></div>
-<div class="steps stagger" data-reveal>
-<div class="step" data-scroll="#create"><div class="num">01 / CREATE</div><h3>Buat Key / Create Key</h3><p>ID: Klik START MISSION → selesaikan LootLabs → tunggu verifikasi → Create Key → Copy. EN: Start mission → complete LootLabs → verify → create and copy your key.</p></div>
-<div class="step" data-scroll="#guide"><div class="num">02 / USE</div><h3>Pakai Key / Use Key</h3><p>ID: Paste key ke Key System di Lua Script. EN: Paste the generated key into the Lua Script.</p></div>
-<div class="step" data-scroll="#premium"><div class="num">03 / PREMIUM</div><h3>Premium Access</h3><p>ID: Pilih paket → Discord → hubungi staff. EN: Choose a plan → Discord → contact staff.</p></div>
-</div>
-<div class="guides stagger" data-reveal>
-<div class="guide"><div class="guideHead"><div class="guideIcon">⌁</div><div><h3>Cara Membuat & Memakai Key</h3><small>How to create & use your key</small></div></div><ol><li>Buka bagian <b>Create Key</b>.</li><li>Selesaikan misi LootLabs.</li><li>Klik <b>CREATE KEY</b> dan tunggu sampai key muncul.</li><li>Klik <b>COPY KEY</b>.</li><li>Buka VRILZ Lua Script lalu paste key pada Key System.</li></ol><div class="note"><b>EN:</b> Start mission → complete LootLabs → create key → copy → paste into the Lua Script. Key validation is handled by the script.</div></div>
-<div class="guide"><div class="guideHead"><div class="guideIcon">◆</div><div><h3>Cara Order Premium</h3><small>How to order Premium</small></div></div><ol><li>Pilih $2 / 30 Days, $5 / 2 Months, atau $20 / Permanent.</li><li>Klik <b>ORDER ON DISCORD</b>.</li><li>Join server dan hubungi staff.</li><li>Ikuti instruksi pembayaran dan akses dari staff.</li></ol><div class="note"><b>EN:</b> Choose a plan → Join Discord → Contact staff → Follow the payment instructions.</div></div>
-<div class="guide full"><div class="guideHead"><div class="guideIcon">●</div><div><h3>Cara Join Discord</h3><small>How to join Discord</small></div></div><ol><li>Klik tombol Discord di navbar atau tombol order premium.</li><li>Discord akan terbuka di aplikasi/browser.</li><li>Klik <b>Accept Invite</b>.</li><li>Baca rules dan masuk ke channel/ticket yang diarahkan.</li></ol><div class="note">Official invite: <b>discord.gg/sWGKFdPdR</b></div></div>
-</div></div></section>
+ <div class="sh"><h2>Step by step</h2><p class="lead">There is no redeem feature on this website. The Lua script validates your key.</p></div>
+ <div class="steps">
+  <div class="step"><i class="spot"></i><h3>Create a key</h3><p>Click Start mission, complete LootLabs, wait for verification, then click Create key and copy it.</p></div>
+  <div class="step"><i class="spot"></i><h3>Use your key</h3><p>Copy the Loader, run it in your executor, then paste your key into the script's key system.</p></div>
+  <div class="step"><i class="spot"></i><h3>Get premium</h3><p>Choose a plan, click Order on Discord, contact staff, and follow the payment instructions.</p></div>
+ </div>
+</div></section>
 
-<section class="section" id="faq"><div class="wrap"><div class="head reveal" data-reveal><div class="kicker">04 — FAQ</div><h2>Questions, answered.</h2></div><div class="faq stagger" data-reveal>
-<div class="faqItem" data-scroll="#create"><h3>Apakah harus memasukkan username?</h3><p>Tidak. Website tidak meminta username saat membuat free key.</p></div>
-<div class="faqItem"><h3>Does the website redeem my key?</h3><p>No. There is no redeem/activate feature on this website. The Lua script handles key validation.</p></div>
-<div class="faqItem"><h3>Berapa harga Premium?</h3><p>$2 untuk 30 hari, $5 untuk 2 bulan, dan $20 untuk permanent.</p></div>
-<div class="faqItem"><h3>Where can I get Premium?</h3><p>Use an ORDER ON DISCORD button and contact the official VRILZ staff.</p></div>
-</div></div></section>
+<section class="section band" id="faq"><div class="wrap">
+ <div class="sh"><h2>Questions, answered</h2></div>
+ <div class="faq">
+  <div class="faqi"><i class="spot"></i><h3>Do I need to enter a username?</h3><p>No. The website does not ask for a username when creating a free key.</p></div>
+  <div class="faqi"><i class="spot"></i><h3>Does the website redeem my key?</h3><p>No. There is no redeem feature here. The Lua script handles key validation.</p></div>
+  <div class="faqi"><i class="spot"></i><h3>How much is Premium?</h3><p>$2 for 30 days, $5 for 2 months, and $20 for a permanent plan.</p></div>
+  <div class="faqi"><i class="spot"></i><h3>Where can I get Premium?</h3><p>Use an Order on Discord button and contact the official VRILZ staff.</p></div>
+ </div>
+</div></section>
 
-<div class="wrap"><div class="support reveal" data-reveal><h2>Ready to go further?</h2><p>Need Premium, support, or updates? Join the official VRILZ Discord.</p><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">JOIN VRILZ DISCORD ↗</a></div></div>
-<footer><div class="footerLogo">VRILZZHUB</div>EXPLOIT · COMMUNITY · ROBLOX · © 2026 VRILZZHUB</footer>
+<section class="section"><div class="wrap"><div class="cta"><h2>Ready to go further?</h2><p>Need premium, support, or updates? Join the official VRILZ Discord.</p><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join VRILZ Discord ↗</a></div></div></section>
+<footer><b style="font-family:var(--head);color:var(--ac2)">VRILZZHUB</b><br>Roblox · Community · © 2026 VRILZZHUB</footer>
 <div class="toast" id="toast"></div>
+
 <script>
 const $=s=>document.querySelector(s);
-const out=$("#keyOut"), create=$("#createBtn"), copy=$("#copyBtn"), startMission=$("#startMissionBtn"), missionStatus=$("#missionStatus"), toast=$("#toast");
+const out=$("#keyOut"),create=$("#createBtn"),copy=$("#copyBtn"),startMission=$("#startMissionBtn"),missionStatus=$("#missionStatus"),toast=$("#toast");
 function showToast(t){toast.textContent=t;toast.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>toast.classList.remove("show"),2300)}
 function scrollToSel(sel){document.querySelector(sel)?.scrollIntoView({behavior:"smooth",block:"start"})}
-let missionPoll=null;
-let cooldownPoll=null;
-let missionVerified=false;
-let missionCooldownUntil=0;
-function fmtLeft(ms){if(!ms||ms<=0)return "Expired";let sec=Math.floor(ms/1000),d=Math.floor(sec/86400);sec%=86400;let h=Math.floor(sec/3600);sec%=3600;let m=Math.floor(sec/60);return d?`${d}d ${h}h`:`${h}h ${m}m`;}
-function cooldownLabel(ms){const total=Math.max(0,Math.ceil(ms/60000));return `${Math.floor(total/60)}h ${total%60}m`;}
+let missionPoll=null,cooldownPoll=null,missionVerified=false,missionCooldownUntil=0;
+function fmtLeft(ms){if(!ms||ms<=0)return "Expired";let sec=Math.floor(ms/1000),d=Math.floor(sec/86400);sec%=86400;let h=Math.floor(sec/3600);sec%=3600;let m=Math.floor(sec/60);return d?`${d}d ${h}h`:`${h}h ${m}m`}
+function cooldownLabel(ms){const total=Math.max(0,Math.ceil(ms/60000));return `${Math.floor(total/60)}h ${total%60}m`}
+function setRenew(on){document.querySelectorAll("[data-renew-key]").forEach(b=>{b.disabled=!on;b.classList.toggle("renew-ready",on)})}
+function hideCreate(){create.hidden=true;create.style.display="none";create.setAttribute("aria-disabled","true")}
+function showCreate(){create.hidden=false;create.style.display="";create.setAttribute("aria-disabled","false")}
+
 async function refreshKeys(){
  const body=$("#keysTableBody");if(!body)return;
  try{const r=await fetch("/api/keys/list",{credentials:"same-origin",headers:{"Accept":"application/json"}});const d=await r.json();if(!d.success)throw 0;
- if(!d.keys?.length){body.innerHTML='<tr><td colspan="4" style="padding:14px;opacity:.65">No keys yet. Complete a mission to create your first key.</td></tr>';return;}
- body.innerHTML=d.keys.map(k=>{const status=k.status||'READY';const safe=String(k.key).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const expired=status==='EXPIRED';return `<tr><td><code>${safe}</code></td><td>${fmtLeft(Number(k.time_left_ms||0))}</td><td><span class="keyStatus status-${status.toLowerCase()}">${status}</span></td><td><button class="keyAction" data-copy-key="${safe}">COPY</button>${expired?`<button class="keyAction renewAction" data-renew-key="${safe}" ${missionVerified?'':'disabled'}>${missionVerified?'RENEW':'RENEW'}</button>`:''}</td></tr>`}).join('');
+ if(!d.keys?.length){body.innerHTML='<tr><td colspan="4" style="color:var(--mu)">No keys yet. Complete a mission to create your first key.</td></tr>';return}
+ body.innerHTML=d.keys.map(k=>{const status=k.status||'READY';const safe=String(k.key).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const expired=status==='EXPIRED';return `<tr><td><code>${safe}</code></td><td>${fmtLeft(Number(k.time_left_ms||0))}</td><td><span class="keyStatus status-${status.toLowerCase()}">${status}</span></td><td><button class="keyAction" data-copy-key="${safe}">Copy</button>${expired?`<button class="keyAction renewAction" data-renew-key="${safe}"  ${missionVerified?'':'disabled'}>Renew</button>`:''}</td></tr>`}).join('');
  body.querySelectorAll('[data-copy-key]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copyKey);showToast('Key copied!')}catch{showToast('Copy failed')}}));
- body.querySelectorAll('[data-renew-key]').forEach(b=>{if(missionVerified)b.classList.add('renew-ready');b.addEventListener('click',()=>{if(!missionVerified){showToast('Start and complete the mission first.');return;}showToast('Mission verified. Renewal is unlocked for this key.');create.dataset.renewKey=b.dataset.renewKey;create.textContent='✦ RENEW KEY';create.hidden=false;create.style.display='';create.setAttribute('aria-disabled','false');scrollToSel('#create');});});
- }catch{body.innerHTML='<tr><td colspan="4" style="padding:14px;opacity:.65">Could not load keys. Try refreshing.</td></tr>';}
+ body.querySelectorAll('[data-renew-key]').forEach(b=>{if(missionVerified)b.classList.add('renew-ready');b.addEventListener('click',async()=>{
+  if(!missionVerified){showToast('Complete a mission first. Each renewal needs one mission.');return}
+  const old=b.textContent;b.disabled=true;b.textContent='Renewing…';
+  try{const r=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},credentials:'same-origin',body:JSON.stringify({renew_key:b.dataset.renewKey})});
+   const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||'Unable to renew key.');
+   const nk=data.key||b.dataset.renewKey;out.textContent=nk;out.classList.add('ready');copy.dataset.key=nk;showToast('Key renewed successfully!');
+   missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent='Mission cooldown';missionStatus.textContent='Key renewed. Checking mission cooldown…';
+   await checkMission();
+  }catch(e){showToast(e.message||'Unable to renew key.');b.disabled=false;b.textContent=old;await checkMission()}
+  finally{refreshKeys()}})});
+ }catch{body.innerHTML='<tr><td colspan="4" style="color:var(--mu)">Could not load keys. Try refreshing.</td></tr>'}
 }
 
 async function checkMission(){
@@ -1253,133 +391,78 @@ async function checkMission(){
   const r=await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"});
   const data=await r.json();
   if(data.success&&data.cooldown&&data.remaining_ms>0){
-   missionVerified=false;missionCooldownUntil=Date.now()+Number(data.remaining_ms);document.querySelectorAll("[data-renew-key]").forEach(b=>{b.disabled=true;b.classList.remove("renew-ready")});create.hidden=true;create.style.display="none";create.setAttribute("aria-disabled","true");startMission.disabled=true;startMission.textContent="MISSION COOLDOWN";missionStatus.textContent=`Status: cooldown active. You can start another mission in ${cooldownLabel(data.remaining_ms)}.`;
-   if(cooldownPoll)clearInterval(cooldownPoll);cooldownPoll=setInterval(()=>{const left=missionCooldownUntil-Date.now();if(left<=0){clearInterval(cooldownPoll);cooldownPoll=null;startMission.disabled=false;startMission.textContent="✦ START MISSION";missionStatus.textContent="Status: cooldown finished. You can start a new mission.";checkMission();}else{missionStatus.textContent=`Status: cooldown active. You can start another mission in ${cooldownLabel(left)}.`;}},10000);
-   return false;
-  }
-  missionCooldownUntil=0;if(cooldownPoll){clearInterval(cooldownPoll);cooldownPoll=null;}startMission.disabled=false;startMission.textContent="✦ START MISSION";
-  if(data.success&&data.verified){missionVerified=true;document.querySelectorAll("[data-renew-key]").forEach(b=>{b.disabled=false;b.classList.add("renew-ready")});create.hidden=false;create.style.display="";create.setAttribute("aria-disabled","false");missionStatus.textContent="Status: mission verified ✓ You can create or renew your key.";if(missionPoll){clearInterval(missionPoll);missionPoll=null;}return true;}
-  missionVerified=false;document.querySelectorAll("[data-renew-key]").forEach(b=>{b.disabled=true;b.classList.remove("renew-ready")});create.hidden=true;create.style.display="none";create.setAttribute("aria-disabled","true");missionStatus.textContent="Status: mission not verified yet. Start and complete the LootLabs mission.";return false;
- }catch(e){missionVerified=false;document.querySelectorAll("[data-renew-key]").forEach(b=>{b.disabled=true;b.classList.remove("renew-ready")});create.hidden=true;create.style.display="none";create.setAttribute("aria-disabled","true");missionStatus.textContent="Status: unable to check mission verification.";return false;}
+   missionVerified=false;missionCooldownUntil=Date.now()+Number(data.remaining_ms);setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent="Mission cooldown";missionStatus.textContent=`Status: cooldown active. You can start another mission in ${cooldownLabel(data.remaining_ms)}.`;
+   if(cooldownPoll)clearInterval(cooldownPoll);cooldownPoll=setInterval(()=>{const left=missionCooldownUntil-Date.now();if(left<=0){clearInterval(cooldownPoll);cooldownPoll=null;startMission.disabled=false;startMission.textContent="Start mission";missionStatus.textContent="Status: cooldown finished. You can start a new mission.";checkMission()}else{missionStatus.textContent=`Status: cooldown active. You can start another mission in ${cooldownLabel(left)}.`}},10000);
+   return false}
+  missionCooldownUntil=0;if(cooldownPoll){clearInterval(cooldownPoll);cooldownPoll=null}startMission.disabled=false;startMission.textContent="Start mission";
+  if(data.success&&data.verified){missionVerified=true;setRenew(true);showCreate();missionStatus.textContent="Status: mission verified ✓ You can create a key or renew an expired one.";if(missionPoll){clearInterval(missionPoll);missionPoll=null}return true}
+  missionVerified=false;setRenew(false);hideCreate();missionStatus.textContent="Status: mission not verified yet. Start and complete the LootLabs mission.";return false;
+ }catch(e){missionVerified=false;setRenew(false);hideCreate();missionStatus.textContent="Status: unable to check mission verification.";return false}
 }
 startMission.addEventListener("click",async()=>{
  const missionTab=window.open("about:blank","_blank");
- startMission.disabled=true;startMission.textContent="STARTING...";missionStatus.textContent="Opening LootLabs mission…";
+ startMission.disabled=true;startMission.textContent="Starting…";missionStatus.textContent="Opening LootLabs mission…";
  try{
   const r=await fetch("/api/mission/start",{method:"POST",headers:{"Accept":"application/json"},credentials:"same-origin"});
-  const data=await r.json();if(!r.ok||!data.success){if(data.cooldown&&data.remaining_ms){const total=Math.ceil(data.remaining_ms/60000);throw new Error(`Mission cooldown active. Try again in ${Math.floor(total/60)}h ${total%60}m.`);}throw new Error(data.message||"Unable to start mission.");}
-  if(missionTab) missionTab.location.href=data.mission_url; else showToast("Allow pop-ups to open the LootLabs mission.");
-  create.hidden=true;create.style.display="none";missionVerified=false;document.querySelectorAll("[data-renew-key]").forEach(b=>{b.disabled=true;b.classList.remove("renew-ready")});
+  const data=await r.json();if(!r.ok||!data.success){if(data.cooldown&&data.remaining_ms){const total=Math.ceil(data.remaining_ms/60000);throw new Error(`Mission cooldown active. Try again in ${Math.floor(total/60)}h ${total%60}m.`)}throw new Error(data.message||"Unable to start mission.")}
+  if(missionTab)missionTab.location.href=data.mission_url;else showToast("Allow pop-ups to open the LootLabs mission.");
+  hideCreate();missionVerified=false;setRenew(false);
   missionStatus.textContent="Mission opened in a new tab. Complete it and return here for verification.";
   await checkMission();if(!missionPoll)missionPoll=setInterval(checkMission,4000);
- }catch(e){if(missionTab)missionTab.close();showToast(e.message||"Unable to start mission.");missionStatus.textContent=e.message||"Mission could not be started.";}
- finally{if(!missionCooldownUntil){startMission.disabled=false;startMission.textContent="✦ START MISSION";}else{startMission.disabled=true;startMission.textContent="MISSION COOLDOWN";}}
+ }catch(e){if(missionTab)missionTab.close();showToast(e.message||"Unable to start mission.");missionStatus.textContent=e.message||"Mission could not be started."}
+ finally{if(!missionCooldownUntil){startMission.disabled=false;startMission.textContent="Start mission"}else{startMission.disabled=true;startMission.textContent="Mission cooldown"}}
 });
 create.addEventListener("click",async()=>{
- if(!missionVerified){create.hidden=true;create.style.display="none";showToast("Mission not completed yet. Click START MISSION first.");missionStatus.textContent="Complete the LootLabs mission first to unlock key creation.";return;}
- create.disabled=true;create.textContent="CREATING...";out.classList.remove("ready");out.textContent="Verifying mission and creating key...";
+ if(!missionVerified){hideCreate();showToast("Mission not completed yet. Click Start mission first.");missionStatus.textContent="Complete the LootLabs mission first to unlock key creation.";return}
+ create.disabled=true;create.textContent="Creating…";out.classList.remove("ready");out.textContent="Verifying mission and creating key…";
  try{
   const r=await fetch("/api/claim",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},credentials:"same-origin",body:JSON.stringify(create.dataset.renewKey?{renew_key:create.dataset.renewKey}:{})});
   const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||"Unable to create key.");
   const key=data.key;if(!key)throw new Error("Key was not returned by the server.");
-  out.textContent=key;out.classList.add("ready","pulse");copy.dataset.key=key;showToast(data.renewed?"Key renewed successfully!":"Key created successfully!");missionStatus.textContent=data.message||"Mission used. Start another mission after the cooldown to create or renew again.";
-  missionVerified=false;document.querySelectorAll("[data-renew-key]").forEach(b=>{b.disabled=true;b.classList.remove("renew-ready")});create.hidden=true;create.style.display="none";create.setAttribute("aria-disabled","true");startMission.disabled=true;startMission.textContent="MISSION COOLDOWN";missionStatus.textContent="Key action successful. Checking the 2-hour mission cooldown…";
-  await checkMission();refreshKeys();setTimeout(()=>out.classList.remove("pulse"),600);
- }catch(e){out.textContent="Key creation failed.";showToast(e.message||"Unable to create key.");await checkMission();}
- finally{create.textContent="✦ CREATE KEY";create.disabled=false;}
+  out.textContent=key;out.classList.add("ready");copy.dataset.key=key;showToast(data.renewed?"Key renewed successfully!":"Key created successfully!");
+  missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent="Mission cooldown";missionStatus.textContent="Success. Checking the 2-hour mission cooldown…";
+  await checkMission();refreshKeys();
+ }catch(e){out.textContent="Key creation failed.";showToast(e.message||"Unable to create key.");await checkMission()}
+ finally{create.textContent="Create key";create.disabled=false;delete create.dataset.renewKey}
 });
-const gameLoaders={
- pet:'loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-bot-exploit/vrilzhub/main/loader_universal.lua"))()',
- fish:'loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-vd/rideafish/main/loader.lua"))()',
- dice:'loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-vd/violence-district/refs/heads/main/loader.lua"))()'
-};
+const LOADER='loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-bot-exploit/vrilzhub/main/loader_universal.lua"))()';
 document.querySelectorAll("[data-copy-loader]").forEach(button=>{
  button.addEventListener("click",async()=>{
-  const script=gameLoaders[button.dataset.copyLoader];
-  if(!script)return;
   try{
-   if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(script);
-   else{
-    const field=document.createElement("textarea");field.value=script;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
-    const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("copy unavailable");
-   }
-   const old=button.innerHTML;button.classList.remove("copying");void button.offsetWidth;button.classList.add("copying");button.innerHTML="✓ COPIED";showToast("Loader berhasil disalin!");
-   setTimeout(()=>{button.innerHTML=old;button.classList.remove("copying")},1400);
-  }catch(e){showToast("Gagal menyalin. Tekan lama kode loader untuk menyalin.");}
+   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(LOADER);
+   else{const f=document.createElement("textarea");f.value=LOADER;f.style.cssText="position:fixed;opacity:0";document.body.appendChild(f);f.select();const ok=document.execCommand("copy");f.remove();if(!ok)throw 0}
+   const old=button.innerHTML;button.innerHTML="✓ Copied";showToast("Loader copied!");
+   setTimeout(()=>{button.innerHTML=old},1400);
+  }catch(e){showToast("Copy failed. Long-press the loader code to copy.")}
  });
 });
-checkMission();refreshKeys();
 copy.addEventListener("click",async()=>{
- const key=copy.dataset.key;
- if(!key)return showToast("Buat key terlebih dahulu.");
- try{await navigator.clipboard.writeText(key);showToast("Key berhasil di-copy!")}catch(e){showToast("Copy gagal. Tekan lama key untuk menyalin.")}
+ const key=copy.dataset.key;if(!key)return showToast("Create a key first.");
+ try{await navigator.clipboard.writeText(key);showToast("Key copied!")}catch(e){showToast("Copy failed. Long-press the key to copy.")}
 });
-document.querySelectorAll("[data-scroll]").forEach(el=>el.addEventListener("click",e=>{
- if(e.target.closest("a"))return; e.preventDefault();scrollToSel(el.dataset.scroll);
-}));
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{
- const id=a.getAttribute("href");if(id&&id!=="#"){const el=document.querySelector(id);if(el){e.preventDefault();scrollToSel(id);}}
-}));
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const id=a.getAttribute("href");if(id&&id!=="#"&&document.querySelector(id)){e.preventDefault();scrollToSel(id)}}));
 const hamb=$("#hamb"),mobile=$("#mobile");
 hamb?.addEventListener("click",()=>mobile.classList.toggle("open"));
 mobile?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>mobile.classList.remove("open")));
-
-/* ===== Scroll reveal / reverse-scroll replay ===== */
-(() => {
-  const targets = [...document.querySelectorAll("[data-reveal]")];
-  if (!targets.length) return;
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-      } else {
-        // Reset when it leaves the viewport so reverse scrolling replays the animation.
-        entry.target.classList.remove("visible");
-      }
-    });
-  }, {
-    root:null,
-    threshold:.10,
-    rootMargin:"-5% 0px -12% 0px"
-  });
-
-  targets.forEach(el => observer.observe(el));
-})();
-
+document.querySelectorAll(".game,.plan,.step,.faqi").forEach(c=>c.addEventListener("pointermove",e=>{const b=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-b.left)+"px");c.style.setProperty("--my",(e.clientY-b.top)+"px")}));
+/* luxury: reveal, embers, cursor glow */
+document.documentElement.classList.add("js");
+(()=>{const rv=[...document.querySelectorAll(".sh,.games>*,.plans>*,.steps>*,.faq>*,.gen,.cta,.gnote")];
+ rv.forEach(el=>{el.classList.add("rv");el.style.transitionDelay=([...el.parentElement.children].indexOf(el)%4)*.09+"s"});
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.classList.add("in");io.unobserve(el);setTimeout(()=>{el.style.transitionDelay="";el.classList.remove("rv","in")},1400)}}),{threshold:.1,rootMargin:"0px 0px -5% 0px"});
+ rv.forEach(el=>io.observe(el));})();
+(()=>{const c=document.getElementById("embers");if(!c||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const x=c.getContext("2d");let w,h,ps=[],run=true,on=false;
+ const size=()=>{w=c.width=c.offsetWidth;h=c.height=c.offsetHeight};size();addEventListener("resize",size);
+ const mk=i=>({x:Math.random()*w,y:i?Math.random()*h:h+10,r:Math.random()*1.8+.6,v:Math.random()*.5+.2,d:Math.random()*6.28,a:Math.random()*.6+.2});
+ const N=innerWidth<700?22:48;for(let i=0;i<N;i++)ps.push(mk(true));
+ function f(){if(!run){on=false;return}x.clearRect(0,0,w,h);
+  for(const p of ps){p.y-=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y<-10)Object.assign(p,mk(false));
+   x.beginPath();x.fillStyle=`rgba(255,${90+p.r*20|0},${100+p.r*10|0},${p.a})`;x.shadowColor="#ff2a3d";x.shadowBlur=10;x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
+  requestAnimationFrame(f)}
+ new IntersectionObserver(e=>{run=e[0].isIntersecting;if(run&&!on){on=true;f()}}).observe(c);})();
+if(matchMedia("(pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const g=document.createElement("div");g.className="cglow";document.body.appendChild(g);addEventListener("pointermove",e=>{g.style.transform=`translate(${e.clientX}px,${e.clientY}px)`})}
+checkMission();refreshKeys();
 </script>
-
-<style id="vrilzhub-terminal-theme-final">
-/* Unified champagne terminal: compact, readable, animated; original copy/key handlers untouched. */
-:root{--term-accent:#d7c49a;--term-bright:#f0e4c8;--term-ink:#0b0e0d;--term-panel:#101511;--term-line:rgba(215,196,154,.18)}
-.gameGridMulti .gameCard{border-radius:23px!important;border-color:rgba(215,196,154,.18)!important;background:linear-gradient(145deg,#171d18,#101411)!important;box-shadow:0 18px 48px rgba(0,0,0,.30)!important;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease!important}
-.gameGridMulti .gameCard:hover{transform:translateY(-3px)!important;border-color:rgba(215,196,154,.38)!important;box-shadow:0 24px 55px rgba(0,0,0,.38)!important}
-.gameGridMulti .gameVisual{position:relative!important;overflow:hidden!important;isolation:isolate!important;background:#111713!important;aspect-ratio:3/2!important;min-height:0!important}
-.gameGridMulti .gameVisual .rideLogo,.gameGridMulti .gameVisual .gameArtwork{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;transform:none!important;filter:saturate(1.03) contrast(1.02)!important}
-.gameGridMulti .gameVisual:after{background:linear-gradient(0deg,rgba(8,12,9,.62),transparent 58%)!important;pointer-events:none!important}
-.gameGridMulti .gameTag{border-radius:999px!important;background:rgba(12,16,13,.82)!important;border:1px solid rgba(215,196,154,.25)!important;color:#eadcbd!important;font-size:7px!important;letter-spacing:.85px!important;padding:7px 9px!important;backdrop-filter:blur(10px)!important}
-.gameGridMulti .coverLabel{left:12px!important;right:12px!important;bottom:11px!important;padding:9px 11px!important;border-radius:13px!important;background:rgba(11,15,12,.72)!important;border:1px solid rgba(255,255,255,.10)!important;backdrop-filter:blur(10px)!important}
-.gameGridMulti .coverLabel span{font-size:7px!important;letter-spacing:1.1px!important;color:#dfcfaa!important}.gameGridMulti .coverLabel strong{font-size:clamp(19px,2.1vw,26px)!important;line-height:1!important;letter-spacing:-.6px!important}.gameGridMulti .coverLabel small{font-size:9px!important;letter-spacing:.35px!important;margin-top:5px!important}
-.gameGridMulti .gameBody{padding:20px!important;min-width:0!important}.gameGridMulti .gameTop{padding-bottom:12px!important;margin-bottom:11px!important}.gameGridMulti .gameTop h3{font-size:clamp(21px,2.3vw,28px)!important;line-height:1.05!important;letter-spacing:-.8px!important}.gameGridMulti .gameStatus{font-size:8px!important;letter-spacing:1px!important;color:#d7c49a!important}.gameGridMulti .gameVersion{font-size:8px!important;padding:6px 9px!important}.gameGridMulti .gameBody>p{font-size:11px!important;line-height:1.65!important;color:#b9c0b8!important;margin:10px 0 12px!important}.gameGridMulti .gameFeatures{gap:6px!important}.gameGridMulti .gameFeatures span{font-size:8px!important;letter-spacing:.15px!important;padding:6px 8px!important}
-.gameGridMulti .loaderBox{position:relative!important;isolation:isolate!important;overflow:hidden!important;margin-top:13px!important;padding:0!important;border:1px solid rgba(215,196,154,.19)!important;border-radius:15px!important;background:linear-gradient(145deg,#0d120f,#090d0b)!important;box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 22px rgba(0,0,0,.16)!important}
-.gameGridMulti .loaderBox:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(215,196,154,.025) 6px 7px)!important;opacity:.8!important}
-.gameGridMulti .loaderBox:after{content:"";position:absolute;z-index:2;pointer-events:none;left:0;right:0;top:-35%;height:24%;background:linear-gradient(180deg,transparent,rgba(215,196,154,.075),transparent);animation:vrTerminalSweep 5.5s linear infinite}
-@keyframes vrTerminalSweep{to{top:120%}}
-.gameGridMulti .loaderHead{position:relative!important;display:flex!important;align-items:center!important;gap:8px!important;min-height:0!important;padding:9px 11px!important;background:rgba(215,196,154,.055)!important;color:#e1d2af!important;border:0!important;border-bottom:1px solid rgba(215,196,154,.12)!important;font-size:8px!important;letter-spacing:.75px!important;font-weight:850!important}
-.gameGridMulti .loaderHead:after{content:"SYSTEM READY"!important;margin-left:auto!important;color:#a9b3a6!important;font:600 7px ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.5px!important;animation:none!important;white-space:nowrap!important}
-.gameGridMulti .loaderDots{display:flex!important;gap:4px!important}.gameGridMulti .loaderDots i{width:5px!important;height:5px!important;border-radius:50%!important;background:#c8b995!important;box-shadow:0 0 6px rgba(200,185,149,.22)!important}
-.gameGridMulti .terminalFeed{display:grid!important;gap:3px!important;padding:8px 11px 7px!important;background:rgba(0,0,0,.16)!important;border-bottom:1px solid rgba(255,255,255,.055)!important;font:8px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace!important;color:#aab4aa!important;overflow:hidden!important}
-.gameGridMulti .terminalFeed span{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;animation:vrFeedIn .45s both!important}.gameGridMulti .terminalFeed span:nth-child(2){animation-delay:.12s!important}.gameGridMulti .terminalFeed span:nth-child(3){animation-delay:.24s!important}.gameGridMulti .terminalFeed i{font-style:normal!important;color:#737d73!important;margin-right:5px!important}.gameGridMulti .terminalFeed b{font-weight:800!important;color:#d8c7a1!important}.gameGridMulti .terminalFeed em{font-style:normal!important;color:#c2b4e3!important}.gameGridMulti .terminalFeed u{color:#c9d9c6!important;text-decoration:none!important;margin-left:4px!important}
-@keyframes vrFeedIn{from{opacity:.25;transform:translateX(-3px)}to{opacity:1;transform:translateX(0)}}
-.gameGridMulti .loaderCode{position:relative!important;display:block!important;min-height:0!important;max-height:49px!important;margin:0!important;padding:9px 11px!important;overflow:auto!important;border:0!important;border-radius:0!important;background:rgba(3,6,5,.5)!important;color:#e0e3d9!important;font:8px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;user-select:all!important}
-.gameGridMulti .loaderCopy{position:relative!important;isolation:isolate!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:calc(100% - 18px)!important;min-height:35px!important;margin:8px 9px 9px!important;padding:8px 11px!important;overflow:hidden!important;border:1px solid rgba(215,196,154,.30)!important;border-radius:999px!important;background:linear-gradient(115deg,#e9dec4,#c8b995 58%,#a9946c)!important;color:#171912!important;box-shadow:0 5px 15px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.45)!important;font-size:8px!important;font-weight:900!important;letter-spacing:.8px!important;transition:transform .2s ease,filter .2s ease,box-shadow .2s ease!important}
-.gameGridMulti .loaderCopy:before{content:"";position:absolute;z-index:-1;top:-65%;left:-40%;width:25%;height:230%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.48),transparent);transition:left .55s ease!important}.gameGridMulti .loaderCopy:hover{transform:translateY(-1px)!important;filter:brightness(1.04)!important;box-shadow:0 8px 20px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.5)!important}.gameGridMulti .loaderCopy:hover:before{left:130%}.gameGridMulti .loaderCopy:active{transform:scale(.985)!important}.gameGridMulti .loaderCopy span{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:17px!important;height:17px!important;margin:0!important;border-radius:50%!important;background:rgba(20,22,17,.08)!important;font-size:11px!important}
-.gameGridMulti .loaderCopy.copying{animation:vrCopySuccess .7s ease!important;background:linear-gradient(110deg,#f4ead3,#d7c49a)!important;box-shadow:0 0 0 3px rgba(215,196,154,.12),0 0 18px rgba(215,196,154,.17)!important}@keyframes vrCopySuccess{0%{transform:scale(1)}35%{transform:scale(.975);filter:brightness(1.1)}70%{transform:scale(1.015)}100%{transform:scale(1)}}
-.gameGridMulti .loaderToastLine{margin:7px 1px 0!important;color:#899087!important;font-size:8px!important;line-height:1.45!important;letter-spacing:.05px!important;text-transform:none!important}
-@media(min-width:701px){.gameGridMulti .gameCard{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important}.gameGridMulti .gameVisual{align-self:stretch!important;aspect-ratio:auto!important;min-height:250px!important}.gameGridMulti .gameBody{padding:19px!important}.gameGridMulti .loaderCode{font-size:8px!important;max-height:48px!important}}
-@media(max-width:700px){.gameGridMulti{max-width:420px!important;gap:15px!important}.gameGridMulti .gameCard{display:flex!important;flex-direction:column!important;border-radius:21px!important}.gameGridMulti .gameVisual{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;flex:none!important}.gameGridMulti .gameBody{padding:15px!important}.gameGridMulti .gameTop h3{font-size:22px!important}.gameGridMulti .gameBody>p{font-size:10.5px!important;line-height:1.62!important}.gameGridMulti .coverLabel strong{font-size:20px!important}.gameGridMulti .loaderCode{font-size:8px!important;line-height:1.5!important;max-height:45px!important;padding:8px 10px!important}.gameGridMulti .terminalFeed{font-size:7px!important;padding:7px 10px 6px!important}.gameGridMulti .loaderHead{font-size:7px!important;padding:8px 10px!important}.gameGridMulti .loaderHead:after{font-size:6px!important}.gameGridMulti .loaderCopy{min-height:34px!important;font-size:8px!important}}
-@media(prefers-reduced-motion:reduce){.gameGridMulti .loaderBox:after,.gameGridMulti .terminalFeed span,.gameGridMulti .loaderCopy.copying{animation:none!important}.gameGridMulti .loaderCopy,.gameGridMulti .loaderCopy:before{transition:none!important}}
-</style>
-
 </body>
 </html>
