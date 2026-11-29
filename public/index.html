@@ -231,8 +231,9 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .dk.taken .dkkey,.dk.wait .dkkey{border-style:dashed;color:#7d6569;text-shadow:none;font-weight:500;letter-spacing:1.5px}
 .dkmeta{color:var(--mu);font-size:13px;min-height:44px}.dkmeta b{color:#fff}
 .dk .copy:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.5)}
-.dnext{margin-top:28px;text-align:center;color:var(--mu);font-size:14px}
-.dnext b{font:700 30px/1 var(--serif);color:#fff;letter-spacing:.6px;margin-left:8px}
+.dnext{margin:30px auto 0;max-width:760px;padding:20px 26px;border-radius:18px;border:1px dashed var(--ln2);background:rgba(255,42,61,.04);display:flex;justify-content:space-between;align-items:center;gap:14px 40px;flex-wrap:wrap;color:var(--mu);font-size:14px}
+.dnext>span{display:flex;flex-direction:column;gap:4px}.dnext small{font-size:12px;color:var(--mu)}
+.dnext b{font:700 38px/1 var(--serif);color:#fff;letter-spacing:.8px}
 @media(max-width:860px){.dailys{grid-template-columns:1fr}.dk{padding:26px;outline-offset:4px}}
 </style>
 </head>
@@ -280,7 +281,7 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
    <button class="copy" id="dkcPREMIUM" type="button" disabled>Copy key</button>
   </article>
  </div>
- <p class="dnext">Next respawn at 00:00 WIB in <b id="dNext">--:--:--</b></p>
+ <div class="dnext"><span><small>Server time · WIB (UTC+7)</small><b id="dClock">--:--:--</b></span><span><small>Next respawn at 00:00 WIB in</small><b id="dNext">--:--:--</b></span></div>
 </div></section>
 
 <section class="section band" id="games"><div class="wrap">
@@ -491,6 +492,7 @@ function paintDaily(){
    b.disabled=true;delete b.dataset.key;b.textContent="Copy key";
   }
  }
+ const w=new Date(now+7*3600000);$("#dClock").textContent=`${p2(w.getUTCHours())}:${p2(w.getUTCMinutes())}:${p2(w.getUTCSeconds())}`;
  if(dNext){const left=dNext-now;$("#dNext").textContent=hms(left);if(left<=0&&!dReload){dReload=true;setTimeout(()=>{dReload=false;loadDaily()},2500)}}
 }
 async function loadDaily(){
