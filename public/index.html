@@ -235,6 +235,45 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .dnext>span{display:flex;flex-direction:column;gap:4px}.dnext small{font-size:12px;color:var(--mu)}
 .dnext b{font:700 38px/1 var(--serif);color:#fff;letter-spacing:.8px}
 @media(max-width:860px){.dailys{grid-template-columns:1fr}.dk{padding:26px;outline-offset:4px}}
+
+/* Language gate + switcher */
+.lsw{display:inline-flex;border:1px solid var(--ln2);border-radius:999px;overflow:hidden;background:rgba(28,10,14,.55)}
+.lsw button{background:none;border:0;color:var(--mu);padding:9px 12px;font-size:12px;font-weight:700;letter-spacing:.5px;transition:.2s}
+.lsw button.on{background:var(--metal);color:#fff}
+.lsw button:not(.on):hover{color:var(--tx)}
+
+/* Chat assistant */
+.totop{bottom:90px!important}
+.chat-open .totop{display:none}
+.cfab{position:fixed;z-index:58;right:20px;bottom:20px;width:58px;height:58px;border-radius:50%;border:1px solid rgba(255,179,186,.55);background:var(--metal);color:#fff;display:grid;place-items:center;box-shadow:0 12px 36px rgba(255,42,61,.45),inset 0 1px rgba(255,255,255,.45);transition:transform .2s,box-shadow .2s}
+.cfab:hover{transform:translateY(-2px) scale(1.04)}
+.cfab svg{width:26px;height:26px}
+.cfab:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--ac);opacity:.5;animation:cping 2.4s ease-out infinite}
+.chat-open .cfab:after{display:none}
+@keyframes cping{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.35);opacity:0}}
+.cwin{position:fixed;z-index:58;right:20px;bottom:90px;width:min(360px,calc(100vw - 28px));max-height:min(540px,calc(100vh - 120px));display:none;flex-direction:column;background:var(--s1);border:1px solid var(--ln2);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 50px rgba(255,42,61,.12)}
+.chat-open .cwin{display:flex;animation:cin .25s ease-out}
+@keyframes cin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.chd{display:flex;align-items:center;gap:11px;padding:14px 16px;background:linear-gradient(180deg,var(--s3),var(--s2));border-bottom:1px solid var(--ln)}
+.chd .mark{width:36px;height:36px;border-radius:11px;font-size:12px}
+.chd b{display:block;font:700 15px var(--head);letter-spacing:-.01em}
+.chd small{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:12px}
+.chd small:before{content:"";width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+.cx{margin-left:auto;background:none;border:1px solid var(--ln2);color:var(--mu);width:30px;height:30px;border-radius:9px;font-size:15px;line-height:1}
+.cx:hover{color:var(--tx);border-color:var(--ac)}
+.cbody{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.cm{max-width:86%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;animation:cin .2s ease-out}
+.cm.bot{align-self:flex-start;background:var(--s2);border:1px solid var(--ln);border-bottom-left-radius:5px}
+.cm.me{align-self:flex-end;background:var(--metal);color:#fff;border-bottom-right-radius:5px;text-shadow:0 1px 2px rgba(60,0,8,.45)}
+.cm .btn{margin-top:10px;padding:9px 16px;font-size:12.5px;display:flex}
+.ctyp{align-self:flex-start;display:flex;gap:4px;padding:12px 14px;background:var(--s2);border:1px solid var(--ln);border-radius:16px;border-bottom-left-radius:5px}
+.ctyp i{width:6px;height:6px;border-radius:50%;background:var(--ac2);animation:cdot 1s infinite}
+.ctyp i:nth-child(2){animation-delay:.15s}.ctyp i:nth-child(3){animation-delay:.3s}
+@keyframes cdot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.cq{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 16px;border-top:1px solid var(--ln);background:var(--s1)}
+.cq button{padding:9px 14px;border-radius:999px;border:1px solid var(--ln2);background:rgba(28,10,14,.7);color:var(--tx);font-size:13px;font-weight:600;transition:.2s}
+.cq button:hover{background:var(--s3);border-color:var(--ac);transform:translateY(-1px)}
+.cq button:disabled{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
@@ -242,7 +281,7 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 <nav class="nav" id="nav">
  <a class="brand" href="#home"><span class="mark">VH</span>VRILZZHUB</a>
  <div class="links"><a href="#loader">Loader</a><a href="#daily">Daily Keys</a><a href="#games">Support Games</a><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#guide">Guide</a><a href="#faq">FAQ</a></div>
- <div class="nr"><a class="pill" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Discord ↗</a><button class="hamb" id="hamb" aria-label="Menu">☰</button></div>
+ <div class="nr"><div class="lsw" id="lsw" role="group" aria-label="Language"><button type="button" data-setlang="en">EN</button><button type="button" data-setlang="id">ID</button></div><a class="pill" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Discord ↗</a><button class="hamb" id="hamb" aria-label="Menu">☰</button></div>
 </nav>
 <div class="mobile" id="mobile"><a href="#loader">Loader</a><a href="#daily">Daily Keys</a><a href="#games">Support Games</a><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#guide">Guide</a><a href="#faq">FAQ</a><a href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join Discord ↗</a></div>
 
@@ -343,17 +382,65 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 
 <section class="section"><div class="wrap"><div class="cta"><h2>Ready to go further?</h2><p>Need premium, support, or updates? Join the official VRILZ Discord.</p><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join VRILZ Discord ↗</a></div></div></section>
 <footer><b>VRILZZHUB</b><br>Roblox · Community · © 2026 VRILZZHUB</footer>
+<button class="cfab" id="cfab" type="button" aria-label="Chat assistant" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></button>
+<div class="cwin" id="cwin" role="dialog" aria-label="VRILZ Assistant">
+ <div class="chd"><span class="mark">VH</span><div><b>VRILZ Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
+ <div class="cbody" id="cbody"></div>
+ <div class="cq" id="cq"></div>
+</div>
 <button class="totop" id="totop" aria-label="Back to top">↑</button>
 <div class="toast" id="toast"></div>
 
 <script>
 const $=s=>document.querySelector(s);
+
+/* ===== language (EN / ID) ===== */
+const ID_DICT={"Daily Keys": "Key Harian", "Support Games": "Game Didukung", "Create Key": "Buat Key", "Guide": "Panduan", "Join Discord ↗": "Gabung Discord ↗", "Official VRILZZHUB community": "Komunitas resmi VRILZZHUB", "Copy the loader.": "Salin loader.", "Paste. Play.": "Tempel. Mainkan.", "Roblox Lua loader, free keys through a LootLabs mission, and premium access through Discord. Everything in one place.": "Loader Lua Roblox, key gratis lewat misi LootLabs, dan akses premium lewat Discord. Semua ada di satu tempat.", "Create free key": "Buat key gratis", "Supported games": "Game didukung", "Premium plans": "Paket premium", "Discord support": "Dukungan Discord", "ready": "siap", "▣ Copy Loader": "▣ Salin Loader", "Copy the script, then paste it into your executor.": "Salin skrip, lalu tempel ke executor kamu.", "Premium Access": "Akses Premium", "Free Keys": "Key Gratis", "Official Discord": "Discord Resmi", "Daily keys": "Key harian", "Fresh keys respawn every day at 00:00 WIB. First come, first served: once someone claims a key, it is locked to them.": "Key baru muncul setiap hari pukul 00:00 WIB. Siapa cepat dia dapat: begitu ada yang mengklaim key, key itu terkunci untuknya.", "Free daily": "Harian gratis", "1 day": "1 hari", "Loading": "Memuat", "Loading key…": "Memuat key…", "Copy key": "Salin key", "Premium daily": "Harian premium", "12 hours": "12 jam", "Server time · WIB (UTC+7)": "Waktu server · WIB (UTC+7)", "Next respawn at 00:00 WIB in": "Respawn berikutnya pukul 00:00 WIB dalam", "Support games": "Game yang didukung", "Games currently supported by VRILZZHUB. One Loader covers them all.": "Game yang saat ini didukung VRILZZHUB. Satu Loader untuk semuanya.", "Supported": "Didukung", "Ride pets and move faster while hunting eggs, with a smoother run and fewer interruptions.": "Tunggangi pet dan bergerak lebih cepat saat berburu telur, dengan permainan lebih mulus dan minim gangguan.", "Pet riding": "Tunggang pet", "Fast egg runs": "Berburu telur cepat", "Smooth play": "Main mulus", "Climb faster and fish quicker, with automatic summit runs and an anti-AFK option to keep your session going.": "Mendaki lebih cepat dan memancing lebih kilat, dengan summit otomatis dan opsi anti-AFK agar sesi kamu tetap jalan.", "Auto summit": "Auto summit", "Fast fishing": "Mancing cepat", "Grow your stand on autopilot: upgrades, the best food purchases, and instant throwing, all handled for you.": "Kembangkan stand kamu secara otomatis: upgrade, pembelian makanan terbaik, dan lempar instan, semua diurus untukmu.", "Auto upgrade stand": "Auto upgrade stand", "Auto best buy food": "Auto beli makanan terbaik", "Auto throw instant": "Auto lempar instan", "Use the": "Gunakan", "at the top of the page for every game above.": "di bagian atas halaman untuk semua game di atas.", "Create your key": "Buat key kamu", "Complete the LootLabs mission, then create your key once server verification succeeds.": "Selesaikan misi LootLabs, lalu buat key kamu setelah verifikasi server berhasil.", "Free key generator": "Generator key gratis", "No username is required. Complete the LootLabs mission first to unlock key creation.": "Tidak perlu username. Selesaikan misi LootLabs dulu untuk membuka pembuatan key.", "Start mission": "Mulai misi", "Create key": "Buat key", "View premium": "Lihat premium", "Status: mission has not started.": "Status: misi belum dimulai.", "Free key creation is limited to 3 new keys per month. Expired keys can be renewed without limit: each renewal needs one completed mission, and each mission has a 2-hour cooldown.": "Pembuatan key gratis dibatasi 3 key baru per bulan. Key yang kedaluwarsa bisa diperpanjang tanpa batas: tiap perpanjangan butuh satu misi yang selesai, dan tiap misi punya cooldown 2 jam.", "Your key": "Key kamu", "Your key will appear here after verification.": "Key kamu akan muncul di sini setelah verifikasi.", "Redeem your key in the script within 10 minutes of creating it. The 24-hour access period starts when it is redeemed. Expired keys stay listed and can be renewed after a completed mission.": "Tukarkan key kamu di skrip dalam 10 menit setelah dibuat. Masa akses 24 jam dimulai saat key ditukarkan. Key yang kedaluwarsa tetap tercantum dan bisa diperpanjang setelah menyelesaikan misi.", "Your keys": "Daftar key kamu", "Time left": "Sisa waktu", "Actions": "Aksi", "No keys yet.": "Belum ada key.", "Premium, without the clutter": "Premium, tanpa ribet", "Pick a plan and continue through the official VRILZ Discord.": "Pilih paket lalu lanjutkan lewat Discord resmi VRILZ.", "30 Days": "30 Hari", "/ 30 days": "/ 30 hari", "Premium Lua access": "Akses Lua Premium", "30-day access": "Akses 30 hari", "Order on Discord ↗": "Pesan di Discord ↗", "Most popular": "Paling populer", "2 Months": "2 Bulan", "/ 2 months": "/ 2 bulan", "2-month access": "Akses 2 bulan", "Permanent": "Permanen", "/ lifetime": "/ seumur hidup", "Permanent Lua access": "Akses Lua permanen", "No expiry": "Tanpa masa kedaluwarsa", "Step by step": "Langkah demi langkah", "There is no redeem feature on this website. The Lua script validates your key.": "Website ini tidak punya fitur redeem. Skrip Lua yang memvalidasi key kamu.", "Create a key": "Buat key", "Click Start mission, complete LootLabs, wait for verification, then click Create key and copy it.": "Klik Mulai misi, selesaikan LootLabs, tunggu verifikasi, lalu klik Buat key dan salin.", "Use your key": "Gunakan key kamu", "Copy the Loader, run it in your executor, then paste your key into the script's key system.": "Salin Loader, jalankan di executor kamu, lalu tempel key ke sistem key di skrip.", "Get premium": "Dapatkan premium", "Choose a plan, click Order on Discord, contact staff, and follow the payment instructions.": "Pilih paket, klik Pesan di Discord, hubungi staf, dan ikuti petunjuk pembayaran.", "Questions, answered": "Pertanyaan & jawaban", "Do I need to enter a username?": "Apakah saya perlu memasukkan username?", "No. The website does not ask for a username when creating a free key.": "Tidak. Website tidak meminta username saat membuat key gratis.", "Does the website redeem my key?": "Apakah website menukarkan key saya?", "No. There is no redeem feature here. The Lua script handles key validation.": "Tidak. Di sini tidak ada fitur redeem. Validasi key dilakukan oleh skrip Lua.", "How much is Premium?": "Berapa harga Premium?", "$2 for 30 days, $5 for 2 months, and $20 for a permanent plan.": "$2 untuk 30 hari, $5 untuk 2 bulan, dan $20 untuk paket permanen.", "Where can I get Premium?": "Di mana saya bisa beli Premium?", "Use an Order on Discord button and contact the official VRILZ staff.": "Gunakan tombol Pesan di Discord dan hubungi staf resmi VRILZ.", "Ready to go further?": "Siap melangkah lebih jauh?", "Need premium, support, or updates? Join the official VRILZ Discord.": "Butuh premium, bantuan, atau update? Gabung Discord resmi VRILZ.", "Join VRILZ Discord ↗": "Gabung Discord VRILZ ↗", "Roblox · Community · © 2026 VRILZZHUB": "Roblox · Komunitas · © 2026 VRILZZHUB"};
+const META_DESC={en:"VRILZZHUB: Roblox Lua loader, free keys, premium access and the official Discord community.",id:"VRILZZHUB: loader Lua Roblox, key gratis, akses premium, dan komunitas Discord resmi."};
+const TITLE={en:"VRILZZHUB — Roblox Lua Loader & Key System",id:"VRILZZHUB — Loader Lua Roblox & Sistem Key"};
+let lang="en";
+try{const sv=localStorage.getItem("vh_lang");if(sv==="en"||sv==="id")lang=sv}catch(e){}
+const X=(en,id)=>lang==="id"?id:en;
+const origText=new WeakMap();
+function translateStatic(){
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+  const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|CODE|PRE)$/.test(p.tagName)||p.closest("#cwin,#keysTableBody,#missionStatus"))return NodeFilter.FILTER_REJECT;
+  return n.data.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+ const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+ for(const n of nodes){
+  let o=origText.get(n);
+  if(o===undefined){if(lang==="en"||!ID_DICT[n.data.trim()])continue;o=n.data;origText.set(n,o)}
+  if(lang==="en"){n.data=o;continue}
+  const key=o.trim(),tr=ID_DICT[key];
+  if(tr)n.data=o.replace(key,tr);
+ }
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=TITLE[lang];
+ document.querySelector('meta[name="description"]')?.setAttribute("content",META_DESC[lang]);
+ $("#hamb")?.setAttribute("aria-label",X("Menu","Menu"));
+ $("#totop")?.setAttribute("aria-label",X("Back to top","Kembali ke atas"));
+ document.querySelectorAll("#lsw button").forEach(b=>b.classList.toggle("on",b.dataset.setlang===lang));
+ translateStatic();
+ if(typeof paintDaily==="function"){try{paintDaily()}catch(e){}}
+ if(typeof renderChat==="function"&&document.body.classList.contains("chat-open"))renderChat();
+}
+function setLang(l,persist){
+ lang=l;if(persist){try{localStorage.setItem("vh_lang",l)}catch(e){}}
+ applyLang();
+ if(typeof refreshKeys==="function"){refreshKeys();checkMission()}
+}
+document.querySelectorAll("[data-setlang]").forEach(b=>b.addEventListener("click",()=>{
+ setLang(b.dataset.setlang,true);
+}));
+
 const out=$("#keyOut"),create=$("#createBtn"),copy=$("#copyBtn"),startMission=$("#startMissionBtn"),missionStatus=$("#missionStatus"),toast=$("#toast");
 function showToast(t){toast.textContent=t;toast.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>toast.classList.remove("show"),2300)}
 function scrollToSel(sel){document.querySelector(sel)?.scrollIntoView({behavior:"smooth",block:"start"})}
 let missionPoll=null,cooldownPoll=null,missionVerified=false,missionCooldownUntil=0;
-function fmtLeft(ms){if(!ms||ms<=0)return "Expired";let sec=Math.floor(ms/1000),d=Math.floor(sec/86400);sec%=86400;let h=Math.floor(sec/3600);sec%=3600;let m=Math.floor(sec/60);return d?`${d}d ${h}h`:`${h}h ${m}m`}
-function cooldownLabel(ms){const total=Math.max(0,Math.ceil(ms/60000));return `${Math.floor(total/60)}h ${total%60}m`}
+function fmtLeft(ms){if(!ms||ms<=0)return X("Expired","Kedaluwarsa");let sec=Math.floor(ms/1000),d=Math.floor(sec/86400);sec%=86400;let h=Math.floor(sec/3600);sec%=3600;let m=Math.floor(sec/60);return lang==="id"?(d?`${d}hr ${h}j`:`${h}j ${m}m`):(d?`${d}d ${h}h`:`${h}h ${m}m`)}
+function cooldownLabel(ms){const total=Math.max(0,Math.ceil(ms/60000));return `${Math.floor(total/60)}${X("h","j")} ${total%60}m`}
 function setRenew(on){document.querySelectorAll("[data-renew-key]").forEach(b=>{b.disabled=!on;b.classList.toggle("renew-ready",on)})}
 function hideCreate(){create.hidden=true;create.style.display="none";create.setAttribute("aria-disabled","true")}
 function showCreate(){create.hidden=false;create.style.display="";create.setAttribute("aria-disabled","false")}
@@ -361,20 +448,20 @@ function showCreate(){create.hidden=false;create.style.display="";create.setAttr
 async function refreshKeys(){
  const body=$("#keysTableBody");if(!body)return;
  try{const r=await fetch("/api/keys/list",{credentials:"same-origin",headers:{"Accept":"application/json"}});const d=await r.json();if(!d.success)throw 0;
- if(!d.keys?.length){body.innerHTML='<tr><td colspan="4" style="color:var(--mu)">No keys yet. Complete a mission to create your first key.</td></tr>';return}
- body.innerHTML=d.keys.map(k=>{const status=k.status||'READY';const safe=String(k.key).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const expired=status==='EXPIRED';return `<tr><td><code>${safe}</code></td><td>${fmtLeft(Number(k.time_left_ms||0))}</td><td><span class="keyStatus status-${status.toLowerCase()}">${status}</span></td><td><button class="keyAction" data-copy-key="${safe}">Copy</button>${expired?`<button class="keyAction renewAction" data-renew-key="${safe}"  ${missionVerified?'':'disabled'}>Renew</button>`:''}</td></tr>`}).join('');
- body.querySelectorAll('[data-copy-key]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copyKey);showToast('Key copied!')}catch{showToast('Copy failed')}}));
+ if(!d.keys?.length){body.innerHTML=`<tr><td colspan="4" style="color:var(--mu)">${X("No keys yet. Complete a mission to create your first key.","Belum ada key. Selesaikan misi untuk membuat key pertamamu.")}</td></tr>`;return}
+ body.innerHTML=d.keys.map(k=>{const status=k.status||'READY';const STL={READY:"SIAP",ACTIVE:"AKTIF",EXPIRED:"KEDALUWARSA",USED:"TERPAKAI",REDEEMED:"DITUKAR"};const statusLbl=lang==="id"?(STL[status.toUpperCase()]||status):status;const safe=String(k.key).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const expired=status==='EXPIRED';return `<tr><td><code>${safe}</code></td><td>${fmtLeft(Number(k.time_left_ms||0))}</td><td><span class="keyStatus status-${status.toLowerCase()}">${statusLbl}</span></td><td><button class="keyAction" data-copy-key="${safe}">${X("Copy","Salin")}</button>${expired?`<button class="keyAction renewAction" data-renew-key="${safe}"  ${missionVerified?'':'disabled'}>${X("Renew","Perpanjang")}</button>`:''}</td></tr>`}).join('');
+ body.querySelectorAll('[data-copy-key]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copyKey);showToast(X('Key copied!','Key disalin!'))}catch{showToast(X('Copy failed','Gagal menyalin'))}}));
  body.querySelectorAll('[data-renew-key]').forEach(b=>{if(missionVerified)b.classList.add('renew-ready');b.addEventListener('click',async()=>{
-  if(!missionVerified){showToast('Complete a mission first. Each renewal needs one mission.');return}
-  const old=b.textContent;b.disabled=true;b.textContent='Renewing…';
+  if(!missionVerified){showToast(X('Complete a mission first. Each renewal needs one mission.','Selesaikan misi dulu. Tiap perpanjangan butuh satu misi.'));return}
+  const old=b.textContent;b.disabled=true;b.textContent=X('Renewing…','Memperpanjang…');
   try{const r=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},credentials:'same-origin',body:JSON.stringify({renew_key:b.dataset.renewKey})});
-   const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||'Unable to renew key.');
-   const nk=data.key||b.dataset.renewKey;out.textContent=nk;out.classList.add('ready');copy.dataset.key=nk;showToast('Key renewed successfully!');
-   missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent='Mission cooldown';missionStatus.textContent='Key renewed. Checking mission cooldown…';
+   const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||X('Unable to renew key.','Tidak bisa memperpanjang key.'));
+   const nk=data.key||b.dataset.renewKey;out.textContent=nk;out.classList.add('ready');copy.dataset.key=nk;showToast(X('Key renewed successfully!','Key berhasil diperpanjang!'));
+   missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent=X('Mission cooldown','Cooldown misi');missionStatus.textContent=X('Key renewed. Checking mission cooldown…','Key diperpanjang. Mengecek cooldown misi…');
    await checkMission();
-  }catch(e){showToast(e.message||'Unable to renew key.');b.disabled=false;b.textContent=old;await checkMission()}
+  }catch(e){showToast(e.message||X('Unable to renew key.','Tidak bisa memperpanjang key.'));b.disabled=false;b.textContent=old;await checkMission()}
   finally{refreshKeys()}})});
- }catch{body.innerHTML='<tr><td colspan="4" style="color:var(--mu)">Could not load keys. Try refreshing.</td></tr>'}
+ }catch{body.innerHTML=`<tr><td colspan="4" style="color:var(--mu)">${X("Could not load keys. Try refreshing.","Gagal memuat key. Coba muat ulang halaman.")}</td></tr>`}
 }
 
 async function checkMission(){
@@ -382,39 +469,39 @@ async function checkMission(){
   const r=await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"});
   const data=await r.json();
   if(data.success&&data.cooldown&&data.remaining_ms>0){
-   missionVerified=false;missionCooldownUntil=Date.now()+Number(data.remaining_ms);setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent="Mission cooldown";missionStatus.textContent=`Status: cooldown active. You can start another mission in ${cooldownLabel(data.remaining_ms)}.`;
-   if(cooldownPoll)clearInterval(cooldownPoll);cooldownPoll=setInterval(()=>{const left=missionCooldownUntil-Date.now();if(left<=0){clearInterval(cooldownPoll);cooldownPoll=null;startMission.disabled=false;startMission.textContent="Start mission";missionStatus.textContent="Status: cooldown finished. You can start a new mission.";checkMission()}else{missionStatus.textContent=`Status: cooldown active. You can start another mission in ${cooldownLabel(left)}.`}},10000);
+   missionVerified=false;missionCooldownUntil=Date.now()+Number(data.remaining_ms);setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent=X("Mission cooldown","Cooldown misi");missionStatus.textContent=X(`Status: cooldown active. You can start another mission in ${cooldownLabel(data.remaining_ms)}.`,`Status: cooldown aktif. Kamu bisa memulai misi lagi dalam ${cooldownLabel(data.remaining_ms)}.`);
+   if(cooldownPoll)clearInterval(cooldownPoll);cooldownPoll=setInterval(()=>{const left=missionCooldownUntil-Date.now();if(left<=0){clearInterval(cooldownPoll);cooldownPoll=null;startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi");missionStatus.textContent=X("Status: cooldown finished. You can start a new mission.","Status: cooldown selesai. Kamu bisa memulai misi baru.");checkMission()}else{missionStatus.textContent=X(`Status: cooldown active. You can start another mission in ${cooldownLabel(left)}.`,`Status: cooldown aktif. Kamu bisa memulai misi lagi dalam ${cooldownLabel(left)}.`)}},10000);
    return false}
-  missionCooldownUntil=0;if(cooldownPoll){clearInterval(cooldownPoll);cooldownPoll=null}startMission.disabled=false;startMission.textContent="Start mission";
-  if(data.success&&data.verified){missionVerified=true;setRenew(true);showCreate();missionStatus.textContent="Status: mission verified ✓ You can create a key or renew an expired one.";if(missionPoll){clearInterval(missionPoll);missionPoll=null}return true}
-  missionVerified=false;setRenew(false);hideCreate();missionStatus.textContent="Status: mission not verified yet. Start and complete the LootLabs mission.";return false;
- }catch(e){missionVerified=false;setRenew(false);hideCreate();missionStatus.textContent="Status: unable to check mission verification.";return false}
+  missionCooldownUntil=0;if(cooldownPoll){clearInterval(cooldownPoll);cooldownPoll=null}startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi");
+  if(data.success&&data.verified){missionVerified=true;setRenew(true);showCreate();missionStatus.textContent=X("Status: mission verified ✓ You can create a key or renew an expired one.","Status: misi terverifikasi ✓ Kamu bisa membuat key atau memperpanjang key yang kedaluwarsa.");if(missionPoll){clearInterval(missionPoll);missionPoll=null}return true}
+  missionVerified=false;setRenew(false);hideCreate();missionStatus.textContent=X("Status: mission not verified yet. Start and complete the LootLabs mission.","Status: misi belum terverifikasi. Mulai dan selesaikan misi LootLabs.");return false;
+ }catch(e){missionVerified=false;setRenew(false);hideCreate();missionStatus.textContent=X("Status: unable to check mission verification.","Status: tidak bisa mengecek verifikasi misi.");return false}
 }
 startMission.addEventListener("click",async()=>{
  const missionTab=window.open("about:blank","_blank");
- startMission.disabled=true;startMission.textContent="Starting…";missionStatus.textContent="Opening LootLabs mission…";
+ startMission.disabled=true;startMission.textContent=X("Starting…","Memulai…");missionStatus.textContent=X("Opening LootLabs mission…","Membuka misi LootLabs…");
  try{
   const r=await fetch("/api/mission/start",{method:"POST",headers:{"Accept":"application/json"},credentials:"same-origin"});
-  const data=await r.json();if(!r.ok||!data.success){if(data.cooldown&&data.remaining_ms){const total=Math.ceil(data.remaining_ms/60000);throw new Error(`Mission cooldown active. Try again in ${Math.floor(total/60)}h ${total%60}m.`)}throw new Error(data.message||"Unable to start mission.")}
-  if(missionTab)missionTab.location.href=data.mission_url;else showToast("Allow pop-ups to open the LootLabs mission.");
+  const data=await r.json();if(!r.ok||!data.success){if(data.cooldown&&data.remaining_ms){const total=Math.ceil(data.remaining_ms/60000);throw new Error(X(`Mission cooldown active. Try again in ${Math.floor(total/60)}h ${total%60}m.`,`Cooldown misi aktif. Coba lagi dalam ${Math.floor(total/60)}j ${total%60}m.`))}throw new Error(data.message||X("Unable to start mission.","Tidak bisa memulai misi."))}
+  if(missionTab)missionTab.location.href=data.mission_url;else showToast(X("Allow pop-ups to open the LootLabs mission.","Izinkan pop-up untuk membuka misi LootLabs."));
   hideCreate();missionVerified=false;setRenew(false);
-  missionStatus.textContent="Mission opened in a new tab. Complete it and return here for verification.";
+  missionStatus.textContent=X("Mission opened in a new tab. Complete it and return here for verification.","Misi dibuka di tab baru. Selesaikan, lalu kembali ke sini untuk verifikasi.");
   await checkMission();if(!missionPoll)missionPoll=setInterval(checkMission,4000);
- }catch(e){if(missionTab)missionTab.close();showToast(e.message||"Unable to start mission.");missionStatus.textContent=e.message||"Mission could not be started."}
- finally{if(!missionCooldownUntil){startMission.disabled=false;startMission.textContent="Start mission"}else{startMission.disabled=true;startMission.textContent="Mission cooldown"}}
+ }catch(e){if(missionTab)missionTab.close();showToast(e.message||X("Unable to start mission.","Tidak bisa memulai misi."));missionStatus.textContent=e.message||X("Mission could not be started.","Misi tidak bisa dimulai.")}
+ finally{if(!missionCooldownUntil){startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi")}else{startMission.disabled=true;startMission.textContent=X("Mission cooldown","Cooldown misi")}}
 });
 create.addEventListener("click",async()=>{
- if(!missionVerified){hideCreate();showToast("Mission not completed yet. Click Start mission first.");missionStatus.textContent="Complete the LootLabs mission first to unlock key creation.";return}
- create.disabled=true;create.textContent="Creating…";out.classList.remove("ready");out.textContent="Verifying mission and creating key…";
+ if(!missionVerified){hideCreate();showToast(X("Mission not completed yet. Click Start mission first.","Misi belum selesai. Klik Mulai misi dulu."));missionStatus.textContent=X("Complete the LootLabs mission first to unlock key creation.","Selesaikan misi LootLabs dulu untuk membuka pembuatan key.");return}
+ create.disabled=true;create.textContent=X("Creating…","Membuat…");out.classList.remove("ready");out.textContent=X("Verifying mission and creating key…","Memverifikasi misi dan membuat key…");
  try{
   const r=await fetch("/api/claim",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},credentials:"same-origin",body:JSON.stringify(create.dataset.renewKey?{renew_key:create.dataset.renewKey}:{})});
-  const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||"Unable to create key.");
-  const key=data.key;if(!key)throw new Error("Key was not returned by the server.");
-  out.textContent=key;out.classList.add("ready");copy.dataset.key=key;showToast(data.renewed?"Key renewed successfully!":"Key created successfully!");
-  missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent="Mission cooldown";missionStatus.textContent="Success. Checking the 2-hour mission cooldown…";
+  const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||X("Unable to create key.","Tidak bisa membuat key."));
+  const key=data.key;if(!key)throw new Error(X("Key was not returned by the server.","Server tidak mengembalikan key."));
+  out.textContent=key;out.classList.add("ready");copy.dataset.key=key;showToast(data.renewed?X("Key renewed successfully!","Key berhasil diperpanjang!"):X("Key created successfully!","Key berhasil dibuat!"));
+  missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent=X("Mission cooldown","Cooldown misi");missionStatus.textContent=X("Success. Checking the 2-hour mission cooldown…","Berhasil. Mengecek cooldown misi 2 jam…");
   await checkMission();refreshKeys();
- }catch(e){out.textContent="Key creation failed.";showToast(e.message||"Unable to create key.");await checkMission()}
- finally{create.textContent="Create key";create.disabled=false;delete create.dataset.renewKey}
+ }catch(e){out.textContent=X("Key creation failed.","Pembuatan key gagal.");showToast(e.message||X("Unable to create key.","Tidak bisa membuat key."));await checkMission()}
+ finally{create.textContent=X("Create key","Buat key");create.disabled=false;delete create.dataset.renewKey}
 });
 const LOADER='loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-bot-exploit/vrilzhub/main/loader_universal.lua"))()';
 document.querySelectorAll("[data-copy-loader]").forEach(button=>{
@@ -422,14 +509,14 @@ document.querySelectorAll("[data-copy-loader]").forEach(button=>{
   try{
    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(LOADER);
    else{const f=document.createElement("textarea");f.value=LOADER;f.style.cssText="position:fixed;opacity:0";document.body.appendChild(f);f.select();const ok=document.execCommand("copy");f.remove();if(!ok)throw 0}
-   const old=button.innerHTML;button.innerHTML="✓ Copied";showToast("Loader copied!");
+   const old=button.innerHTML;button.innerHTML=X("✓ Copied","✓ Tersalin");showToast(X("Loader copied!","Loader disalin!"));
    setTimeout(()=>{button.innerHTML=old},1400);
-  }catch(e){showToast("Copy failed. Long-press the loader code to copy.")}
+  }catch(e){showToast(X("Copy failed. Long-press the loader code to copy.","Gagal menyalin. Tekan lama kode loader untuk menyalin."))}
  });
 });
 copy.addEventListener("click",async()=>{
- const key=copy.dataset.key;if(!key)return showToast("Create a key first.");
- try{await navigator.clipboard.writeText(key);showToast("Key copied!")}catch(e){showToast("Copy failed. Long-press the key to copy.")}
+ const key=copy.dataset.key;if(!key)return showToast(X("Create a key first.","Buat key dulu."));
+ try{await navigator.clipboard.writeText(key);showToast(X("Key copied!","Key disalin!"))}catch(e){showToast(X("Copy failed. Long-press the key to copy.","Gagal menyalin. Tekan lama key untuk menyalin."))}
 });
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const id=a.getAttribute("href");if(id&&id!=="#"&&document.querySelector(id)){e.preventDefault();scrollToSel(id)}}));
 const hamb=$("#hamb"),mobile=$("#mobile");
@@ -468,7 +555,7 @@ if(fine&&!calm){const g=document.createElement("div");g.className="cglow";docume
 
 /* daily respawn keys */
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const daily={FREE:null,PREMIUM:null},DLEN={FREE:"1 day",PREMIUM:"12 hours"};
+const daily={FREE:null,PREMIUM:null},DLEN={FREE:"1 day",PREMIUM:"12 hours"},DLEN_ID={FREE:"1 hari",PREMIUM:"12 jam"};
 let dOff=0,dNext=0,dReload=false;
 const p2=n=>String(n).padStart(2,"0");
 function hms(ms){if(ms<=0)return"00:00:00";let s=Math.floor(ms/1000);const h=Math.floor(s/3600);s%=3600;return`${p2(h)}:${p2(Math.floor(s/60))}:${p2(s%60)}`}
@@ -478,18 +565,18 @@ function paintDaily(){
   const s=daily[slot],card=$("#dk"+slot),st=$("#dks"+slot),k=$("#dkk"+slot),m=$("#dkm"+slot),b=$("#dkc"+slot);
   card.classList.remove("avail","taken","wait");
   if(s&&s.status==="AVAILABLE"&&s.key){
-   card.classList.add("avail");st.textContent="Available now";k.textContent=s.key;
-   m.innerHTML=`Redeem it in the script before the next respawn. Once you claim it, it is locked to you and stays active for <b>${DLEN[slot]}</b>.`;
-   b.disabled=false;b.dataset.key=s.key;b.textContent="Copy key";
+   card.classList.add("avail");st.textContent=X("Available now","Tersedia sekarang");k.textContent=s.key;
+   m.innerHTML=X(`Redeem it in the script before the next respawn. Once you claim it, it is locked to you and stays active for <b>${DLEN[slot]}</b>.`,`Tukarkan di skrip sebelum respawn berikutnya. Begitu kamu klaim, key terkunci untukmu dan aktif selama <b>${DLEN_ID[slot]}</b>.`);
+   b.disabled=false;b.dataset.key=s.key;b.textContent=X("Copy key","Salin key");
   }else if(s&&s.status==="CLAIMED"){
-   card.classList.add("taken");st.textContent="Already claimed";k.textContent="VRILZ-•••••-•••••-•••••";
+   card.classList.add("taken");st.textContent=X("Already claimed","Sudah diklaim");k.textContent="VRILZ-•••••-•••••-•••••";
    const left=(s.expires_at||0)-now,live=left>0&&!s.ended;
-   m.innerHTML=`Claimed by <b>${esc(s.claimed_by||"****")}</b>. ${live?`Their access ends in ${fmtLeft(left)}.`:"Their access has ended."} A new key arrives at the next respawn.`;
-   b.disabled=true;delete b.dataset.key;b.textContent="Claimed";
+   m.innerHTML=X(`Claimed by <b>${esc(s.claimed_by||"****")}</b>. ${live?`Their access ends in ${fmtLeft(left)}.`:"Their access has ended."} A new key arrives at the next respawn.`,`Diklaim oleh <b>${esc(s.claimed_by||"****")}</b>. ${live?`Akses mereka berakhir dalam ${fmtLeft(left)}.`:"Akses mereka sudah berakhir."} Key baru datang saat respawn berikutnya.`);
+   b.disabled=true;delete b.dataset.key;b.textContent=X("Claimed","Diklaim");
   }else{
-   card.classList.add("wait");st.textContent=s?"Waiting for respawn":"Loading";k.textContent=s?"A new key is on its way":"Loading key…";
-   m.textContent=s?"This key is not available right now. Check back after the next respawn.":"";
-   b.disabled=true;delete b.dataset.key;b.textContent="Copy key";
+   card.classList.add("wait");st.textContent=s?X("Waiting for respawn","Menunggu respawn"):X("Loading","Memuat");k.textContent=s?X("A new key is on its way","Key baru segera datang"):X("Loading key…","Memuat key…");
+   m.textContent=s?X("This key is not available right now. Check back after the next respawn.","Key ini belum tersedia. Cek lagi setelah respawn berikutnya."):"";
+   b.disabled=true;delete b.dataset.key;b.textContent=X("Copy key","Salin key");
   }
  }
  const w=new Date(now+7*3600000);$("#dClock").textContent=`${p2(w.getUTCHours())}:${p2(w.getUTCMinutes())}:${p2(w.getUTCSeconds())}`;
@@ -502,9 +589,54 @@ async function loadDaily(){
 }
 ["FREE","PREMIUM"].forEach(slot=>$("#dkc"+slot).addEventListener("click",async()=>{
  const key=$("#dkc"+slot).dataset.key;if(!key)return;
- try{await navigator.clipboard.writeText(key);showToast("Key copied!")}catch(e){showToast("Copy failed. Long-press the key to copy.")}
+ try{await navigator.clipboard.writeText(key);showToast(X("Key copied!","Key disalin!"))}catch(e){showToast(X("Copy failed. Long-press the key to copy.","Gagal menyalin. Tekan lama key untuk menyalin."))}
 }));
 loadDaily();setInterval(loadDaily,15000);setInterval(paintDaily,1000);
+
+/* ===== chat assistant (template answers) ===== */
+const DISCORD="https://discord.gg/sWGKFdPdR";
+const CHAT={
+ premium:{q:["Need premium key?","Butuh key premium?"],a:["Contact our Discord and buy now. Enjoy great gameplay and the fun of VRILZZHUB!","Hubungi Discord kami dan beli sekarang. Nikmati permainan indah dan keseruan bersama VRILZZHUB!"],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]]},
+ help:{q:["Need help?","Butuh bantuan?"],a:["Join our Discord, we are always ready to help you anytime.","Masuk ke Discord kami, kami selalu siap membantu Anda kapan saja."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
+ key:{q:["How to create a key?","Cara buat key?"],a:["Click Create Key, follow the mission from the provider, then claim the reward and create your key. Now you have your key!","Klik Create Key, ikuti misi dari provider, lalu claim reward dan create key. Anda sudah membuat key!"],act:["create",["Go to Create Key","Ke Buat Key"]]}
+};
+const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
+let chatLog=[],chatBusy=false;/* items: {w:"bot"|"me",k:key|"hi"} */
+function mkMsg(m){
+ const d=document.createElement("div");d.className="cm "+m.w;
+ if(m.k==="hi")d.textContent=X("Hi! 👋 I'm the VRILZZHUB assistant. Tap a question below.","Halo! 👋 Aku asisten VRILZZHUB. Pilih pertanyaan di bawah ya.");
+ else if(m.w==="me")d.textContent=X(...CHAT[m.k].q);
+ else{
+  const c=CHAT[m.k];d.textContent=X(...c.a);
+  const b=document.createElement("a");b.className="btn primary";b.textContent=X(...c.act[1]);
+  if(c.act[0]==="discord"){b.href=DISCORD;b.target="_blank";b.rel="noopener"}
+  else{b.href="#create";b.addEventListener("click",e=>{e.preventDefault();setChat(false);scrollToSel("#create")})}
+  d.appendChild(b);
+ }
+ return d;
+}
+function renderChat(){
+ cbody.innerHTML="";chatLog.forEach(m=>cbody.appendChild(mkMsg(m)));cbody.scrollTop=cbody.scrollHeight;
+ cq.innerHTML="";Object.keys(CHAT).forEach(k=>{const b=document.createElement("button");b.type="button";b.textContent=X(...CHAT[k].q);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
+ $("#cstat").textContent=X("Online","Online");
+ cfab.setAttribute("aria-label",X("Chat assistant","Asisten chat"));$("#cx").setAttribute("aria-label",X("Close","Tutup"));
+}
+function askChat(k){
+ if(chatBusy)return;chatBusy=true;
+ chatLog.push({w:"me",k});renderChat();
+ const t=document.createElement("div");t.className="ctyp";t.innerHTML="<i></i><i></i><i></i>";cbody.appendChild(t);cbody.scrollTop=cbody.scrollHeight;
+ setTimeout(()=>{chatBusy=false;chatLog.push({w:"bot",k});renderChat()},calm?0:650);
+}
+function setChat(open){
+ document.body.classList.toggle("chat-open",open);cfab.setAttribute("aria-expanded",open);
+ if(open&&!chatLog.length)chatLog.push({w:"bot",k:"hi"});
+ if(open)renderChat();
+}
+cfab.addEventListener("click",()=>setChat(!document.body.classList.contains("chat-open")));
+$("#cx").addEventListener("click",()=>setChat(false));
+addEventListener("keydown",e=>{if(e.key==="Escape")setChat(false)});
+
+applyLang();
 checkMission();refreshKeys();
 </script>
 </body>
