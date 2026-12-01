@@ -323,6 +323,44 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .mgo svg{width:15px;height:15px;flex:none}
 .mclose{position:absolute;z-index:2;top:16px;right:16px;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--ln2);border-radius:50%;background:rgba(28,10,14,.6);color:var(--mu);font-size:12px;cursor:pointer;transition:.2s}
 .mclose:hover{border-color:var(--ac);color:var(--tx);transform:rotate(90deg)}
+
+/* ===== FIX: badge "Most popular" tidak lagi menimpa judul ===== */
+.pmq .plan .badge{position:static;display:inline-block;align-self:flex-start;margin:0 0 10px;padding:4px 10px;font-size:10.5px;white-space:nowrap}
+.pmq .plan.hot{padding-top:16px}
+@media(max-width:860px){
+  .pmq{--pw:240px}
+  .pmq .plan{padding:26px 20px 22px}
+  .pmq .plan.hot{padding-top:16px;transform:translateY(-6px) scale(1.02)}
+  .pmq .plan.hot:hover{transform:translateY(-8px) scale(1.02)}
+  .pmq .plan ul{font-size:13px}
+}
+
+/* ===== Kartu harga premium di asisten ===== */
+.cm.wide{max-width:100%;width:100%;padding:12px}
+.cm.wide>.ctext{padding:2px 4px 0;font-size:14px;line-height:1.55}
+.pcard{margin-top:12px;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;white-space:normal;background:linear-gradient(170deg,rgba(38,11,18,.95),rgba(12,5,7,.98))}
+.pc-head{padding:14px 14px 12px;border-bottom:1px solid var(--ln);background:radial-gradient(240px 90px at 15% 0,rgba(255,42,61,.22),transparent 70%)}
+.pc-eye{font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--ac2)}
+.pc-title{font:italic 700 24px/1.05 var(--serif);margin:4px 0 9px;background:linear-gradient(100deg,#fff,#ffc9ce 60%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pc-perks{display:flex;flex-wrap:wrap;gap:6px}
+.pc-perks span{padding:3px 9px;border-radius:999px;border:1px solid var(--ln);background:rgba(255,42,61,.07);color:var(--ac2);font-size:11px;font-weight:600}
+.pc-perks span:before{content:"✓ ";color:var(--ac);font-weight:800}
+.pc-list{display:grid;gap:7px;padding:10px}
+.pc-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px 13px 12px 38px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.015);color:var(--tx);transition:.2s}
+.pc-row:hover{border-color:var(--ln2);background:rgba(255,42,61,.06)}
+.pc-row:before{content:"";position:absolute;left:13px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;border:1.5px solid var(--ln2);transition:.2s}
+.pc-row.sel{border-color:var(--ac);background:linear-gradient(135deg,rgba(255,42,61,.24),rgba(255,42,61,.06));box-shadow:0 0 26px rgba(255,42,61,.18),inset 0 1px rgba(255,255,255,.07)}
+.pc-row.sel:before{border-color:var(--ac2);background:radial-gradient(circle,#fff 0 28%,var(--ac) 32%);box-shadow:0 0 10px var(--ac)}
+.pc-l{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pc-name{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font:700 18px/1 var(--serif);letter-spacing:.2px}
+.pc-tag{padding:2px 7px;border-radius:999px;background:var(--metal);border:1px solid rgba(255,179,186,.45);color:#fff;font:800 9px/1.5 var(--body);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.pc-sub{font-size:11.5px;color:var(--mu);line-height:1.3}
+.pc-row.sel .pc-sub{color:var(--ac2)}
+.pc-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.pc-usd{font:700 22px/1 var(--serif);background:linear-gradient(180deg,#fff,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pc-idr{font-size:11.5px;font-weight:700;color:var(--ac2);letter-spacing:.03em}
+.pc-foot{padding:2px 14px 12px;font-size:11.5px;color:var(--mu);text-align:center}
+.cm.wide .pc-cta{margin:0 10px 10px;width:calc(100% - 20px);padding:13px 16px;font-size:13px}
 </style>
 </head>
 <body>
@@ -407,15 +445,15 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
   <div class="pset">
    <div class="plan"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
    <div class="plan"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
-   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
    <div class="plan"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
+   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
    <div class="plan"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
   </div>
   <div class="pset" aria-hidden="true">
    <div class="plan"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
    <div class="plan"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
-   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
    <div class="plan"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
+   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
    <div class="plan"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
   </div>
  </div></div>
@@ -749,10 +787,55 @@ loadDaily();setInterval(loadDaily,15000);setInterval(paintDaily,1000);
 /* ===== chat assistant (template answers) ===== */
 const DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
- premium:{q:["Need a premium key?","Butuh key premium?"],a:["Looking for premium access? Contact our Discord and buy now! With premium you can enjoy beautiful gameplay and all the fun together with VrilzHub.\nPlans available: 3 days ($0.28 / Rp5k), 10 days ($0.56 / Rp10k), 15 days ($0.84 / Rp15k), 1 month ($1.68 / Rp30k), and permanent ($5.59 / Rp100k). Just pick the one that suits you, and our staff will guide you through the whole purchase.","Mau akses premium? Hubungi Discord kami dan beli sekarang! Dengan premium, Anda bisa menikmati permainan yang indah dan keseruan bersama VrilzHub.\nPaket yang tersedia: 3 hari ($0.28 / Rp5k), 10 hari ($0.56 / Rp10k), 15 hari ($0.84 / Rp15k), 1 bulan ($1.68 / Rp30k), dan permanen ($5.59 / Rp100k). Tinggal pilih yang paling cocok, nanti staf kami akan membantu proses pembeliannya dari awal sampai selesai."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]]},
+ premium:{q:["Need a premium key?","Butuh key premium?"],a:["Level up with Premium! Pick a plan below and our staff will guide you from payment to activation.","Naik level dengan Premium! Pilih paket di bawah, staf kami bantu dari pembayaran sampai aktif."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]],plans:true},
  help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Join our Discord, the VrilzHub team is always ready to help you anytime.\nYou can ask about keys, scripts, supported games, or any problem you run into while using the loader, and we will help until it is solved.","Butuh bantuan? Masuk ke Discord kami, tim VrilzHub selalu siap membantu Anda kapan saja.\nAnda bisa bertanya soal key, script, game yang didukung, atau kendala apa pun saat memakai loader, dan kami akan bantu sampai masalahnya beres."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
  key:{q:["How to create a key?","Cara buat key?"],a:["Creating a key takes a few quick steps:\n1. Click Start mission on this page.\n2. Finish the 3 tasks in the popup: follow our YouTube channel, comment on the video, and join our Discord. Open each one, come back, then press Confirm.\n3. Proceed to Checkpoint 1 and complete the LootLabs link.\n4. On desktop, continue to the final checkpoint and complete it too (on mobile one checkpoint is enough).\n5. Click Create key, then copy it.\nThat is it! Paste the key into the script when it asks for one.","Membuat key cuma butuh beberapa langkah singkat:\n1. Klik Start mission di halaman ini.\n2. Selesaikan 3 tugas di popup: ikuti channel YouTube kami, komen di video, dan gabung Discord kami. Buka satu per satu, kembali ke sini, lalu tekan Konfirmasi.\n3. Lanjut ke Checkpoint 1 dan selesaikan link LootLabs-nya.\n4. Di desktop, lanjut ke checkpoint terakhir dan selesaikan juga (di HP cukup satu checkpoint).\n5. Klik Create key, lalu salin key-nya.\nSelesai! Tempel key tersebut di script saat diminta."],act:["create",["Go to Create Key","Ke Buat Key"]]}
 };
+/* plans: [nameEN, nameID, usd, idr text, days (0 = lifetime), idr number, hot] */
+const PLANS=[
+ ["3 Days","3 Hari","$0.28","Rp5.000",3,5000],
+ ["10 Days","10 Hari","$0.56","Rp10.000",10,10000],
+ ["15 Days","15 Hari","$0.84","Rp15.000",15,15000],
+ ["1 Month","1 Bulan","$1.68","Rp30.000",30,30000,1],
+ ["Permanent","Permanen","$5.59","Rp100.000",0,100000]
+];
+let selPlan=3;
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+function planSub(p){
+ if(!p[4])return X("Pay once · no expiry","Bayar sekali · tanpa kedaluwarsa");
+ return X(`≈ ${rp(p[5]/p[4])} / day`,`≈ ${rp(p[5]/p[4])} / hari`);
+}
+function mkPlanCard(){
+ const card=document.createElement("div");card.className="pcard";
+ const head=document.createElement("div");head.className="pc-head";
+ const eye=document.createElement("div");eye.className="pc-eye";eye.textContent="VrilzHub Premium";
+ const ttl=document.createElement("div");ttl.className="pc-title";ttl.textContent=X("Choose your plan","Pilih paketmu");
+ const perks=document.createElement("div");perks.className="pc-perks";
+ [X("Premium Lua access","Akses Lua Premium"),X("Discord support","Dukungan Discord"),X("From Rp5.000","Mulai Rp5.000")].forEach(t=>{const s=document.createElement("span");s.textContent=t;perks.appendChild(s)});
+ head.append(eye,ttl,perks);
+ const list=document.createElement("div");list.className="pc-list";
+ const cta=document.createElement("a");cta.className="btn primary pc-cta";cta.href=DISCORD;cta.target="_blank";cta.rel="noopener";
+ const setCta=()=>{const p=PLANS[selPlan];cta.textContent=X(`Order ${p[0]} on Discord ↗`,`Pesan ${p[1]} di Discord ↗`)};
+ const rows=PLANS.map((p,i)=>{
+  const r=document.createElement("button");r.type="button";r.className="pc-row"+(i===selPlan?" sel":"");
+  const l=document.createElement("div");l.className="pc-l";
+  const n=document.createElement("div");n.className="pc-name";n.appendChild(document.createTextNode(X(p[0],p[1])));
+  if(p[6]){const t=document.createElement("span");t.className="pc-tag";t.textContent=X("Most popular","Paling populer");n.appendChild(t)}
+  else if(!p[4]){const t=document.createElement("span");t.className="pc-tag";t.textContent=X("Lifetime","Seumur hidup");n.appendChild(t)}
+  const sub=document.createElement("div");sub.className="pc-sub";sub.textContent=planSub(p);
+  l.append(n,sub);
+  const rt=document.createElement("div");rt.className="pc-r";
+  const u=document.createElement("span");u.className="pc-usd";u.textContent=p[2];
+  const idr=document.createElement("span");idr.className="pc-idr";idr.textContent=p[3];
+  rt.append(u,idr);r.append(l,rt);
+  r.addEventListener("click",()=>{selPlan=i;rows.forEach((x,j)=>x.classList.toggle("sel",j===i));setCta()});
+  list.appendChild(r);return r;
+ });
+ const foot=document.createElement("div");foot.className="pc-foot";foot.textContent=X("Official staff guide you through payment and activation.","Staf resmi bantu proses pembayaran dan aktivasi.");
+ setCta();
+ card.append(head,list,foot,cta);
+ return card;
+}
 const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
 let chatLog=[],chatBusy=false;/* items: {w:"bot"|"me",k:key|"hi"} */
 function mkMsg(m){
@@ -760,11 +843,18 @@ function mkMsg(m){
  if(m.k==="hi")d.textContent=X("Hi! 👋 I'm the VrilzHub assistant. Tap a question below and I will answer right away.","Halo! 👋 Saya asisten VrilzHub. Pilih salah satu pertanyaan di bawah, nanti langsung saya jawab.");
  else if(m.w==="me")d.textContent=X(...CHAT[m.k].q);
  else{
-  const c=CHAT[m.k];d.textContent=X(...c.a);
-  const b=document.createElement("a");b.className="btn primary";b.textContent=X(...c.act[1]);
-  if(c.act[0]==="discord"){b.href=DISCORD;b.target="_blank";b.rel="noopener"}
-  else{b.href="#create";b.addEventListener("click",e=>{e.preventDefault();setChat(false);scrollToSel("#create")})}
-  d.appendChild(b);
+  const c=CHAT[m.k];
+  if(c.plans){
+   d.classList.add("wide");
+   const tx=document.createElement("div");tx.className="ctext";tx.textContent=X(...c.a);
+   d.append(tx,mkPlanCard());
+  }else{
+   d.textContent=X(...c.a);
+   const b=document.createElement("a");b.className="btn primary";b.textContent=X(...c.act[1]);
+   if(c.act[0]==="discord"){b.href=DISCORD;b.target="_blank";b.rel="noopener"}
+   else{b.href="#create";b.addEventListener("click",e=>{e.preventDefault();setChat(false);scrollToSel("#create")})}
+   d.appendChild(b);
+  }
  }
  return d;
 }
