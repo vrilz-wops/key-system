@@ -515,18 +515,35 @@ async function checkMission(){
 const LINKS={yt:"https://youtube.com/@vrilzwxploit?si=qB6CQDX8PwVlN5fR",vid:"https://youtu.be/Z-njProRzqk?si=MweatKDd67QJ9p08",dc:"https://discord.gg/KFmbSwHNT"};
 const mback=$("#mback"),mbox=$("#mbox");
 let tasks=[{k:"yt",opened:false,done:false,busy:false},{k:"vid",opened:false,done:false,busy:false},{k:"dc",opened:false,done:false,busy:false}];
-const STAY_MS=5000;let awayTask=null,awayAt=0;
-function leaveCheck(){if(awayTask&&!awayAt)awayAt=Date.now()}
+const STAY_MS=5000;let awayTask=null,awayMs=0,hiddenAt=0,hiddenVis=false,lastTick=Date.now(),REQ=2;
+function beginAway(t){awayTask=t;awayMs=0;hiddenAt=0;hiddenVis=false;lastTick=Date.now()}
+function resetAway(){awayTask=null;awayMs=0;hiddenAt=0;hiddenVis=false}
+function leaveCheck(vis){if(awayTask&&!hiddenAt){hiddenAt=Date.now();hiddenVis=vis===true}}
 function returnCheck(){
- if(!awayTask||!awayAt)return;
- const t=awayTask,away=Date.now()-awayAt;awayTask=null;awayAt=0;
- if(t.done)return;
- if(away>=STAY_MS){t.opened=true;showToast(X("Done! You can press Verify now.","Oke! Kamu bisa klik Verifikasi sekarang."))}
- else{t.opened=false;showToast(X("Too quick! Open it again and take your time.","Terlalu cepat! Buka lagi dan jangan buru-buru."))}
- if(mback.classList.contains("open")&&tasks.includes(t)&&!tasks.every(x=>x.done))renderTasks();
+ if(!awayTask)return;
+ const now=Date.now();if(hiddenAt){awayMs+=now-hiddenAt;hiddenAt=0;hiddenVis=false}
+ lastTick=now;judgeAway();
 }
-document.addEventListener("visibilitychange",()=>{document.hidden?leaveCheck():returnCheck()});
-addEventListener("blur",leaveCheck);addEventListener("focus",returnCheck);
+function judgeAway(){
+ const t=awayTask;if(!t||hiddenAt||document.hidden)return;
+ if(awayMs>=STAY_MS){resetAway();if(!t.done){t.opened=true;showToast(X("Done! You can press Confirm now.","Oke! Kamu bisa klik Konfirmasi sekarang."))}}
+ else if(awayMs>400){resetAway();t.opened=false;showToast(X("Too quick! Open it again and take your time.","Terlalu cepat! Buka lagi dan jangan buru-buru."))}
+ else return;
+ if(mback.classList.contains("open")&&!tasks.every(x=>x.done))renderTasks();
+}
+/* heartbeat: di HP, tab/aplikasi yang di-background sering dibekukan tanpa event; celah waktu dihitung sebagai "pergi" */
+setInterval(()=>{
+ const now=Date.now();
+ if(awayTask){
+  if(hiddenAt&&hiddenVis&&!document.hidden){returnCheck()}
+  else if(!hiddenAt){const gap=now-lastTick;if(gap>2500){awayMs+=gap;judgeAway()}}
+ }
+ lastTick=now;
+},500);
+document.addEventListener("visibilitychange",()=>{document.hidden?leaveCheck(true):returnCheck()});
+addEventListener("pagehide",()=>leaveCheck(true));
+addEventListener("pageshow",returnCheck);
+addEventListener("blur",()=>leaveCheck(false));addEventListener("focus",returnCheck);
 let cpTimer=null;
 function openModal(){mback.classList.add("open")}
 function closeModal(){mback.classList.remove("open");if(cpTimer){clearInterval(cpTimer);cpTimer=null}}
@@ -546,19 +563,20 @@ function renderTasks(){
  else if(t.opened)btn=`<button class="mgo" id="mver" type="button">${X("Confirm","Konfirmasi")}</button>`;
  else if(awayTask===t)btn=`<button class="mgo" type="button" disabled>${X("Waiting for you…","Menunggu kamu…")}</button>`;
  else btn=`<button class="mgo" id="mopen" type="button">${ICO}${NM[t.k]}</button>`;
- mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">${all?"✓":idx+1}</span><span class="mlab">${X("VRILZZHUB Access","Akses VRILZZHUB")} · ${X("Step","Langkah")} ${all?tasks.length:idx+1} / ${tasks.length}</span></div><h3>${all?X("Tasks complete","Tugas selesai"):TL[t.k]}</h3><p class="mdesc">${all?X("Your access is almost ready. Two checkpoints to go.","Akses kamu hampir siap. Tinggal dua checkpoint."):DS[t.k]}</p>`+prog(tasks.length,done,t.busy?idx:-1)+btn;
+ mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">${all?"✓":idx+1}</span><span class="mlab">${X("VRILZZHUB Access","Akses VRILZZHUB")} · ${X("Step","Langkah")} ${all?tasks.length:idx+1} / ${tasks.length}</span></div><h3>${all?X("Tasks complete","Tugas selesai"):TL[t.k]}</h3><p class="mdesc">${all?(REQ===1?X("Your access is almost ready. One checkpoint to go.","Akses kamu hampir siap. Tinggal satu checkpoint."):X("Your access is almost ready. Two checkpoints to go.","Akses kamu hampir siap. Tinggal dua checkpoint.")):DS[t.k]}</p>`+prog(tasks.length,done,t.busy?idx:-1)+btn;
  bindClose();
- const o=$("#mopen");if(o)o.onclick=()=>{t.opened=false;awayTask=t;awayAt=0;window.open(LINKS[t.k],"_blank","noopener");renderTasks()};
+ const o=$("#mopen");if(o)o.onclick=()=>{t.opened=false;beginAway(t);window.open(LINKS[t.k],"_blank","noopener");renderTasks()};
  const v=$("#mver");if(v)v.onclick=()=>{if(t.busy||t.done)return;t.busy=true;renderTasks();setTimeout(()=>{t.busy=false;t.done=true;renderTasks()},3000)};
  const g=$("#goCp1");if(g)g.onclick=()=>startCheckpoint(1);
 }
 function renderCp(n,state,msg){
- const last=n===2;
+ const total=REQ,last=n>=total;
  let btn="";
  if(state==="ok"&&!last)btn=`<button class="mgo" id="goCp2" type="button">${X("Continue to final checkpoint","Lanjut ke checkpoint terakhir")}</button>`;
  else if(state==="ok"&&last)btn=`<button class="mgo" id="mdone" type="button">${X("Claim your key","Ambil key kamu")}</button>`;
  else btn=`<button class="mgo" type="button" disabled>${X("Awaiting confirmation…","Menunggu konfirmasi…")}</button>`;
- mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">${state==="ok"?"✓":n}</span><span class="mlab">${X("Secure link","Tautan aman")} · ${n} / 2</span></div><h3>${last?X("Final checkpoint","Checkpoint terakhir"):X("First checkpoint","Checkpoint pertama")}</h3><p class="mdesc">${msg}</p>`+prog(2,state==="ok"?n:n-1)+btn;
+ const title=total===1?X("Checkpoint","Checkpoint"):(last?X("Final checkpoint","Checkpoint terakhir"):X("First checkpoint","Checkpoint pertama"));
+ mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">${state==="ok"?"✓":n}</span><span class="mlab">${X("Secure link","Tautan aman")} · ${n} / ${total}</span></div><h3>${title}</h3><p class="mdesc">${msg}</p>`+prog(total,state==="ok"?n:n-1)+btn;
  bindClose();
  const g=$("#goCp2");if(g)g.onclick=()=>startCheckpoint(2);
  const d=$("#mdone");if(d)d.onclick=()=>{closeModal();scrollToSel("#create")};
@@ -575,7 +593,10 @@ async function startCheckpoint(n){
   if(cpTimer)clearInterval(cpTimer);
   cpTimer=setInterval(async()=>{
    try{const s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json();
-    if(n===1&&s.checkpoint1){clearInterval(cpTimer);cpTimer=null;renderCp(1,"ok",X("Checkpoint 1 cleared. The final checkpoint is next.","Checkpoint 1 lolos. Berikutnya checkpoint terakhir."))}
+    if(s.required)REQ=s.required;
+    if(n===1&&s.checkpoint1){clearInterval(cpTimer);cpTimer=null;
+     if(s.verified){renderCp(1,"ok",X("All clear. Your key is ready to be created.","Semua beres. Key kamu siap dibuat."));checkMission()}
+     else renderCp(1,"ok",X("Checkpoint 1 cleared. The final checkpoint is next.","Checkpoint 1 lolos. Berikutnya checkpoint terakhir."))}
     if(n===2&&s.verified){clearInterval(cpTimer);cpTimer=null;renderCp(2,"ok",X("All clear. Your key is ready to be created.","Semua beres. Key kamu siap dibuat."));checkMission()}
    }catch(e){}
   },3000);
@@ -584,11 +605,12 @@ async function startCheckpoint(n){
 startMission.addEventListener("click",async()=>{
  if(startMission.disabled)return;
  let s=null;try{s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json()}catch(e){}
+ if(s&&s.required)REQ=s.required;
  openModal();
  if(s&&s.cooldown&&s.remaining_ms>0){renderCp(1,"wait",X(`Cooldown active: ${cooldownLabel(s.remaining_ms)} left.`,`Cooldown aktif: sisa ${cooldownLabel(s.remaining_ms)}.`));return}
- if(s&&s.verified){renderCp(2,"ok",X("Already verified. Your key is ready to be created.","Sudah terverifikasi. Key kamu siap dibuat."));return}
+ if(s&&s.verified){renderCp(REQ,"ok",X("Already verified. Your key is ready to be created.","Sudah terverifikasi. Key kamu siap dibuat."));return}
  if(s&&s.checkpoint1){renderCp(1,"ok",X("Checkpoint 1 is already cleared. The final checkpoint is next.","Checkpoint 1 sudah lolos. Berikutnya checkpoint terakhir."));return}
- awayTask=null;awayAt=0;tasks.forEach(t=>{t.opened=false;t.done=false;t.busy=false});renderTasks();
+ resetAway();tasks.forEach(t=>{t.opened=false;t.done=false;t.busy=false});renderTasks();
 });
 mback.addEventListener("click",e=>{if(e.target===mback)closeModal()});
 create.addEventListener("click",async()=>{
@@ -699,7 +721,7 @@ const DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
  premium:{q:["Need a premium key?","Butuh key premium?"],a:["Looking for premium access? Contact our Discord and buy now! With premium you can enjoy beautiful gameplay and all the fun together with VrilzHub.\nPlans available: 30 days ($2), 2 months ($5), and permanent ($20). Just pick the one that suits you, and our staff will guide you through the whole purchase.","Mau akses premium? Hubungi Discord kami dan beli sekarang! Dengan premium, Anda bisa menikmati permainan yang indah dan keseruan bersama VrilzHub.\nPaket yang tersedia: 30 hari ($2), 2 bulan ($5), dan permanen ($20). Tinggal pilih yang paling cocok, nanti staf kami akan membantu proses pembeliannya dari awal sampai selesai."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]]},
  help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Join our Discord, the VrilzHub team is always ready to help you anytime.\nYou can ask about keys, scripts, supported games, or any problem you run into while using the loader, and we will help until it is solved.","Butuh bantuan? Masuk ke Discord kami, tim VrilzHub selalu siap membantu Anda kapan saja.\nAnda bisa bertanya soal key, script, game yang didukung, atau kendala apa pun saat memakai loader, dan kami akan bantu sampai masalahnya beres."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
- key:{q:["How to create a key?","Cara buat key?"],a:["Creating a key takes a few quick steps:\n1. Click Start mission on this page.\n2. Finish the 3 tasks in the popup: follow our YouTube channel, comment on the video, and join our Discord. Open each one, come back, then press Confirm.\n3. Proceed to Checkpoint 1 and complete the LootLabs link.\n4. Continue to the final checkpoint and complete it too.\n5. Click Create key, then copy it.\nThat is it! Paste the key into the script when it asks for one.","Membuat key cuma butuh beberapa langkah singkat:\n1. Klik Start mission di halaman ini.\n2. Selesaikan 3 tugas di popup: ikuti channel YouTube kami, komen di video, dan gabung Discord kami. Buka satu per satu, kembali ke sini, lalu tekan Konfirmasi.\n3. Lanjut ke Checkpoint 1 dan selesaikan link LootLabs-nya.\n4. Lanjut ke checkpoint terakhir dan selesaikan juga.\n5. Klik Create key, lalu salin key-nya.\nSelesai! Tempel key tersebut di script saat diminta."],act:["create",["Go to Create Key","Ke Buat Key"]]}
+ key:{q:["How to create a key?","Cara buat key?"],a:["Creating a key takes a few quick steps:\n1. Click Start mission on this page.\n2. Finish the 3 tasks in the popup: follow our YouTube channel, comment on the video, and join our Discord. Open each one, come back, then press Confirm.\n3. Proceed to Checkpoint 1 and complete the LootLabs link.\n4. On desktop, continue to the final checkpoint and complete it too (on mobile one checkpoint is enough).\n5. Click Create key, then copy it.\nThat is it! Paste the key into the script when it asks for one.","Membuat key cuma butuh beberapa langkah singkat:\n1. Klik Start mission di halaman ini.\n2. Selesaikan 3 tugas di popup: ikuti channel YouTube kami, komen di video, dan gabung Discord kami. Buka satu per satu, kembali ke sini, lalu tekan Konfirmasi.\n3. Lanjut ke Checkpoint 1 dan selesaikan link LootLabs-nya.\n4. Di desktop, lanjut ke checkpoint terakhir dan selesaikan juga (di HP cukup satu checkpoint).\n5. Klik Create key, lalu salin key-nya.\nSelesai! Tempel key tersebut di script saat diminta."],act:["create",["Go to Create Key","Ke Buat Key"]]}
 };
 const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
 let chatLog=[],chatBusy=false;/* items: {w:"bot"|"me",k:key|"hi"} */
