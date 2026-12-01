@@ -470,7 +470,7 @@ document.querySelectorAll("[data-setlang]").forEach(b=>b.addEventListener("click
 }));
 
 const out=$("#keyOut"),create=$("#createBtn"),copy=$("#copyBtn"),startMission=$("#startMissionBtn"),missionStatus=$("#missionStatus"),toast=$("#toast");
-function showToast(t){toast.textContent=t;toast.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>toast.classList.remove("show"),2300)}
+function showToast(t,ms){toast.textContent=t;toast.classList.add("show");clearTimeout(window.__toast);window.__toast=setTimeout(()=>toast.classList.remove("show"),ms||2300)}
 function scrollToSel(sel){document.querySelector(sel)?.scrollIntoView({behavior:"smooth",block:"start"})}
 let missionPoll=null,cooldownPoll=null,missionVerified=false,missionCooldownUntil=0;
 function fmtLeft(ms){if(!ms||ms<=0)return X("Expired","Kedaluwarsa");let sec=Math.floor(ms/1000),d=Math.floor(sec/86400);sec%=86400;let h=Math.floor(sec/3600);sec%=3600;let m=Math.floor(sec/60);return lang==="id"?(d?`${d}hr ${h}j`:`${h}j ${m}m`):(d?`${d}d ${h}h`:`${h}h ${m}m`)}
@@ -546,7 +546,7 @@ addEventListener("pageshow",returnCheck);
 addEventListener("blur",()=>leaveCheck(false));addEventListener("focus",returnCheck);
 let cpTimer=null;
 function openModal(){mback.classList.add("open")}
-function closeModal(){mback.classList.remove("open");if(cpTimer){clearInterval(cpTimer);cpTimer=null}}
+function closeModal(){mback.classList.remove("open")}
 function closeBtn(){return `<button class="mclose" id="mx" type="button">✕</button>`}
 function bindClose(){const x=$("#mx");if(x)x.onclick=closeModal}
 const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
@@ -573,7 +573,7 @@ function renderCp(n,state,msg){
  const total=REQ,last=n>=total;
  let btn="";
  if(state==="ok"&&!last)btn=`<button class="mgo" id="goCp2" type="button">${X("Continue to final checkpoint","Lanjut ke checkpoint terakhir")}</button>`;
- else if(state==="ok"&&last)btn=`<button class="mgo" id="mdone" type="button">${X("Claim your key","Ambil key kamu")}</button>`;
+ else if(state==="ok"&&last)btn=`<button class="mgo" id="mdone" type="button">${X("Back to Create Key","Kembali ke Create Key")}</button>`;
  else btn=`<button class="mgo" type="button" disabled>${X("Awaiting confirmation…","Menunggu konfirmasi…")}</button>`;
  const title=total===1?X("Checkpoint","Checkpoint"):(last?X("Final checkpoint","Checkpoint terakhir"):X("First checkpoint","Checkpoint pertama"));
  mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">${state==="ok"?"✓":n}</span><span class="mlab">${X("Secure link","Tautan aman")} · ${n} / ${total}</span></div><h3>${title}</h3><p class="mdesc">${msg}</p>`+prog(total,state==="ok"?n:n-1)+btn;
@@ -591,13 +591,15 @@ async function startCheckpoint(n){
   if(tab)tab.location.href=data.mission_url;else showToast(X("Allow pop-ups to open LootLabs.","Izinkan pop-up untuk membuka LootLabs."));
   renderCp(n,"wait",X("Finish the checkpoint in the new tab. We will confirm it automatically.","Selesaikan checkpoint di tab baru. Kami konfirmasi otomatis."));
   if(cpTimer)clearInterval(cpTimer);
+  let ticks=0;
   cpTimer=setInterval(async()=>{
+   if(++ticks>300){clearInterval(cpTimer);cpTimer=null;return}
    try{const s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json();
     if(s.required)REQ=s.required;
     if(n===1&&s.checkpoint1){clearInterval(cpTimer);cpTimer=null;
-     if(s.verified){renderCp(1,"ok",X("All clear. Your key is ready to be created.","Semua beres. Key kamu siap dibuat."));checkMission()}
+     if(s.verified){renderCp(1,"ok",X("All missions completed! Head back to Create Key to create a new key or renew an expired one.","Semua misi telah selesai! Kembali ke Create Key untuk membuat key baru atau memperbarui key yang kedaluwarsa."));checkMission();showToast(X("All missions completed! Head back to Create Key to create a new key or renew an expired one.","Semua misi telah selesai! Kembali ke Create Key untuk membuat key baru atau memperbarui key yang kedaluwarsa."),6000)}
      else renderCp(1,"ok",X("Checkpoint 1 cleared. The final checkpoint is next.","Checkpoint 1 lolos. Berikutnya checkpoint terakhir."))}
-    if(n===2&&s.verified){clearInterval(cpTimer);cpTimer=null;renderCp(2,"ok",X("All clear. Your key is ready to be created.","Semua beres. Key kamu siap dibuat."));checkMission()}
+    if(n===2&&s.verified){clearInterval(cpTimer);cpTimer=null;renderCp(2,"ok",X("All missions completed! Head back to Create Key to create a new key or renew an expired one.","Semua misi telah selesai! Kembali ke Create Key untuk membuat key baru atau memperbarui key yang kedaluwarsa."));checkMission();showToast(X("All missions completed! Head back to Create Key to create a new key or renew an expired one.","Semua misi telah selesai! Kembali ke Create Key untuk membuat key baru atau memperbarui key yang kedaluwarsa."),6000)}
    }catch(e){}
   },3000);
  }catch(e){if(tab)tab.close();showToast(e.message);renderCp(n,"wait",e.message||X("Could not start.","Tidak bisa memulai."))}
@@ -608,7 +610,7 @@ startMission.addEventListener("click",async()=>{
  if(s&&s.required)REQ=s.required;
  openModal();
  if(s&&s.cooldown&&s.remaining_ms>0){renderCp(1,"wait",X(`Cooldown active: ${cooldownLabel(s.remaining_ms)} left.`,`Cooldown aktif: sisa ${cooldownLabel(s.remaining_ms)}.`));return}
- if(s&&s.verified){renderCp(REQ,"ok",X("Already verified. Your key is ready to be created.","Sudah terverifikasi. Key kamu siap dibuat."));return}
+ if(s&&s.verified){renderCp(REQ,"ok",X("All missions completed! Head back to Create Key to create a new key or renew an expired one.","Semua misi telah selesai! Kembali ke Create Key untuk membuat key baru atau memperbarui key yang kedaluwarsa."));return}
  if(s&&s.checkpoint1){renderCp(1,"ok",X("Checkpoint 1 is already cleared. The final checkpoint is next.","Checkpoint 1 sudah lolos. Berikutnya checkpoint terakhir."));return}
  resetAway();tasks.forEach(t=>{t.opened=false;t.done=false;t.busy=false});renderTasks();
 });
