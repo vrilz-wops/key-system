@@ -274,6 +274,38 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .cq button{padding:9px 14px;border-radius:999px;border:1px solid var(--ln2);background:rgba(28,10,14,.7);color:var(--tx);font-size:13px;font-weight:600;transition:.2s}
 .cq button:hover{background:var(--s3);border-color:var(--ac);transform:translateY(-1px)}
 .cq button:disabled{opacity:.5;pointer-events:none}
+
+/* ===== mission popup (2 step) ===== */
+.mback{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(600px 360px at 50% 45%,rgba(255,42,61,.14),transparent 70%),rgba(4,1,2,.82);backdrop-filter:blur(12px)}
+.mback.open{display:flex}
+@keyframes mpop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes mspin{to{--a:360deg}}
+.mbox{position:relative;width:min(440px,100%);padding:22px 22px 20px;text-align:left;border-radius:22px;border:1.5px solid transparent;
+ background:radial-gradient(280px 120px at 20% 0,rgba(255,42,61,.2),transparent 70%) padding-box,linear-gradient(180deg,#1f0b10,#0e0507) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.05),var(--ac) 18%,#ffd9dd 28%,var(--ac) 38%,rgba(255,42,61,.05) 55%,rgba(255,42,61,.05) 100%) border-box;
+ box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 60px rgba(255,42,61,.18),inset 0 1px rgba(255,255,255,.07);overflow:hidden}
+.mback.open .mbox{animation:mpop .4s cubic-bezier(.2,.9,.3,1.1) both,mspin 7s linear infinite}
+.mbox>*{position:relative;z-index:1}
+.mhead{display:flex;align-items:center;gap:10px;margin:0 36px 12px 0}
+.mbadge{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--metal);color:#fff;font:700 13px var(--serif);border:1px solid rgba(255,179,186,.6);box-shadow:0 0 0 3px rgba(255,42,61,.12),0 0 20px rgba(255,42,61,.5),inset 0 1px rgba(255,255,255,.5);text-shadow:0 1px 2px rgba(60,0,8,.6)}
+.mlab{font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ac2)}
+.mbox h3{font:italic 700 28px/1.05 var(--serif);letter-spacing:-.01em;margin:0 0 6px;background:linear-gradient(100deg,#fff 0%,#ffc9ce 50%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mdesc{margin:0 0 16px;font-size:13.5px;line-height:1.5;color:var(--mu);min-height:20px}
+.mprog{display:flex;gap:7px;margin:0 0 16px}
+.mprog i{position:relative;flex:1;height:4px;border-radius:4px;overflow:hidden;background:rgba(255,72,88,.14);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.mprog i b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:linear-gradient(90deg,#8f0817,var(--ac),#ffb3ba);box-shadow:0 0 12px var(--ac)}
+.mprog i b:after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:mshine 1.4s linear infinite}
+@keyframes mshine{from{left:-40%}to{left:100%}}
+.mprog i.on b{width:100%}
+.mprog i.run b{animation:mfill 3s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes mfill{from{width:0}to{width:100%}}
+.mgo{position:relative;overflow:hidden;width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:var(--metal);border:1px solid rgba(255,179,186,.6);color:#fff;font:700 14px var(--body);letter-spacing:.5px;text-shadow:0 1px 2px rgba(60,0,8,.55);box-shadow:0 12px 34px rgba(255,42,61,.36),inset 0 1px rgba(255,255,255,.55),inset 0 -3px rgba(70,0,10,.45);cursor:pointer;transition:transform .2s,box-shadow .2s,opacity .2s}
+.mgo:after{content:"";position:absolute;top:-60%;left:-40%;width:26%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transition:left .7s ease}
+.mgo:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 44px rgba(255,42,61,.55),inset 0 1px rgba(255,255,255,.6),inset 0 -3px rgba(70,0,10,.45)}
+.mgo:hover:not(:disabled):after{left:130%}
+.mgo:disabled{opacity:.55;cursor:not-allowed}
+.mgo svg{width:15px;height:15px;flex:none}
+.mclose{position:absolute;z-index:2;top:16px;right:16px;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--ln2);border-radius:50%;background:rgba(28,10,14,.6);color:var(--mu);font-size:12px;cursor:pointer;transition:.2s}
+.mclose:hover{border-color:var(--ac);color:var(--tx);transform:rotate(90deg)}
 </style>
 </head>
 <body>
@@ -390,6 +422,8 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 </div>
 <button class="totop" id="totop" aria-label="Back to top">↑</button>
 <div class="toast" id="toast"></div>
+<div class="mback" id="mback"><div class="mbox" id="mbox"></div></div>
+
 
 <script>
 const $=s=>document.querySelector(s);
@@ -477,19 +511,86 @@ async function checkMission(){
   missionVerified=false;setRenew(false);hideCreate();missionStatus.textContent=X("Status: mission not verified yet. Start and complete the LootLabs mission.","Status: misi belum terverifikasi. Mulai dan selesaikan misi LootLabs.");return false;
  }catch(e){missionVerified=false;setRenew(false);hideCreate();missionStatus.textContent=X("Status: unable to check mission verification.","Status: tidak bisa mengecek verifikasi misi.");return false}
 }
-startMission.addEventListener("click",async()=>{
- const missionTab=window.open("about:blank","_blank");
- startMission.disabled=true;startMission.textContent=X("Starting…","Memulai…");missionStatus.textContent=X("Opening LootLabs mission…","Membuka misi LootLabs…");
+/* ===== 2-step mission popup ===== */
+const LINKS={yt:"https://youtube.com/@vrilzwxploit?si=qB6CQDX8PwVlN5fR",vid:"https://youtu.be/Z-njProRzqk?si=MweatKDd67QJ9p08",dc:"https://discord.gg/KFmbSwHNT"};
+const mback=$("#mback"),mbox=$("#mbox");
+let tasks=[{k:"yt",opened:false,done:false,busy:false},{k:"vid",opened:false,done:false,busy:false},{k:"dc",opened:false,done:false,busy:false}];
+const STAY_MS=5000;let awayTask=null,awayAt=0;
+function leaveCheck(){if(awayTask&&!awayAt)awayAt=Date.now()}
+function returnCheck(){
+ if(!awayTask||!awayAt)return;
+ const t=awayTask,away=Date.now()-awayAt;awayTask=null;awayAt=0;
+ if(t.done)return;
+ if(away>=STAY_MS){t.opened=true;showToast(X("Done! You can press Verify now.","Oke! Kamu bisa klik Verifikasi sekarang."))}
+ else{t.opened=false;showToast(X("Too quick! Open it again and take your time.","Terlalu cepat! Buka lagi dan jangan buru-buru."))}
+ if(mback.classList.contains("open")&&tasks.includes(t)&&!tasks.every(x=>x.done))renderTasks();
+}
+document.addEventListener("visibilitychange",()=>{document.hidden?leaveCheck():returnCheck()});
+addEventListener("blur",leaveCheck);addEventListener("focus",returnCheck);
+let cpTimer=null;
+function openModal(){mback.classList.add("open")}
+function closeModal(){mback.classList.remove("open");if(cpTimer){clearInterval(cpTimer);cpTimer=null}}
+function closeBtn(){return `<button class="mclose" id="mx" type="button">✕</button>`}
+function bindClose(){const x=$("#mx");if(x)x.onclick=closeModal}
+const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+function prog(n,on,run=-1){let s="";for(let k=0;k<n;k++)s+=`<i class="${k<on?"on":""} ${k===run?"run":""}"><b></b></i>`;return `<div class="mprog">${s}</div>`}
+function renderTasks(){
+ const done=tasks.filter(t=>t.done).length,all=done===tasks.length;
+ const idx=all?tasks.length-1:done,t=tasks[idx];
+ const NM={yt:X("Go to channel","Ke channel"),vid:X("Go to video","Ke video"),dc:X("Enter the server","Masuk ke server")};
+ const TL={yt:X("Follow the channel","Ikuti channel kami"),vid:X("Leave your comment","Tinggalkan komentar"),dc:X("Join the community","Gabung komunitas")};
+ const DS={yt:X("Open our YouTube channel and hit Subscribe, then come back here.","Buka channel YouTube kami dan tekan Subscribe, lalu kembali ke sini."),vid:X("Open the video and drop a comment, then come back here.","Buka video dan tulis komentar, lalu kembali ke sini."),dc:X("Open our Discord and join the server, then come back here.","Buka Discord kami dan masuk servernya, lalu kembali ke sini.")};
+ let btn;
+ if(all)btn=`<button class="mgo" id="goCp1" type="button">${X("Proceed to Checkpoint 1","Lanjut ke Checkpoint 1")}</button>`;
+ else if(t.busy)btn=`<button class="mgo" type="button" disabled>${X("Confirming…","Mengonfirmasi…")}</button>`;
+ else if(t.opened)btn=`<button class="mgo" id="mver" type="button">${X("Confirm","Konfirmasi")}</button>`;
+ else if(awayTask===t)btn=`<button class="mgo" type="button" disabled>${X("Waiting for you…","Menunggu kamu…")}</button>`;
+ else btn=`<button class="mgo" id="mopen" type="button">${ICO}${NM[t.k]}</button>`;
+ mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">${all?"✓":idx+1}</span><span class="mlab">${X("VRILZZHUB Access","Akses VRILZZHUB")} · ${X("Step","Langkah")} ${all?tasks.length:idx+1} / ${tasks.length}</span></div><h3>${all?X("Tasks complete","Tugas selesai"):TL[t.k]}</h3><p class="mdesc">${all?X("Your access is almost ready. Two checkpoints to go.","Akses kamu hampir siap. Tinggal dua checkpoint."):DS[t.k]}</p>`+prog(tasks.length,done,t.busy?idx:-1)+btn;
+ bindClose();
+ const o=$("#mopen");if(o)o.onclick=()=>{t.opened=false;awayTask=t;awayAt=0;window.open(LINKS[t.k],"_blank","noopener");renderTasks()};
+ const v=$("#mver");if(v)v.onclick=()=>{if(t.busy||t.done)return;t.busy=true;renderTasks();setTimeout(()=>{t.busy=false;t.done=true;renderTasks()},3000)};
+ const g=$("#goCp1");if(g)g.onclick=()=>startCheckpoint(1);
+}
+function renderCp(n,state,msg){
+ const last=n===2;
+ let btn="";
+ if(state==="ok"&&!last)btn=`<button class="mgo" id="goCp2" type="button">${X("Continue to final checkpoint","Lanjut ke checkpoint terakhir")}</button>`;
+ else if(state==="ok"&&last)btn=`<button class="mgo" id="mdone" type="button">${X("Claim your key","Ambil key kamu")}</button>`;
+ else btn=`<button class="mgo" type="button" disabled>${X("Awaiting confirmation…","Menunggu konfirmasi…")}</button>`;
+ mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">${state==="ok"?"✓":n}</span><span class="mlab">${X("Secure link","Tautan aman")} · ${n} / 2</span></div><h3>${last?X("Final checkpoint","Checkpoint terakhir"):X("First checkpoint","Checkpoint pertama")}</h3><p class="mdesc">${msg}</p>`+prog(2,state==="ok"?n:n-1)+btn;
+ bindClose();
+ const g=$("#goCp2");if(g)g.onclick=()=>startCheckpoint(2);
+ const d=$("#mdone");if(d)d.onclick=()=>{closeModal();scrollToSel("#create")};
+}
+async function startCheckpoint(n){
+ const tab=window.open("about:blank","_blank");
+ renderCp(n,"wait",X("Preparing your secure link…","Menyiapkan tautan amanmu…"));
  try{
-  const r=await fetch("/api/mission/start",{method:"POST",headers:{"Accept":"application/json"},credentials:"same-origin"});
-  const data=await r.json();if(!r.ok||!data.success){if(data.cooldown&&data.remaining_ms){const total=Math.ceil(data.remaining_ms/60000);throw new Error(X(`Mission cooldown active. Try again in ${Math.floor(total/60)}h ${total%60}m.`,`Cooldown misi aktif. Coba lagi dalam ${Math.floor(total/60)}j ${total%60}m.`))}throw new Error(data.message||X("Unable to start mission.","Tidak bisa memulai misi."))}
-  if(missionTab)missionTab.location.href=data.mission_url;else showToast(X("Allow pop-ups to open the LootLabs mission.","Izinkan pop-up untuk membuka misi LootLabs."));
-  hideCreate();missionVerified=false;setRenew(false);
-  missionStatus.textContent=X("Mission opened in a new tab. Complete it and return here for verification.","Misi dibuka di tab baru. Selesaikan, lalu kembali ke sini untuk verifikasi.");
-  await checkMission();if(!missionPoll)missionPoll=setInterval(checkMission,4000);
- }catch(e){if(missionTab)missionTab.close();showToast(e.message||X("Unable to start mission.","Tidak bisa memulai misi."));missionStatus.textContent=e.message||X("Mission could not be started.","Misi tidak bisa dimulai.")}
- finally{if(!missionCooldownUntil){startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi")}else{startMission.disabled=true;startMission.textContent=X("Mission cooldown","Cooldown misi")}}
+  const r=await fetch(n===1?"/api/mission/start":"/api/mission/checkpoint2",{method:"POST",headers:{"Accept":"application/json"},credentials:"same-origin"});
+  const data=await r.json();
+  if(!r.ok||!data.success){if(data.cooldown&&data.remaining_ms){const t=Math.ceil(data.remaining_ms/60000);throw new Error(X(`Mission cooldown active. Try again in ${Math.floor(t/60)}h ${t%60}m.`,`Cooldown misi aktif. Coba lagi dalam ${Math.floor(t/60)}j ${t%60}m.`))}throw new Error(data.message||X("Unable to start.","Tidak bisa memulai."))}
+  if(tab)tab.location.href=data.mission_url;else showToast(X("Allow pop-ups to open LootLabs.","Izinkan pop-up untuk membuka LootLabs."));
+  renderCp(n,"wait",X("Finish the checkpoint in the new tab. We will confirm it automatically.","Selesaikan checkpoint di tab baru. Kami konfirmasi otomatis."));
+  if(cpTimer)clearInterval(cpTimer);
+  cpTimer=setInterval(async()=>{
+   try{const s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json();
+    if(n===1&&s.checkpoint1){clearInterval(cpTimer);cpTimer=null;renderCp(1,"ok",X("Checkpoint 1 cleared. The final checkpoint is next.","Checkpoint 1 lolos. Berikutnya checkpoint terakhir."))}
+    if(n===2&&s.verified){clearInterval(cpTimer);cpTimer=null;renderCp(2,"ok",X("All clear. Your key is ready to be created.","Semua beres. Key kamu siap dibuat."));checkMission()}
+   }catch(e){}
+  },3000);
+ }catch(e){if(tab)tab.close();showToast(e.message);renderCp(n,"wait",e.message||X("Could not start.","Tidak bisa memulai."))}
+}
+startMission.addEventListener("click",async()=>{
+ if(startMission.disabled)return;
+ let s=null;try{s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json()}catch(e){}
+ openModal();
+ if(s&&s.cooldown&&s.remaining_ms>0){renderCp(1,"wait",X(`Cooldown active: ${cooldownLabel(s.remaining_ms)} left.`,`Cooldown aktif: sisa ${cooldownLabel(s.remaining_ms)}.`));return}
+ if(s&&s.verified){renderCp(2,"ok",X("Already verified. Your key is ready to be created.","Sudah terverifikasi. Key kamu siap dibuat."));return}
+ if(s&&s.checkpoint1){renderCp(1,"ok",X("Checkpoint 1 is already cleared. The final checkpoint is next.","Checkpoint 1 sudah lolos. Berikutnya checkpoint terakhir."));return}
+ awayTask=null;awayAt=0;tasks.forEach(t=>{t.opened=false;t.done=false;t.busy=false});renderTasks();
 });
+mback.addEventListener("click",e=>{if(e.target===mback)closeModal()});
 create.addEventListener("click",async()=>{
  if(!missionVerified){hideCreate();showToast(X("Mission not completed yet. Click Start mission first.","Misi belum selesai. Klik Mulai misi dulu."));missionStatus.textContent=X("Complete the LootLabs mission first to unlock key creation.","Selesaikan misi LootLabs dulu untuk membuka pembuatan key.");return}
  create.disabled=true;create.textContent=X("Creating…","Membuat…");out.classList.remove("ready");out.textContent=X("Verifying mission and creating key…","Memverifikasi misi dan membuat key…");
@@ -598,7 +699,7 @@ const DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
  premium:{q:["Need a premium key?","Butuh key premium?"],a:["Looking for premium access? Contact our Discord and buy now! With premium you can enjoy beautiful gameplay and all the fun together with VrilzHub.\nPlans available: 30 days ($2), 2 months ($5), and permanent ($20). Just pick the one that suits you, and our staff will guide you through the whole purchase.","Mau akses premium? Hubungi Discord kami dan beli sekarang! Dengan premium, Anda bisa menikmati permainan yang indah dan keseruan bersama VrilzHub.\nPaket yang tersedia: 30 hari ($2), 2 bulan ($5), dan permanen ($20). Tinggal pilih yang paling cocok, nanti staf kami akan membantu proses pembeliannya dari awal sampai selesai."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]]},
  help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Join our Discord, the VrilzHub team is always ready to help you anytime.\nYou can ask about keys, scripts, supported games, or any problem you run into while using the loader, and we will help until it is solved.","Butuh bantuan? Masuk ke Discord kami, tim VrilzHub selalu siap membantu Anda kapan saja.\nAnda bisa bertanya soal key, script, game yang didukung, atau kendala apa pun saat memakai loader, dan kami akan bantu sampai masalahnya beres."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
- key:{q:["How to create a key?","Cara buat key?"],a:["Creating a key is easy:\n1. Click Create Key on this page.\n2. Follow the mission from the provider until it is done.\n3. Claim the reward.\n4. Click Create Key.\nThat is it, you now have your key! Copy it and paste it into the script when it asks for a key.","Membuat key itu gampang:\n1. Klik Create Key di halaman ini.\n2. Ikuti misi dari provider sampai selesai.\n3. Claim reward-nya.\n4. Klik Create Key.\nSelesai, key Anda sudah jadi! Salin key tersebut lalu tempel di script saat diminta memasukkan key."],act:["create",["Go to Create Key","Ke Buat Key"]]}
+ key:{q:["How to create a key?","Cara buat key?"],a:["Creating a key takes a few quick steps:\n1. Click Start mission on this page.\n2. Finish the 3 tasks in the popup: follow our YouTube channel, comment on the video, and join our Discord. Open each one, come back, then press Confirm.\n3. Proceed to Checkpoint 1 and complete the LootLabs link.\n4. Continue to the final checkpoint and complete it too.\n5. Click Create key, then copy it.\nThat is it! Paste the key into the script when it asks for one.","Membuat key cuma butuh beberapa langkah singkat:\n1. Klik Start mission di halaman ini.\n2. Selesaikan 3 tugas di popup: ikuti channel YouTube kami, komen di video, dan gabung Discord kami. Buka satu per satu, kembali ke sini, lalu tekan Konfirmasi.\n3. Lanjut ke Checkpoint 1 dan selesaikan link LootLabs-nya.\n4. Lanjut ke checkpoint terakhir dan selesaikan juga.\n5. Klik Create key, lalu salin key-nya.\nSelesai! Tempel key tersebut di script saat diminta."],act:["create",["Go to Create Key","Ke Buat Key"]]}
 };
 const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
 let chatLog=[],chatBusy=false;/* items: {w:"bot"|"me",k:key|"hi"} */
