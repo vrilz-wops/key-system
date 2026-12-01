@@ -928,7 +928,7 @@ mobile?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>mobile.c
 /* luxury: card spotlight + tilt */
 const fine=matchMedia("(pointer:fine)").matches,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 document.querySelectorAll(".game,.plan,.step,.faqi").forEach(c=>c.addEventListener("pointermove",e=>{const b=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-b.left)+"px");c.style.setProperty("--my",(e.clientY-b.top)+"px")}));
-if(fine&&!calm){const t=$(".term");if(t){t.addEventListener("pointermove",e=>{const b=t.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;t.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`});t.addEventListener("pointerleave",()=>{t.style.transform=""})}}
+if(fine&&!calm&&matchMedia("(hover:hover)").matches){const t=$(".term");if(t){t.addEventListener("pointermove",e=>{const b=t.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;t.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`});t.addEventListener("pointerleave",()=>{t.style.transform=""})}}
 
 /* scroll reveal */
 document.documentElement.classList.add("js");
