@@ -545,32 +545,192 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .gc-pn{font:700 14px var(--body);color:var(--tx)}
 .gc-pt{font-size:11.5px;line-height:1.4;color:var(--ac2);font-weight:600}
 .gc-you{position:absolute;top:-8px;right:9px;padding:1px 8px;border-radius:999px;background:var(--metal);border:1px solid rgba(255,179,186,.5);color:#fff;font:800 8.5px/1.7 var(--body);letter-spacing:.6px;text-transform:uppercase;box-shadow:0 4px 12px rgba(255,42,61,.45)}
-/* ===== FIX MOBILE ===== */
+/* ===== FIX MOBILE (v2 - template chat diperkecil) ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;max-width:100%;touch-action:pan-y}
 body{max-width:100%;overflow-x:clip;touch-action:pan-y}
+
+/* Loader */
 .term .tcode pre{position:relative;display:block}
 .term .tcode pre .ghost{display:block;visibility:hidden;pointer-events:none}
 .term .tcode pre .typed{position:absolute;left:0;top:0;right:0}
-.cwin{width:min(350px,calc(100vw - 24px));max-height:min(460px,calc(100dvh - 110px));right:12px;bottom:82px}
-.cbody{padding:12px;gap:8px;overscroll-behavior:contain}
-.cm{font-size:13px}
-.cq{padding:10px 12px 12px;gap:7px}
-.cq button{min-height:48px;padding:7px 9px;gap:9px;border-radius:13px}
+
+/* Chat window: penuh dari atas, gak kepotong */
+.cwin{
+  width:calc(100vw - 20px);
+  left:10px;
+  right:10px;
+  top:10px;
+  bottom:76px;
+  max-height:none;
+  height:auto;
+  border-radius:18px;
+}
+
+/* Header chat lebih kompak */
+.chd{padding:12px 14px}
+.chd b{font-size:15px}
+.chd small{font-size:11px}
+.chd .mark{width:32px;height:32px;font-size:11px}
+
+/* Body chat: scroll smooth, padding pas */
+.cbody{
+  padding:10px 10px;
+  gap:7px;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+}
+
+/* Bubble chat biasa */
+.cm{font-size:12.5px;padding:8px 11px;max-width:92%}
+
+/* Tombol quick questions */
+.cq{
+  padding:8px 10px 10px;
+  gap:6px;
+  grid-template-columns:1fr 1fr;
+}
+.cq button{
+  min-height:42px;
+  padding:6px 8px;
+  gap:7px;
+  border-radius:11px;
+}
+.cq .qi{width:26px;height:26px;border-radius:8px}
+.cq .qi svg{width:14px;height:14px}
+.cq .qt{font-size:11.5px;line-height:1.15}
 .cq .qs{display:none}
-.cq .qi{width:30px;height:30px;border-radius:9px}.cq .qi svg{width:16px;height:16px}
-.cq .qt{font-size:12.5px}
-.pc-head{padding:12px 12px 10px}.pc-title{font-size:22px;margin:4px 0 0}
-.pc-perks,.pc-sub,.pc-foot{display:none}
-.pc-list{padding:8px;gap:6px}
-.pc-row{padding:10px 10px 10px 36px}.pc-row:before{left:12px}
-.pc-name{font-size:17px}.pc-usd{font-size:20px}.pc-idr{font-size:11px}
-.cm.wide .pc-cta,.cm.wide .gc-cta{height:42px;font-size:13px;margin:0 8px 10px;width:calc(100% - 16px)}
-.gc-code{margin:8px}.gc-code pre{font-size:10.5px;padding:10px}
-.gc-steps{padding:2px 8px}
-.gc-step{padding:9px 10px;gap:10px;margin-bottom:6px}
-.gc-n{width:26px;height:26px;font-size:14px}
-.gc-t{font-size:15px;margin:1px 0 2px}.gc-d{font-size:12px;line-height:1.45}
-.gc-plat,.gc-tip,.gc-chips{display:none}
+
+/* ===== TEMPLATE CHAT: DIPERKECIL RADIKAL ===== */
+
+/* Bubble teks template: mini */
+.cm.wide{
+  gap:5px;
+  padding:0;
+}
+.cm.wide>.ctext{
+  padding:7px 10px;
+  font-size:11.5px;
+  line-height:1.4;
+  border-radius:11px;
+}
+
+/* Kartu panduan & harga: lebih kecil */
+.pcard,
+.gcard{
+  border-radius:12px;
+}
+
+/* Header kartu harga: tipis */
+.pc-head{
+  padding:9px 9px 7px;
+}
+.pc-title{
+  font-size:17px;
+  margin:2px 0 0;
+  line-height:1.1;
+}
+.pc-eye{
+  font-size:8px;
+  letter-spacing:.16em;
+}
+.pc-perks{display:none}
+
+/* Daftar paket harga: baris tipis */
+.pc-list{
+  padding:5px;
+  gap:4px;
+}
+.pc-row{
+  padding:7px 7px 7px 28px;
+  border-radius:10px;
+  min-height:0;
+}
+.pc-row:before{
+  left:9px;
+  width:11px;height:11px;margin-top:-5.5px;
+}
+.pc-name{
+  font-size:13px;
+  gap:3px;
+}
+.pc-tag{
+  font-size:7px;
+  padding:1px 4px;
+}
+.pc-usd{
+  font-size:14px;
+}
+.pc-idr{
+  font-size:9.5px;
+}
+.pc-sub,.pc-foot{display:none}
+
+/* Tombol CTA di kartu: ramping */
+.cm.wide .pc-cta,
+.cm.wide .gc-cta{
+  height:34px;
+  font-size:11.5px;
+  margin:0 5px 6px;
+  width:calc(100% - 10px);
+  border-radius:10px;
+  letter-spacing:.2px;
+}
+
+/* Kartu panduan (how to create key, dll): mini */
+.gc-code{
+  margin:5px;
+  border-radius:10px;
+}
+.gc-th{
+  padding:6px 8px;
+  font-size:8.5px;
+  letter-spacing:.02em;
+}
+.gc-th .dots i{width:6px;height:6px}
+.gc-code pre{
+  font-size:9.5px;
+  padding:8px 9px;
+  line-height:1.45;
+}
+.gc-code .gc-copy{
+  height:30px;
+  font-size:10.5px;
+  margin:0 5px 5px;
+  border-radius:8px;
+}
+
+/* Steps panduan: super padat */
+.gc-steps{
+  padding:0 5px 3px;
+}
+.gc-step{
+  padding:7px 8px;
+  gap:7px;
+  margin-bottom:4px;
+  border-radius:10px;
+}
+.gc-n{
+  width:20px;height:20px;
+  font-size:11px;
+  box-shadow:0 0 0 2px rgba(255,42,61,.13),0 0 10px rgba(255,42,61,.4),inset 0 1px rgba(255,255,255,.4);
+}
+.gc-t{
+  font-size:12px;
+  margin:0 0 1px;
+  line-height:1.15;
+}
+.gc-d{
+  font-size:10.5px;
+  line-height:1.35;
+}
+.gc-chips,.gc-plat,.gc-tip{display:none}
+.gc-mini{
+  margin-top:4px;
+  padding:4px 9px;
+  font-size:10.5px;
+  border-radius:999px;
+}
 </style>
 </head>
 <body>
