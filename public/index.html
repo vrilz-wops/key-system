@@ -571,6 +571,57 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .gc-n{width:26px;height:26px;font-size:14px}
 .gc-t{font-size:15px;margin:1px 0 2px}.gc-d{font-size:12px;line-height:1.45}
 .gc-plat,.gc-tip,.gc-chips{display:none}
+  /* ===== LOADER TYPING ZOOM FIX (v2) ===== */
+html,body{
+  -webkit-text-size-adjust:100%!important;
+  text-size-adjust:100%!important;
+  overflow-x:hidden;
+}
+
+/* Container loader: TINGGI FIX, gak boleh melar sama sekali */
+.termw{contain:layout style}
+.term .tcode{
+  height:150px;          /* fix, bukan min-height */
+  max-height:150px;
+  overflow:hidden;       /* potong, jangan scroll */
+  position:relative;
+}
+
+/* Pre: tinggi fix, teks scroll DI DALAM, gak dorong layout */
+.term .tcode pre{
+  margin:0;
+  height:120px;
+  max-height:120px;
+  overflow:hidden;       /* kunci, jangan auto */
+  position:relative;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+
+/* Ghost: tetap ada buat sizing, tapi gak boleh nge-scroll */
+.term .tcode pre .ghost{
+  display:block;
+  visibility:hidden;
+  pointer-events:none;
+  max-height:120px;
+  overflow:hidden;
+}
+
+/* Typed: absolute, TANPA will-change (biang kerok) */
+.term .tcode pre .typed{
+  position:absolute;
+  left:0;top:0;right:0;
+  max-height:120px;
+  overflow:hidden;
+}
+
+/* Mobile: sedikit lebih pendek tapi TETAP FIX */
+@media(max-width:860px){
+  .term .tcode{height:130px;max-height:130px}
+  .term .tcode pre,
+  .term .tcode pre .ghost,
+  .term .tcode pre .typed{height:100px;max-height:100px}
+}
 </style>
 </head>
 <body>
