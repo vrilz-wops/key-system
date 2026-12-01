@@ -408,6 +408,143 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .term small{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 20px 20px;letter-spacing:.04em}
 .term small:before,.term small:after{content:"";flex:none;height:1px;width:36px;background:linear-gradient(90deg,transparent,var(--ln2))}
 .term small:after{transform:scaleX(-1)}
+
+/* ===== Kartu panduan di asisten ===== */
+.gcard{margin-top:12px;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;white-space:normal;background:linear-gradient(170deg,rgba(38,11,18,.95),rgba(12,5,7,.98))}
+.gc-code{margin:12px;border:1px solid var(--ln2);border-radius:13px;background:#050203;overflow:hidden;box-shadow:0 0 30px rgba(255,42,61,.1)}
+.gc-code pre{margin:0;padding:12px 13px 10px;font:11.5px/1.65 var(--mono);color:#ffd9dc;white-space:pre-wrap;word-break:break-all;user-select:all;text-shadow:0 0 14px rgba(255,42,61,.3)}
+.gc-code pre:before{content:"❯ ";color:var(--ac);font-weight:700}
+.gc-code .gc-copy{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 16px);margin:0 8px 8px;padding:11px;font-size:12.5px;border-radius:11px}
+.gc-steps{list-style:none;margin:0;padding:4px 14px 2px}
+.gc-step{position:relative;display:flex;gap:12px;padding:8px 0 12px}
+.gc-step:not(:last-child):before{content:"";position:absolute;left:13px;top:38px;bottom:-4px;width:1.5px;background:linear-gradient(180deg,var(--ac),rgba(255,42,61,.08))}
+.gc-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--metal);border:1px solid rgba(255,179,186,.5);color:#fff;font:700 14px var(--serif);box-shadow:0 0 18px rgba(255,42,61,.45),inset 0 1px rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(60,0,8,.5)}
+.gc-b{min-width:0}
+.gc-t{font:700 17px/1.1 var(--serif);color:var(--tx);margin:3px 0 4px;letter-spacing:.2px}
+.gc-d{font-size:12.5px;line-height:1.5;color:var(--mu)}
+.gc-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.gc-chips span{padding:3px 9px;border-radius:999px;border:1px solid var(--ln);background:rgba(255,42,61,.07);color:var(--ac2);font-size:11px;font-weight:600}
+.gc-mini{display:inline-flex;margin-top:9px;padding:6px 12px;border-radius:999px;border:1px solid var(--ln2);background:rgba(255,42,61,.1);color:var(--ac2);font-size:11.5px;font-weight:700;transition:.2s}
+.gc-mini:hover{border-color:var(--ac);background:rgba(255,42,61,.2);color:#fff}
+.gc-last .gc-n{background:radial-gradient(circle at 30% 25%,#fff 0,#ffb3ba 30%,var(--ac) 75%);box-shadow:0 0 22px rgba(255,42,61,.7)}
+.gc-last .gc-t{background:linear-gradient(100deg,#fff,#ffc9ce 60%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gc-tip{margin:2px 12px 12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--ln2);background:rgba(255,42,61,.05);font-size:12px;line-height:1.5;color:var(--mu)}
+.gc-tip b{color:var(--ac2)}
+.cm.wide .gc-cta{margin:0 12px 12px;width:calc(100% - 24px);padding:13px 16px;font-size:13px}
+
+/* ===== Asisten: tampilan lebih rapi ===== */
+.cwin{width:min(400px,calc(100vw - 28px));max-height:min(640px,calc(100vh - 110px))}
+.cbody{padding:16px 14px;gap:12px}
+.cm{max-width:92%;font-size:13.5px}
+.cm.hi{padding:14px 16px;max-width:100%;width:100%;border-radius:16px;background:radial-gradient(260px 90px at 0 0,rgba(255,42,61,.18),transparent 70%),var(--s2)}
+.hi-t{font:700 19px/1.15 var(--serif);letter-spacing:.2px;margin-bottom:5px;background:linear-gradient(100deg,#fff,#ffc9ce 70%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hi-d{color:var(--mu);font-size:13px;line-height:1.5}
+/* pesan bertemplate: bubble teks kecil + kartu terpisah (tidak bubble di dalam bubble) */
+.cm.wide{background:none;border:0;padding:0;max-width:100%;width:100%;display:flex;flex-direction:column;gap:8px}
+.cm.wide>.ctext{padding:11px 14px;background:var(--s2);border:1px solid var(--ln);border-radius:16px;border-bottom-left-radius:5px;font-size:13.5px;line-height:1.5}
+.cm.wide .pcard,.cm.wide .gcard{margin-top:0}
+/* tombol pertanyaan: grid 2 kolom rapi */
+.cq{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px 14px}
+.cq button{display:flex;align-items:center;gap:9px;min-height:46px;padding:8px 11px;border-radius:14px;text-align:left;font-size:12.5px;line-height:1.25}
+.cq .qi{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:rgba(255,42,61,.14);border:1px solid var(--ln);font-size:14px}
+@media(max-width:380px){.cq{grid-template-columns:1fr}}
+
+/* ======================================================
+   ASISTEN MEWAH: window, bubble, kartu harga, kartu panduan
+   ====================================================== */
+@keyframes rise2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes rowshine{from{background-position:160% 0}to{background-position:-90% 0}}
+@keyframes btnidle{0%,60%{left:-40%}100%{left:140%}}
+
+/* window */
+.cwin{border:1.5px solid transparent;
+ background:linear-gradient(180deg,#1d0a0f,#0a0406) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.15),var(--ac) 18%,#ffe3e6 28%,var(--ac) 38%,rgba(255,42,61,.15) 58%) border-box;
+ animation:mspin 8s linear infinite;
+ box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 80px rgba(255,42,61,.2)}
+.chat-open .cwin{animation:cin .25s ease-out,mspin 8s linear infinite}
+.chd{position:relative;overflow:hidden;padding:15px 16px;background:linear-gradient(90deg,#3a0b15,#1c0a0e 70%,#2a0810);box-shadow:inset 0 1px rgba(255,255,255,.07)}
+.chd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+.chd .mark{box-shadow:0 0 0 3px rgba(255,42,61,.14),0 0 24px rgba(255,42,61,.55),inset 0 1px rgba(255,255,255,.45)}
+.chd b{font:700 17px var(--serif);letter-spacing:.4px}
+.cbody{background:radial-gradient(360px 200px at 100% 0,rgba(255,42,61,.1),transparent 70%),radial-gradient(300px 200px at 0 100%,rgba(190,10,35,.08),transparent 70%)}
+
+/* bubble */
+.cm.bot{background:linear-gradient(160deg,#2c0c14,#170609);border:1px solid rgba(255,72,88,.28);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.05)}
+.cm.me{box-shadow:0 8px 22px rgba(255,42,61,.3),inset 0 1px rgba(255,255,255,.4)}
+.cm.wide>.ctext{background:linear-gradient(160deg,#2c0c14,#170609);border-color:rgba(255,72,88,.28);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.05)}
+.cq{background:linear-gradient(180deg,rgba(18,7,10,.4),#12070a)}
+.cq button{background:linear-gradient(160deg,rgba(62,15,26,.85),rgba(24,8,12,.92));box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.cq button:hover{box-shadow:0 8px 22px rgba(255,42,61,.18),inset 0 1px rgba(255,255,255,.08)}
+
+/* kartu: bingkai berputar */
+.pcard,.gcard{position:relative;border:1.5px solid transparent;border-radius:18px;
+ background:linear-gradient(170deg,#2a0b12,#0b0406) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.12),var(--ac) 18%,#ffe3e6 28%,var(--ac) 38%,rgba(255,42,61,.12) 58%) border-box;
+ animation:mspin 7s linear infinite;
+ box-shadow:0 26px 60px rgba(0,0,0,.55),0 0 50px rgba(255,42,61,.16),inset 0 1px rgba(255,255,255,.06)}
+
+/* header kartu (harga + panduan) */
+.pc-head{text-align:center;padding:20px 14px 16px;background:radial-gradient(260px 110px at 50% 0,rgba(255,42,61,.28),transparent 72%)}
+.pc-eye{display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:.3em}
+.pc-eye:before,.pc-eye:after{content:"◆";font-size:7px;margin:0 9px;color:var(--ac);text-shadow:0 0 10px var(--ac)}
+.pc-title{font-size:30px;margin:6px 0 12px;text-shadow:0 6px 30px rgba(255,42,61,.35)}
+.pc-perks{justify-content:center}
+.pc-perks span{background:linear-gradient(135deg,rgba(255,42,61,.16),rgba(255,42,61,.05));border-color:var(--ln2);padding:4px 10px}
+
+/* daftar paket */
+.pc-list{padding:12px;gap:9px}
+.pc-row{overflow:hidden;padding:14px 14px 14px 42px;border-radius:15px;background:linear-gradient(160deg,rgba(255,42,61,.07),rgba(255,255,255,.012));box-shadow:inset 0 1px rgba(255,255,255,.05);animation:rise2 .5s cubic-bezier(.2,.8,.2,1) both}
+.pc-row:nth-child(1){animation-delay:.05s}.pc-row:nth-child(2){animation-delay:.12s}.pc-row:nth-child(3){animation-delay:.19s}.pc-row:nth-child(4){animation-delay:.26s}.pc-row:nth-child(5){animation-delay:.33s}
+.pc-row:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(255,42,61,.14),inset 0 1px rgba(255,255,255,.07)}
+.pc-row:before{left:15px;width:16px;height:16px;margin-top:-8px}
+.pc-row.sel{border-color:var(--ac);background:linear-gradient(135deg,rgba(255,42,61,.34),rgba(255,42,61,.08));box-shadow:0 0 34px rgba(255,42,61,.28),inset 0 1px rgba(255,255,255,.12)}
+.pc-row.sel:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.14) 50%,transparent 70%);background-size:250% 100%;animation:rowshine 3.4s linear infinite}
+.pc-name{font-size:20px}
+.pc-usd{font-size:26px}
+.pc-idr{font-size:12px}
+.pc-tag{box-shadow:0 0 14px rgba(255,42,61,.5)}
+.pc-foot{padding:4px 14px 14px;font-size:11.5px;letter-spacing:.03em}
+.cm.wide .pc-cta,.cm.wide .gc-cta{position:relative;overflow:hidden;height:52px;margin:0 12px 14px;width:calc(100% - 24px);padding:0 16px;border-radius:16px;font-size:14px;letter-spacing:.5px;box-shadow:0 14px 36px rgba(255,42,61,.38),inset 0 1px rgba(255,255,255,.5),inset 0 -3px rgba(70,0,10,.45)}
+.cm.wide .pc-cta:before,.cm.wide .gc-cta:before{content:"";position:absolute;left:0;right:0;top:0;height:50%;border-radius:16px 16px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0));pointer-events:none}
+.cm.wide .pc-cta:after,.cm.wide .gc-cta:after{animation:btnidle 4.6s ease-in-out infinite}
+
+/* kartu panduan */
+.gc-code{margin:12px;border-radius:15px;border:1px solid rgba(255,100,115,.45);background:#050203;box-shadow:0 0 36px rgba(255,42,61,.16),inset 0 1px rgba(255,255,255,.05)}
+.gc-th{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--ln);background:linear-gradient(90deg,#3a0b15,#1c0a0e 70%,#2a0810);font:700 10.5px var(--mono);color:var(--ac2);letter-spacing:.04em}
+.gc-th .dots i{width:8px;height:8px}
+.gc-code pre{padding:14px 14px 12px;background:radial-gradient(260px 90px at 0 0,rgba(255,42,61,.12),transparent 70%)}
+.gc-code .gc-copy{height:44px;margin:0 8px 8px;border-radius:12px;font-size:13px}
+.gc-steps{padding:2px 12px 4px}
+.gc-step{margin:0 0 9px;padding:12px 13px;gap:13px;border:1px solid var(--ln);border-radius:15px;background:linear-gradient(160deg,rgba(255,42,61,.08),rgba(255,255,255,.01));box-shadow:inset 0 1px rgba(255,255,255,.05);animation:rise2 .5s cubic-bezier(.2,.8,.2,1) both}
+.gc-step:nth-child(1){animation-delay:.06s}.gc-step:nth-child(2){animation-delay:.14s}.gc-step:nth-child(3){animation-delay:.22s}.gc-step:nth-child(4){animation-delay:.3s}.gc-step:nth-child(5){animation-delay:.38s}
+.gc-step:not(:last-child):before{display:none!important}
+.gc-n{width:32px;height:32px;font-size:16px;box-shadow:0 0 0 4px rgba(255,42,61,.13),0 0 24px rgba(255,42,61,.55),inset 0 1px rgba(255,255,255,.45)}
+.gc-t{font-size:18px;margin:2px 0 5px}
+.gc-d{font-size:12.5px;line-height:1.55}
+.gc-last{border-color:var(--ac);background:linear-gradient(135deg,rgba(255,42,61,.3),rgba(255,42,61,.06));box-shadow:0 0 34px rgba(255,42,61,.26),inset 0 1px rgba(255,255,255,.1)}
+.gc-tip{margin:4px 12px 12px;padding:11px 13px;border-radius:13px;background:linear-gradient(135deg,rgba(255,42,61,.1),rgba(255,42,61,.03))}
+
+/* ===== Tombol pertanyaan: kartu mewah dengan ikon SVG ===== */
+.cq{gap:9px;padding:13px 14px 15px}
+.cq button{position:relative;overflow:hidden;min-height:64px;padding:10px 11px;gap:11px;border-radius:16px;border:1px solid rgba(255,72,88,.32);background:linear-gradient(160deg,rgba(66,16,28,.9),rgba(22,7,11,.95));box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.07)}
+.cq button:after{content:"";position:absolute;top:-60%;left:-50%;width:30%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transition:left .7s ease;pointer-events:none}
+.cq button:hover{transform:translateY(-2px);border-color:var(--ac);box-shadow:0 14px 34px rgba(255,42,61,.24),inset 0 1px rgba(255,255,255,.1)}
+.cq button:hover:after{left:130%}
+.cq .qi{width:40px;height:40px;border-radius:13px;background:var(--metal);border:1px solid rgba(255,179,186,.55);color:#fff;box-shadow:0 0 0 3px rgba(255,42,61,.12),0 0 20px rgba(255,42,61,.5),inset 0 1px rgba(255,255,255,.5),inset 0 -2px rgba(70,0,10,.4)}
+.cq .qi svg{width:20px;height:20px;filter:drop-shadow(0 1px 1px rgba(60,0,8,.6))}
+.cq .qw{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cq .qt{font:700 13px/1.15 var(--body);color:var(--tx);letter-spacing:.1px}
+.cq .qs{font:500 11px/1.25 var(--body);color:var(--ac2)}
+
+/* ===== Info step & checkpoint per perangkat ===== */
+.gc-plat{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.gc-pl{position:relative;display:flex;flex-direction:column;gap:7px;padding:11px 11px 10px;border-radius:14px;border:1px solid var(--ln);background:linear-gradient(160deg,rgba(255,42,61,.08),rgba(255,255,255,.01));box-shadow:inset 0 1px rgba(255,255,255,.05)}
+.gc-pl.me{border-color:var(--ac);background:linear-gradient(135deg,rgba(255,42,61,.3),rgba(255,42,61,.07));box-shadow:0 0 24px rgba(255,42,61,.24),inset 0 1px rgba(255,255,255,.1)}
+.gc-pi{display:flex;align-items:center;gap:8px}
+.gc-pi i{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:var(--metal);border:1px solid rgba(255,179,186,.5);color:#fff;box-shadow:0 0 14px rgba(255,42,61,.45),inset 0 1px rgba(255,255,255,.45)}
+.gc-pi svg{width:15px;height:15px}
+.gc-pn{font:700 14px var(--body);color:var(--tx)}
+.gc-pt{font-size:11.5px;line-height:1.4;color:var(--ac2);font-weight:600}
+.gc-you{position:absolute;top:-8px;right:9px;padding:1px 8px;border-radius:999px;background:var(--metal);border:1px solid rgba(255,179,186,.5);color:#fff;font:800 8.5px/1.7 var(--body);letter-spacing:.6px;text-transform:uppercase;box-shadow:0 4px 12px rgba(255,42,61,.45)}
 </style>
 </head>
 <body>
@@ -837,7 +974,8 @@ const DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
  premium:{q:["Need a premium key?","Butuh key premium?"],a:["Level up with Premium! Pick a plan below and our staff will guide you from payment to activation.","Naik level dengan Premium! Pilih paket di bawah, staf kami bantu dari pembayaran sampai aktif."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]],plans:true},
  help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Join our Discord, the VrilzHub team is always ready to help you anytime.\nYou can ask about keys, scripts, supported games, or any problem you run into while using the loader, and we will help until it is solved.","Butuh bantuan? Masuk ke Discord kami, tim VrilzHub selalu siap membantu Anda kapan saja.\nAnda bisa bertanya soal key, script, game yang didukung, atau kendala apa pun saat memakai loader, dan kami akan bantu sampai masalahnya beres."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
- key:{q:["How to create a key?","Cara buat key?"],a:["Creating a key takes a few quick steps:\n1. Click Start mission on this page.\n2. Finish the 3 tasks in the popup: follow our YouTube channel, comment on the video, and join our Discord. Open each one, come back, then press Confirm.\n3. Proceed to Checkpoint 1 and complete the LootLabs link.\n4. On desktop, continue to the final checkpoint and complete it too (on mobile one checkpoint is enough).\n5. Click Create key, then copy it.\nThat is it! Paste the key into the script when it asks for one.","Membuat key cuma butuh beberapa langkah singkat:\n1. Klik Start mission di halaman ini.\n2. Selesaikan 3 tugas di popup: ikuti channel YouTube kami, komen di video, dan gabung Discord kami. Buka satu per satu, kembali ke sini, lalu tekan Konfirmasi.\n3. Lanjut ke Checkpoint 1 dan selesaikan link LootLabs-nya.\n4. Di desktop, lanjut ke checkpoint terakhir dan selesaikan juga (di HP cukup satu checkpoint).\n5. Klik Create key, lalu salin key-nya.\nSelesai! Tempel key tersebut di script saat diminta."],act:["create",["Go to Create Key","Ke Buat Key"]]}
+ key:{q:["How to create a key?","Cara buat key?"],a:["Creating a key takes a few quick steps:\n1. Click Start mission on this page.\n2. Finish the 3 tasks in the popup: follow our YouTube channel, comment on the video, and join our Discord. Open each one, come back, then press Confirm.\n3. Proceed to Checkpoint 1 and complete the LootLabs link.\n4. On desktop, continue to the final checkpoint and complete it too (on mobile one checkpoint is enough).\n5. Click Create key, then copy it.\nThat is it! Paste the key into the script when it asks for one.","Membuat key cuma butuh beberapa langkah singkat:\n1. Klik Start mission di halaman ini.\n2. Selesaikan 3 tugas di popup: ikuti channel YouTube kami, komen di video, dan gabung Discord kami. Buka satu per satu, kembali ke sini, lalu tekan Konfirmasi.\n3. Lanjut ke Checkpoint 1 dan selesaikan link LootLabs-nya.\n4. Di desktop, lanjut ke checkpoint terakhir dan selesaikan juga (di HP cukup satu checkpoint).\n5. Klik Create key, lalu salin key-nya.\nSelesai! Tempel key tersebut di script saat diminta."],act:["create",["Go to Create Key","Ke Buat Key"]]},
+ use:{q:["How to use the script?","Cara pakai script?"],a:["Ready to play? Here is the full guide, from copying the loader to your first run. It only takes a minute.","Siap main? Ini panduan lengkapnya, dari salin loader sampai pertama kali jalan. Cuma butuh satu menit."],guide:true}
 };
 /* plans: [nameEN, nameID, usd, idr text, days (0 = lifetime), idr number, hot] */
 const PLANS=[
@@ -884,18 +1022,95 @@ function mkPlanCard(){
  card.append(head,list,foot,cta);
  return card;
 }
+
+/* ===== kartu panduan pakai script di asisten ===== */
+async function copyLoaderText(){
+ if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(LOADER);
+ else{const f=document.createElement("textarea");f.value=LOADER;f.style.cssText="position:fixed;opacity:0";document.body.appendChild(f);f.select();const ok=document.execCommand("copy");f.remove();if(!ok)throw 0}
+}
+function mkPlat(){
+ const mob=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(matchMedia("(pointer:coarse)").matches&&innerWidth<900);
+ const ph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+ const pc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+ const wrap=document.createElement("div");wrap.className="gc-plat";
+ [["m",ph,X("Mobile","HP"),X("3 steps + 1 checkpoint","3 step + 1 checkpoint")],["d",pc,"PC",X("3 steps + 2 checkpoints","3 step + 2 checkpoint")]].forEach(it=>{
+  const me=it[0]===(mob?"m":"d");
+  const d=document.createElement("div");d.className="gc-pl"+(me?" me":"");
+  d.innerHTML=(me?'<span class="gc-you">'+X("Your device","Perangkatmu")+'</span>':'')+'<div class="gc-pi"><i>'+it[1]+'</i><span class="gc-pn">'+it[2]+'</span></div><div class="gc-pt">'+it[3]+'</div>';
+  wrap.appendChild(d);
+ });
+ return wrap;
+}
+function mkGuideCard(){
+ const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+ const card=h("div","gcard");
+ const head=h("div","pc-head");
+ head.append(h("div","pc-eye","VrilzHub Guide"),h("div","pc-title",X("Get started in 5 steps","Mulai dalam 5 langkah")));
+ const perks=h("div","pc-perks");
+ [X("Takes ~1 minute","Cuma ~1 menit"),X("Free keys available","Key gratis tersedia"),X("3 supported games","3 game didukung")].forEach(t=>perks.appendChild(h("span","",t)));
+ head.appendChild(perks);
+ /* loader box */
+ const box=h("div","gc-code");
+ const th=h("div","gc-th");th.innerHTML='<span class="dots"><i></i><i></i><i></i></span><span>loader_universal.lua</span>';box.append(th,h("pre","",LOADER));
+ const cb=h("button","copy gc-copy");cb.type="button";
+ const lbl=X("Copy Loader","Salin Loader");
+ cb.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+ const cbt=h("span","",lbl);cb.appendChild(cbt);
+ cb.addEventListener("click",async()=>{
+  try{await copyLoaderText();cbt.textContent=X("✓ Copied","✓ Tersalin");showToast(X("Loader copied!","Loader disalin!"));setTimeout(()=>{cbt.textContent=lbl},1500)}
+  catch(e){showToast(X("Copy failed. Long-press the code to copy.","Gagal menyalin. Tekan lama kode untuk menyalin."))}
+ });
+ box.appendChild(cb);
+ /* steps */
+ const ol=h("ol","gc-steps");
+ const steps=[
+  [X("Copy the loader","Salin loader"),X("Press Copy Loader above. The script is copied and ready to paste.","Tekan Copy Loader di atas. Script langsung tersalin dan siap ditempel.")],
+  [X("Join a supported game","Masuk ke game yang didukung"),X("Open Roblox, enter one of these games, then run the loader in your executor.","Buka Roblox, masuk ke salah satu game ini, lalu jalankan loader di executor kamu."),["Ride A Pet","Mount Soreya","Throw Food For Animals"]],
+  [X("Get your key first","Ambil key dulu"),X("No key yet? Press Get key in the script window. Finish the steps in the popup (YouTube, comment, Discord), then the checkpoint(s):","Belum punya key? Tekan Get key di jendela script. Selesaikan step di popup (YouTube, komentar, Discord), lalu checkpoint:"),null,true],
+  [X("Redeem your key","Redeem key kamu"),X("Paste the key into the key box and press Redeem within 10 minutes of creating it.","Tempel key ke kotak key lalu tekan Redeem maksimal 10 menit setelah key dibuat.")],
+  [X("All done!","Selesai!"),X("Enjoy the full VrilzHub experience. Smooth, fast, and fun gameplay awaits.","Nikmati pengalaman bermain VrilzHub yang mulus, cepat, dan seru.")]
+ ];
+ steps.forEach((st,i)=>{
+  const li=h("li","gc-step"+(i===steps.length-1?" gc-last":""));
+  li.appendChild(h("span","gc-n",i===steps.length-1?"✓":String(i+1)));
+  const b=h("div","gc-b");
+  b.append(h("div","gc-t",st[0]),h("div","gc-d",st[1]));
+  if(st[2]){const c=h("div","gc-chips");st[2].forEach(g=>c.appendChild(h("span","",g)));b.appendChild(c)}
+  if(st[3]){b.appendChild(mkPlat());const a=h("a","gc-mini",X("Create a key on the website ↗","Buat key lewat website ↗"));a.href="#create";a.addEventListener("click",e=>{e.preventDefault();setChat(false);scrollToSel("#create")});b.appendChild(a)}
+  li.appendChild(b);ol.appendChild(li);
+ });
+ /* tip + cta */
+ const tip=h("div","gc-tip");
+ tip.innerHTML="<b>"+X("Tip:","Tips:")+"</b> "+X("Keep your key private and never share it. Need premium for longer access? Check the plans, or ask our staff on Discord.","Jaga key kamu dan jangan dibagikan. Butuh akses lebih lama? Lihat paket premium, atau tanya staf kami di Discord.");
+ const cta=h("a","btn primary gc-cta",X("Need help? Join Discord ↗","Butuh bantuan? Gabung Discord ↗"));
+ cta.href=DISCORD;cta.target="_blank";cta.rel="noopener";
+ card.append(head,box,ol,tip,cta);
+ return card;
+}
+const QI={
+ premium:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 11H4.8L3 8z"/><path d="M5 22h14"/></svg>',
+ help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="13" width="4.5" height="6.5" rx="2"/><rect x="17" y="13" width="4.5" height="6.5" rx="2"/><path d="M19.5 19.5c0 1.4-1.6 2.5-4 2.5h-2"/></svg>',
+ key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6L20 3M16.5 6.5l3 3M14 9l2.2 2.2"/></svg>',
+ use:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.3l5.8 3.7-5.8 3.7z"/></svg>'
+};
+const QD={
+ premium:["See plans & prices","Lihat paket & harga"],
+ help:["Talk to our staff","Chat dengan staf"],
+ key:["Free key in minutes","Key gratis cepat"],
+ use:["5-step setup guide","Panduan 5 langkah"]
+};
 const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
 let chatLog=[],chatBusy=false;/* items: {w:"bot"|"me",k:key|"hi"} */
 function mkMsg(m){
  const d=document.createElement("div");d.className="cm "+m.w;
- if(m.k==="hi")d.textContent=X("Hi! 👋 I'm the VrilzHub assistant. Tap a question below and I will answer right away.","Halo! 👋 Saya asisten VrilzHub. Pilih salah satu pertanyaan di bawah, nanti langsung saya jawab.");
+ if(m.k==="hi"){d.classList.add("hi");const t=document.createElement("div");t.className="hi-t";t.textContent=X("Hi! 👋 Welcome to VrilzHub","Halo! 👋 Selamat datang di VrilzHub");const x=document.createElement("div");x.className="hi-d";x.textContent=X("I'm your assistant. Tap a topic below and I will answer right away.","Saya asisten kamu. Pilih topik di bawah, nanti langsung saya jawab.");d.append(t,x)}
  else if(m.w==="me")d.textContent=X(...CHAT[m.k].q);
  else{
   const c=CHAT[m.k];
-  if(c.plans){
+  if(c.plans||c.guide){
    d.classList.add("wide");
    const tx=document.createElement("div");tx.className="ctext";tx.textContent=X(...c.a);
-   d.append(tx,mkPlanCard());
+   d.append(tx,c.guide?mkGuideCard():mkPlanCard());
   }else{
    d.textContent=X(...c.a);
    const b=document.createElement("a");b.className="btn primary";b.textContent=X(...c.act[1]);
@@ -907,8 +1122,11 @@ function mkMsg(m){
  return d;
 }
 function renderChat(){
- cbody.innerHTML="";chatLog.forEach(m=>cbody.appendChild(mkMsg(m)));cbody.scrollTop=cbody.scrollHeight;
- cq.innerHTML="";Object.keys(CHAT).forEach(k=>{const b=document.createElement("button");b.type="button";b.textContent=X(...CHAT[k].q);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
+ cbody.innerHTML="";chatLog.forEach(m=>cbody.appendChild(mkMsg(m)));
+ {const last=cbody.lastElementChild,lm=chatLog[chatLog.length-1];
+  if(last&&lm&&lm.w==="bot"&&lm.k!=="hi"&&(CHAT[lm.k].plans||CHAT[lm.k].guide))cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
+  else cbody.scrollTop=cbody.scrollHeight}
+ cq.innerHTML="";Object.keys(CHAT).forEach(k=>{const b=document.createElement("button");b.type="button";const ic=document.createElement("span");ic.className="qi";ic.innerHTML=QI[k]||"";const tw=document.createElement("span");tw.className="qw";const qt=document.createElement("span");qt.className="qt";qt.textContent=X(...CHAT[k].q);const qs=document.createElement("span");qs.className="qs";qs.textContent=X(...(QD[k]||["",""]));tw.append(qt,qs);b.append(ic,tw);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
  $("#cstat").textContent=X("Online","Online");
  cfab.setAttribute("aria-label",X("Chat assistant","Asisten chat"));$("#cx").setAttribute("aria-label",X("Close","Tutup"));
 }
