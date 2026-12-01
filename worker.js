@@ -177,6 +177,8 @@ async function cleanupExpired(env) {
 ========================================= */
 
 const LOOTLABS_URL = "https://links.lootlabs.gg/s?rveZhVVu";
+const LOOTLABS_URL_2 = "https://lootdest.org/s?OIoDBLI5";
+const STAGE2_PREFIX = "s2_";
 const SESSION_COOKIE = "vrilz_session";
 const MONTHLY_CREATE_LIMIT = 3;
 const MISSION_COOLDOWN_MS = 2 * 60 * 60 * 1000;
@@ -301,14 +303,39 @@ async function lootMissionStatus(request, env) {
             });
         }
 
-        const mission = await env.DB.prepare(`SELECT status FROM loot_missions WHERE session_id = ? AND status = 'completed' ORDER BY created_at DESC LIMIT 1`).bind(sessionId).first();
+        const cp1 = await env.DB.prepare(`SELECT id, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
+        const cp2 = cp1 ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, cp1.created_at).first() : null;
+        const verified = !!(cp1 && cp2);
         return json({
             success: true,
-            verified: !!mission,
-            message: mission ? "Misi berhasil diverifikasi." : "Misi belum terverifikasi."
+            checkpoint1: !!cp1,
+            checkpoint2: !!cp2,
+            verified,
+            message: verified ? "Misi berhasil diverifikasi." : "Misi belum terverifikasi."
         });
     } catch {
         return json({ success: false, message: "Gagal memeriksa status misi." }, 500);
+    }
+}
+
+
+async function startLootCheckpoint2(request, env) {
+    try {
+        await ensureMissionTables(env);
+        const sessionId = cookieValue(request, SESSION_COOKIE);
+        if (!/^[a-f0-9]{48}$/.test(sessionId)) {
+            return json({ success: false, message: "Sesi browser tidak ditemukan. Mulai misi dulu." }, 400);
+        }
+        const now = Date.now();
+        const cp1 = await env.DB.prepare(`SELECT id, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
+        if (!cp1) return json({ success: false, message: "Selesaikan Checkpoint 1 dulu." }, 403);
+
+        const clickId = STAGE2_PREFIX + randomToken(20);
+        await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, sessionId, now).run();
+        const link = `${LOOTLABS_URL_2}${LOOTLABS_URL_2.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
+        return json({ success: true, mission_url: link, message: "Checkpoint 2 dimulai." });
+    } catch (e) {
+        return json({ success: false, message: "Gagal memulai checkpoint 2." }, 500);
     }
 }
 
@@ -398,9 +425,10 @@ async function createOrRenewSessionKey(request, env) {
         }
 
         // Pakai misi yang sudah completed dan belum dipakai.
-        const latest = await env.DB.prepare(`SELECT id, status FROM loot_missions WHERE session_id = ? AND status = 'completed' ORDER BY created_at DESC LIMIT 1`).bind(sessionId).first();
-        if (!latest) {
-            return json({ success: false, message: "Selesaikan misi LootLabs sampai terverifikasi terlebih dahulu." }, 403);
+        const latest = await env.DB.prepare(`SELECT id, status, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
+        const latest2 = latest ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, latest.created_at).first() : null;
+        if (!latest || !latest2) {
+            return json({ success: false, message: "Selesaikan kedua checkpoint LootLabs sampai terverifikasi terlebih dahulu." }, 403);
         }
 
         const existing = await env.DB.prepare(`SELECT k.id, k.key, k.active, k.expires_at, k.redeemed_at, k.claim_expires_at
@@ -412,7 +440,7 @@ async function createOrRenewSessionKey(request, env) {
 
         if (redeemedExpired || neverRedeemedExpired) {
             await env.DB.prepare(`UPDATE keys SET active = 1, type = 'FREE', duration_seconds = 86400, claimed_at = ?, claim_expires_at = ?, redeemed_at = NULL, expires_at = NULL WHERE id = ?`).bind(now, now + CLAIM_REDEEM_WINDOW_MS, existing.id).run();
-            await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id = ?`).bind(latest.id).run();
+            await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id IN (?, ?)`).bind(latest.id, latest2.id).run();
             await env.DB.prepare(`INSERT INTO mission_action_cooldowns (session_id, last_action_at) VALUES (?, ?) ON CONFLICT(session_id) DO UPDATE SET last_action_at = excluded.last_action_at`).bind(sessionId, now).run();
             return json({
                 success: true,
@@ -441,7 +469,7 @@ async function createOrRenewSessionKey(request, env) {
         await env.DB.prepare(`INSERT INTO keys (key, type, username, duration_seconds, claimed_at, claim_expires_at, redeemed_at, expires_at, active, created_at) VALUES (?, 'FREE', NULL, 86400, ?, ?, NULL, NULL, 1, ?)`).bind(newKey, now, now + CLAIM_REDEEM_WINDOW_MS, now).run();
         const row = await env.DB.prepare(`SELECT id FROM keys WHERE key = ? LIMIT 1`).bind(newKey).first();
         await env.DB.prepare(`INSERT INTO browser_key_history (session_id, key_id, created_at, month_key) VALUES (?, ?, ?, ?)`).bind(sessionId, row.id, now, month).run();
-        await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id = ?`).bind(latest.id).run();
+        await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id IN (?, ?)`).bind(latest.id, latest2.id).run();
         await env.DB.prepare(`INSERT INTO mission_action_cooldowns (session_id, last_action_at) VALUES (?, ?) ON CONFLICT(session_id) DO UPDATE SET last_action_at = excluded.last_action_at`).bind(sessionId, now).run();
 
         return json({
@@ -1134,6 +1162,7 @@ const ROUTES = {
     "/api/keys/list":       ["GET",  (req, env) => listSessionKeys(req, env)],
     "/api/mission/start":   ["POST", (req, env) => startLootMission(req, env)],
     "/api/mission/status":  ["GET",  (req, env) => lootMissionStatus(req, env)],
+    "/api/mission/checkpoint2": ["POST", (req, env) => startLootCheckpoint2(req, env)],
     "/api/claim":           ["POST", (req, env) => createOrRenewSessionKey(req, env)],
     "/api/verify":          ["POST", (req, env) => verifyKey(req, env)],
     "/api/redeem":          ["POST", (req, env) => redeemKey(req, env)],
