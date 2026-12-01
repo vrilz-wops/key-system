@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VRILZZHUB — Roblox Lua Loader & Key System</title>
 <meta name="description" content="VRILZZHUB: Roblox Lua loader, free keys, premium access and the official Discord community.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -545,106 +545,6 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .gc-pn{font:700 14px var(--body);color:var(--tx)}
 .gc-pt{font-size:11.5px;line-height:1.4;color:var(--ac2);font-weight:600}
 .gc-you{position:absolute;top:-8px;right:9px;padding:1px 8px;border-radius:999px;background:var(--metal);border:1px solid rgba(255,179,186,.5);color:#fff;font:800 8.5px/1.7 var(--body);letter-spacing:.6px;text-transform:uppercase;box-shadow:0 4px 12px rgba(255,42,61,.45)}
-/* ===== FIX MOBILE ===== */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden;max-width:100%;touch-action:pan-y}
-body{max-width:100%;overflow-x:clip;touch-action:pan-y}
-.term .tcode pre{position:relative;display:block}
-.term .tcode pre .ghost{display:block;visibility:hidden;pointer-events:none}
-.term .tcode pre .typed{position:absolute;left:0;top:0;right:0}
-.cwin{width:min(350px,calc(100vw - 24px));max-height:min(460px,calc(100dvh - 110px));right:12px;bottom:82px}
-.cbody{padding:12px;gap:8px;overscroll-behavior:contain}
-.cm{font-size:13px}
-.cq{padding:10px 12px 12px;gap:7px}
-.cq button{min-height:48px;padding:7px 9px;gap:9px;border-radius:13px}
-.cq .qs{display:none}
-.cq .qi{width:30px;height:30px;border-radius:9px}.cq .qi svg{width:16px;height:16px}
-.cq .qt{font-size:12.5px}
-.pc-head{padding:12px 12px 10px}.pc-title{font-size:22px;margin:4px 0 0}
-.pc-perks,.pc-sub,.pc-foot{display:none}
-.pc-list{padding:8px;gap:6px}
-.pc-row{padding:10px 10px 10px 36px}.pc-row:before{left:12px}
-.pc-name{font-size:17px}.pc-usd{font-size:20px}.pc-idr{font-size:11px}
-.cm.wide .pc-cta,.cm.wide .gc-cta{height:42px;font-size:13px;margin:0 8px 10px;width:calc(100% - 16px)}
-.gc-code{margin:8px}.gc-code pre{font-size:10.5px;padding:10px}
-.gc-steps{padding:2px 8px}
-.gc-step{padding:9px 10px;gap:10px;margin-bottom:6px}
-.gc-n{width:26px;height:26px;font-size:14px}
-.gc-t{font-size:15px;margin:1px 0 2px}.gc-d{font-size:12px;line-height:1.45}
-.gc-plat,.gc-tip,.gc-chips{display:none}
-/* ===== LOADER TYPING ZOOM FIX (v5 - FINAL) ===== */
-html,body{
-  -webkit-text-size-adjust:100%!important;
-  text-size-adjust:100%!important;
-  overflow-x:hidden;
-}
-
-.termw{contain:layout style}
-
-/* Container: tinggi mati */
-.term .tcode{
-  height:160px !important;
-  max-height:160px !important;
-  min-height:160px !important;
-  overflow:hidden !important;
-  position:relative;
-}
-
-/* Pre: tinggi mati */
-.term .tcode pre{
-  margin:0;
-  padding:0;
-  height:110px !important;
-  max-height:110px !important;
-  min-height:110px !important;
-  overflow:hidden !important;
-  position:relative;
-  display:block;
-  -webkit-text-size-adjust:100%;
-  text-size-adjust:100%;
-  white-space:pre-wrap;
-  word-break:break-all;
-}
-
-/* Ghost: WAJIB block + tinggi mati (bukan inline!) */
-.term .tcode pre .ghost{
-  display:block !important;
-  visibility:hidden;
-  pointer-events:none;
-  height:110px !important;
-  max-height:110px !important;
-  overflow:hidden !important;
-  position:relative;
-}
-
-/* Typed: absolute, tinggi mati, scroll INTERNAL */
-.term .tcode pre .typed{
-  display:block !important;
-  position:absolute !important;
-  left:0; top:0; right:0;
-  height:110px !important;
-  max-height:110px !important;
-  overflow-y:auto !important;
-  overscroll-behavior:contain;
-  scrollbar-width:none;
-}
-.term .tcode pre .typed::-webkit-scrollbar{
-  display:none;
-}
-
-@media(max-width:860px){
-  .term .tcode{
-    height:130px !important;
-    max-height:130px !important;
-    min-height:130px !important;
-  }
-  .term .tcode pre,
-  .term .tcode pre .ghost,
-  .term .tcode pre .typed{
-    height:90px !important;
-    max-height:90px !important;
-    min-height:90px !important;
-  }
-}
 </style>
 </head>
 <body>
@@ -667,7 +567,7 @@ html,body{
  <div class="termw"><div class="term" id="loader">
   <div class="tprog"><b id="tbarf"></b></div>
   <div class="term-h"><span class="dots"><i></i><i></i><i></i></span><span class="tfile">loader_universal.lua</span><span class="tchip" id="tstat"><i></i><b id="tlabel">Typing</b></span></div>
-  <div class="tcode"><span class="tprompt">❯</span><pre id="loaderCode"><span class="ghost" id="ghost" aria-hidden="true"></span><span class="typed" id="typed"></span></pre></div>
+  <div class="tcode"><span class="tprompt">❯</span><pre id="loaderCode"><span id="typed"></span><u class="caret"></u></pre></div>
   <button class="copyl" type="button" data-copy-loader><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy Loader</span></button>
   <small>Copy the script, then paste it into your executor.</small>
  </div></div>
@@ -1002,7 +902,7 @@ mobile?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>mobile.c
 /* luxury: card spotlight + tilt */
 const fine=matchMedia("(pointer:fine)").matches,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 document.querySelectorAll(".game,.plan,.step,.faqi").forEach(c=>c.addEventListener("pointermove",e=>{const b=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-b.left)+"px");c.style.setProperty("--my",(e.clientY-b.top)+"px")}));
-if(fine&&!calm&&matchMedia("(hover:hover)").matches){const t=$(".term");if(t){t.addEventListener("pointermove",e=>{const b=t.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;t.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`});t.addEventListener("pointerleave",()=>{t.style.transform=""})}}
+if(fine&&!calm){const t=$(".term");if(t){t.addEventListener("pointermove",e=>{const b=t.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;t.style.transform=`perspective(900px) rotateY(${x*6}deg) rotateX(${-y*6}deg)`});t.addEventListener("pointerleave",()=>{t.style.transform=""})}}
 
 /* scroll reveal */
 document.documentElement.classList.add("js");
@@ -1073,9 +973,9 @@ loadDaily();setInterval(loadDaily,15000);setInterval(paintDaily,1000);
 const DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
  premium:{q:["Need a premium key?","Butuh key premium?"],a:["Level up with Premium! Pick a plan below and our staff will guide you from payment to activation.","Naik level dengan Premium! Pilih paket di bawah, staf kami bantu dari pembayaran sampai aktif."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]],plans:true},
- help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Our team is ready to help on Discord with keys, scripts, or supported games.","Butuh bantuan? Tim VrilzHub siap bantu di Discord soal key, script, atau game yang didukung."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
- key:{q:["How to create a key?","Cara buat key?"],a:["Quick steps:\n1. Press Start mission.\n2. Finish the 3 tasks in the popup.\n3. Complete the LootLabs checkpoint (2 on PC, 1 on mobile).\n4. Press Create key and copy it.","Langkah singkat:\n1. Klik Start mission.\n2. Selesaikan 3 tugas di popup.\n3. Selesaikan checkpoint LootLabs (2 di PC, 1 di HP).\n4. Klik Create key lalu salin."],act:["create",["Go to Create Key","Ke Buat Key"]]},
- use:{q:["How to use the script?","Cara pakai script?"],a:["Here is the quick guide, from copying the loader to your first run.","Ini panduan singkatnya, dari salin loader sampai pertama jalan."],guide:true}
+ help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Join our Discord, the VrilzHub team is always ready to help you anytime.\nYou can ask about keys, scripts, supported games, or any problem you run into while using the loader, and we will help until it is solved.","Butuh bantuan? Masuk ke Discord kami, tim VrilzHub selalu siap membantu Anda kapan saja.\nAnda bisa bertanya soal key, script, game yang didukung, atau kendala apa pun saat memakai loader, dan kami akan bantu sampai masalahnya beres."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
+ key:{q:["How to create a key?","Cara buat key?"],a:["Creating a key takes a few quick steps:\n1. Click Start mission on this page.\n2. Finish the 3 tasks in the popup: follow our YouTube channel, comment on the video, and join our Discord. Open each one, come back, then press Confirm.\n3. Proceed to Checkpoint 1 and complete the LootLabs link.\n4. On desktop, continue to the final checkpoint and complete it too (on mobile one checkpoint is enough).\n5. Click Create key, then copy it.\nThat is it! Paste the key into the script when it asks for one.","Membuat key cuma butuh beberapa langkah singkat:\n1. Klik Start mission di halaman ini.\n2. Selesaikan 3 tugas di popup: ikuti channel YouTube kami, komen di video, dan gabung Discord kami. Buka satu per satu, kembali ke sini, lalu tekan Konfirmasi.\n3. Lanjut ke Checkpoint 1 dan selesaikan link LootLabs-nya.\n4. Di desktop, lanjut ke checkpoint terakhir dan selesaikan juga (di HP cukup satu checkpoint).\n5. Klik Create key, lalu salin key-nya.\nSelesai! Tempel key tersebut di script saat diminta."],act:["create",["Go to Create Key","Ke Buat Key"]]},
+ use:{q:["How to use the script?","Cara pakai script?"],a:["Ready to play? Here is the full guide, from copying the loader to your first run. It only takes a minute.","Siap main? Ini panduan lengkapnya, dari salin loader sampai pertama kali jalan. Cuma butuh satu menit."],guide:true}
 };
 /* plans: [nameEN, nameID, usd, idr text, days (0 = lifetime), idr number, hot] */
 const PLANS=[
@@ -1260,17 +1160,16 @@ addEventListener("keydown",e=>{if(e.key==="Escape")setChat(false)});
 })();
 
 /* ===== loader: ketik halus + syntax highlight, lalu ulangi ===== */
-(()=>{const el=$("#typed"),pre=$("#loaderCode"),lab=$("#tlabel"),st=$("#tstat"),bar=$("#tbarf"),gh=$("#ghost");if(!el)return;
+(()=>{const el=$("#typed"),pre=$("#loaderCode"),lab=$("#tlabel"),st=$("#tstat"),bar=$("#tbarf");if(!el)return;
  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
  const hl=t=>t.replace(/("[^"]*"?)|\b(loadstring|game|HttpGet)\b|([()])/g,(m,s,k,p)=>s?`<i class="s">${esc(s)}</i>`:k?`<i class="k">${k}</i>`:`<i class="p">${p}</i>`);
- const L=LOADER,CARET='<u class="caret"></u>';
- if(gh)gh.textContent=L;
- if(calm){el.innerHTML=hl(L)+CARET;st.classList.add("done");bar.style.width="100%";lab.textContent=X("Ready","Siap");return}
+ const L=LOADER;
+ if(calm){el.innerHTML=hl(L);st.classList.add("done");bar.style.width="100%";lab.textContent=X("Ready","Siap");return}
  (async()=>{while(true){
   st.classList.remove("done");bar.style.width="0%";
   for(let i=1;i<=L.length;i++){
    while(document.hidden)await sleep(400);
-   el.innerHTML=hl(L.slice(0,i))+CARET;bar.style.width=(i/L.length*100)+"%";
+   el.innerHTML=hl(L.slice(0,i));bar.style.width=(i/L.length*100)+"%";
    lab.textContent=X("Typing","Mengetik");
    const c=L[i-1];
    await sleep(c==="("||c===")"||c==='"'?140:/[./:_]/.test(c)?55:20+Math.random()*26);
@@ -1279,7 +1178,7 @@ addEventListener("keydown",e=>{if(e.key==="Escape")setChat(false)});
   await sleep(3200);
   lab.textContent=X("Restarting","Mengulang");
   pre.classList.add("out");await sleep(700);
-  el.innerHTML=CARET;bar.style.width="0%";pre.classList.remove("out");
+  el.innerHTML="";bar.style.width="0%";pre.classList.remove("out");
   await sleep(450);
  }})();
 })();
