@@ -551,17 +551,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .term .tcode pre{position:relative;display:block}
 .term .tcode pre .ghost{display:block;visibility:hidden;pointer-events:none}
 .term .tcode pre .typed{position:absolute;left:0;top:0;right:0}
-/* Chat window di mobile: penuh dari atas, gak kepotong */
-.cwin{
-  width:calc(100vw - 20px);
-  left:10px;
-  right:10px;
-  top:10px;
-  bottom:76px;              /* pas di atas tombol chat */
-  max-height:none;
-  height:auto;
-  border-radius:18px;
-}
+.cwin{width:min(350px,calc(100vw - 24px));max-height:min(460px,calc(100dvh - 110px));right:12px;bottom:82px}
 .cbody{padding:12px;gap:8px;overscroll-behavior:contain}
 .cm{font-size:13px}
 .cq{padding:10px 12px 12px;gap:7px}
