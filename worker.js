@@ -179,6 +179,9 @@ async function cleanupExpired(env) {
 const LOOTLABS_URL = "https://links.lootlabs.gg/s?rveZhVVu";
 const LOOTLABS_URL_2 = "https://lootdest.org/s?OIoDBLI5";
 const STAGE2_PREFIX = "s2_";
+function isMobileRequest(request) {
+    return /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(request.headers.get("User-Agent") || "");
+}
 const SESSION_COOKIE = "vrilz_session";
 const MONTHLY_CREATE_LIMIT = 3;
 const MISSION_COOLDOWN_MS = 2 * 60 * 60 * 1000;
@@ -305,11 +308,13 @@ async function lootMissionStatus(request, env) {
 
         const cp1 = await env.DB.prepare(`SELECT id, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         const cp2 = cp1 ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, cp1.created_at).first() : null;
-        const verified = !!(cp1 && cp2);
+        const mobile = isMobileRequest(request);
+        const verified = !!(cp1 && (mobile || cp2));
         return json({
             success: true,
             checkpoint1: !!cp1,
             checkpoint2: !!cp2,
+            required: mobile ? 1 : 2,
             verified,
             message: verified ? "Misi berhasil diverifikasi." : "Misi belum terverifikasi."
         });
@@ -427,7 +432,7 @@ async function createOrRenewSessionKey(request, env) {
         // Pakai misi yang sudah completed dan belum dipakai.
         const latest = await env.DB.prepare(`SELECT id, status, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         const latest2 = latest ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, latest.created_at).first() : null;
-        if (!latest || !latest2) {
+        if (!latest || (!latest2 && !isMobileRequest(request))) {
             return json({ success: false, message: "Selesaikan kedua checkpoint LootLabs sampai terverifikasi terlebih dahulu." }, 403);
         }
 
@@ -440,7 +445,7 @@ async function createOrRenewSessionKey(request, env) {
 
         if (redeemedExpired || neverRedeemedExpired) {
             await env.DB.prepare(`UPDATE keys SET active = 1, type = 'FREE', duration_seconds = 86400, claimed_at = ?, claim_expires_at = ?, redeemed_at = NULL, expires_at = NULL WHERE id = ?`).bind(now, now + CLAIM_REDEEM_WINDOW_MS, existing.id).run();
-            await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id IN (?, ?)`).bind(latest.id, latest2.id).run();
+            await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id IN (?, ?)`).bind(latest.id, latest2 ? latest2.id : latest.id).run();
             await env.DB.prepare(`INSERT INTO mission_action_cooldowns (session_id, last_action_at) VALUES (?, ?) ON CONFLICT(session_id) DO UPDATE SET last_action_at = excluded.last_action_at`).bind(sessionId, now).run();
             return json({
                 success: true,
@@ -469,7 +474,7 @@ async function createOrRenewSessionKey(request, env) {
         await env.DB.prepare(`INSERT INTO keys (key, type, username, duration_seconds, claimed_at, claim_expires_at, redeemed_at, expires_at, active, created_at) VALUES (?, 'FREE', NULL, 86400, ?, ?, NULL, NULL, 1, ?)`).bind(newKey, now, now + CLAIM_REDEEM_WINDOW_MS, now).run();
         const row = await env.DB.prepare(`SELECT id FROM keys WHERE key = ? LIMIT 1`).bind(newKey).first();
         await env.DB.prepare(`INSERT INTO browser_key_history (session_id, key_id, created_at, month_key) VALUES (?, ?, ?, ?)`).bind(sessionId, row.id, now, month).run();
-        await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id IN (?, ?)`).bind(latest.id, latest2.id).run();
+        await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id IN (?, ?)`).bind(latest.id, latest2 ? latest2.id : latest.id).run();
         await env.DB.prepare(`INSERT INTO mission_action_cooldowns (session_id, last_action_at) VALUES (?, ?) ON CONFLICT(session_id) DO UPDATE SET last_action_at = excluded.last_action_at`).bind(sessionId, now).run();
 
         return json({
