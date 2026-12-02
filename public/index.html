@@ -684,7 +684,24 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
     border-radius:999px;
   }
 }
+}
 /* ============ SELESAI KHUSUS MOBILE ============ */
+
+/* ===== FIX: kartu loader tidak melebar saat status berubah ===== */
+.hg>*{min-width:0}
+.termw,.term{min-width:0;max-width:100%}
+.term-h{min-width:0;gap:8px}
+.term-h .tfile{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term-h .tchip{flex:none;white-space:nowrap;justify-content:center;min-width:112px}
+.dots{flex:none}
+
+@media (max-width:860px){
+  .hg,.gen{grid-template-columns:minmax(0,1fr)}
+  .term-h{padding:12px 14px}
+  .term-h .tfile{font-size:11px}
+  .term-h .tchip{min-width:96px;padding:5px 9px;font-size:9.5px;letter-spacing:.1em}
+}
+
 </style>
 </head>
 <body>
