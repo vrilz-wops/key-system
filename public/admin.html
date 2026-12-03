@@ -127,23 +127,45 @@ input::placeholder{color:var(--dim)}
 .rnext b{font:700 24px/1 var(--serif);color:#fff;letter-spacing:.5px}
 
 
-/* jadwal libur */
-.brkform{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+/* jadwal libur v2 */
+.brkgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.brkbox{padding:24px;border-radius:22px;border:1px solid var(--ln2);background:linear-gradient(165deg,rgba(52,13,22,.9),rgba(12,5,7,.98));box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.brkbox h3{font:700 26px/1 var(--serif);margin-bottom:16px}
+.brkform{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .brkform .full{grid-column:1/-1}
 .brkform input[type=datetime-local]{color-scheme:dark}
 .brkhint{margin-top:7px;font-size:12px;color:var(--dim)}
-.brkacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.brkacts .btn{flex:1;min-width:180px}
-.brklist{display:grid;gap:12px;margin-top:26px}
-.brk{padding:16px 18px;border-radius:16px;border:1px solid var(--ln);background:rgba(255,42,61,.035);display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.brkhint a{color:var(--ac2)}
+.qk{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.qk button{padding:6px 12px;border-radius:999px;border:1px solid var(--ln2);background:rgba(255,42,61,.08);color:var(--ac2);font-size:12px;font-weight:700}
+.qk button:hover{background:rgba(255,42,61,.2);color:#fff}
+.lsel{display:inline-flex;gap:4px;padding:3px;border-radius:999px;border:1px solid var(--ln);background:rgba(9,3,5,.7);margin-left:8px;vertical-align:middle}
+.lsel button{padding:4px 11px;border-radius:999px;background:none;color:var(--mu);font-size:11px;font-weight:700}
+.lsel button[aria-pressed="true"]{background:var(--metal);color:#fff}
+.brkacts{margin-top:18px}.brkacts .btn{width:100%}
+.brkauto{margin-top:12px;font-size:12px;color:var(--dim)}
+.brklist{display:grid;gap:12px}
+.brk{position:relative;overflow:hidden;display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:18px 18px 18px 22px;border-radius:18px;border:1px solid var(--ln);background:rgba(255,42,61,.035)}
+.brk:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ln2)}
 .brk.on{border-color:var(--ac);background:rgba(255,42,61,.09);box-shadow:0 0 30px rgba(255,42,61,.12)}
-.brk.done{opacity:.55}
-.brk h4{font:700 20px/1.2 var(--serif);margin:8px 0 4px;word-break:break-word}
-.brk p{font-size:12.5px;color:var(--mu)}.brk p b{color:#fff}
+.brk.on:before{background:var(--ac);box-shadow:0 0 14px var(--ac)}
+.brk.soon:before{background:var(--ac2)}
+.brk.done{opacity:.5}
+.brk-main{min-width:0;flex:1}
+.brk-tr{display:grid;gap:8px;margin:12px 0}
+.brk-l{padding:10px 12px;border-radius:12px;background:#050203;border:1px solid var(--ln);font-size:13.5px;line-height:1.4;word-break:break-word}
+.brk-l small{display:inline-block;margin-right:8px;padding:1px 7px;border-radius:999px;background:var(--metal);color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.6px}
+.brk-time{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mu)}
+.brk-time small{display:block;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);font-weight:700}
+.brk-time b{color:#fff;font-weight:700}
+.brk-arr{color:var(--ac)}
+.brk-dur{margin-left:auto;padding:4px 10px;border-radius:999px;border:1px solid var(--ln2);color:var(--ac2);font-size:11px;font-weight:700}
 .b-on{background:rgba(255,42,61,.18);border:1px solid var(--ac);color:#fff}
 .b-soon{background:rgba(255,179,186,.08);border:1px solid var(--ln2);color:var(--ac2)}
 .b-done{background:transparent;border:1px solid var(--ln);color:var(--dim)}
 .brkon{margin:0 0 18px;padding:14px 18px;border-radius:14px;border:1px solid var(--ac);background:rgba(255,42,61,.1);color:#fff;font-size:13.5px}
-@media(max-width:820px){.brkform{grid-template-columns:1fr}}
+@media(max-width:980px){.brkgrid{grid-template-columns:1fr}}
+@media(max-width:560px){.brkform{grid-template-columns:1fr}.brk{flex-direction:column}.brk-dur{margin-left:0}}
 
 /* type picker */
 .types{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
@@ -299,20 +321,40 @@ tbody tr{transition:background .2s}tbody tr:hover{background:rgba(255,42,61,.055
   <div class="panel card" id="breaks">
    <div class="ph"><h2>Jadwal Libur</h2></div>
    <div class="orn">◆</div>
-   <p class="sub">Atur kapan respawn key libur dan kapan respawn lagi: pilih tanggal, tahun, dan jam (WIB). Selama libur tidak ada key baru, dan di halaman index muncul catatan alasan libur beserta waktu respawn kembali. Key yang sudah di-claim tetap jalan sampai habis.</p>
-
+   <p class="sub">Atur kapan respawn key libur dan kapan jalan lagi. Alasan cukup ditulis satu kali, nanti otomatis diterjemahkan ke Indonesia dan Inggris di halaman index.</p>
    <div id="brkNow" class="brkon hidden"></div>
 
-   <div class="brkform">
-    <div><label class="lbl" for="brkStart">Mulai libur (WIB)</label><input id="brkStart" type="datetime-local"><div class="brkhint"><a href="#" id="brkNowBtn" style="color:var(--ac2)">Isi waktu sekarang</a></div></div>
-    <div><label class="lbl" for="brkEnd">Respawn lagi pada (WIB)</label><input id="brkEnd" type="datetime-local"><div class="brkhint">Key baru langsung muncul di jam ini.</div></div>
-    <div class="full"><label class="lbl" for="brkReason">Alasan libur (tampil di index)</label><input id="brkReason" type="text" maxlength="200" placeholder="Contoh: Libur Natal & Tahun Baru, maintenance server" autocomplete="off"></div>
-   </div>
-   <div class="brkacts"><button id="brkAddBtn" class="btn" type="button">☾ &nbsp;Simpan Jadwal Libur</button></div>
-   <div id="brkStatus" class="cstat" role="status"></div>
+   <div class="brkgrid">
+    <div class="brkbox">
+     <h3>Buat jadwal baru</h3>
+     <div class="brkform">
+      <div>
+       <label class="lbl" for="brkStart">Mulai libur (WIB)</label>
+       <input id="brkStart" type="datetime-local">
+       <div class="brkhint"><a href="#" id="brkNowBtn">Isi waktu sekarang</a></div>
+      </div>
+      <div>
+       <label class="lbl" for="brkEnd">Respawn lagi (WIB)</label>
+       <input id="brkEnd" type="datetime-local">
+       <div class="qk" id="brkQuick"><button type="button" data-plus="1">+1 hari</button><button type="button" data-plus="3">+3 hari</button><button type="button" data-plus="7">+7 hari</button></div>
+      </div>
+      <div class="full">
+       <label class="lbl" for="brkReason">Alasan libur
+        <span class="lsel" id="brkSrc"><button type="button" data-src="id" aria-pressed="true">ID</button><button type="button" data-src="en" aria-pressed="false">EN</button></span>
+       </label>
+       <input id="brkReason" type="text" maxlength="200" placeholder="Contoh: Libur Natal & Tahun Baru" autocomplete="off">
+       <div class="brkauto">Pilih bahasa yang kamu pakai untuk mengetik (ID atau EN). Terjemahannya dibuat otomatis.</div>
+      </div>
+     </div>
+     <div class="brkacts"><button id="brkAddBtn" class="btn" type="button">☾ &nbsp;Simpan Jadwal Libur</button></div>
+     <div id="brkStatus" class="cstat" role="status"></div>
+    </div>
 
-   <span class="lbl" style="margin-top:22px">Daftar jadwal</span>
-   <div class="brklist" id="brkList"><div class="note">Memuat…</div></div>
+    <div class="brkbox">
+     <h3>Daftar jadwal</h3>
+     <div class="brklist" id="brkList"><div class="note">Memuat…</div></div>
+    </div>
+   </div>
   </div>
 
   <div class="panel card" id="generate">
@@ -476,45 +518,56 @@ setInterval(()=>{
 
 
 /* ---- jadwal libur ---- */
-let brkOn=null;
+let brkOn=null,brkSrc="id";
 function fmtFull(ms){if(!ms)return"—";const d=new Date(ms+7*3600000);const M=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];return`${pad(d.getUTCDate())} ${M[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} WIB`}
 function wibInput(ms){return new Date(ms+7*3600000).toISOString().slice(0,16)}
+function spanText(ms){const m=Math.max(0,Math.round(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return[d&&d+" hari",h&&h+" jam",!d&&mi&&mi+" menit"].filter(Boolean).join(" ")||"0 menit"}
 async function loadBreaks(){
  if(!adminToken)return;
  try{const{r,d}=await api("/api/admin/breaks");
   if(!r.ok||!d.success){toast(d.message||"Gagal memuat jadwal libur.");return}
   const list=d.breaks||[];brkOn=list.find(b=>b.status==="ACTIVE")||null;
   const box=$("brkNow");
-  if(brkOn){box.classList.remove("hidden");box.innerHTML=`Sedang libur: <b>${esc(brkOn.reason)}</b>. Respawn lagi pada <b>${fmtFull(brkOn.end_at)}</b>.`}else box.classList.add("hidden");
+  if(brkOn){box.classList.remove("hidden");box.innerHTML=`Sedang libur: <b>${esc(brkOn.reason_id)}</b>. Respawn lagi pada <b>${fmtFull(brkOn.end_at)}</b>.`}else box.classList.add("hidden");
   $("brkList").innerHTML=list.length?list.map(b=>{
    const on=b.status==="ACTIVE",done=b.status==="DONE";
    const badge=on?'<span class="badge b-on">● Sedang libur</span>':done?'<span class="badge b-done">Selesai</span>':'<span class="badge b-soon">◷ Terjadwal</span>';
-   return`<div class="brk${on?" on":""}${done?" done":""}"><div>${badge}<h4>${esc(b.reason)}</h4><p>Mulai <b>${fmtFull(b.start_at)}</b><br>Respawn lagi <b>${fmtFull(b.end_at)}</b></p></div><button class="btn ghost mini dangerline" type="button" data-brk-del="${b.id}" data-brk-on="${on?1:0}">${on?"Akhiri libur":"Hapus"}</button></div>`
+   return`<div class="brk ${on?"on":done?"done":"soon"}"><div class="brk-main">${badge}
+    <div class="brk-tr"><div class="brk-l"><small>ID</small>${esc(b.reason_id)}</div><div class="brk-l"><small>EN</small>${esc(b.reason_en)}</div></div>
+    <div class="brk-time"><div><small>Mulai</small><b>${fmtFull(b.start_at)}</b></div><span class="brk-arr">→</span><div><small>Respawn lagi</small><b>${fmtFull(b.end_at)}</b></div><span class="brk-dur">${spanText(b.end_at-b.start_at)}</span></div></div>
+    <button class="btn ghost mini dangerline" type="button" data-brk-del="${b.id}" data-brk-on="${on?1:0}">${on?"Akhiri libur":"Hapus"}</button></div>`
   }).join(""):'<div class="note">Belum ada jadwal libur.</div>';
  }catch(e){}
 }
 $("brkNowBtn").addEventListener("click",e=>{e.preventDefault();$("brkStart").value=wibInput(Date.now()+srvOff)});
+$("brkSrc").addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(!b)return;brkSrc=b.dataset.src;
+ document.querySelectorAll("#brkSrc button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ $("brkReason").placeholder=brkSrc==="id"?"Contoh: Libur Natal & Tahun Baru":"Example: Christmas & New Year break"});
+$("brkQuick").addEventListener("click",e=>{const b=e.target.closest("[data-plus]");if(!b)return;
+ if(!$("brkStart").value)$("brkStart").value=wibInput(Date.now()+srvOff);
+ const s=Date.parse($("brkStart").value+":00Z");
+ $("brkEnd").value=new Date(s+Number(b.dataset.plus)*86400000).toISOString().slice(0,16)});
 $("brkAddBtn").addEventListener("click",async()=>{
  const st=$("brkStatus"),start=$("brkStart").value,end=$("brkEnd").value,reason=$("brkReason").value.trim();st.textContent="";
  if(!start||!end){st.textContent="Isi tanggal & jam mulai libur dan respawn lagi.";return}
  if(end<=start){st.textContent="Waktu respawn lagi harus setelah waktu mulai libur.";return}
- const btn=$("brkAddBtn");btn.disabled=true;
- try{const{r,d}=await api("/api/admin/breaks/add",{method:"POST",body:JSON.stringify({start,end,reason})});
+ const btn=$("brkAddBtn");btn.disabled=true;btn.textContent="Menerjemahkan & menyimpan…";
+ try{const{r,d}=await api("/api/admin/breaks/add",{method:"POST",body:JSON.stringify({start,end,reason,src:brkSrc})});
   if(!r.ok||!d.success){st.textContent=d.message||"Gagal menyimpan.";return}
   toast(d.message||"Jadwal libur disimpan");$("brkStart").value="";$("brkEnd").value="";$("brkReason").value="";
   await loadBreaks();loadRespawn();loadKeys();
  }catch(e){st.textContent="Server tidak dapat dihubungi."}
- finally{btn.disabled=false}
+ finally{btn.disabled=false;btn.innerHTML="☾ &nbsp;Simpan Jadwal Libur"}
 });
 $("brkList").addEventListener("click",async e=>{
  const b=e.target.closest("[data-brk-del]");if(!b)return;
  const on=b.dataset.brkOn==="1";
  if(!await confirmBox(on?"Akhiri libur sekarang?":"Hapus jadwal libur?",on?"Jadwal libur dihapus dan key baru langsung respawn di index.":"Jadwal ini akan dihapus."))return;
- try{const{r,d}=await api("/api/admin/breaks/delete",{method:"POST",body:JSON.stringify({id:Number(b.dataset.brkDel)})});
+ try{const{d}=await api("/api/admin/breaks/delete",{method:"POST",body:JSON.stringify({id:Number(b.dataset.brkDel)})});
   toast(d.message||"Selesai");await loadBreaks();loadRespawn();loadKeys();
  }catch(err){toast("Server tidak dapat dihubungi.")}
 });
-
+  
 /* ---- generator UI ---- */
 function durLabel(v){return v==="permanent"?"Permanent":v+" hari"}
 function renderChips(){
