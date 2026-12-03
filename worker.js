@@ -822,9 +822,33 @@ async function ensureBreakTable(env) {
         start_at INTEGER NOT NULL,
         end_at INTEGER NOT NULL,
         reason TEXT NOT NULL DEFAULT '',
+        reason_en TEXT NOT NULL DEFAULT '',
+        reason_id TEXT NOT NULL DEFAULT '',
         created_at INTEGER NOT NULL
     )`).run();
+    for (const col of ["reason_en", "reason_id"]) {
+        try { await env.DB.prepare(`ALTER TABLE respawn_breaks ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`).run(); } catch {}
+    }
     breakReady = true;
+}
+
+// Terjemahan otomatis: Workers AI (kalau ada binding AI) -> MyMemory -> teks asli.
+async function translateText(env, text, from, to) {
+    if (!text) return text;
+    try {
+        if (env.AI) {
+            const r = await env.AI.run("@cf/meta/m2m100-1.2b", { text, source_lang: from, target_lang: to });
+            const t = cleanReason(r?.translated_text || "");
+            if (t) return t;
+        }
+    } catch {}
+    try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`, { signal: AbortSignal.timeout(6000) });
+        const d = await res.json();
+        const t = cleanReason(d?.responseData?.translatedText || "");
+        if (t && Number(d.responseStatus) === 200) return t;
+    } catch {}
+    return text;
 }
 
 // "2026-12-25T08:00" (waktu WIB) -> timestamp UTC ms, atau null jika tidak valid.
@@ -848,17 +872,25 @@ function cleanReason(text) {
 // Jadwal yang saling bertumpuk/nyambung digabung supaya respawn baru jalan setelah semuanya selesai.
 async function breakInfo(env, now = Date.now()) {
     await ensureBreakTable(env);
-    const rows = await env.DB.prepare(`
-        SELECT id, start_at, end_at, reason FROM respawn_breaks
+        const rows = await env.DB.prepare(`
+        SELECT id, start_at, end_at, reason, reason_en, reason_id FROM respawn_breaks
         WHERE end_at > ? ORDER BY start_at ASC LIMIT 100
     `).bind(now).all();
 
     const groups = [];
     for (const r of (rows.results || [])) {
-        const b = { start_at: Number(r.start_at), end_at: Number(r.end_at), reason: String(r.reason || "") };
+        const b = {
+            start_at: Number(r.start_at), end_at: Number(r.end_at), reason: String(r.reason || ""),
+            reason_en: String(r.reason_en || r.reason || ""), reason_id: String(r.reason_id || r.reason || "")
+        };
         const last = groups[groups.length - 1];
         if (last && b.start_at <= last.end_at) {
-            if (b.end_at > last.end_at) { last.end_at = b.end_at; last.reason = b.reason || last.reason; }
+            if (b.end_at > last.end_at) {
+                last.end_at = b.end_at;
+                last.reason = b.reason || last.reason;
+                last.reason_en = b.reason_en || last.reason_en;
+                last.reason_id = b.reason_id || last.reason_id;
+            }
         } else {
             groups.push(b);
         }
@@ -976,8 +1008,8 @@ async function publicRespawn(request, env) {
         return json({
             success: true, slots: pub, next_respawn: next, now,
             on_break: !!brk,
-            break: brk ? { reason: brk.reason, start_at: brk.start_at, end_at: brk.end_at } : null,
-            upcoming_break: upcoming ? { reason: upcoming.reason, start_at: upcoming.start_at, end_at: upcoming.end_at } : null
+            break: brk ? { reason: brk.reason, reason_en: brk.reason_en, reason_id: brk.reason_id, start_at: brk.start_at, end_at: brk.end_at } : null,
+            upcoming_break: upcoming ? { reason: upcoming.reason, reason_en: upcoming.reason_en, reason_id: upcoming.reason_id, start_at: upcoming.start_at, end_at: upcoming.end_at } : null
         });
     } catch (e) {
         return json({ success: false, message: "Gagal memuat daily key." }, 500);
@@ -1032,13 +1064,14 @@ async function adminBreakList(request, env) {
         await ensureBreakTable(env);
         const now = Date.now();
         const rows = await env.DB.prepare(`
-            SELECT id, start_at, end_at, reason, created_at FROM respawn_breaks
+            SELECT id, start_at, end_at, reason, reason_en, reason_id, created_at FROM respawn_breaks
             ORDER BY start_at DESC LIMIT 50
         `).all();
         const breaks = (rows.results || []).map(r => {
             const start = Number(r.start_at), end = Number(r.end_at);
             return {
-                id: Number(r.id), start_at: start, end_at: end, reason: r.reason || "",
+                id: Number(r.id), start_at: start, end_at: end,
+                reason_en: r.reason_en || r.reason || "", reason_id: r.reason_id || r.reason || "",
                 status: end <= now ? "DONE" : (start <= now ? "ACTIVE" : "UPCOMING")
             };
         });
@@ -1064,11 +1097,15 @@ async function adminBreakAdd(request, env) {
         if (end <= now) {
             return json({ success: false, message: "Waktu selesai libur sudah lewat." }, 400);
         }
-        const reason = cleanReason(body.reason) || "Libur respawn key";
+        const src = body.src === "en" ? "en" : "id";
+        const original = cleanReason(body.reason) || (src === "en" ? "Respawn key break" : "Libur respawn key");
+        const other = await translateText(env, original, src, src === "en" ? "id" : "en");
+        const reasonEn = src === "en" ? original : other;
+        const reasonId = src === "id" ? original : other;
 
         await ensureBreakTable(env);
-        await env.DB.prepare(`INSERT INTO respawn_breaks (start_at, end_at, reason, created_at) VALUES (?, ?, ?, ?)`)
-            .bind(start, end, reason, now).run();
+        await env.DB.prepare(`INSERT INTO respawn_breaks (start_at, end_at, reason, reason_en, reason_id, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
+            .bind(start, end, original, reasonEn, reasonId, now).run();
 
         // Jika liburnya sudah mulai, terapkan sekarang juga.
         await ensureRespawn(env);
