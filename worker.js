@@ -1157,11 +1157,105 @@ async function handleChatPoll(request, env) {
 }
 
 /* =========================================
+   SITE SETTINGS (link YouTube & Discord, diatur dari admin)
+========================================= */
+
+const LINK_DEFAULTS = {
+    yt:      "https://youtube.com/@vrilzwxploit?si=qB6CQDX8PwVlN5fR",
+    vid:     "https://youtu.be/Z-njProRzqk?si=MweatKDd67QJ9p08",
+    dc:      "https://discord.gg/KFmbSwHNT",
+    dc_main: "https://discord.gg/sWGKFdPdR"
+};
+const YT_HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"];
+const DC_HOSTS = ["discord.gg", "discord.com", "www.discord.com"];
+const LINK_RULES = {
+    yt:      { label: "Channel YouTube", hosts: YT_HOSTS },
+    vid:     { label: "Video YouTube",   hosts: YT_HOSTS },
+    dc:      { label: "Discord checkpoint", hosts: DC_HOSTS },
+    dc_main: { label: "Discord website",    hosts: DC_HOSTS }
+};
+
+async function ensureSettingsTable(env) {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS site_settings (
+        name TEXT PRIMARY KEY,
+        value TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+    )`).run();
+}
+
+async function readLinks(env) {
+    await ensureSettingsTable(env);
+    const rows = await env.DB.prepare(`SELECT name, value FROM site_settings`).all();
+    const links = { ...LINK_DEFAULTS };
+    for (const r of (rows.results || [])) {
+        if (Object.hasOwn(LINK_DEFAULTS, r.name)) links[r.name] = r.value;
+    }
+    return links;
+}
+
+// PUBLIK: dipakai index dan form admin.
+async function publicSettings(request, env) {
+    try {
+        return json({ success: true, links: await readLinks(env) });
+    } catch (e) {
+        return json({ success: false, message: "Gagal memuat link." }, 500);
+    }
+}
+
+// Kembalikan URL https yang valid, atau null jika domainnya tidak sesuai.
+function cleanLink(value, hosts) {
+    let text = String(value).trim();
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(text)) text = "https://" + text;
+    try {
+        const u = new URL(text);
+        if (u.protocol !== "https:" || u.username || u.password) return null;
+        if (!hosts.includes(u.hostname) || u.pathname === "/" || text.length > 300) return null;
+        return u.href;
+    } catch {
+        return null;
+    }
+}
+
+// ADMIN: simpan link. Nilai kosong = kembali ke link bawaan.
+async function adminSaveSettings(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const body = await request.json();
+        const input = body.links || {};
+        const changes = [];
+
+        // Validasi semua dulu, supaya tidak tersimpan setengah-setengah.
+        for (const [name, rule] of Object.entries(LINK_RULES)) {
+            if (typeof input[name] !== "string") continue;
+            if (!input[name].trim()) { changes.push([name, null]); continue; }
+            const url = cleanLink(input[name], rule.hosts);
+            if (!url) return json({ success: false, message: `Link ${rule.label} tidak valid. Pakai link ${rule.hosts.join(" / ")}.` }, 400);
+            changes.push([name, url]);
+        }
+
+        await ensureSettingsTable(env);
+        const now = Date.now();
+        for (const [name, url] of changes) {
+            if (url === null) {
+                await env.DB.prepare(`DELETE FROM site_settings WHERE name = ?`).bind(name).run();
+            } else {
+                await env.DB.prepare(`INSERT INTO site_settings (name, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`).bind(name, url, now).run();
+            }
+        }
+        return json({ success: true, message: "Link berhasil disimpan.", links: await readLinks(env) });
+    } catch (e) {
+        return json({ success: false, message: "Gagal menyimpan link." }, 500);
+    }
+}
+
+/* =========================================
    MAIN WORKER
 ========================================= */
 
 const ROUTES = {
     // path: [method, handler]
+    "/api/settings":        ["GET",  (req, env) => publicSettings(req, env)],
+    "/api/admin/settings":  ["POST", (req, env) => adminSaveSettings(req, env)],
     "/api/chat/send":       ["POST", (req, env) => handleChatSend(req, env)],
     "/api/chat/poll":       ["GET",  (req, env) => handleChatPoll(req, env)],
     "/api/keys/list":       ["GET",  (req, env) => listSessionKeys(req, env)],
