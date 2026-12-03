@@ -253,6 +253,16 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .dnext b{font:700 38px/1 var(--serif);color:#fff;letter-spacing:.8px}
 @media(max-width:860px){.dailys{grid-template-columns:1fr}.dk{padding:26px;outline-offset:4px}}
 
+
+/* Daily keys: break notice */
+.dbreak{margin:0 auto 24px;max-width:980px;padding:24px 28px;border-radius:var(--r);border:1px solid rgba(255,72,88,.45);background:linear-gradient(160deg,rgba(60,14,24,.9),rgba(14,5,8,.96));box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 50px rgba(255,42,61,.1),inset 0 1px rgba(255,255,255,.06)}
+.dbreak h3{font:700 26px/1.15 var(--serif);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dbreak .why{margin-top:12px;padding:14px 16px;border-radius:14px;background:#050203;border:1px dashed var(--ln2);color:#ffd9dc;font-size:15px;word-break:break-word}
+.dbreak .why small{display:block;margin-bottom:4px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu)}
+.dbreak p{margin-top:12px;color:var(--mu);font-size:13.5px}.dbreak p b{color:#fff}
+.dbreak.soon{border-color:var(--ln2);background:rgba(255,42,61,.05);padding:16px 22px;box-shadow:none}
+.dbreak.soon p{margin:0;font-size:13.5px}
+
 /* Language gate + switcher */
 .lsw{display:inline-flex;border:1px solid var(--ln2);border-radius:999px;overflow:hidden;background:rgba(28,10,14,.55)}
 .lsw button{background:none;border:0;color:var(--mu);padding:9px 12px;font-size:12px;font-weight:700;letter-spacing:.5px;transition:.2s}
@@ -733,6 +743,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 
 <section class="section" id="daily"><div class="wrap">
  <div class="sh"><h2>Daily keys</h2><p class="lead">Fresh keys respawn every day at 00:00 WIB. First come, first served: once someone claims a key, it is locked to them.</p></div>
+ <div id="dkBreak" hidden></div>
  <div class="dailys">
   <article class="dk wait" id="dkFREE"><i class="spot"></i>
    <div class="gt"><h3>Free daily</h3><span class="ok">1 day</span></div>
@@ -749,7 +760,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
    <button class="copy" id="dkcPREMIUM" type="button" disabled>Copy key</button>
   </article>
  </div>
- <div class="dnext"><span><small>Server time · WIB (UTC+7)</small><b id="dClock">--:--:--</b></span><span><small>Next respawn at 00:00 WIB in</small><b id="dNext">--:--:--</b></span></div>
+ <div class="dnext"><span><small>Server time · WIB (UTC+7)</small><b id="dClock">--:--:--</b></span><span><small id="dNextLbl">Next respawn at 00:00 WIB in</small><b id="dNext">--:--:--</b></span></div>
 </div></section>
 
 <section class="section band" id="games"><div class="wrap">
@@ -1090,9 +1101,23 @@ if(fine&&!calm){const g=document.createElement("div");g.className="cglow";docume
 /* daily respawn keys */
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const daily={FREE:null,PREMIUM:null},DLEN={FREE:"1 day",PREMIUM:"12 hours"},DLEN_ID={FREE:"1 hari",PREMIUM:"12 jam"};
-let dOff=0,dNext=0,dReload=false;
+let dOff=0,dNext=0,dReload=false,dBreak=null,dSoon=null;
 const p2=n=>String(n).padStart(2,"0");
 function hms(ms){if(ms<=0)return"00:00:00";let s=Math.floor(ms/1000);const h=Math.floor(s/3600);s%=3600;return`${p2(h)}:${p2(Math.floor(s/60))}:${p2(s%60)}`}
+function wibFull(ms){try{return new Intl.DateTimeFormat(lang==="id"?"id-ID":"en-GB",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms)).replace(/\./g,":")+" WIB"}catch(e){return new Date(ms).toISOString()}}
+function paintBreak(now){
+ const el=$("#dkBreak");let h="";
+ if(dBreak){
+  const left=dBreak.end_at-now;
+  h=`<div class="dbreak"><h3>🌙 ${X("Daily keys are on break","Key harian sedang libur")}</h3>`+
+   `<div class="why"><small>${X("Reason","Alasan")}</small>${esc(dBreak.reason||X("Break","Libur"))}</div>`+
+   `<p>${X("No new keys will respawn until","Tidak ada key baru sampai")} <b>${wibFull(dBreak.end_at)}</b>. ${left>0?X(`Respawn again in <b>${hms(left)}</b>.`,`Respawn lagi dalam <b>${hms(left)}</b>.`):""}</p></div>`;
+ }else if(dSoon){
+  h=`<div class="dbreak soon"><p>🌙 ${X("Break scheduled","Libur dijadwalkan")}: <b>${esc(dSoon.reason||X("Break","Libur"))}</b>. ${X("From","Mulai")} <b>${wibFull(dSoon.start_at)}</b> ${X("until","sampai")} <b>${wibFull(dSoon.end_at)}</b>.</p></div>`;
+ }
+ if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
+ el.hidden=!h;
+}
 function paintDaily(){
  const now=Date.now()+dOff;
  for(const slot of ["FREE","PREMIUM"]){
@@ -1108,17 +1133,21 @@ function paintDaily(){
    m.innerHTML=X(`Claimed by <b>${esc(s.claimed_by||"****")}</b>. ${live?`Their access ends in ${fmtLeft(left)}.`:"Their access has ended."} A new key arrives at the next respawn.`,`Diklaim oleh <b>${esc(s.claimed_by||"****")}</b>. ${live?`Akses mereka berakhir dalam ${fmtLeft(left)}.`:"Akses mereka sudah berakhir."} Key baru datang saat respawn berikutnya.`);
    b.disabled=true;delete b.dataset.key;b.textContent=X("Claimed","Diklaim");
   }else{
-   card.classList.add("wait");st.textContent=s?X("Waiting for respawn","Menunggu respawn"):X("Loading","Memuat");k.textContent=s?X("A new key is on its way","Key baru segera datang"):X("Loading key…","Memuat key…");
-   m.textContent=s?X("This key is not available right now. Check back after the next respawn.","Key ini belum tersedia. Cek lagi setelah respawn berikutnya."):"";
+   card.classList.add("wait");
+   if(s&&dBreak){st.textContent=X("On break","Sedang libur");k.textContent=X("No key during break","Tidak ada key saat libur");m.innerHTML=X(`A new key arrives on <b>${wibFull(dBreak.end_at)}</b>.`,`Key baru datang pada <b>${wibFull(dBreak.end_at)}</b>.`)}
+   else{st.textContent=s?X("Waiting for respawn","Menunggu respawn"):X("Loading","Memuat");k.textContent=s?X("A new key is on its way","Key baru segera datang"):X("Loading key…","Memuat key…");
+   m.textContent=s?X("This key is not available right now. Check back after the next respawn.","Key ini belum tersedia. Cek lagi setelah respawn berikutnya."):""}
    b.disabled=true;delete b.dataset.key;b.textContent=X("Copy key","Salin key");
   }
  }
  const w=new Date(now+7*3600000);$("#dClock").textContent=`${p2(w.getUTCHours())}:${p2(w.getUTCMinutes())}:${p2(w.getUTCSeconds())}`;
+ paintBreak(now);
+ $("#dNextLbl").textContent=dBreak?X("Respawn again in","Respawn lagi dalam"):X("Next respawn at 00:00 WIB in","Respawn berikutnya pukul 00:00 WIB dalam");
  if(dNext){const left=dNext-now;$("#dNext").textContent=hms(left);if(left<=0&&!dReload){dReload=true;setTimeout(()=>{dReload=false;loadDaily()},2500)}}
 }
 async function loadDaily(){
  try{const r=await fetch("/api/respawn",{credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}});const d=await r.json();if(!d.success)throw 0;
-  daily.FREE=d.slots?.FREE||null;daily.PREMIUM=d.slots?.PREMIUM||null;dNext=d.next_respawn||0;dOff=(d.now||Date.now())-Date.now();paintDaily();
+  daily.FREE=d.slots?.FREE||null;daily.PREMIUM=d.slots?.PREMIUM||null;dNext=d.next_respawn||0;dBreak=d.break||null;dSoon=d.upcoming_break||null;dOff=(d.now||Date.now())-Date.now();paintDaily();
  }catch(e){}
 }
 ["FREE","PREMIUM"].forEach(slot=>$("#dkc"+slot).addEventListener("click",async()=>{
