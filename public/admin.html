@@ -152,6 +152,10 @@ input::placeholder{color:var(--dim)}
 .result .btn{margin-top:14px;width:100%}
 .note{margin-top:18px;padding:13px 16px;border-radius:14px;border:1px solid var(--ln);background:rgba(255,42,61,.04);color:var(--mu);font-size:12.5px}
 
+/* link settings */
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.lgrid{grid-template-columns:1fr}}
+
 /* table */
 .tools{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
 .tools input{flex:1 1 220px;max-width:340px}
@@ -226,6 +230,7 @@ tbody tr{transition:background .2s}tbody tr:hover{background:rgba(255,42,61,.055
   <button class="nav" data-go="respawn"><i>⟳</i> Respawn Keys</button>
   <button class="nav" data-go="generate"><i>✦</i> Generate Key</button>
   <button class="nav" data-go="database"><i>▤</i> Key Database</button>
+  <button class="nav" data-go="links"><i>⌘</i> Link Settings</button>
   <div class="side-st"><span class="dot"></span>SYSTEM ONLINE<b>VRILZ KEY SYSTEM</b><span class="clock" id="wibClock">--:--:--<small>WIB</small></span></div>
  </aside>
 
@@ -317,6 +322,19 @@ tbody tr{transition:background .2s}tbody tr:hover{background:rgba(255,42,61,.055
     <tbody id="keys"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
    </table></div>
   </div>
+  <div class="panel card" id="links">
+   <div class="ph"><h2>Link Settings</h2></div>
+   <div class="orn">◆</div>
+   <p class="sub">Ganti link YouTube dan Discord yang tampil di index. Setelah disimpan langsung berlaku, tanpa edit file. Kosongkan kolom untuk kembali ke link bawaan.</p>
+   <div class="lgrid">
+    <div><label class="lbl" for="ln_yt">Channel YouTube (step Subscribe)</label><input id="ln_yt" type="url" maxlength="300" placeholder="https://youtube.com/@channelmu" autocomplete="off" spellcheck="false" disabled></div>
+    <div><label class="lbl" for="ln_vid">Video YouTube (step komentar)</label><input id="ln_vid" type="url" maxlength="300" placeholder="https://youtu.be/xxxxxxxx" autocomplete="off" spellcheck="false" disabled></div>
+    <div><label class="lbl" for="ln_dc">Discord checkpoint (step join)</label><input id="ln_dc" type="url" maxlength="300" placeholder="https://discord.gg/xxxxxxx" autocomplete="off" spellcheck="false" disabled></div>
+    <div><label class="lbl" for="ln_dc_main">Discord website (tombol Join & Order)</label><input id="ln_dc_main" type="url" maxlength="300" placeholder="https://discord.gg/xxxxxxx" autocomplete="off" spellcheck="false" disabled></div>
+   </div>
+   <button id="saveLinksBtn" class="btn gbtn" type="button" disabled>✓ &nbsp;Simpan Link</button>
+   <div id="linkStatus" class="cstat" role="status"></div>
+  </div>
  </main>
 </div>
 </section>
@@ -339,7 +357,7 @@ function esc(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").
 function confirmBox(title,text){return new Promise(res=>{$("mTitle").textContent=title;$("mText").textContent=text;$("ov").classList.add("show");
  const done=v=>{$("ov").classList.remove("show");$("mYes").onclick=$("mNo").onclick=null;res(v)};$("mYes").onclick=()=>done(true);$("mNo").onclick=()=>done(false)})}
 function authHeaders(){return{"Content-Type":"application/json","Authorization":"Bearer "+adminToken}}
-function showAdmin(){$("loginView").classList.add("hidden");$("adminView").classList.remove("hidden");renderChips();loadKeys();loadRespawn()}
+function showAdmin(){$("loginView").classList.add("hidden");$("adminView").classList.remove("hidden");renderChips();loadKeys();loadRespawn();loadLinks()}
 function showLogin(msg=""){$("loginView").classList.remove("hidden");$("adminView").classList.add("hidden");$("loginError").textContent=msg}
 
 async function login(){
@@ -493,13 +511,34 @@ $("search").addEventListener("input",renderKeys);
 $("filter").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;kFilter=b.dataset.f;
  document.querySelectorAll("#filter button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderKeys()});
 
+/* ---- link settings ---- */
+const LINK_KEYS=["yt","vid","dc","dc_main"];
+function fillLinks(l){LINK_KEYS.forEach(k=>{$("ln_"+k).value=l[k]||"";$("ln_"+k).disabled=false});$("saveLinksBtn").disabled=false}
+async function loadLinks(){
+ try{const{r,d}=await api("/api/settings",{cache:"no-store"});
+  if(!r.ok||!d.success){$("linkStatus").textContent=d.message||"Gagal memuat link. Klik Refresh.";return}
+  fillLinks(d.links);$("linkStatus").textContent="";
+ }catch(e){$("linkStatus").textContent="Gagal memuat link. Klik Refresh."}
+}
+async function saveLinks(){
+ const btn=$("saveLinksBtn"),st=$("linkStatus"),links={};
+ LINK_KEYS.forEach(k=>links[k]=$("ln_"+k).value.trim());
+ btn.disabled=true;btn.textContent="Menyimpan…";st.textContent="";
+ try{const{r,d}=await api("/api/admin/settings",{method:"POST",body:JSON.stringify({links})});
+  if(!r.ok||!d.success){st.textContent=d.message||"Gagal menyimpan link.";return}
+  fillLinks(d.links);st.textContent=d.message;toast(d.message);
+ }catch(e){st.textContent="Server tidak dapat dihubungi."}
+ finally{btn.disabled=false;btn.innerHTML="✓ &nbsp;Simpan Link"}
+}
+$("saveLinksBtn").addEventListener("click",saveLinks);
+
 /* ---- events ---- */
 $("loginBtn").addEventListener("click",login);
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 $("username").addEventListener("keydown",e=>{if(e.key==="Enter")$("password").focus()});
 $("generateBtn").addEventListener("click",createKey);
 $("copyBtn").addEventListener("click",()=>{const k=$("generatedKey").textContent.trim();if(k)copyText(k,"Key disalin!")});
-$("refreshBtn").addEventListener("click",()=>{loadKeys();loadRespawn();toast("Data diperbarui")});
+$("refreshBtn").addEventListener("click",()=>{loadKeys();loadRespawn();loadLinks();toast("Data diperbarui")});
 $("logoutBtn").addEventListener("click",logout);
 $("ov").addEventListener("click",e=>{if(e.target===$("ov"))$("mNo").click()});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{
