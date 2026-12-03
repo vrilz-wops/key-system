@@ -1014,6 +1014,7 @@ async function startCheckpoint(n){
 }
 startMission.addEventListener("click",async()=>{
  if(startMission.disabled)return;
+ await loadLinks();
  let s=null;try{s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json()}catch(e){}
  if(s&&s.required)REQ=s.required;
  openModal();
@@ -1127,7 +1128,7 @@ async function loadDaily(){
 loadDaily();setInterval(loadDaily,15000);setInterval(paintDaily,1000);
 
 /* ===== chat assistant (template answers) ===== */
-const DISCORD="https://discord.gg/sWGKFdPdR";
+let DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
  premium:{q:["Need a premium key?","Butuh key premium?"],a:["Level up with Premium! Pick a plan below and our staff will guide you from payment to activation.","Naik level dengan Premium! Pilih paket di bawah, staf kami bantu dari pembayaran sampai aktif."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]],plans:true},
  help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Our team is ready to help on Discord with keys, scripts, or supported games.","Butuh bantuan? Tim VrilzHub siap bantu di Discord soal key, script, atau game yang didukung."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
@@ -1302,6 +1303,21 @@ cfab.addEventListener("click",()=>setChat(!document.body.classList.contains("cha
 $("#cx").addEventListener("click",()=>setChat(false));
 addEventListener("keydown",e=>{if(e.key==="Escape")setChat(false)});
 
+
+/* ===== link YouTube & Discord diatur dari panel admin ===== */
+async function loadLinks(){
+ try{
+  const d=await(await fetch("/api/settings",{headers:{"Accept":"application/json"},cache:"no-store"})).json();
+  if(!d.success||!d.links)return;
+  ["yt","vid","dc"].forEach(k=>{if(d.links[k])LINKS[k]=d.links[k]});
+  const next=d.links.dc_main;
+  if(next&&next!==DISCORD){
+   document.querySelectorAll("a[href]").forEach(a=>{if(a.getAttribute("href")===DISCORD)a.setAttribute("href",next)});
+   DISCORD=next;
+  }
+ }catch(e){/* gagal memuat: tetap pakai link bawaan */}
+}
+loadLinks();
 
 /* ===== premium plans: marquee ke kiri, berhenti hanya saat tombol kartu ditekan ===== */
 (()=>{const tr=document.querySelector("#plansMq .ptrack");if(!tr)return;
