@@ -791,7 +791,9 @@ async function spawnRespawnKey(env, slot, now) {
 
     // Key belum di-claim berlaku sampai respawn berikutnya (00:00 WIB).
     // Masa aktif (1 hari / 12 jam) baru mulai saat key di-redeem.
-    const windowEnd = nextWibMidnight(now);
+    let windowEnd = nextWibMidnight(now);
+    const { upcoming } = await breakInfo(env, now);
+    if (upcoming && upcoming.start_at < windowEnd) windowEnd = upcoming.start_at;
     await env.DB.prepare(`
         INSERT INTO keys (key, type, username, duration_seconds, claimed_at, claim_expires_at, redeemed_at, expires_at, active, created_at)
         VALUES (?, ?, NULL, ?, ?, ?, NULL, NULL, 1, ?)
@@ -804,10 +806,86 @@ async function spawnRespawnKey(env, slot, now) {
     return { slot, key: newKey, type: cfg.type, spawned_at: now, expires_at: windowEnd };
 }
 
-// Respawn otomatis: hanya jika hari (WIB) sudah berganti. Aman dari balapan request.
+/* =========================================
+   JADWAL LIBUR RESPAWN
+   - Admin atur mulai & selesai libur (tanggal + jam, WIB) beserta alasan.
+   - Selama libur: tidak ada key baru, key yang belum di-claim dimatikan.
+   - Begitu libur selesai: key baru langsung respawn.
+========================================= */
+
+let breakReady = false;
+
+async function ensureBreakTable(env) {
+    if (breakReady) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS respawn_breaks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        start_at INTEGER NOT NULL,
+        end_at INTEGER NOT NULL,
+        reason TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL
+    )`).run();
+    breakReady = true;
+}
+
+// "2026-12-25T08:00" (waktu WIB) -> timestamp UTC ms, atau null jika tidak valid.
+function parseWibLocal(value) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})$/.exec(String(value || "").trim());
+    if (!m) return null;
+    const [y, mo, d, h, mi] = m.slice(1).map(Number);
+    if (y < 2024 || y > 2100) return null;
+    const t = Date.UTC(y, mo - 1, d, h, mi);
+    const chk = new Date(t);
+    if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d ||
+        chk.getUTCHours() !== h || chk.getUTCMinutes() !== mi) return null;
+    return t - WIB_OFFSET_MS;
+}
+
+function cleanReason(text) {
+    return String(text || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
+}
+
+// Libur yang sedang berjalan + libur terdekat berikutnya.
+// Jadwal yang saling bertumpuk/nyambung digabung supaya respawn baru jalan setelah semuanya selesai.
+async function breakInfo(env, now = Date.now()) {
+    await ensureBreakTable(env);
+    const rows = await env.DB.prepare(`
+        SELECT id, start_at, end_at, reason FROM respawn_breaks
+        WHERE end_at > ? ORDER BY start_at ASC LIMIT 100
+    `).bind(now).all();
+
+    const groups = [];
+    for (const r of (rows.results || [])) {
+        const b = { start_at: Number(r.start_at), end_at: Number(r.end_at), reason: String(r.reason || "") };
+        const last = groups[groups.length - 1];
+        if (last && b.start_at <= last.end_at) {
+            if (b.end_at > last.end_at) { last.end_at = b.end_at; last.reason = b.reason || last.reason; }
+        } else {
+            groups.push(b);
+        }
+    }
+    const active = groups.length && groups[0].start_at <= now ? groups[0] : null;
+    const upcoming = groups.find(g => g.start_at > now) || null;
+    return { active, upcoming };
+}
+
+// Respawn otomatis: hanya jika hari (WIB) sudah berganti dan tidak sedang libur.
 async function ensureRespawn(env) {
     await ensureRespawnTable(env);
     const now = Date.now();
+    const { active } = await breakInfo(env, now);
+
+    if (active) {
+        // Libur: matikan key yang belum di-claim (yang sudah di-claim tetap jalan sampai habis),
+        // lalu tandai slot supaya langsung respawn begitu libur selesai.
+        await env.DB.prepare(`
+            UPDATE keys SET active = 0
+            WHERE active = 1 AND redeemed_at IS NULL
+            AND id IN (SELECT key_id FROM respawn_slots WHERE key_id > 0)
+        `).run();
+        await env.DB.prepare(`UPDATE respawn_slots SET day_key = 'BREAK' WHERE day_key <> 'BREAK'`).run();
+        return;
+    }
+
     const today = wibDayKey(now);
     for (const slot of Object.keys(RESPAWN_SLOTS)) {
         const claim = await env.DB.prepare(`UPDATE respawn_slots SET day_key = ? WHERE slot = ? AND day_key <> ?`)
@@ -868,13 +946,18 @@ async function respawnState(env) {
             duration_seconds: cfg.seconds
         };
     }
-    return { slots, now, next: nextWibMidnight(now) };
+
+    const { active, upcoming } = await breakInfo(env, now);
+    let next = nextWibMidnight(now);
+    if (active) next = active.end_at;
+    else if (upcoming && upcoming.start_at <= next) next = upcoming.end_at;
+    return { slots, now, next, brk: active, upcoming };
 }
 
 // PUBLIK: dipakai index. Key hanya dikirim selama masih bisa di-claim.
 async function publicRespawn(request, env) {
     try {
-        const { slots, now, next } = await respawnState(env);
+        const { slots, now, next, brk, upcoming } = await respawnState(env);
         const pub = {};
         for (const [name, s] of Object.entries(slots)) {
             pub[name] = {
@@ -890,7 +973,12 @@ async function publicRespawn(request, env) {
                 duration_seconds: s.duration_seconds
             };
         }
-        return json({ success: true, slots: pub, next_respawn: next, now });
+        return json({
+            success: true, slots: pub, next_respawn: next, now,
+            on_break: !!brk,
+            break: brk ? { reason: brk.reason, start_at: brk.start_at, end_at: brk.end_at } : null,
+            upcoming_break: upcoming ? { reason: upcoming.reason, start_at: upcoming.start_at, end_at: upcoming.end_at } : null
+        });
     } catch (e) {
         return json({ success: false, message: "Gagal memuat daily key." }, 500);
     }
@@ -900,8 +988,8 @@ async function publicRespawn(request, env) {
 async function adminRespawnList(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
     try {
-        const { slots, now, next } = await respawnState(env);
-        return json({ success: true, slots, next_auto_respawn: next, now });
+        const { slots, now, next, brk } = await respawnState(env);
+        return json({ success: true, slots, next_auto_respawn: next, now, on_break: !!brk, break: brk });
     } catch (e) {
         return json({ success: false, message: "Gagal memuat respawn key." }, 500);
     }
@@ -917,6 +1005,10 @@ async function adminRespawnNow(request, env) {
         }
         await ensureRespawnTable(env);
         const now = Date.now();
+        const { active } = await breakInfo(env, now);
+        if (active) {
+            return json({ success: false, message: "Sedang libur respawn. Akhiri/hapus jadwal libur dulu kalau mau respawn sekarang." }, 409);
+        }
         const list = target === "ALL" ? Object.keys(RESPAWN_SLOTS) : [target];
         const spawned = [];
         for (const slot of list) spawned.push(await spawnRespawnKey(env, slot, now));
@@ -927,6 +1019,82 @@ async function adminRespawnNow(request, env) {
         });
     } catch (e) {
         return json({ success: false, message: "Gagal respawn key." }, 500);
+    }
+}
+
+/* =========================================
+   ADMIN: JADWAL LIBUR
+========================================= */
+
+async function adminBreakList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureBreakTable(env);
+        const now = Date.now();
+        const rows = await env.DB.prepare(`
+            SELECT id, start_at, end_at, reason, created_at FROM respawn_breaks
+            ORDER BY start_at DESC LIMIT 50
+        `).all();
+        const breaks = (rows.results || []).map(r => {
+            const start = Number(r.start_at), end = Number(r.end_at);
+            return {
+                id: Number(r.id), start_at: start, end_at: end, reason: r.reason || "",
+                status: end <= now ? "DONE" : (start <= now ? "ACTIVE" : "UPCOMING")
+            };
+        });
+        return json({ success: true, breaks, now });
+    } catch (e) {
+        return json({ success: false, message: "Gagal memuat jadwal libur." }, 500);
+    }
+}
+
+async function adminBreakAdd(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const body = await request.json();
+        const start = parseWibLocal(body.start);
+        const end = parseWibLocal(body.end);
+        if (start === null || end === null) {
+            return json({ success: false, message: "Tanggal/jam tidak valid. Isi tanggal, tahun, dan jam dengan lengkap." }, 400);
+        }
+        if (end <= start) {
+            return json({ success: false, message: "Waktu respawn lagi harus setelah waktu mulai libur." }, 400);
+        }
+        const now = Date.now();
+        if (end <= now) {
+            return json({ success: false, message: "Waktu selesai libur sudah lewat." }, 400);
+        }
+        const reason = cleanReason(body.reason) || "Libur respawn key";
+
+        await ensureBreakTable(env);
+        await env.DB.prepare(`INSERT INTO respawn_breaks (start_at, end_at, reason, created_at) VALUES (?, ?, ?, ?)`)
+            .bind(start, end, reason, now).run();
+
+        // Jika liburnya sudah mulai, terapkan sekarang juga.
+        await ensureRespawn(env);
+
+        return json({
+            success: true,
+            message: start <= now ? "Libur dimulai sekarang. Key respawn berhenti sampai waktu yang diatur." : "Jadwal libur disimpan."
+        });
+    } catch (e) {
+        return json({ success: false, message: "Gagal menyimpan jadwal libur." }, 500);
+    }
+}
+
+async function adminBreakDelete(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const body = await request.json();
+        const id = Number(body.id);
+        if (!id) return json({ success: false, message: "ID jadwal tidak valid." }, 400);
+        await ensureBreakTable(env);
+        await env.DB.prepare(`DELETE FROM respawn_breaks WHERE id = ?`).bind(id).run();
+        // Jika libur yang sedang jalan dihapus, key langsung respawn lagi.
+        await ensureRespawn(env);
+        return json({ success: true, message: "Jadwal libur dihapus." });
+    } catch (e) {
+        return json({ success: false, message: "Gagal menghapus jadwal libur." }, 500);
     }
 }
 
@@ -1270,6 +1438,9 @@ const ROUTES = {
     "/api/respawn":         ["GET",  (req, env) => publicRespawn(req, env)],
     "/api/admin/respawn":   ["GET",  (req, env) => adminRespawnList(req, env)],
     "/api/admin/respawn/now": ["POST", (req, env) => adminRespawnNow(req, env)],
+    "/api/admin/breaks":    ["GET",  (req, env) => adminBreakList(req, env)],
+    "/api/admin/breaks/add": ["POST", (req, env) => adminBreakAdd(req, env)],
+    "/api/admin/breaks/delete": ["POST", (req, env) => adminBreakDelete(req, env)],
     "/api/admin/keys":      ["GET",  (req, env) => adminListKeys(req, env)],
     "/api/admin/revoke":    ["POST", (req, env) => adminRevoke(req, env)],
     "/api/admin/delete":    ["POST", (req, env) => adminDelete(req, env)],
