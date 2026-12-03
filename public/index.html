@@ -1107,13 +1107,14 @@ function hms(ms){if(ms<=0)return"00:00:00";let s=Math.floor(ms/1000);const h=Mat
 function wibFull(ms){try{return new Intl.DateTimeFormat(lang==="id"?"id-ID":"en-GB",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms)).replace(/\./g,":")+" WIB"}catch(e){return new Date(ms).toISOString()}}
 function paintBreak(now){
  const el=$("#dkBreak");let h="";
+ const rsn=o=>esc((lang==="id"?o.reason_id:o.reason_en)||o.reason||X("Break","Libur"));
  if(dBreak){
   const left=dBreak.end_at-now;
   h=`<div class="dbreak"><h3>🌙 ${X("Daily keys are on break","Key harian sedang libur")}</h3>`+
-   `<div class="why"><small>${X("Reason","Alasan")}</small>${esc(dBreak.reason||X("Break","Libur"))}</div>`+
+   `<div class="why"><small>${X("Reason","Alasan")}</small>${rsn(dBreak)}</div>`+
    `<p>${X("No new keys will respawn until","Tidak ada key baru sampai")} <b>${wibFull(dBreak.end_at)}</b>. ${left>0?X(`Respawn again in <b>${hms(left)}</b>.`,`Respawn lagi dalam <b>${hms(left)}</b>.`):""}</p></div>`;
  }else if(dSoon){
-  h=`<div class="dbreak soon"><p>🌙 ${X("Break scheduled","Libur dijadwalkan")}: <b>${esc(dSoon.reason||X("Break","Libur"))}</b>. ${X("From","Mulai")} <b>${wibFull(dSoon.start_at)}</b> ${X("until","sampai")} <b>${wibFull(dSoon.end_at)}</b>.</p></div>`;
+  h=`<div class="dbreak soon"><p>🌙 ${X("Break scheduled","Libur dijadwalkan")}: <b>${rsn(dSoon)}</b>. ${X("From","Mulai")} <b>${wibFull(dSoon.start_at)}</b> ${X("until","sampai")} <b>${wibFull(dSoon.end_at)}</b>.</p></div>`;
  }
  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
  el.hidden=!h;
