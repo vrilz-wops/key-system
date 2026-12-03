@@ -321,7 +321,7 @@ tbody tr{transition:background .2s}tbody tr:hover{background:rgba(255,42,61,.055
   <div class="panel card" id="breaks">
    <div class="ph"><h2>Jadwal Libur</h2></div>
    <div class="orn">◆</div>
-   <p class="sub">Atur kapan respawn key libur dan kapan jalan lagi. Alasan cukup ditulis satu kali, nanti otomatis diterjemahkan ke Indonesia dan Inggris di halaman index.</p>
+   <p class="sub">Atur kapan respawn key libur dan kapan jalan lagi. Tulis alasan dalam Bahasa Indonesia dan Inggris; index menampilkan sesuai bahasa yang dipilih pengunjung.</p>
    <div id="brkNow" class="brkon hidden"></div>
 
    <div class="brkgrid">
@@ -338,13 +338,15 @@ tbody tr{transition:background .2s}tbody tr:hover{background:rgba(255,42,61,.055
        <input id="brkEnd" type="datetime-local">
        <div class="qk" id="brkQuick"><button type="button" data-plus="1">+1 hari</button><button type="button" data-plus="3">+3 hari</button><button type="button" data-plus="7">+7 hari</button></div>
       </div>
-      <div class="full">
-       <label class="lbl" for="brkReason">Alasan libur
-        <span class="lsel" id="brkSrc"><button type="button" data-src="id" aria-pressed="true">ID</button><button type="button" data-src="en" aria-pressed="false">EN</button></span>
-       </label>
-       <input id="brkReason" type="text" maxlength="200" placeholder="Contoh: Libur Natal & Tahun Baru" autocomplete="off">
-       <div class="brkauto">Pilih bahasa yang kamu pakai untuk mengetik (ID atau EN). Terjemahannya dibuat otomatis.</div>
-      </div>
+<div class="full">
+ <label class="lbl" for="brkReasonId">Alasan libur · Indonesia</label>
+ <input id="brkReasonId" type="text" maxlength="200" placeholder="Contoh: Libur Natal & Tahun Baru" autocomplete="off">
+</div>
+<div class="full">
+ <label class="lbl" for="brkReasonEn">Alasan libur · English</label>
+ <input id="brkReasonEn" type="text" maxlength="200" placeholder="Example: Christmas & New Year break" autocomplete="off">
+ <div class="brkauto">Isi dua-duanya. Kalau salah satu kosong, bagian yang kosong diterjemahkan otomatis dari yang terisi.</div>
+</div>
      </div>
      <div class="brkacts"><button id="brkAddBtn" class="btn" type="button">☾ &nbsp;Simpan Jadwal Libur</button></div>
      <div id="brkStatus" class="cstat" role="status"></div>
@@ -518,7 +520,7 @@ setInterval(()=>{
 
 
 /* ---- jadwal libur ---- */
-let brkOn=null,brkSrc="id";
+let brkOn=null;
 function fmtFull(ms){if(!ms)return"—";const d=new Date(ms+7*3600000);const M=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];return`${pad(d.getUTCDate())} ${M[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} WIB`}
 function wibInput(ms){return new Date(ms+7*3600000).toISOString().slice(0,16)}
 function spanText(ms){const m=Math.max(0,Math.round(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return[d&&d+" hari",h&&h+" jam",!d&&mi&&mi+" menit"].filter(Boolean).join(" ")||"0 menit"}
@@ -540,9 +542,21 @@ async function loadBreaks(){
  }catch(e){}
 }
 $("brkNowBtn").addEventListener("click",e=>{e.preventDefault();$("brkStart").value=wibInput(Date.now()+srvOff)});
-$("brkSrc").addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(!b)return;brkSrc=b.dataset.src;
- document.querySelectorAll("#brkSrc button").forEach(x=>x.setAttribute("aria-pressed",x===b));
- $("brkReason").placeholder=brkSrc==="id"?"Contoh: Libur Natal & Tahun Baru":"Example: Christmas & New Year break"});
+$("brkAddBtn").addEventListener("click",async()=>{
+ const st=$("brkStatus"),start=$("brkStart").value,end=$("brkEnd").value,
+       reason_id=$("brkReasonId").value.trim(),reason_en=$("brkReasonEn").value.trim();
+ st.textContent="";
+ if(!start||!end){st.textContent="Isi tanggal & jam mulai libur dan respawn lagi.";return}
+ if(end<=start){st.textContent="Waktu respawn lagi harus setelah waktu mulai libur.";return}
+ const btn=$("brkAddBtn");btn.disabled=true;btn.textContent="Menyimpan…";
+ try{const{r,d}=await api("/api/admin/breaks/add",{method:"POST",body:JSON.stringify({start,end,reason_id,reason_en})});
+  if(!r.ok||!d.success){st.textContent=d.message||"Gagal menyimpan.";return}
+  toast(d.message||"Jadwal libur disimpan");
+  $("brkStart").value="";$("brkEnd").value="";$("brkReasonId").value="";$("brkReasonEn").value="";
+  await loadBreaks();loadRespawn();loadKeys();
+ }catch(e){st.textContent="Server tidak dapat dihubungi."}
+ finally{btn.disabled=false;btn.innerHTML="☾ &nbsp;Simpan Jadwal Libur"}
+});
 $("brkQuick").addEventListener("click",e=>{const b=e.target.closest("[data-plus]");if(!b)return;
  if(!$("brkStart").value)$("brkStart").value=wibInput(Date.now()+srvOff);
  const s=Date.parse($("brkStart").value+":00Z");
