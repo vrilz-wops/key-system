@@ -1097,11 +1097,19 @@ async function adminBreakAdd(request, env) {
         if (end <= now) {
             return json({ success: false, message: "Waktu selesai libur sudah lewat." }, 400);
         }
-        const src = body.src === "en" ? "en" : "id";
-        const original = cleanReason(body.reason) || (src === "en" ? "Respawn key break" : "Libur respawn key");
-        const other = await translateText(env, original, src, src === "en" ? "id" : "en");
-        const reasonEn = src === "en" ? original : other;
-        const reasonId = src === "id" ? original : other;
+let reasonId = cleanReason(body.reason_id);
+let reasonEn = cleanReason(body.reason_en);
+// Kompatibel dengan format lama (satu alasan + src)
+if (!reasonId && !reasonEn && body.reason) {
+    const legacy = cleanReason(body.reason);
+    if (body.src === "en") reasonEn = legacy; else reasonId = legacy;
+}
+// Cadangan: kalau cuma satu yang diisi, terjemahkan yang kosong
+if (reasonId && !reasonEn) reasonEn = await translateText(env, reasonId, "id", "en");
+else if (reasonEn && !reasonId) reasonId = await translateText(env, reasonEn, "en", "id");
+if (!reasonId) reasonId = "Libur respawn key";
+if (!reasonEn) reasonEn = "Respawn key break";
+const original = reasonId;
 
         await ensureBreakTable(env);
         await env.DB.prepare(`INSERT INTO respawn_breaks (start_at, end_at, reason, reason_en, reason_id, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
