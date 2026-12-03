@@ -254,15 +254,69 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 @media(max-width:860px){.dailys{grid-template-columns:1fr}.dk{padding:26px;outline-offset:4px}}
 
 
-/* Daily keys: break notice */
-.dbreak{margin:0 auto 24px;max-width:980px;padding:24px 28px;border-radius:var(--r);border:1px solid rgba(255,72,88,.45);background:linear-gradient(160deg,rgba(60,14,24,.9),rgba(14,5,8,.96));box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 50px rgba(255,42,61,.1),inset 0 1px rgba(255,255,255,.06)}
-.dbreak h3{font:700 26px/1.15 var(--serif);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.dbreak .why{margin-top:12px;padding:14px 16px;border-radius:14px;background:#050203;border:1px dashed var(--ln2);color:#ffd9dc;font-size:15px;word-break:break-word}
-.dbreak .why small{display:block;margin-bottom:4px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mu)}
-.dbreak p{margin-top:12px;color:var(--mu);font-size:13.5px}.dbreak p b{color:#fff}
-.dbreak.soon{border-color:var(--ln2);background:rgba(255,42,61,.05);padding:16px 22px;box-shadow:none}
-.dbreak.soon p{margin:0;font-size:13.5px}
+/* ===== Daily keys: jadwal libur (mewah) ===== */
+.dbreak{position:relative;overflow:hidden;margin:0 auto 28px;max-width:980px;padding:30px 32px 26px;border-radius:28px;border:1.5px solid transparent;
+ background:radial-gradient(560px 220px at 10% 0,rgba(255,42,61,.24),transparent 70%) padding-box,radial-gradient(420px 200px at 100% 100%,rgba(190,10,35,.16),transparent 70%) padding-box,linear-gradient(160deg,#2a0a12,#0b0406) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.12),var(--ac) 18%,#ffe3e6 28%,var(--ac) 38%,rgba(255,42,61,.12) 58%) border-box;
+ animation:mspin 8s linear infinite,rise .6s cubic-bezier(.2,.8,.2,1) both;
+ box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 90px rgba(255,42,61,.18),inset 0 1px rgba(255,255,255,.08)}
+.dbreak:before{content:"";position:absolute;top:0;bottom:0;left:-30%;width:24%;pointer-events:none;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,140,150,.09),transparent);animation:tsweep 7s ease-in-out infinite}
+.dbreak:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(1px 1px at 12% 30%,#ffd9dd,transparent),radial-gradient(1px 1px at 78% 18%,#ffd9dd,transparent),radial-gradient(1.5px 1.5px at 88% 62%,#ff8f99,transparent),radial-gradient(1px 1px at 40% 82%,#ffd9dd,transparent),radial-gradient(1px 1px at 62% 40%,#ff8f99,transparent)}
+.dbreak>*{position:relative;z-index:1}
 
+.db-top{display:flex;align-items:center;gap:16px}
+.db-moon{flex:none;width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:var(--metal);border:1px solid rgba(255,179,186,.55);color:#fff;box-shadow:0 0 0 4px rgba(255,42,61,.12),0 0 40px rgba(255,42,61,.55),inset 0 1px rgba(255,255,255,.5),inset 0 -3px rgba(70,0,10,.4);animation:dbfloat 4s ease-in-out infinite}
+.db-moon svg{width:28px;height:28px;filter:drop-shadow(0 1px 2px rgba(60,0,8,.6))}
+@keyframes dbfloat{50%{transform:translateY(-4px)}}
+.db-eye{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:var(--ac2)}
+.db-eye:before{content:"◆";font-size:8px;color:var(--ac);text-shadow:0 0 10px var(--ac)}
+.dbreak h3{margin-top:6px;font:italic 700 clamp(28px,3.6vw,38px)/1.02 var(--serif);letter-spacing:-.01em;background:linear-gradient(100deg,#fff 0%,#ffc9ce 45%,#ff6a77 75%,#fff 100%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s linear infinite}
+.db-live{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--ac);background:linear-gradient(135deg,rgba(255,42,61,.3),rgba(255,42,61,.08));color:#fff;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;box-shadow:0 0 24px rgba(255,42,61,.28)}
+.db-live i{width:7px;height:7px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac);animation:pulse 1.4s ease-in-out infinite}
+
+.db-why{position:relative;margin-top:22px;padding:18px 20px 18px 54px;border-radius:18px;background:#050203;border:1px solid var(--ln2);box-shadow:inset 0 1px rgba(255,255,255,.04),0 0 40px rgba(255,42,61,.08)}
+.db-why:before{content:"\201C";position:absolute;left:16px;top:4px;font:700 52px/1 var(--serif);color:var(--ac);text-shadow:0 0 18px var(--ac)}
+.db-why small{display:block;margin-bottom:5px;font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--mu)}
+.db-why p{margin:0;font:600 italic clamp(19px,2.2vw,24px)/1.3 var(--serif);color:#ffe3e6;word-break:break-word;text-shadow:0 0 20px rgba(255,42,61,.25)}
+
+.db-cd{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.db-cd div{position:relative;overflow:hidden;padding:16px 8px 12px;text-align:center;border-radius:18px;border:1px solid var(--ln2);background:linear-gradient(170deg,rgba(255,42,61,.14),rgba(10,3,5,.9));box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.35)}
+.db-cd div:before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}
+.db-cd b{display:block;font:700 clamp(36px,5vw,54px)/1 var(--serif);font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff 30%,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(255,42,61,.3)}
+.db-cd small{display:block;margin-top:6px;font-size:10.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--ac2)}
+
+.db-bar{position:relative;margin-top:20px;height:6px;border-radius:99px;background:rgba(255,72,88,.12);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.db-bar b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#8f0817,var(--ac),#ffd9dd);box-shadow:0 0 16px var(--ac);transition:width 1s linear}
+.db-bar b:after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:mshine 1.8s linear infinite}
+
+.db-tl{display:flex;align-items:center;gap:14px;margin-top:18px}
+.db-tl>div{flex:1;min-width:0;padding:12px 16px;border-radius:14px;border:1px solid var(--ln);background:rgba(255,42,61,.05)}
+.db-tl>div:last-child{border-color:var(--ac);background:linear-gradient(135deg,rgba(255,42,61,.2),rgba(255,42,61,.04));box-shadow:0 0 26px rgba(255,42,61,.14)}
+.db-tl small{display:block;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
+.db-tl b{display:block;margin-top:4px;font-size:13.5px;color:#fff;font-weight:700}
+.db-arr{flex:none;color:var(--ac);font-size:20px;text-shadow:0 0 12px var(--ac)}
+
+/* libur terjadwal (belum mulai) */
+.dbreak.soon{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:22px}
+.dbreak.soon .db-moon{width:46px;height:46px;border-radius:14px}
+.dbreak.soon .db-moon svg{width:22px;height:22px}
+.db-sb{flex:1;min-width:0}
+.db-sb>b{display:block;margin-top:4px;font:700 italic 21px/1.2 var(--serif);color:#ffe3e6;word-break:break-word}
+.db-dates{margin-top:4px;font-size:12.5px;color:var(--mu)}
+.db-dates b{color:#fff;font-weight:700}
+.db-in{flex:none;text-align:right;padding:10px 16px;border-radius:14px;border:1px solid var(--ln2);background:rgba(5,2,3,.7)}
+.db-in small{display:block;font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--ac2)}
+.db-in b{display:block;margin-top:3px;font:700 24px/1 var(--serif);color:#fff;font-variant-numeric:tabular-nums}
+
+@media(max-width:860px){
+ .dbreak{padding:22px 18px 20px;border-radius:22px}
+ .db-top{flex-wrap:wrap;gap:12px}.db-moon{width:48px;height:48px;border-radius:15px}.db-moon svg{width:24px;height:24px}
+ .db-live{margin-left:0;order:3}
+ .db-why{padding:14px 14px 14px 44px}.db-why:before{left:12px;font-size:42px}
+ .db-cd{gap:8px}.db-cd div{padding:12px 4px 10px;border-radius:14px}.db-cd small{font-size:9px;letter-spacing:.1em}
+ .db-tl{flex-direction:column;align-items:stretch;gap:8px}.db-arr{transform:rotate(90deg);text-align:center}
+ .dbreak.soon{flex-wrap:wrap}.db-in{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center}
+}
+  
 /* Language gate + switcher */
 .lsw{display:inline-flex;border:1px solid var(--ln2);border-radius:999px;overflow:hidden;background:rgba(28,10,14,.55)}
 .lsw button{background:none;border:0;color:var(--mu);padding:9px 12px;font-size:12px;font-weight:700;letter-spacing:.5px;transition:.2s}
@@ -1105,19 +1159,41 @@ let dOff=0,dNext=0,dReload=false,dBreak=null,dSoon=null;
 const p2=n=>String(n).padStart(2,"0");
 function hms(ms){if(ms<=0)return"00:00:00";let s=Math.floor(ms/1000);const h=Math.floor(s/3600);s%=3600;return`${p2(h)}:${p2(Math.floor(s/60))}:${p2(s%60)}`}
 function wibFull(ms){try{return new Intl.DateTimeFormat(lang==="id"?"id-ID":"en-GB",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms)).replace(/\./g,":")+" WIB"}catch(e){return new Date(ms).toISOString()}}
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/><path d="M17 3.5v3M15.5 5h3"/></svg>';
+function dhms(ms){const s=Math.max(0,Math.floor(ms/1000));return[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60]}
 function paintBreak(now){
- const el=$("#dkBreak");let h="";
+ const el=$("#dkBreak");
  const rsn=o=>esc((lang==="id"?o.reason_id:o.reason_en)||o.reason||X("Break","Libur"));
- if(dBreak){
-  const left=dBreak.end_at-now;
-  h=`<div class="dbreak"><h3>🌙 ${X("Daily keys are on break","Key harian sedang libur")}</h3>`+
-   `<div class="why"><small>${X("Reason","Alasan")}</small>${rsn(dBreak)}</div>`+
-   `<p>${X("No new keys will respawn until","Tidak ada key baru sampai")} <b>${wibFull(dBreak.end_at)}</b>. ${left>0?X(`Respawn again in <b>${hms(left)}</b>.`,`Respawn lagi dalam <b>${hms(left)}</b>.`):""}</p></div>`;
- }else if(dSoon){
-  h=`<div class="dbreak soon"><p>🌙 ${X("Break scheduled","Libur dijadwalkan")}: <b>${rsn(dSoon)}</b>. ${X("From","Mulai")} <b>${wibFull(dSoon.start_at)}</b> ${X("until","sampai")} <b>${wibFull(dSoon.end_at)}</b>.</p></div>`;
+ const sig=JSON.stringify([lang,dBreak&&[dBreak.start_at,dBreak.end_at,dBreak.reason_id,dBreak.reason_en],dSoon&&[dSoon.start_at,dSoon.end_at,dSoon.reason_id,dSoon.reason_en]]);
+ if(el.dataset.sig!==sig){
+  el.dataset.sig=sig;let h="";
+  if(dBreak){
+   const U=[X("Days","Hari"),X("Hours","Jam"),X("Min","Menit"),X("Sec","Detik")];
+   h=`<div class="dbreak">
+    <div class="db-top"><span class="db-moon">${MOON}</span>
+     <div><div class="db-eye">${X("Daily keys · Break","Key harian · Libur")}</div><h3>${X("Taking a short break","Sedang istirahat sejenak")}</h3></div>
+     <span class="db-live"><i></i>${X("On break","Sedang libur")}</span></div>
+    <div class="db-why"><small>${X("Reason","Alasan")}</small><p>${rsn(dBreak)}</p></div>
+    <div class="db-cd">${U.map((u,i)=>`<div><b data-cd="${i}">00</b><small>${u}</small></div>`).join("")}</div>
+    <div class="db-bar"><b id="dbBar"></b></div>
+    <div class="db-tl"><div><small>${X("Break started","Libur dimulai")}</small><b>${wibFull(dBreak.start_at)}</b></div><span class="db-arr">→</span><div><small>${X("Keys return","Key kembali")}</small><b>${wibFull(dBreak.end_at)}</b></div></div>
+   </div>`;
+  }else if(dSoon){
+   h=`<div class="dbreak soon"><span class="db-moon">${MOON}</span>
+    <div class="db-sb"><div class="db-eye">${X("Break scheduled","Libur dijadwalkan")}</div><b>${rsn(dSoon)}</b>
+     <div class="db-dates">${X("From","Mulai")} <b>${wibFull(dSoon.start_at)}</b> ${X("until","sampai")} <b>${wibFull(dSoon.end_at)}</b></div></div>
+    <div class="db-in"><small>${X("Starts in","Mulai dalam")}</small><b id="dbSoon">--:--:--</b></div></div>`;
+  }
+  el.innerHTML=h;el.hidden=!h;
  }
- if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
- el.hidden=!h;
+ if(dBreak){
+  dhms(dBreak.end_at-now).forEach((v,i)=>{const b=el.querySelector(`[data-cd="${i}"]`);if(b)b.textContent=p2(v)});
+  const span=dBreak.end_at-dBreak.start_at,bar=el.querySelector("#dbBar");
+  if(bar)bar.style.width=(span>0?Math.min(100,Math.max(0,(now-dBreak.start_at)/span*100)):0)+"%";
+ }else if(dSoon){
+  const b=el.querySelector("#dbSoon"),[d,h,m,s]=dhms(dSoon.start_at-now);
+  if(b)b.textContent=(d?`${d}${X("d","hr")} `:"")+`${p2(h)}:${p2(m)}:${p2(s)}`;
+ }
 }
 function paintDaily(){
  const now=Date.now()+dOff;
