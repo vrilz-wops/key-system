@@ -872,7 +872,7 @@ function cleanReason(text) {
 // Jadwal yang saling bertumpuk/nyambung digabung supaya respawn baru jalan setelah semuanya selesai.
 async function breakInfo(env, now = Date.now()) {
     await ensureBreakTable(env);
-        const rows = await env.DB.prepare(`
+    const rows = await env.DB.prepare(`
         SELECT id, start_at, end_at, reason, reason_en, reason_id FROM respawn_breaks
         WHERE end_at > ? ORDER BY start_at ASC LIMIT 100
     `).bind(now).all();
@@ -900,28 +900,41 @@ async function breakInfo(env, now = Date.now()) {
     return { active, upcoming };
 }
 
-// Respawn otomatis: hanya jika hari (WIB) sudah berganti dan tidak sedang libur.
+// Waktu selesai libur terakhir yang sudah lewat (0 kalau belum pernah ada).
+async function lastBreakEnd(env, now) {
+    await ensureBreakTable(env);
+    const r = await env.DB.prepare(`SELECT MAX(end_at) AS e FROM respawn_breaks WHERE end_at <= ?`).bind(now).first();
+    return Number(r?.e || 0);
+}
+
+// Respawn otomatis. Aturannya:
+//  - Sedang libur  -> TIDAK ada key baru; key yang belum di-claim dimatikan.
+//  - Libur selesai -> key baru respawn tepat setelah masa libur habis.
+//    Ini dicek dari waktu selesai libur (bukan penanda yang harus tersimpan saat libur),
+//    jadi tetap jalan walau tidak ada yang membuka halaman selama libur.
+//  - Tanpa libur   -> respawn normal tiap pergantian hari (00:00 WIB).
 async function ensureRespawn(env) {
     await ensureRespawnTable(env);
     const now = Date.now();
     const { active } = await breakInfo(env, now);
 
     if (active) {
-        // Libur: matikan key yang belum di-claim (yang sudah di-claim tetap jalan sampai habis),
-        // lalu tandai slot supaya langsung respawn begitu libur selesai.
         await env.DB.prepare(`
             UPDATE keys SET active = 0
             WHERE active = 1 AND redeemed_at IS NULL
             AND id IN (SELECT key_id FROM respawn_slots WHERE key_id > 0)
         `).run();
-        await env.DB.prepare(`UPDATE respawn_slots SET day_key = 'BREAK' WHERE day_key <> 'BREAK'`).run();
         return;
     }
 
     const today = wibDayKey(now);
+    const brkEnd = await lastBreakEnd(env, now);
     for (const slot of Object.keys(RESPAWN_SLOTS)) {
-        const claim = await env.DB.prepare(`UPDATE respawn_slots SET day_key = ? WHERE slot = ? AND day_key <> ?`)
-            .bind(today, slot, today).run();
+        // Klaim atomik: spawned_at langsung diisi supaya request paralel tidak membuat key ganda.
+        const claim = await env.DB.prepare(`
+            UPDATE respawn_slots SET day_key = ?, spawned_at = ?
+            WHERE slot = ? AND (day_key <> ? OR spawned_at < ?)
+        `).bind(today, now, slot, today, brkEnd).run();
         if (Number(claim?.meta?.changes || 0) > 0) {
             await spawnRespawnKey(env, slot, now);
         }
@@ -1097,19 +1110,19 @@ async function adminBreakAdd(request, env) {
         if (end <= now) {
             return json({ success: false, message: "Waktu selesai libur sudah lewat." }, 400);
         }
-let reasonId = cleanReason(body.reason_id);
-let reasonEn = cleanReason(body.reason_en);
-// Kompatibel dengan format lama (satu alasan + src)
-if (!reasonId && !reasonEn && body.reason) {
-    const legacy = cleanReason(body.reason);
-    if (body.src === "en") reasonEn = legacy; else reasonId = legacy;
-}
-// Cadangan: kalau cuma satu yang diisi, terjemahkan yang kosong
-if (reasonId && !reasonEn) reasonEn = await translateText(env, reasonId, "id", "en");
-else if (reasonEn && !reasonId) reasonId = await translateText(env, reasonEn, "en", "id");
-if (!reasonId) reasonId = "Libur respawn key";
-if (!reasonEn) reasonEn = "Respawn key break";
-const original = reasonId;
+        let reasonId = cleanReason(body.reason_id);
+        let reasonEn = cleanReason(body.reason_en);
+        // Kompatibel dengan format lama (satu alasan + src)
+        if (!reasonId && !reasonEn && body.reason) {
+            const legacy = cleanReason(body.reason);
+            if (body.src === "en") reasonEn = legacy; else reasonId = legacy;
+        }
+        // Cadangan: kalau cuma satu yang diisi, terjemahkan yang kosong
+        if (reasonId && !reasonEn) reasonEn = await translateText(env, reasonId, "id", "en");
+        else if (reasonEn && !reasonId) reasonId = await translateText(env, reasonEn, "en", "id");
+        if (!reasonId) reasonId = "Libur respawn key";
+        if (!reasonEn) reasonEn = "Respawn key break";
+        const original = reasonId;
 
         await ensureBreakTable(env);
         await env.DB.prepare(`INSERT INTO respawn_breaks (start_at, end_at, reason, reason_en, reason_id, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
@@ -1134,10 +1147,34 @@ async function adminBreakDelete(request, env) {
         const id = Number(body.id);
         if (!id) return json({ success: false, message: "ID jadwal tidak valid." }, 400);
         await ensureBreakTable(env);
-        await env.DB.prepare(`DELETE FROM respawn_breaks WHERE id = ?`).bind(id).run();
-        // Jika libur yang sedang jalan dihapus, key langsung respawn lagi.
+
+        const row = await env.DB.prepare(`SELECT start_at, end_at FROM respawn_breaks WHERE id = ?`).bind(id).first();
+        if (!row) return json({ success: false, message: "Jadwal libur tidak ditemukan." }, 404);
+
+        const nowTs = Date.now();
+        const running = Number(row.start_at) <= nowTs && Number(row.end_at) > nowTs;
+
+        if (running) {
+            // Libur yang sedang jalan tidak dihapus, tapi diakhiri sekarang (end_at = sekarang).
+            // Dengan begitu waktu selesainya tercatat dan key baru pasti respawn.
+            await env.DB.prepare(`UPDATE respawn_breaks SET end_at = ? WHERE start_at <= ? AND end_at > ?`).bind(nowTs, nowTs, nowTs).run();
+        } else {
+            await env.DB.prepare(`DELETE FROM respawn_breaks WHERE id = ?`).bind(id).run();
+        }
+
         await ensureRespawn(env);
-        return json({ success: true, message: "Jadwal libur dihapus." });
+
+        // Kembalikan masa claim key respawn yang tadinya dipotong oleh libur yang sudah tidak ada.
+        const { upcoming } = await breakInfo(env, nowTs);
+        let cap = nextWibMidnight(nowTs);
+        if (upcoming && upcoming.start_at < cap) cap = upcoming.start_at;
+        await env.DB.prepare(`
+            UPDATE keys SET claim_expires_at = ?
+            WHERE active = 1 AND redeemed_at IS NULL AND claim_expires_at > ?
+            AND id IN (SELECT key_id FROM respawn_slots WHERE key_id > 0)
+        `).bind(cap, nowTs).run();
+
+        return json({ success: true, message: running ? "Libur diakhiri. Key baru langsung respawn." : "Jadwal libur dihapus." });
     } catch (e) {
         return json({ success: false, message: "Gagal menghapus jadwal libur." }, 500);
     }
