@@ -353,6 +353,36 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .dk.wait .dkst:before,.dk.taken .dkst:before{animation:kping 1.5s ease-out infinite}
 @keyframes kping{from{box-shadow:0 0 0 0 rgba(255,72,88,.8)}to{box-shadow:0 0 0 9px rgba(255,72,88,0)}}
 
+/* ===== create key: efek mewah ===== */
+.gen{isolation:isolate;box-shadow:0 40px 110px rgba(0,0,0,.55),0 0 90px rgba(255,42,61,.2),inset 0 0 70px rgba(255,42,61,.08)}
+.gen:hover>.spot{opacity:1}
+.gen>.spot{z-index:-1}
+.gen>.bc-rose{right:auto;left:-240px;top:40px;margin:0;width:480px;height:480px;stroke:#ff5566;opacity:.17}
+.gen .gm h3{background:linear-gradient(100deg,#fff 35%,#ff8d98 50%,#fff 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxtext 6s linear infinite}
+.gen .btn,.gen .copy{position:relative;overflow:hidden}
+.gen .genb>*:after,.gen .copy:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;pointer-events:none;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:btnidle 3.8s ease-in-out infinite}
+#startMissionBtn:not(:disabled),#createBtn{animation:fxkey 2.4s ease-in-out infinite}
+#missionStatus:before{content:"";display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:#ff4658;animation:kping 1.5s ease-out infinite}
+.keyout{position:relative;overflow:hidden;min-height:78px}
+.keyout i{font-style:normal;display:inline-block}
+.keyout.k-idle i{animation:kwave 3.2s ease-in-out infinite;animation-delay:calc(var(--i)*55ms)}
+.keyout.k-idle:after{content:"";position:absolute;left:0;bottom:0;height:2px;width:40%;background:linear-gradient(90deg,transparent,#ff4658,#fff,transparent);animation:kscan 2.8s ease-in-out infinite}
+.keyout.ready{animation:fxkey 2.8s ease-in-out infinite}
+.keyTableWrap h4{background:linear-gradient(100deg,#fff 35%,#ff8d98 50%,#fff 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxtext 7s linear infinite}
+.keyTableWrap tbody tr{transition:background .25s}.keyTableWrap tbody tr:hover{background:rgba(255,42,61,.08)}
+
+.gen>.bc-rose.two{left:auto;right:-250px;top:auto;bottom:-170px;opacity:.15}
+.lux{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none}
+.aur{position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent,rgba(255,30,60,.22) 12%,transparent 28%,rgba(255,120,140,.13) 46%,transparent 62%,rgba(170,0,40,.28) 78%,transparent);filter:blur(40px);animation:kturn 18s linear infinite}
+.silk{position:absolute;left:0;bottom:0;display:flex;width:200%;height:300px;opacity:.5;animation:silkrun 22s linear infinite}
+.silk svg{width:50%;height:100%;fill:none;stroke:#ff4a60;stroke-width:.7;stroke-opacity:.55}
+@keyframes silkrun{to{transform:translateX(-50%)}}
+.lux s{position:absolute;width:16px;height:16px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 6px #ff2a3d);opacity:0;animation:twinkle 4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.2) rotate(0)}12%{opacity:.95;transform:scale(1) rotate(45deg)}26%{opacity:0;transform:scale(.2) rotate(90deg)}}
+.gen>.fx u{background:linear-gradient(90deg,transparent,rgba(255,170,182,.18),transparent)}
+.gen:after{content:"";position:absolute;inset:9px;z-index:-1;border-radius:22px;border:1px solid rgba(255,100,116,.28);box-shadow:0 0 24px rgba(255,42,61,.18),inset 0 0 30px rgba(255,42,61,.1);pointer-events:none}
+.gen .keyout{box-shadow:inset 0 0 30px rgba(255,42,61,.12),0 0 30px rgba(255,42,61,.14)}
+
 /* Language gate + switcher */
 .lsw{display:inline-flex;border:1px solid var(--ln2);border-radius:999px;overflow:hidden;background:rgba(28,10,14,.55)}
 .lsw button{background:none;border:0;color:var(--mu);padding:9px 12px;font-size:12px;font-weight:700;letter-spacing:.5px;transition:.2s}
@@ -965,7 +995,7 @@ const X=(en,id)=>lang==="id"?id:en;
 const origText=new WeakMap();
 function translateStatic(){
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
-  const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|CODE|PRE)$/.test(p.tagName)||p.closest("#cwin,#keysTableBody,#missionStatus"))return NodeFilter.FILTER_REJECT;
+  const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|CODE|PRE)$/.test(p.tagName)||p.closest("#cwin,#keysTableBody,#missionStatus,#keyOut"))return NodeFilter.FILTER_REJECT;
   return n.data.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
  for(const n of nodes){
@@ -1017,7 +1047,7 @@ async function refreshKeys(){
   const old=b.textContent;b.disabled=true;b.textContent=X('Renewing…','Memperpanjang…');
   try{const r=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},credentials:'same-origin',body:JSON.stringify({renew_key:b.dataset.renewKey})});
    const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||X('Unable to renew key.','Tidak bisa memperpanjang key.'));
-   const nk=data.key||b.dataset.renewKey;out.textContent=nk;out.classList.add('ready');copy.dataset.key=nk;showToast(X('Key renewed successfully!','Key berhasil diperpanjang!'));
+   const nk=data.key||b.dataset.renewKey;out.classList.add("ready");setKey(out,nk,"type");copy.dataset.key=nk;showToast(X('Key renewed successfully!','Key berhasil diperpanjang!'));
    missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent=X('Mission cooldown','Cooldown misi');missionStatus.textContent=X('Key renewed. Checking mission cooldown…','Key diperpanjang. Mengecek cooldown misi…');
    await checkMission();
   }catch(e){showToast(e.message||X('Unable to renew key.','Tidak bisa memperpanjang key.'));b.disabled=false;b.textContent=old;await checkMission()}
@@ -1145,15 +1175,15 @@ startMission.addEventListener("click",async()=>{
 mback.addEventListener("click",e=>{if(e.target===mback)closeModal()});
 create.addEventListener("click",async()=>{
  if(!missionVerified){hideCreate();showToast(X("Mission not completed yet. Click Start mission first.","Misi belum selesai. Klik Mulai misi dulu."));missionStatus.textContent=X("Complete the LootLabs mission first to unlock key creation.","Selesaikan misi LootLabs dulu untuk membuka pembuatan key.");return}
- create.disabled=true;create.textContent=X("Creating…","Membuat…");out.classList.remove("ready");out.textContent=X("Verifying mission and creating key…","Memverifikasi misi dan membuat key…");
+ create.disabled=true;create.textContent=X("Creating…","Membuat…");out.classList.remove("ready");setKey(out,X("Verifying mission and creating key","Memverifikasi misi dan membuat key"),"wait");
  try{
   const r=await fetch("/api/claim",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},credentials:"same-origin",body:JSON.stringify(create.dataset.renewKey?{renew_key:create.dataset.renewKey}:{})});
   const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||X("Unable to create key.","Tidak bisa membuat key."));
   const key=data.key;if(!key)throw new Error(X("Key was not returned by the server.","Server tidak mengembalikan key."));
-  out.textContent=key;out.classList.add("ready");copy.dataset.key=key;showToast(data.renewed?X("Key renewed successfully!","Key berhasil diperpanjang!"):X("Key created successfully!","Key berhasil dibuat!"));
+  out.classList.add("ready");setKey(out,key,"type");copy.dataset.key=key;showToast(data.renewed?X("Key renewed successfully!","Key berhasil diperpanjang!"):X("Key created successfully!","Key berhasil dibuat!"));
   missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent=X("Mission cooldown","Cooldown misi");missionStatus.textContent=X("Success. Checking the 2-hour mission cooldown…","Berhasil. Mengecek cooldown misi 2 jam…");
   await checkMission();refreshKeys();
- }catch(e){out.textContent=X("Key creation failed.","Pembuatan key gagal.");showToast(e.message||X("Unable to create key.","Tidak bisa membuat key."));await checkMission()}
+ }catch(e){setKey(out,X("Key creation failed.","Pembuatan key gagal."),"idle");showToast(e.message||X("Unable to create key.","Tidak bisa membuat key."));await checkMission()}
  finally{create.textContent=X("Create key","Buat key");create.disabled=false;delete create.dataset.renewKey}
 });
 const LOADER='loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-bot-exploit/vrilzhub/main/loader_universal.lua"))()';
@@ -1260,7 +1290,7 @@ function paintBreak(now){
 /* isi kotak key: diketik seperti loader, atau animasi menunggu */
 function setKey(el,text,mode){
  const sig=mode+"|"+text;if(el.dataset.sig===sig)return;el.dataset.sig=sig;clearTimeout(el._t);
- el.className="dkkey k-"+mode;el.setAttribute("aria-label",text);
+ el.classList.remove("k-type","k-wait","k-mask","k-idle","done");el.classList.add("k-"+mode);el.setAttribute("aria-label",text);
  const chars=t=>{let i=0;return t.split(" ").map(w=>`<span class="kword">${[...w].map(c=>`<i style="--i:${i++}">${esc(c)}</i>`).join("")}</span>`).join(" ")};
  if(mode==="type"){
   el.innerHTML=`<span class="kt" aria-hidden="true"><span class="kg">${esc(text)}</span><span class="kv"><span></span><em></em></span></span>`;
@@ -1274,7 +1304,9 @@ function setKey(el,text,mode){
   el.innerHTML=`<span class="kw" aria-hidden="true">${mode==="wait"?'<span class="kspin"></span>':""}<span>${chars(mode==="wait"?text+"...":text)}</span></span>`;
  }
 }
+function paintIdle(){const o=$("#keyOut");if(!o.dataset.sig||o.classList.contains("k-idle"))setKey(o,X("Your key will appear here after verification.","Key kamu akan muncul di sini setelah verifikasi."),"idle")}
 function paintDaily(){
+ paintIdle();
  const now=Date.now()+dOff;
  {const brk=!!dBreak;["dkGrid","dkNext","dkLead"].forEach(id=>{const e=document.getElementById(id);if(e&&e.hidden!==brk)e.hidden=brk})}
  for(const slot of ["FREE","PREMIUM"]){
@@ -1523,6 +1555,16 @@ loadLinks();
 /* ===== kartu daily keys: ukiran, kilau, bara, sorot kursor ===== */
 document.querySelectorAll(".dk").forEach(c=>{c.insertAdjacentHTML("beforeend",rosette()+embers());
  c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")})});
+
+/* ===== create key: aurora, sutra, ukiran, bintang, sorot kursor ===== */
+function silk(){const wave=(j)=>{let d="";for(let x=0;x<=1200;x+=20){const a=x/1200*Math.PI*2,y=110+Math.sin(a*2+j*.17)*(46-j*1.4)+Math.sin(a+j*.31)*22+j*2.2-18;d+=(x?"L":"M")+x+" "+y.toFixed(1)}return d};
+ const one=Array.from({length:18},(_,j)=>`<path d="${wave(j)}"/>`).join("");
+ const star=[[6,12],[46,7],[93,16],[54,46],[11,62],[88,58],[36,88]].map(([x,y],i)=>`<s style="left:${x}%;top:${y}%;animation-delay:${(i*.83%4).toFixed(2)}s"></s>`).join("");
+ return`<i class="lux" aria-hidden="true"><i class="aur"></i><span class="silk"><svg viewBox="0 0 1200 220" preserveAspectRatio="none">${one}</svg><svg viewBox="0 0 1200 220" preserveAspectRatio="none">${one}</svg></span>${star}</i>`}
+(()=>{const g=$("#create .gen");if(!g)return;paintIdle();
+ g.insertAdjacentHTML("beforeend",'<i class="spot"></i>'+rosette()+rosette("two")+silk()+embers());
+ g.addEventListener("pointermove",e=>{const r=g.getBoundingClientRect();g.style.setProperty("--mx",(e.clientX-r.left)+"px");g.style.setProperty("--my",(e.clientY-r.top)+"px")});
+})();
 
 /* ===== kartu libur: pantulan cahaya ikut kursor ===== */
 $("#dkBreak").addEventListener("pointermove",e=>{const c=e.target.closest(".dbreak");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")});
