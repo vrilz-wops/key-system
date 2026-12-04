@@ -595,7 +595,7 @@ $("brkQuick").addEventListener("click",e=>{const b=e.target.closest("[data-plus]
 $("brkList").addEventListener("click",async e=>{
  const b=e.target.closest("[data-brk-del]");if(!b)return;
  const on=b.dataset.brkOn==="1";
- if(!await confirmBox(on?"Akhiri libur sekarang?":"Hapus jadwal libur?",on?"Jadwal libur dihapus dan key baru langsung respawn di index.":"Jadwal ini akan dihapus."))return;
+ if(!await confirmBox(on?"Akhiri libur sekarang?":"Hapus jadwal libur?",on?"Libur diakhiri sekarang dan key Free & Premium baru langsung respawn di index.":"Jadwal ini akan dihapus."))return;
  try{const{d}=await api("/api/admin/breaks/delete",{method:"POST",body:JSON.stringify({id:Number(b.dataset.brkDel)})});
   toast(d.message||"Selesai");await loadBreaks();loadRespawn();loadKeys();
  }catch(err){toast("Server tidak dapat dihubungi.")}
