@@ -185,7 +185,7 @@ function isMobileRequest(request) {
 const SESSION_COOKIE = "vrilz_session";
 const MONTHLY_CREATE_LIMIT = 3;
 const MISSION_COOLDOWN_MS = 2 * 60 * 60 * 1000;
-const CLAIM_REDEEM_WINDOW_MS = 10 * 60 * 1000;
+const CLAIM_REDEEM_WINDOW_MS = 60 * 60 * 1000;
 
 function randomToken(bytes = 24) {
     const data = new Uint8Array(bytes);
