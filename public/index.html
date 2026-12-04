@@ -260,23 +260,23 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 @media(max-width:860px){.dailys{grid-template-columns:1fr}.dk{padding:26px;outline-offset:4px}}
 
 
-/* ===== Daily keys: mode libur (Black Card) ===== */
+/* ===== Daily keys: mode libur (Ruby Card) ===== */
 .dailys[hidden],.dnext[hidden],#dkLead[hidden]{display:none!important}
-.dbreak{--g1:#fff1d6;--g2:#d9ae6b;--g3:#7d5a2c;--mx:72%;--my:20%;position:relative;isolation:isolate;overflow:hidden;max-width:1040px;margin:0 auto;padding:30px 42px 26px;border-radius:26px;border:1px solid transparent;
- background:radial-gradient(620px 340px at 100% 0,rgba(150,12,34,.55),transparent 70%) padding-box,linear-gradient(135deg,#17110f 0,#070405 48%,#12060a 100%) padding-box,linear-gradient(135deg,var(--g1),var(--g3) 22%,#24160c 48%,var(--g3) 76%,var(--g1)) border-box;
- box-shadow:0 40px 90px rgba(0,0,0,.7),0 12px 60px rgba(217,174,107,.12);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
-.dbreak:before{content:"";position:absolute;inset:7px;z-index:-1;border-radius:19px;border:1px solid rgba(217,174,107,.2);pointer-events:none}
-.dbreak:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,230,190,.13),transparent 60%),linear-gradient(105deg,transparent 40%,rgba(255,236,200,.1) 48%,rgba(255,90,110,.09) 53%,transparent 61%) var(--sx,160%) 0/260% 100% no-repeat;animation:bcfoil 7s ease-in-out infinite}
+.dbreak{--g1:#ffe1e4;--g2:#ff5566;--g3:#9c0f22;--mx:72%;--my:20%;position:relative;isolation:isolate;overflow:hidden;max-width:1040px;margin:0 auto;padding:30px 42px 26px;border-radius:26px;border:1px solid transparent;
+ background:radial-gradient(620px 340px at 100% 0,rgba(150,12,34,.55),transparent 70%) padding-box,linear-gradient(135deg,#220810 0,#080305 48%,#1a050b 100%) padding-box,linear-gradient(135deg,var(--g1),var(--g3) 22%,#2a060d 48%,var(--g3) 76%,var(--g1)) border-box;
+ box-shadow:0 40px 90px rgba(0,0,0,.7),0 12px 60px rgba(255,72,88,.12);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.dbreak:before{content:"";position:absolute;inset:7px;z-index:-1;border-radius:19px;border:1px solid rgba(255,72,88,.2);pointer-events:none}
+.dbreak:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,120,135,.13),transparent 60%),linear-gradient(105deg,transparent 40%,rgba(255,190,196,.1) 48%,rgba(255,90,110,.09) 53%,transparent 61%) var(--sx,160%) 0/260% 100% no-repeat;animation:bcfoil 7s ease-in-out infinite}
 @keyframes bcfoil{0%,35%{background-position:0 0,130% 0}100%{background-position:0 0,-40% 0}}
-.bc-rose{position:absolute;z-index:-1;right:-150px;top:50%;width:520px;height:520px;margin-top:-260px;fill:none;stroke:#d9ae6b;stroke-width:.35;opacity:.3;pointer-events:none;animation:bcturn 90s linear infinite}
+.bc-rose{position:absolute;z-index:-1;right:-150px;top:50%;width:520px;height:520px;margin-top:-260px;fill:none;stroke:#ff5566;stroke-width:.35;opacity:.3;pointer-events:none;animation:bcturn 90s linear infinite}
 @keyframes bcturn{to{transform:rotate(360deg)}}
 .bc-top,.bc-mid,.bc-ends{display:flex;justify-content:space-between;gap:20px}
 .bc-top{align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.38em;text-transform:uppercase;color:var(--g2)}
 .bc-brand{font:italic 700 19px/1 var(--serif);letter-spacing:.14em;background:linear-gradient(100deg,var(--g3),var(--g1) 45%,var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .bc-mid{align-items:flex-end;margin:34px 0 30px}
 .bc-txt{flex:1;min-width:0;text-align:left}
-.dbreak h3{margin:0;font:italic 700 clamp(30px,3.6vw,44px)/1.04 var(--serif);letter-spacing:-.015em;color:#fff8ee}
-.bc-why{margin:12px 0 0;padding-left:14px;border-left:2px solid var(--g2);font-size:14px;line-height:1.5;color:#cdb9ae;word-break:break-word}
+.dbreak h3{margin:0;font:italic 700 clamp(30px,3.6vw,44px)/1.04 var(--serif);letter-spacing:-.015em;color:#fff5f6}
+.bc-why{margin:12px 0 0;padding-left:14px;border-left:2px solid var(--g2);font-size:14px;line-height:1.5;color:#dcb8bc;word-break:break-word}
 .bc-time{flex:none;text-align:right}
 .bc-time>small{display:block;margin-bottom:10px;font-size:10px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--g2)}
 .bc-count{display:flex;justify-content:flex-end;align-items:flex-start}
@@ -285,16 +285,16 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .bc-count>div+div:before{content:":";position:absolute;left:-12px;top:6px;width:10px;font:400 36px/1 var(--serif);color:var(--g3)}
 .bc-count b{display:block;font:400 clamp(42px,5vw,62px)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;background:linear-gradient(180deg,#fff 25%,var(--g1) 52%,var(--g2) 80%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .bc-count span{display:block;margin-top:4px;font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--mu)}
-.bc-line{--p:0;height:3px;border-radius:3px;background:rgba(217,174,107,.16)}
-.bc-line i{display:block;width:calc(var(--p)*1%);height:100%;border-radius:3px;background:linear-gradient(90deg,var(--g3),var(--g2) 60%,#fff);box-shadow:0 0 14px rgba(255,214,150,.8)}
+.bc-line{--p:0;height:3px;border-radius:3px;background:rgba(255,72,88,.16)}
+.bc-line i{display:block;width:calc(var(--p)*1%);height:100%;border-radius:3px;background:linear-gradient(90deg,var(--g3),var(--g2) 60%,#fff);box-shadow:0 0 14px rgba(255,60,80,.8)}
 .bc-ends{align-items:center;margin-top:12px;font-size:12px;color:var(--mu)}
 .bc-ends b{color:#fff}
 .bc-pct{font:italic 700 17px/1 var(--serif);color:var(--g2)}
 
 /* libur terjadwal (belum mulai): banner tipis di atas kartu key */
-.ec-soon{display:flex;align-items:center;gap:18px;max-width:980px;margin:0 auto 28px;padding:16px 24px;border-radius:18px;background:linear-gradient(100deg,#1a120d,#0b0405 70%);box-shadow:inset 0 0 0 1px rgba(217,174,107,.35)}
+.ec-soon{display:flex;align-items:center;gap:18px;max-width:980px;margin:0 auto 28px;padding:16px 24px;border-radius:18px;background:linear-gradient(100deg,#220810,#0b0405 70%);box-shadow:inset 0 0 0 1px rgba(255,72,88,.35)}
 .ec-sb{flex:1;min-width:0}
-.ec-sb small,.ec-in small{display:block;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#d9ae6b}
+.ec-sb small,.ec-in small{display:block;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#ff5566}
 .ec-sb>b{display:block;margin-top:3px;font:italic 700 21px/1.2 var(--serif);color:#fff;word-break:break-word}
 .ec-sb p{margin:4px 0 0;font-size:12.5px;color:var(--mu)}
 .ec-in{flex:none;text-align:right}.ec-in b{display:block;margin-top:3px;font:700 26px/1 var(--serif);color:#fff;font-variant-numeric:tabular-nums}
@@ -311,6 +311,47 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
  .bc-ends{font-size:10.5px;gap:8px}.bc-ends>span:last-child{text-align:right}.bc-pct{font-size:14px}
  .ec-soon{flex-wrap:wrap;padding:16px}.ec-in{width:100%;display:flex;justify-content:space-between;align-items:center}
 }
+
+/* kemewahan tambahan: permata ruby, ukiran lapis kedua, bara naik */
+.dbreak{box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 90px rgba(255,42,61,.24),inset 0 0 60px rgba(255,42,61,.08)}
+.bc-rose.two{right:auto;left:-300px;opacity:.13;animation-direction:reverse;animation-duration:130s}
+.bc-name{display:flex;align-items:center;gap:12px}
+.ruby{width:30px;height:30px;filter:drop-shadow(0 0 9px rgba(255,42,61,.95));animation:rbglint 3.4s ease-in-out infinite}
+@keyframes rbglint{50%{filter:drop-shadow(0 0 18px rgba(255,90,105,1)) brightness(1.35)}}
+.fx{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none}
+.fx b{position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:#ff9aa4;box-shadow:0 0 10px 2px #ff2a3d;opacity:0;animation:ember 6s linear infinite}
+@keyframes ember{12%{opacity:.9}100%{opacity:0;transform:translate(24px,-300px) scale(.4)}}
+
+/* ===== Daily keys: efek mewah kartu Free & Premium ===== */
+.dk{isolation:isolate;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 55px rgba(255,42,61,.16),inset 0 0 50px rgba(255,42,61,.07)}
+.dk .bc-rose{right:-170px;top:20px;margin:0;width:340px;height:340px;stroke:#ff5566;opacity:.2}
+.fx u{position:absolute;top:-20%;bottom:-20%;left:-45%;width:30%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,150,162,.14),transparent);animation:fxsweep 5.5s ease-in-out infinite}
+@keyframes fxsweep{0%,40%{left:-45%}100%{left:140%}}
+.dk.prem .fx u{animation-delay:1.2s}
+.dk h3{background:linear-gradient(100deg,#fff 35%,#ff8d98 50%,#fff 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxtext 6s linear infinite}
+@keyframes fxtext{from{background-position:100% 0}to{background-position:-66% 0}}
+.dk.avail .dkkey{animation:fxkey 2.8s ease-in-out infinite}
+@keyframes fxkey{50%{box-shadow:0 0 55px rgba(255,42,61,.42),inset 0 0 24px rgba(255,42,61,.18)}}
+
+/* ===== kotak key: ketik & menunggu ===== */
+.dkkey{position:relative;overflow:hidden}
+.dkkey i{font-style:normal;display:inline-block}.kword{white-space:nowrap}
+@media(max-width:860px){.dkkey.k-wait,.dkkey.k-mask{letter-spacing:.3px;font-size:13.5px}}
+.kt{display:grid;width:100%}.kt>span{grid-area:1/1;min-width:0}
+.kg{visibility:hidden}
+.kv em{display:inline-block;width:8px;height:1.1em;margin-left:3px;vertical-align:-.2em;background:#ff4658;box-shadow:0 0 10px #ff2a3d}
+.k-type.done .kv em{animation:caret .9s steps(1) infinite}
+.kw{display:flex;align-items:center;gap:12px;min-width:0}
+.k-wait i{animation:kwave 1.6s ease-in-out infinite;animation-delay:calc(var(--i)*55ms)}
+@keyframes kwave{0%,60%,100%{opacity:.45;transform:none;color:#9b7d82}30%{opacity:1;transform:translateY(-4px);color:#ffd9dc;text-shadow:0 0 12px #ff2a3d}}
+.kspin{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,72,88,.2);border-top-color:#ff4658;border-right-color:#ff9aa4;filter:drop-shadow(0 0 6px #ff2a3d);animation:kturn .9s linear infinite}
+@keyframes kturn{to{transform:rotate(360deg)}}
+.k-wait:after,.k-mask:after{content:"";position:absolute;left:0;bottom:0;height:2px;width:40%;background:linear-gradient(90deg,transparent,#ff4658,#fff,transparent);animation:kscan 1.8s ease-in-out infinite}
+@keyframes kscan{from{left:-40%}to{left:100%}}
+.k-mask i{animation:kmask 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*70ms)}
+@keyframes kmask{30%{color:#ff6a77;text-shadow:0 0 12px #ff2a3d}}
+.dk.wait .dkst:before,.dk.taken .dkst:before{animation:kping 1.5s ease-out infinite}
+@keyframes kping{from{box-shadow:0 0 0 0 rgba(255,72,88,.8)}to{box-shadow:0 0 0 9px rgba(255,72,88,0)}}
 
 /* Language gate + switcher */
 .lsw{display:inline-flex;border:1px solid var(--ln2);border-radius:999px;overflow:hidden;background:rgba(28,10,14,.55)}
@@ -1174,7 +1215,9 @@ function hms(ms){if(ms<=0)return"00:00:00";let s=Math.floor(ms/1000);const h=Mat
 function wibFull(ms){try{return new Intl.DateTimeFormat(lang==="id"?"id-ID":"en-GB",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms)).replace(/\./g,":")+" WIB"}catch(e){return new Date(ms).toISOString()}}
 function wibShort(ms){try{return new Intl.DateTimeFormat(lang==="id"?"id-ID":"en-GB",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ms))+" WIB"}catch(e){return wibFull(ms)}}
 /* ukiran guilloche di kartu libur */
-function rosette(){let p="";for(let j=0;j<16;j++){let d="";for(let i=0;i<=240;i++){const t=i/240*2*Math.PI,r=78+18*Math.sin(12*t+j*Math.PI/8)+j*1.4;d+=(i?"L":"M")+(r*Math.cos(t)).toFixed(1)+" "+(r*Math.sin(t)).toFixed(1)}p+=`<path d="${d}Z"/>`}return`<svg class="bc-rose" viewBox="-125 -125 250 250" aria-hidden="true">${p}</svg>`}
+function rosette(cls=""){let p="";for(let j=0;j<16;j++){let d="";for(let i=0;i<=240;i++){const t=i/240*2*Math.PI,r=78+18*Math.sin(12*t+j*Math.PI/8)+j*1.4;d+=(i?"L":"M")+(r*Math.cos(t)).toFixed(1)+" "+(r*Math.sin(t)).toFixed(1)}p+=`<path d="${d}Z"/>`}return`<svg class="bc-rose ${cls}" viewBox="-125 -125 250 250" aria-hidden="true">${p}</svg>`}
+const RUBY='<svg class="ruby" viewBox="0 0 32 32" aria-hidden="true"><path fill="#c3132a" d="M8 4h16l7 9-15 17L1 13z"/><path fill="#ff6a78" d="M8 4l3 9H1zM24 4l-3 9h10z"/><path fill="#ffc2c8" d="M8 4h16l-3 9H11z"/><path fill="#ee2c42" d="M11 13h10l-5 17z"/><path fill="#8d0a1c" d="M1 13h10l5 17zM31 13H21l-5 17z"/></svg>';
+function embers(){return`<i class="fx" aria-hidden="true"><u></u>${[8,22,37,55,70,84,93].map((x,i)=>`<b style="left:${x}%;animation-delay:${(i*1.7%6).toFixed(1)}s"></b>`).join("")}</i>`}
 function dhms(ms){const s=Math.max(0,Math.floor(ms/1000));return[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60]}
 function paintBreak(now){
  const el=$("#dkBreak");
@@ -1184,8 +1227,8 @@ function paintBreak(now){
   el.dataset.sig=sig;let h="";
   if(dBreak){
    const U=[X("Days","Hari"),X("Hours","Jam"),X("Min","Menit"),X("Sec","Detik")];
-   h=`<div class="dbreak">${rosette()}
-    <div class="bc-top"><span class="bc-brand">VRILZZHUB</span><span>${X("Intermission","Jeda sejenak")}</span></div>
+   h=`<div class="dbreak">${rosette()}${rosette("two")}${embers()}
+    <div class="bc-top"><span class="bc-name">${RUBY}<span class="bc-brand">VRILZZHUB</span></span><span>${X("Intermission","Jeda sejenak")}</span></div>
     <div class="bc-mid">
      <div class="bc-txt"><h3>${X("Daily keys are resting","Key harian sedang istirahat")}</h3><p class="bc-why">${rsn(dBreak)}</p></div>
      <div class="bc-time"><small>${X("Keys return in","Key kembali dalam")}</small>
@@ -1214,6 +1257,23 @@ function paintBreak(now){
   if(b)b.textContent=(d?`${d}${X("d","hr")} `:"")+`${p2(h)}:${p2(m)}:${p2(s)}`;
  }
 }
+/* isi kotak key: diketik seperti loader, atau animasi menunggu */
+function setKey(el,text,mode){
+ const sig=mode+"|"+text;if(el.dataset.sig===sig)return;el.dataset.sig=sig;clearTimeout(el._t);
+ el.className="dkkey k-"+mode;el.setAttribute("aria-label",text);
+ const chars=t=>{let i=0;return t.split(" ").map(w=>`<span class="kword">${[...w].map(c=>`<i style="--i:${i++}">${esc(c)}</i>`).join("")}</span>`).join(" ")};
+ if(mode==="type"){
+  el.innerHTML=`<span class="kt" aria-hidden="true"><span class="kg">${esc(text)}</span><span class="kv"><span></span><em></em></span></span>`;
+  const out=el.querySelector(".kv>span");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){out.textContent=text;return}
+  let n=0;
+  const step=()=>{out.textContent=text.slice(0,n);const done=n>=text.length;el.classList.toggle("done",done);
+   if(done){el._t=setTimeout(()=>{n=0;step()},4200)}else{n++;el._t=setTimeout(step,n===1?500:55+Math.random()*60)}};
+  step();
+ }else{
+  el.innerHTML=`<span class="kw" aria-hidden="true">${mode==="wait"?'<span class="kspin"></span>':""}<span>${chars(mode==="wait"?text+"...":text)}</span></span>`;
+ }
+}
 function paintDaily(){
  const now=Date.now()+dOff;
  {const brk=!!dBreak;["dkGrid","dkNext","dkLead"].forEach(id=>{const e=document.getElementById(id);if(e&&e.hidden!==brk)e.hidden=brk})}
@@ -1221,18 +1281,18 @@ function paintDaily(){
   const s=daily[slot],card=$("#dk"+slot),st=$("#dks"+slot),k=$("#dkk"+slot),m=$("#dkm"+slot),b=$("#dkc"+slot);
   card.classList.remove("avail","taken","wait");
   if(s&&s.status==="AVAILABLE"&&s.key){
-   card.classList.add("avail");st.textContent=X("Available now","Tersedia sekarang");k.textContent=s.key;
+   card.classList.add("avail");st.textContent=X("Available now","Tersedia sekarang");setKey(k,s.key,"type");
    m.innerHTML=X(`Redeem it in the script before the next respawn. Once you claim it, it is locked to you and stays active for <b>${DLEN[slot]}</b>.`,`Tukarkan di skrip sebelum respawn berikutnya. Begitu kamu klaim, key terkunci untukmu dan aktif selama <b>${DLEN_ID[slot]}</b>.`);
    b.disabled=false;b.dataset.key=s.key;b.textContent=X("Copy key","Salin key");
   }else if(s&&s.status==="CLAIMED"){
-   card.classList.add("taken");st.textContent=X("Already claimed","Sudah diklaim");k.textContent="VRILZ-•••••-•••••-•••••";
+   card.classList.add("taken");st.textContent=X("Already claimed","Sudah diklaim");setKey(k,"VRILZ-•••••-•••••-•••••","mask");
    const left=(s.expires_at||0)-now,live=left>0&&!s.ended;
    m.innerHTML=X(`Claimed by <b>${esc(s.claimed_by||"****")}</b>. ${live?`Their access ends in ${fmtLeft(left)}.`:"Their access has ended."} A new key arrives at the next respawn.`,`Diklaim oleh <b>${esc(s.claimed_by||"****")}</b>. ${live?`Akses mereka berakhir dalam ${fmtLeft(left)}.`:"Akses mereka sudah berakhir."} Key baru datang saat respawn berikutnya.`);
    b.disabled=true;delete b.dataset.key;b.textContent=X("Claimed","Diklaim");
   }else{
    card.classList.add("wait");
-   if(s&&dBreak){st.textContent=X("On break","Sedang libur");k.textContent=X("No key during break","Tidak ada key saat libur");m.innerHTML=X(`A new key arrives on <b>${wibFull(dBreak.end_at)}</b>.`,`Key baru datang pada <b>${wibFull(dBreak.end_at)}</b>.`)}
-   else{st.textContent=s?X("Waiting for respawn","Menunggu respawn"):X("Loading","Memuat");k.textContent=s?X("A new key is on its way","Key baru segera datang"):X("Loading key…","Memuat key…");
+   if(s&&dBreak){st.textContent=X("On break","Sedang libur");setKey(k,X("No key during break","Tidak ada key saat libur"),"wait");m.innerHTML=X(`A new key arrives on <b>${wibFull(dBreak.end_at)}</b>.`,`Key baru datang pada <b>${wibFull(dBreak.end_at)}</b>.`)}
+   else{st.textContent=s?X("Waiting for respawn","Menunggu respawn"):X("Loading","Memuat");setKey(k,s?X("A new key is on its way","Key baru segera datang"):X("Loading key","Memuat key"),"wait");
    m.textContent=s?X("This key is not available right now. Check back after the next respawn.","Key ini belum tersedia. Cek lagi setelah respawn berikutnya."):""}
    b.disabled=true;delete b.dataset.key;b.textContent=X("Copy key","Salin key");
   }
@@ -1457,6 +1517,12 @@ loadLinks();
  tr.addEventListener("focusin",e=>{if(e.target.closest(".plan .btn"))stop()});
  tr.addEventListener("focusout",go);
 })();
+
+["FREE","PREMIUM"].forEach(slot=>setKey($("#dkk"+slot),X("Loading key","Memuat key"),"wait"));
+
+/* ===== kartu daily keys: ukiran, kilau, bara, sorot kursor ===== */
+document.querySelectorAll(".dk").forEach(c=>{c.insertAdjacentHTML("beforeend",rosette()+embers());
+ c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")})});
 
 /* ===== kartu libur: pantulan cahaya ikut kursor ===== */
 $("#dkBreak").addEventListener("pointermove",e=>{const c=e.target.closest(".dbreak");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")});
