@@ -1039,6 +1039,76 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 @media(max-width:860px){.vx-auth>.vx-art{border-radius:27px 27px 0 0;min-height:270px}.vx-art h3{font-size:27px;max-width:none}.vx-art h3 em{display:inline;font-size:22px}.vx-emb{width:150px;top:22px}.vx-plan,.vx-plan+.vx-plan{border:1px solid rgba(255,72,88,.28)}.vx-plan.hot{border-color:#ff8f99}}
 @media(max-width:420px){.vx-brand b{font-size:16px;letter-spacing:.12em}}
 @media(prefers-reduced-motion:reduce){#acct *,#acct *:before,#acct *:after{animation:none!important;transition:none!important}#acct.menu .vx-drawer nav button{opacity:1;transform:none}}
+
+/* ---- v3: vault, tiles, equal plans, mission popup ---- */
+.toast{z-index:130!important}
+.vx-ico{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,179,186,.45);background:linear-gradient(160deg,#ff4c5e,#a90b20 55%,#4a030c);box-shadow:0 8px 22px -6px rgba(255,42,61,.85),inset 0 1px rgba(255,255,255,.4)}
+.vx-ico svg,.vx-medal svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vx-medal{flex:none;display:grid;place-items:center;width:70px;height:70px;border-radius:50%;border:1px solid rgba(255,200,205,.7);background:radial-gradient(circle at 35% 25%,#ff8f99,#e5112b 42%,#4a030c);box-shadow:0 0 0 7px rgba(255,42,61,.13),0 0 40px rgba(255,42,61,.8),inset 0 2px rgba(255,255,255,.45);animation:vxfloat 4s ease-in-out infinite}
+.vx-medal svg{width:32px;height:32px}
+.vx-vault{padding-block:26px!important;display:grid;grid-template-columns:260px 1fr;gap:38px;align-items:center;background:radial-gradient(420px 280px at 15% 50%,rgba(255,42,61,.25),transparent 70%)}
+.vx-ring{position:relative;width:100%;max-width:260px;aspect-ratio:1;margin:0 auto}
+.vx-ring svg{width:100%;height:100%;overflow:visible}.vx-ring circle{fill:none}
+.vx-ring .tk{stroke:rgba(255,120,135,.5);stroke-width:5;stroke-dasharray:1.5 9.39}
+.vx-ring .bg{stroke:rgba(255,72,88,.13);stroke-width:15}
+.vx-ring .fg{stroke:url(#lgA);stroke-width:15;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:vxglow 2s ease-in-out infinite alternate}
+.vx-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.vx-ring small{color:#ff8f99;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.vx-ring b{font:700 76px/1.05 var(--head);text-shadow:0 0 30px rgba(255,42,61,.95)}
+.vx-ring span{color:#e6cdd0;font-size:13px}
+.vx-count{min-width:0}
+.vx-units{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:13px}
+.vx-unit{position:relative;overflow:hidden;padding:20px 4px 14px;text-align:center;border-radius:18px;border:1px solid rgba(255,100,114,.38);background:linear-gradient(180deg,#3a0b14 0%,#22060c 49%,#120306 50%,#1d050a 100%);box-shadow:0 18px 34px -16px rgba(255,42,61,.8),inset 0 1px rgba(255,255,255,.13)}
+.vx-unit b{display:block;font:700 clamp(28px,4.4vw,48px)/1 var(--head);font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(255,42,61,.9)}
+.vx-unit small{display:block;margin-top:9px;color:#ff8f99;font-size:11px;font-weight:700}
+.vx-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.vx-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vx-tile{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;min-width:0;padding:17px;border-radius:18px;border:1px solid rgba(255,72,88,.24);background:radial-gradient(220px circle at var(--mx,0) var(--my,0),rgba(255,70,90,.2),transparent 70%),linear-gradient(165deg,#22080e,#0e0406);transition:border-color .25s,box-shadow .25s,transform .25s}
+.vx-tile:hover,.vx-quest:hover{transform:translateY(-4px);border-color:#ff5c6c;box-shadow:0 20px 40px -18px rgba(255,42,61,.9)}
+.vx-tile>div:nth-child(2){flex:1;min-width:0}
+.vx-tile small{display:block;margin-bottom:3px;color:#b89ca0;font-size:11.5px}
+.vx-tile b{display:block;font-size:14.5px;overflow-wrap:anywhere}
+.vx-tile .vx-ghost{flex:none;padding:8px 13px}
+.vx-quest{position:relative;display:flex;align-items:center;gap:26px;flex-wrap:wrap;padding:28px;border-radius:22px;border:1px solid rgba(255,100,114,.45);background:radial-gradient(300px circle at var(--mx,10%) var(--my,50%),rgba(255,70,90,.28),transparent 70%),linear-gradient(120deg,#4a0a16,#170508 70%);transition:.25s}
+.vx-quest>div{flex:1;min-width:180px}.vx-quest p{margin-top:6px!important;color:#e6cdd0;font-size:13.5px}
+.vx-ban{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:34px clamp(20px,4vw,46px);border-radius:27px 27px 0 0;border-bottom:1px solid rgba(255,72,88,.25);background:repeating-linear-gradient(115deg,transparent 0 34px,rgba(255,80,96,.07) 34px 35px),radial-gradient(420px 220px at 88% 50%,rgba(255,42,61,.55),transparent 70%),linear-gradient(120deg,#17060a,#3a0812)}
+.vx-ban:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 40%,rgba(255,170,178,.2) 50%,transparent 60%);background-size:300% 100%;animation:vxshine 5s ease-in-out infinite}
+.vx-ban p{margin-top:8px!important;color:#e6cdd0;font-size:13.5px;max-width:42ch}
+.vx-ban .vx-h{font-size:34px}
+.vx-pro{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px;padding:22px;border-radius:22px;border:1px solid rgba(255,100,114,.42);background:linear-gradient(120deg,#42091330,#170508),radial-gradient(260px 140px at 0 0,rgba(255,42,61,.4),transparent)}
+.vx-pro>div:nth-child(2){flex:1;min-width:130px}.vx-pro h3{margin:0;font:700 28px var(--serif);overflow-wrap:anywhere}.vx-pro p{color:#b89ca0;font-size:13px;overflow-wrap:anywhere}
+.vx-plans{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.vx-plan,.vx-plan+.vx-plan{grid-column:span 2;display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 18px 20px;text-align:center;border:1.5px solid transparent;border-radius:24px;background:radial-gradient(240px circle at var(--mx,50%) var(--my,0),rgba(255,80,98,.32),transparent 70%) padding-box,linear-gradient(170deg,#2c0a12,#0e0406) padding-box,linear-gradient(115deg,rgba(255,72,88,.35) 20%,#ff2a3d 38%,#ffd9dd 46%,#ff2a3d 54%,rgba(255,72,88,.35) 72%) border-box;background-size:auto,auto,300% 100%;box-shadow:0 24px 50px -22px rgba(255,42,61,.85);animation:vxin .6s both,vxedge 4.5s linear infinite}
+.vx-plan:nth-child(n+4){grid-column:span 3}
+.vx-plan:hover{box-shadow:0 30px 60px -18px #ff2a3d}
+@keyframes vxedge{from{background-position:0 0,0 0,100% 0}to{background-position:0 0,0 0,-50% 0}}
+.vx-plan .vx-medal{width:56px;height:56px;margin-bottom:8px}.vx-plan .vx-medal svg{width:26px;height:26px}
+.vx-plan h3{margin:0;font:700 27px var(--serif)}.vx-plan strong{margin:0;font:800 32px var(--head);color:#fff;text-shadow:0 0 24px rgba(255,42,61,1)}
+.vx-plan ul{list-style:none;width:100%;margin:10px 0 6px;padding:14px 0 0;border-top:1px solid rgba(255,72,88,.25);display:grid;gap:7px;color:#e6cdd0;font-size:13px}
+.vx-plan li:before{content:"✓ ";color:#ff5c6c;font-weight:700}
+#acct .vx-plan a.vx-btn{width:100%;margin-top:auto;min-height:46px;border-radius:999px;color:#fff!important}
+.vx-pop{position:fixed;inset:0;z-index:30;display:flex;overflow-y:auto;padding:18px;background:radial-gradient(520px 420px at 50% 45%,rgba(255,42,61,.28),transparent 70%),rgba(4,1,2,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:vxfade .3s}
+.vx-box{position:relative;width:min(470px,100%);margin:auto;padding:36px 26px 26px;text-align:center;border-radius:28px;border:1.5px solid transparent;background:linear-gradient(180deg,#2a0910,#0d0406 70%) padding-box,linear-gradient(115deg,rgba(255,72,88,.35) 20%,#ff2a3d 38%,#fff 46%,#ff2a3d 54%,rgba(255,72,88,.35) 72%) border-box;background-size:auto,300% 100%;box-shadow:0 40px 100px #000,0 0 80px -10px rgba(255,42,61,.75);animation:vxpop .45s cubic-bezier(.2,.9,.3,1.25) both,vxedge2 4s linear infinite}
+@keyframes vxpop{from{opacity:0;transform:translateY(30px) scale(.9)}}
+@keyframes vxedge2{from{background-position:0 0,100% 0}to{background-position:0 0,-50% 0}}
+#acct .vx-box>.vx-icon{position:absolute;right:14px;top:14px;width:38px;height:38px}
+.vx-orb{display:grid;place-items:center;width:100px;height:100px;margin:0 auto 18px;border-radius:50%;border:1px solid rgba(255,179,186,.55);background:radial-gradient(circle,#5a0d19,#17050a);font-size:44px;animation:vxpulse2 1.9s ease-out infinite}
+.vx-orb svg{width:62px;height:58px}
+@keyframes vxpulse2{from{box-shadow:0 0 0 0 rgba(255,42,61,.65),0 0 30px rgba(255,42,61,.6)}to{box-shadow:0 0 0 22px rgba(255,42,61,0),0 0 30px rgba(255,42,61,.6)}}
+.vx-plab{color:#ff8f99;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+#acct .vx-box h3{margin:8px 0;font:700 31px/1.1 var(--serif)}
+#acct #axpc>p{color:#d9bec2;font-size:13.5px;line-height:1.6}
+.vx-path{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0 10px;padding:0}
+.vx-path li{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;color:#8d6f74;font-size:11px;font-weight:700}
+.vx-path li+li:before{content:"";position:absolute;right:calc(50% + 24px);left:calc(-50% + 24px);top:19px;height:3px;border-radius:3px;background:rgba(255,72,88,.18)}
+.vx-path li.dn+li:before{background:linear-gradient(90deg,#8f0817,#ff5c6c);box-shadow:0 0 10px #ff2a3d}
+.vx-path i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,72,88,.35);background:#17060a;font-style:normal;font-size:14px}
+.vx-path .dn{color:#fff}.vx-path .dn i{background:linear-gradient(180deg,#ff6a77,#a90b20);border-color:#ffb3ba}
+.vx-path .on{color:#ff8f99}.vx-path .on i{border-color:#ff8f99;color:#fff;animation:vxpulse 1.6s ease-out infinite}
+#acct #axpc>.vx-m{margin:4px 0 8px}
+@media(max-width:860px){.vx-vault{grid-template-columns:1fr;gap:24px}.vx-ring{max-width:220px}.vx-trio,.vx-grid{grid-template-columns:1fr}.vx-plans{grid-template-columns:1fr}.vx-plan,.vx-plan+.vx-plan,.vx-plan:nth-child(n+4){grid-column:auto;display:flex;text-align:center;padding:26px 20px 20px;border:1.5px solid transparent}.vx-plan strong{text-align:center}}
+@media(max-width:560px){.vx-units{gap:7px}.vx-unit small{font-size:9.5px}.vx-quest{justify-content:center;text-align:center;padding:24px 18px}.vx-quest>div{flex-basis:100%}.vx-ban .vx-h{font-size:28px}.vx-ban .vx-medal{width:56px;height:56px}.vx-tile{flex-wrap:wrap}.vx-tile .vx-lang{margin-left:60px}}
+@media(prefers-reduced-motion:reduce){#acct *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1230,29 +1300,29 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 <div class="vx-frame vx-app" id="axv-dash" hidden>
 <div class="vx-page" id="axt-home">
 <div class="vx-hero"><svg viewBox="0 0 1000 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="160" fill="url(#vxsky)"/><circle cx="800" cy="70" r="105.8" fill="url(#vxhalo)"/><circle cx="800" cy="70" r="62.1" fill="none" stroke="#ff6a77" stroke-opacity="0.3"/><circle cx="800" cy="70" r="78.2" fill="none" stroke="#ff6a77" stroke-opacity="0.17"/><circle cx="800" cy="70" r="96.60000000000001" fill="none" stroke="#ff6a77" stroke-opacity="0.09"/><path d="M380 160 500 96 560 126 668 52 742 112 806 84 900 134 950 110 1000 130V160Z" fill="#330812"/><path d="M380 160 500 96 560 126 668 52 742 112 806 84 900 134 950 110 1000 130" fill="none" stroke="#ff6a77" stroke-opacity=".4"/><path d="M560 160 700 116 760 142 868 96 1000 156V160Z" fill="#1c050a"/></svg><div class="vx-av" id="axav">V</div><div class="vx-who"><h2 id="axhi">…</h2><p id="axid">ID</p></div><span class="vx-tag" id="axpl">FREE</span></div>
-<div class="vx-sec"><div class="vx-bal"><div><div class="vx-lbl">Your balance</div><div class="vx-num" id="axbal">–</div></div>
-<div class="vx-facts"><div><small>Status</small><b id="axt1">–</b></div><div><small>Plan</small><b id="axt2">–</b></div><div><small>Ends</small><b id="axt3">–</b></div></div></div>
-<div class="vx-track"><i id="axpg"></i></div><p class="vx-note">The bar is full at 7 days or more.</p></div>
-<div class="vx-sec"><div class="vx-hd"><div><h3 class="vx-h">Daily mission</h3><p>Complete one checkpoint to add time to your balance.</p></div><span class="vx-tag">+1 DAY</span></div>
-<ol class="vx-steps" id="axsps"><li><i>1</i><div><b>Start the mission</b><span>Opens a LootLabs checkpoint.</span></div></li><li><i>2</i><div><b>Finish 1 checkpoint</b><span>Complete it, then return here.</span></div></li><li><i>3</i><div><b>Claim your time</b><span>1 day is added to your balance.</span></div></li></ol>
-<p class="vx-m" id="axm-mm" role="status"></p><button class="vx-btn" id="axmb" type="button">Start mission</button></div>
+<div class="vx-sec vx-vault">
+<div class="vx-ring"><svg viewBox="0 0 220 220" aria-hidden="true"><circle class="tk" cx="110" cy="110" r="104"/><circle class="bg" cx="110" cy="110" r="88"/><circle class="fg" id="axring" cx="110" cy="110" r="88" pathLength="100" transform="rotate(-90 110 110)"/></svg><div><small>Your balance</small><b id="axdays">0</b><span id="axdl">days left</span></div></div>
+<div class="vx-count"><div class="vx-lbl">Time remaining</div><div class="vx-units"><div class="vx-unit"><b id="axD">00</b><small>Days</small></div><div class="vx-unit"><b id="axH">00</b><small>Hours</small></div><div class="vx-unit"><b id="axM">00</b><small>Minutes</small></div><div class="vx-unit"><b id="axS">00</b><small>Seconds</small></div></div>
+<div class="vx-track"><i id="axpg"></i></div><p class="vx-note">The bar is full at 7 days or more.</p></div></div>
+<div class="vx-sec"><div class="vx-quest"><span class="vx-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M3 7h18v3H3ZM12 7v14M12 7C8 7 7 3 9.500 3S12 7 12 7s0-4 2.500-4S16 7 12 7"/></svg></span><div><h3 class="vx-h">Daily mission</h3><p id="axms">3 steps and 1 checkpoint for +1 day.</p></div><button class="vx-btn" id="axmb" type="button">Open mission</button></div></div>
+<div class="vx-sec vx-trio"><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><div><small>Status</small><b id="axt1">–</b></div></div><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg></span><div><small>Plan</small><b id="axt2">–</b></div></div><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 11h16"/></svg></span><div><small>Ends</small><b id="axt3">–</b></div></div></div>
 </div>
 
-<div class="vx-page" id="axt-premium" hidden><div class="vx-sec"><button class="vx-back" type="button" data-tab="home">← <span>Dashboard</span></button>
-<div class="vx-hd"><div><h3 class="vx-h">Premium pricing</h3><p>Pick a duration, then order through the official VRILZ Discord.</p></div></div>
-<div class="vx-plans"><div class="vx-plan"><h3>3 Days</h3><strong>Rp5.000</strong><span>$0.28 / 3 days</span><a class="vx-ghost" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><h3>10 Days</h3><strong>Rp10.000</strong><span>$0.56 / 10 days</span><a class="vx-ghost" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><h3>15 Days</h3><strong>Rp15.000</strong><span>$0.84 / 15 days</span><a class="vx-ghost" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan hot"><em>Most popular</em><h3>1 Month</h3><strong>Rp30.000</strong><span>$1.68 / 1 month</span><a class="vx-btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><h3>Permanent</h3><strong>Rp100.000</strong><span>$5.59 / lifetime</span><a class="vx-ghost" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div></div>
-<ul class="vx-perks"><li><b>Premium Lua access</b><span>Included in every plan.</span></li><li><b>Discord support</b><span>Staff help you with your order.</span></li><li><b>Your Member ID</b><span>Find it in Settings if staff ask for it.</span></li></ul>
-</div></div>
+<div class="vx-page" id="axt-premium" hidden><div class="vx-ban"><div><h3 class="vx-h">Premium pricing</h3><p>Pick a duration, then order through the official VRILZ Discord.</p></div><span class="vx-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg></span></div><div class="vx-sec"><button class="vx-back" type="button" data-tab="home">← <span>Dashboard</span></button>
+<div class="vx-plans"><div class="vx-plan"><span class="vx-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg></span><h3>3 Days</h3><strong>Rp5.000</strong><span>$0.28 / 3 days</span><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><a class="vx-btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><span class="vx-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg></span><h3>10 Days</h3><strong>Rp10.000</strong><span>$0.56 / 10 days</span><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><a class="vx-btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><span class="vx-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg></span><h3>15 Days</h3><strong>Rp15.000</strong><span>$0.84 / 15 days</span><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><a class="vx-btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><span class="vx-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg></span><h3>1 Month</h3><strong>Rp30.000</strong><span>$1.68 / 1 month</span><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><a class="vx-btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><span class="vx-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg></span><h3>Permanent</h3><strong>Rp100.000</strong><span>$5.59 / lifetime</span><ul><li>Premium Lua access</li><li>No expiry</li><li>Discord support</li></ul><a class="vx-btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div></div></div>
+<div class="vx-sec vx-trio"><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-7Z"/></svg></span><div><small>1. Pick</small><b>Choose a plan</b></div></div><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7L4 20.500 5.500 16A8 8 0 1 1 21 12Z"/></svg></span><div><small>2. Order</small><b>Contact staff on Discord</b></div></div><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.500-2 6 0M15 10h3M15 14h3"/></svg></span><div><small>3. Confirm</small><b>Share your Member ID if asked</b></div></div></div></div>
 
-<div class="vx-page" id="axt-settings" hidden>
-<div class="vx-sec"><button class="vx-back" type="button" data-tab="home">← <span>Dashboard</span></button><div class="vx-hd"><div><h3 class="vx-h">About your account</h3><p>Your profile and membership details.</p></div></div>
-<div class="vx-row"><div><small>Username</small><b id="axiu">–</b></div><button class="vx-ghost" type="button" data-copy="axiu">Copy</button></div><div class="vx-row"><div><small>Gmail</small><b id="axie">–</b></div><button class="vx-ghost" type="button" data-copy="axie">Copy</button></div><div class="vx-row"><div><small>Member ID</small><b id="axmid">–</b></div><button class="vx-ghost" type="button" data-copy="axmid">Copy</button></div><div class="vx-row"><div><small>Member since</small><b id="axic">–</b></div></div><div class="vx-row"><div><small>Plan</small><b id="axip">–</b></div></div><div class="vx-row"><div><small>Access ends</small><b id="axix">–</b></div></div></div>
-<div class="vx-sec"><div class="vx-hd"><div><h3 class="vx-h">Preferences</h3></div></div>
-<div class="vx-row"><div><small>Language</small><b>Website language</b></div><div class="vx-lang"><button class="vx-ghost" type="button" data-axlang="en">EN</button><button class="vx-ghost" type="button" data-axlang="id">ID</button></div></div>
-<div class="vx-row"><div><small>Session</small><b>Sign out on this device</b></div><button class="vx-ghost danger" id="axOut" type="button">Logout</button></div></div>
+<div class="vx-page" id="axt-settings" hidden><div class="vx-ban"><div><h3 class="vx-h">About your account</h3><p>Your profile and membership details.</p></div><span class="vx-medal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></span></div>
+<div class="vx-sec"><button class="vx-back" type="button" data-tab="home">← <span>Dashboard</span></button><div class="vx-pro"><div class="vx-av" id="axav2">V</div><div><h3 id="axname">…</h3><p id="axmail">…</p></div><span class="vx-tag" id="axpl2">FREE</span></div>
+<div class="vx-grid"><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></span><div><small>Username</small><b id="axiu">–</b></div><button class="vx-ghost" type="button" data-copy="axiu">Copy</button></div><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><div><small>Gmail</small><b id="axie">–</b></div><button class="vx-ghost" type="button" data-copy="axie">Copy</button></div><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.500-2 6 0M15 10h3M15 14h3"/></svg></span><div><small>Member ID</small><b id="axmid">–</b></div><button class="vx-ghost" type="button" data-copy="axmid">Copy</button></div><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 11h16"/></svg></span><div><small>Member since</small><b id="axic">–</b></div></div><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg></span><div><small>Plan</small><b id="axip">–</b></div></div><div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><small>Access ends</small><b id="axix">–</b></div></div></div></div>
+<div class="vx-sec"><div class="vx-hd"><h3 class="vx-h">Preferences</h3></div><div class="vx-grid">
+<div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><div><small>Language</small><b>Website language</b></div><div class="vx-lang"><button class="vx-ghost" type="button" data-axlang="en">EN</button><button class="vx-ghost" type="button" data-axlang="id">ID</button></div></div>
+<div class="vx-tile"><span class="vx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></span><div><small>Session</small><b>Sign out on this device</b></div><button class="vx-ghost danger" id="axOut" type="button">Logout</button></div></div></div></div>
 </div>
 </div>
-</div></div>
+<div class="vx-pop" id="axpop" hidden><div class="vx-box" role="dialog" aria-modal="true" aria-label="Mission"><button class="vx-icon" id="axpx" type="button" aria-label="Close">✕</button><div id="axpc"></div></div></div>
+</div>
+
 <script>
 const $=s=>document.querySelector(s);
 
@@ -1888,7 +1958,7 @@ checkMission();refreshKeys();
 <script>
 (function(){
 const AX=document.getElementById("acct"),T="vrilz_user_token",g=id=>document.getElementById(id),DAY=864e5;
-const TR={"MEMBER AREA":"AREA MEMBER","Premium & pricing":"Premium & harga","Account settings":"Pengaturan akun","Back to website":"Kembali ke website","Logout":"Keluar","Close ✕": "Tutup ✕", "HUB MEMBERS": "HUB MEMBERS", "Your summit starts here.": "Puncakmu dimulai di sini.", "One account for your balance, daily mission, and premium access.": "Satu akun untuk saldo, misi harian, dan akses premium.", "1. Details": "1. Data", "2. Verify": "2. Verifikasi", "Welcome back": "Selamat datang", "Sign in to open your member dashboard.": "Masuk untuk membuka dashboard member.", "Username or Gmail": "Username atau Gmail", "Sign in": "Masuk", "New here?": "Baru di sini?", "Create your account": "Buat akun", "Create account": "Buat akun", "Free to start. We will send a code to your Gmail.": "Gratis. Kode akan dikirim ke Gmail kamu.", "Send verification code": "Kirim kode verifikasi", "Already a member?": "Sudah punya akun?", "Check your email": "Cek email kamu", "Verify and create account": "Verifikasi dan buat akun", "Change details": "Ubah data", "Settings": "Pengaturan", "Your balance": "Saldo kamu", "Ends": "Berakhir", "The bar is full at 7 days or more.": "Bar penuh jika 7 hari atau lebih.", "Daily mission": "Misi harian", "Complete one checkpoint to add time to your balance.": "Selesaikan satu checkpoint untuk menambah saldo waktu.", "+1 DAY": "+1 HARI", "Start the mission": "Mulai misi", "Opens a LootLabs checkpoint.": "Membuka checkpoint LootLabs.", "Finish 1 checkpoint": "Selesaikan 1 checkpoint", "Complete it, then return here.": "Selesaikan, lalu kembali ke sini.", "Claim your time": "Klaim waktu", "1 day is added to your balance.": "1 hari ditambahkan ke saldo.", "Premium pricing": "Harga premium", "Pick a duration, then order through the official VRILZ Discord.": "Pilih durasi, lalu pesan lewat Discord resmi VRILZ.", "Order on Discord": "Pesan di Discord", "Most popular": "Paling laris", "/ lifetime": "/ selamanya", "Permanent": "Permanen", "Included in every plan.": "Termasuk di semua paket.", "Staff help you with your order.": "Staff membantu pesanan kamu.", "Your Member ID": "Member ID kamu", "Find it in Settings if staff ask for it.": "Ada di Pengaturan jika diminta staff.", "About your account": "Tentang akun", "Your profile and membership details.": "Profil dan detail keanggotaan kamu.", "Member since": "Member sejak", "Access ends": "Akses berakhir", "Preferences": "Preferensi", "Language": "Bahasa", "Website language": "Bahasa website", "Session": "Sesi", "Sign out on this device": "Keluar dari perangkat ini", "Copy": "Salin"};
+const TR={"days left": "hari lagi", "Time remaining": "Sisa waktu", "Days": "Hari", "Hours": "Jam", "Minutes": "Menit", "Seconds": "Detik", "Premium Lua access": "Akses Lua Premium", "3-day access": "Akses 3 hari", "10-day access": "Akses 10 hari", "15-day access": "Akses 15 hari", "1-month access": "Akses 1 bulan", "No expiry": "Tanpa kedaluwarsa", "1. Pick": "1. Pilih", "Choose a plan": "Pilih paket", "2. Order": "2. Pesan", "Contact staff on Discord": "Hubungi staff di Discord", "3. Confirm": "3. Konfirmasi", "Share your Member ID if asked": "Beri Member ID jika diminta","MEMBER AREA":"AREA MEMBER","Premium & pricing":"Premium & harga","Account settings":"Pengaturan akun","Back to website":"Kembali ke website","Logout":"Keluar","Close ✕": "Tutup ✕", "HUB MEMBERS": "HUB MEMBERS", "Your summit starts here.": "Puncakmu dimulai di sini.", "One account for your balance, daily mission, and premium access.": "Satu akun untuk saldo, misi harian, dan akses premium.", "1. Details": "1. Data", "2. Verify": "2. Verifikasi", "Welcome back": "Selamat datang", "Sign in to open your member dashboard.": "Masuk untuk membuka dashboard member.", "Username or Gmail": "Username atau Gmail", "Sign in": "Masuk", "New here?": "Baru di sini?", "Create your account": "Buat akun", "Create account": "Buat akun", "Free to start. We will send a code to your Gmail.": "Gratis. Kode akan dikirim ke Gmail kamu.", "Send verification code": "Kirim kode verifikasi", "Already a member?": "Sudah punya akun?", "Check your email": "Cek email kamu", "Verify and create account": "Verifikasi dan buat akun", "Change details": "Ubah data", "Settings": "Pengaturan", "Your balance": "Saldo kamu", "Ends": "Berakhir", "The bar is full at 7 days or more.": "Bar penuh jika 7 hari atau lebih.", "Daily mission": "Misi harian", "Complete one checkpoint to add time to your balance.": "Selesaikan satu checkpoint untuk menambah saldo waktu.", "+1 DAY": "+1 HARI", "Start the mission": "Mulai misi", "Opens a LootLabs checkpoint.": "Membuka checkpoint LootLabs.", "Finish 1 checkpoint": "Selesaikan 1 checkpoint", "Complete it, then return here.": "Selesaikan, lalu kembali ke sini.", "Claim your time": "Klaim waktu", "1 day is added to your balance.": "1 hari ditambahkan ke saldo.", "Premium pricing": "Harga premium", "Pick a duration, then order through the official VRILZ Discord.": "Pilih durasi, lalu pesan lewat Discord resmi VRILZ.", "Order on Discord": "Pesan di Discord", "Most popular": "Paling laris", "/ lifetime": "/ selamanya", "Permanent": "Permanen", "Included in every plan.": "Termasuk di semua paket.", "Staff help you with your order.": "Staff membantu pesanan kamu.", "Your Member ID": "Member ID kamu", "Find it in Settings if staff ask for it.": "Ada di Pengaturan jika diminta staff.", "About your account": "Tentang akun", "Your profile and membership details.": "Profil dan detail keanggotaan kamu.", "Member since": "Member sejak", "Access ends": "Akses berakhir", "Preferences": "Preferensi", "Language": "Bahasa", "Website language": "Bahasa website", "Session": "Sesi", "Sign out on this device": "Keluar dari perangkat ini", "Copy": "Salin"};
 for(const k in TR)if(!ID_DICT[k])ID_DICT[k]=TR[k];
 const tok=()=>{try{return localStorage.getItem(T)||""}catch(e){return""}};
 let A=null,skew=0,mis="none",poll=null,cur="login",rsT=null,last=null,tab="home";
@@ -1901,7 +1971,7 @@ function nav(){const on=!!tok();g("axA").textContent=on?"Dashboard":"Login";g("a
 function setTab(t){tab=t;["home","premium","settings"].forEach(x=>g("axt-"+x).hidden=x!==t);
  AX.querySelectorAll("[data-tab]").forEach(b=>{if(b.classList.contains("vx-back"))return;const on=b.dataset.tab===t;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"page":"false")});menu(false);if(t==="home")countUp();AX.scrollTop=0}
 function menu(o){AX.classList.toggle("menu",o);g("axdots").setAttribute("aria-expanded",o)}
-let t0=0;function countUp(){t0=performance.now();g("axpg").style.width="0%";const f=()=>{tick();if(performance.now()-t0<1100)requestAnimationFrame(f)};requestAnimationFrame(f)}
+let t0=0;function countUp(){t0=performance.now();const f=()=>{tick();if(performance.now()-t0<1100)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function paintLang(){AX.querySelectorAll("[data-axlang]").forEach(b=>b.classList.toggle("on",b.dataset.axlang===lang))}
 function view(v){cur=v;const auth=v!=="dash";g("axshell").hidden=!auth;g("axv-dash").hidden=auth;
  ["login","register","verify"].forEach(x=>g("axv-"+x).hidden=x!==v);
@@ -1909,8 +1979,8 @@ function view(v){cur=v;const auth=v!=="dash";g("axshell").hidden=!auth;g("axv-da
  g("axdots").hidden=auth;g("axX").hidden=!auth;menu(false);if(!auth)setTab(tab);paintLang();AX.scrollTop=0}
 function open(v){if(tok()&&v!=="verify")v="dash";if(!tok()&&v==="dash")v="login";AX.classList.add("on");document.documentElement.style.overflow="hidden";view(v);
  if(v==="dash")load();const mm=document.getElementById("mobile");if(mm)mm.classList.remove("open","on","show")}
-function close(){AX.classList.remove("on","menu");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
-function logout(){try{localStorage.removeItem(T)}catch(e){}A=null;last=null;tab="home";clearInterval(poll);nav();view("login")}
+function close(){closePop();AX.classList.remove("on","menu");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
+function logout(){closePop();steps=fresh();try{localStorage.removeItem(T)}catch(e){}A=null;last=null;tab="home";clearInterval(poll);nav();view("login")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-ax]");if(t){e.preventDefault();open(t.dataset.ax)}
  const v=e.target.closest("[data-v]");if(v&&AX.contains(v)){e.preventDefault();view(v.dataset.v)}
  const y=e.target.closest("[data-eye]");if(y){const i=g(y.dataset.eye),s=i.type==="password";i.type=s?"text":"password";y.textContent=s?"HIDE":"SHOW"}});
@@ -1919,7 +1989,7 @@ AX.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab)
 AX.querySelectorAll("[data-axlang]").forEach(b=>b.onclick=()=>{setLang(b.dataset.axlang,true);paintLang();if(last)paint()});
 document.querySelectorAll("#lsw [data-setlang]").forEach(b=>b.addEventListener("click",()=>{paintLang();if(last)paint()}));
 AX.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(g(b.dataset.copy).textContent);showToast(X("Copied","Tersalin"))}catch(e){showToast(X("Copy failed","Gagal menyalin"))}});
-document.addEventListener("keydown",e=>{if(!AX.classList.contains("on"))return;if(e.key==="Escape"){if(AX.classList.contains("menu"))menu(false);else close()}if(e.key==="Enter"&&e.target.tagName==="INPUT"){const b=g("axg-"+cur);if(b&&!b.disabled)b.click()}});
+document.addEventListener("keydown",e=>{if(!AX.classList.contains("on"))return;if(e.key==="Escape"){if(pop)closePop();else if(AX.classList.contains("menu"))menu(false);else close()}if(e.key==="Enter"&&e.target.tagName==="INPUT"){const b=g("axg-"+cur);if(b&&!b.disabled)b.click()}});
 /* password strength */
 g("axw").addEventListener("input",()=>{const p=g("axw").value;let n=0;if(p.length>=8)n++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))n++;if(/\d/.test(p))n++;if(/[^A-Za-z0-9]/.test(p)||p.length>=12)n++;if(!p)n=0;
  [...g("axsg").children].forEach((i,k)=>i.classList.toggle("on",k<n));g("axsl").textContent=p?["Too short","Weak","Fair","Good","Strong"][n]:""});
@@ -1948,29 +2018,58 @@ function fmt(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.flo
  return d?`${d}<small>${D}</small>${h}<small>${H}</small>`:`${h}<small>${H}</small>${m}<small>m</small>`}
 const day=(t,o)=>new Date(t).toLocaleDateString(lang==="id"?"id-ID":"en-GB",o);
 function put(id,v){const e=g(id);if(e.textContent!==v)e.textContent=v}
-function tick(){if(!A||cur!=="dash")return;const left=A.expires_at-(Date.now()+skew),on=left>0,p=Math.min(1,(performance.now()-t0)/1100),k=1-Math.pow(1-p,3);
- const html=on?fmt(left*k):`0<small>${X("h","j")}</small>`;if(g("axbal").dataset.v!==html){g("axbal").dataset.v=html;g("axbal").innerHTML=html}
- g("axpg").style.width=(on?Math.min(1,left/(7*DAY))*100:0)+"%";
+function tick(){if(!A||cur!=="dash")return;const left=Math.max(0,A.expires_at-(Date.now()+skew)),on=left>0,p=Math.min(1,(performance.now()-t0)/1100),k=1-Math.pow(1-p,3),v=left*k,two=n=>String(n).padStart(2,"0");
+ put("axD",two(Math.floor(v/DAY)));put("axH",two(Math.floor(v%DAY/36e5)));put("axM",two(Math.floor(v%36e5/6e4)));put("axS",two(Math.floor(v%6e4/1e3)));
+ put("axdays",String(Math.floor(v/DAY)));put("axdl",X("days left","hari lagi"));
+ const f=Math.min(1,v/(7*DAY))*100;g("axpg").style.width=f+"%";g("axring").style.strokeDashoffset=100-f;
  put("axt1",on?X("Active","Aktif"):X("Expired","Habis"));g("axt1").style.color=on?"#79dfa8":"#ff8a97";
  const end=on?day(A.expires_at,{day:"numeric",month:"short",year:"numeric"}):"—";put("axt3",end);put("axix",end)}
-function paint(){const d=last;if(!d)return;mis=d.mission;const pr=A.plan==="PREMIUM",num="#"+String(A.id).padStart(4,"0");
- put("axhi",X("Hi, ","Halo, ")+A.username);put("axid","Member ID "+num);put("axav",A.username.charAt(0));
+function paint(){const d=last;if(!d)return;mis=d.mission;const pr=A.plan==="PREMIUM",num="#"+String(A.id).padStart(4,"0"),ini=A.username.charAt(0),pl=pr?"Premium":X("Free","Gratis");
+ put("axhi",X("Hi, ","Halo, ")+A.username);put("axid","Member ID "+num);put("axav",ini);put("axav2",ini);put("axname",A.username);put("axmail",A.email);
  put("axiu",A.username);put("axie",A.email);put("axmid",num);put("axic",day(A.created_at,{dateStyle:"long"}));
- put("axpl",A.plan);g("axpl").classList.toggle("pr",pr);put("axt2",pr?"Premium":X("Free","Gratis"));put("axip",pr?"Premium":X("Free","Gratis"));
- const st=mis==="completed"?3:mis==="started"?2:1;
- [...g("axsps").children].forEach((li,k)=>{li.className=k+1<st?"dn":k+1===st?"on":"";li.firstElementChild.textContent=k+1<st?"✓":k+1});
- const b=g("axmb");if(!b.dataset.busy){b.disabled=false;b.textContent=mis==="completed"?X("Claim +1 day","Klaim +1 hari"):mis==="started"?X("Open mission again","Buka misi lagi"):X("Start mission","Mulai misi")}tick()}
+ ["axpl","axpl2"].forEach(i=>{put(i,A.plan);g(i).classList.toggle("pr",pr)});put("axt2",pl);put("axip",pl);
+ put("axms",mis==="completed"?X("Checkpoint cleared. Your reward is ready.","Checkpoint lolos. Hadiah siap diklaim."):mis==="started"?X("Waiting for your checkpoint.","Menunggu checkpoint kamu."):X("3 steps and 1 checkpoint for +1 day.","3 langkah dan 1 checkpoint untuk +1 hari."));
+ put("axmb",mis==="completed"?X("Claim +1 day","Klaim +1 hari"):mis==="started"?X("Continue mission","Lanjutkan misi"):X("Open mission","Buka misi"));
+ tick();drawPop()}
 function render(d){const first=!last;last=d;A=d.account;skew=d.now-Date.now();paint();if(first)countUp();
  clearInterval(poll);if(d.mission==="started")poll=setInterval(load,4000)}
+/* mission popup: 3 steps, then 1 checkpoint */
+const fresh=()=>["yt","vid","dc"].map(k=>({k,opened:false,done:false,busy:false}));
+let steps=fresh(),pop=false,sig="",pbusy=false,perr="",won=false,watch=null;
+function openPop(){pop=true;sig="";perr="";won=false;g("axpop").hidden=false;loadLinks();clearInterval(watch);watch=setInterval(drawPop,400);drawPop()}
+function closePop(){pop=false;g("axpop").hidden=true;clearInterval(watch);resetAway()}
+function drawPop(){if(!pop)return;
+ const done=steps.filter(t=>t.done).length,all=done===3,idx=Math.min(done,2),t=steps[idx];
+ const state=won?"won":mis==="completed"?"claim":mis==="started"?"wait":all?"cp":"task";
+ const s=[lang,state,done,t.opened,t.busy,awayTask===t,pbusy,perr].join("|");if(s===sig)return;sig=s;
+ const TL={yt:X("Follow the channel","Ikuti channel kami"),vid:X("Leave your comment","Tinggalkan komentar"),dc:X("Join the community","Gabung komunitas")};
+ const DS={yt:X("Open our YouTube channel and hit Subscribe, then come back here.","Buka channel YouTube kami dan tekan Subscribe, lalu kembali ke sini."),vid:X("Open the video and drop a comment, then come back here.","Buka video dan tulis komentar, lalu kembali ke sini."),dc:X("Open our Discord and join the server, then come back here.","Buka Discord kami dan masuk servernya, lalu kembali ke sini.")};
+ const NM={yt:X("Go to channel","Ke channel"),vid:X("Go to video","Ke video"),dc:X("Enter the server","Masuk ke server")};
+ const btn=(act,txt,off)=>`<button class="vx-btn w" type="button" data-act="${act}"${off||pbusy?" disabled":""}>${pbusy?X("Please wait…","Tunggu sebentar…"):txt}</button>`;
+ let lab,h,p,b;
+ if(state==="task"){lab=X("Step","Langkah")+" "+(idx+1)+" / 3";h=TL[t.k];p=DS[t.k];b=t.busy?btn("",X("Confirming…","Mengonfirmasi…"),1):t.opened?btn("confirm",X("Confirm","Konfirmasi")):awayTask===t?btn("go",X("Waiting for you… (open again)","Menunggu kamu… (buka lagi)")):btn("go",NM[t.k])}
+ else if(state==="cp"){lab="Checkpoint 1 / 1";h=X("Steps complete","3 langkah selesai");p=X("One LootLabs checkpoint to go.","Tinggal satu checkpoint LootLabs.");b=btn("cp",X("Proceed to Checkpoint","Lanjut ke Checkpoint"))}
+ else if(state==="wait"){lab="Checkpoint 1 / 1";h=X("Finish the checkpoint","Selesaikan checkpoint");p=X("Complete it in the new tab. We will confirm it automatically.","Selesaikan di tab baru. Kami konfirmasi otomatis.");b=btn("cp",X("Open checkpoint again","Buka checkpoint lagi"))}
+ else if(state==="claim"){lab=X("Reward","Hadiah");h=X("Checkpoint cleared","Checkpoint lolos");p=X("Claim your +1 day now.","Klaim +1 hari kamu sekarang.");b=btn("claim",X("Claim +1 day","Klaim +1 hari"))}
+ else{lab=X("Success","Berhasil");h=X("+1 day added","+1 hari ditambahkan");p=X("Your balance has been updated.","Saldo kamu sudah bertambah.");b=btn("close",X("Back to Dashboard","Kembali ke Dashboard"))}
+ const n=state==="task"?done:3,cp=state==="claim"||state==="won";
+ const node=(i,txt,ok,now)=>`<li class="${ok?"dn":now?"on":""}"><i>${ok?"✓":i}</i><span>${txt}</span></li>`;
+ g("axpc").innerHTML=`<div class="vx-orb">${state==="won"||state==="claim"?"✓":'<svg viewBox="0 0 120 110"><use href="#vxcrest"/></svg>'}</div><div class="vx-plab">${lab}</div><h3>${h}</h3><p>${p}</p><ol class="vx-path">${node(1,"YouTube",n>0,n===0)}${node(2,"Video",n>1,n===1)}${node(3,"Discord",n>2,n===2)}${node("★","Checkpoint",cp,n===3&&!cp)}</ol><p class="vx-m">${perr}</p>${b}`}
+g("axpx").onclick=closePop;
+g("axpop").addEventListener("click",async e=>{if(e.target===g("axpop"))return closePop();const el=e.target.closest("[data-act]");if(!el||el.disabled)return;
+ const act=el.dataset.act,t=steps.find(x=>!x.done);perr="";
+ if(act==="close")return closePop();
+ if(act==="go"&&t){t.opened=false;beginAway(t);window.open(LINKS[t.k],"_blank","noopener")}
+ else if(act==="confirm"&&t){t.busy=true;setTimeout(()=>{t.busy=false;t.done=true;drawPop()},3000)}
+ else if(act==="cp"){const w=window.open("","_blank");pbusy=true;drawPop();try{const{d}=await api("/api/account/mission",{});if(d.success){if(w)w.location=d.mission_url;else location.href=d.mission_url;await load()}else{if(w)w.close();perr=d.message||X("Unable to start.","Tidak bisa memulai.")}}catch(x){if(w)w.close();perr=X("Connection failed.","Koneksi gagal.")}pbusy=false}
+ else if(act==="claim"){pbusy=true;drawPop();try{const{d}=await api("/api/account/claim",{});if(d.success){won=true;steps=fresh();t0=performance.now();render(d);countUp()}else{perr=d.message||X("Claim failed.","Klaim gagal.");await load()}}catch(x){perr=X("Connection failed.","Koneksi gagal.")}pbusy=false}
+ sig="";drawPop()});
 async function load(){const{status,d}=await api("/api/account/me");if(status===401)return logout();if(d.success)render(d)}
-g("axmb").onclick=async()=>{const b=g("axmb");msg("mm","");
- if(mis==="completed"){busy(b,1,"Claiming…");const{d}=await api("/api/account/claim",{});busy(b,0);if(d.success){render(d);msg("mm","+1 day added to your balance.",1)}else{msg("mm",d.message||"Failed.");load()}return}
- const w=window.open("","_blank");busy(b,1,"Starting…");const{d}=await api("/api/account/mission",{});busy(b,0);
- if(d.success){if(w)w.location=d.mission_url;else location.href=d.mission_url;load()}else{if(w)w.close();msg("mm",d.message||"Failed.")}};
+g("axmb").onclick=openPop;
 g("axdots").onclick=()=>menu(!AX.classList.contains("menu"));g("axveil").onclick=g("axdx").onclick=()=>menu(false);
 g("axweb").onclick=close;g("axout2").onclick=logout;
 /* effects */
-const calmFx=matchMedia("(prefers-reduced-motion:reduce)").matches,FX=".vx-frame,.vx-plan";
+const calmFx0=0,calmFx=matchMedia("(prefers-reduced-motion:reduce)").matches,FX=".vx-frame,.vx-plan,.vx-tile,.vx-quest";
 AX.addEventListener("pointermove",e=>{const t=e.target.closest(FX);if(!t)return;const r=t.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;t.style.setProperty("--mx",x+"px");t.style.setProperty("--my",y+"px");
  if(!calmFx&&e.pointerType==="mouse"&&t.matches(".vx-plan,.vx-auth")){const m=t.matches(".vx-plan")?12:3.5;t.style.transform=`perspective(1100px) rotateX(${(.5-y/r.height)*m}deg) rotateY(${(x/r.width-.5)*m}deg)${t.matches(".vx-plan")?" translateY(-8px)":""}`}});
 AX.addEventListener("pointerout",e=>{const t=e.target.closest(".vx-plan,.vx-auth");if(t&&!t.contains(e.relatedTarget))t.style.transform=""});
