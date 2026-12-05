@@ -832,42 +832,72 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 }
 
 
-/* ===== Account layer (login / register / dashboard) — overlay di index, tidak mengubah section lain ===== */
+/* ===== Account layer (login / register / dashboard) ===== */
 #acct{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);
-background-image:radial-gradient(900px 520px at 80% -5%,rgba(255,42,61,.22),transparent 65%),radial-gradient(640px 420px at 0% 60%,rgba(255,42,61,.1),transparent 65%)}
-#acct.on{display:block;animation:axin .3s ease}@keyframes axin{from{opacity:0}}
+background-image:radial-gradient(900px 520px at 85% -5%,rgba(255,42,61,.24),transparent 65%),radial-gradient(700px 480px at 0% 70%,rgba(190,10,35,.16),transparent 65%)}
+#acct.on{display:block;animation:axin .35s ease}@keyframes axin{from{opacity:0;transform:scale(.99)}}
 #acct[hidden],#acct [hidden]{display:none!important}
-.ax-bar{position:sticky;top:0;z-index:2;height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,5vw);background:rgba(6,2,3,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--ln)}
+.ax-bar{position:sticky;top:0;z-index:5;height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,5vw);background:rgba(6,2,3,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--ln)}
 .ax-bar:after{content:"";position:absolute;left:8%;right:8%;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
 .ax-bar>div{display:flex;gap:10px}
-.ax-c{min-height:calc(100% - 66px);display:grid;place-items:center;padding:34px 18px}
-.ax-card{position:relative;width:min(440px,100%);padding:36px 32px;border:1px solid rgba(255,72,88,.45);border-radius:var(--r);background:rgba(16,6,9,.9);box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 90px rgba(255,42,61,.14),inset 0 1px rgba(255,255,255,.06)}
-.ax-card:before,.ax-card:after{content:"";position:absolute;width:24px;height:24px;border:2px solid var(--ac);pointer-events:none}
-.ax-card:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:var(--r)}.ax-card:after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:var(--r)}
-.ax-t{font:700 42px/1.05 var(--serif);background:linear-gradient(180deg,#fff 15%,#ffb3ba 65%,#ff4658);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ax-l{color:var(--mu);margin:8px 0 22px}
-.ax-f{display:block;margin-bottom:15px}.ax-f span{display:block;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
-.ax-f input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--ln);background:#050203;color:var(--tx);outline:0;font:400 16px var(--body);transition:.2s}
-.ax-f input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,42,61,.18)}
-.ax-f input.cd{text-align:center;font:800 28px var(--mono);letter-spacing:.4em}
+.ax-c{min-height:calc(100% - 66px);display:grid;place-items:center;padding:34px 18px 50px}
+.ax-shell{position:relative;width:min(940px,100%);display:grid;grid-template-columns:.9fr 1.1fr;border:1px solid rgba(255,72,88,.45);border-radius:28px;background:rgba(14,5,8,.92);overflow:hidden;box-shadow:0 50px 120px rgba(0,0,0,.65),0 0 100px rgba(255,42,61,.15),inset 0 1px rgba(255,255,255,.06)}
+.ax-side{position:relative;padding:44px 36px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;overflow:hidden;background:linear-gradient(155deg,#3a0a14 0%,#1c0a0e 55%,#0e0508 100%);border-right:1px solid var(--ln2)}
+.ax-side:before{content:"";position:absolute;width:380px;height:380px;right:-140px;top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(255,42,61,.55),transparent 66%);filter:blur(8px);animation:axfl 8s ease-in-out infinite alternate}
+.ax-side:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,72,88,.045) 22px 23px);pointer-events:none}
+@keyframes axfl{to{transform:translate(-30px,40px) scale(1.15)}}
+.ax-side>*{position:relative;z-index:1}
+.ax-lg{display:flex;align-items:center;gap:11px;font:700 22px var(--serif);letter-spacing:.6px}
+.ax-hd{font:700 clamp(34px,4vw,46px)/1.02 var(--serif);margin:0;background:linear-gradient(180deg,#fff 20%,#ffb3ba 70%,#ff4658);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ax-sp{margin:12px 0 0;color:#e7c4c8;font-size:14px;max-width:300px}
+.ax-pk{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ax-pk li{display:flex;gap:13px;align-items:flex-start;font-size:13.5px;color:#f1d3d6}
+.ax-pk li i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;font-style:normal;background:rgba(255,42,61,.16);border:1px solid var(--ln2);color:var(--ac2)}
+.ax-pk b{display:block;color:#fff;font-size:14px}
+.ax-form{padding:44px 40px}
+.ax-st{display:flex;align-items:center;gap:10px;margin-bottom:24px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.ax-st span{display:flex;align-items:center;gap:8px}.ax-st em{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid var(--ln2);font-style:normal;font-size:11px}
+.ax-st .on{color:#fff}.ax-st .on em{background:var(--metal);border-color:transparent}.ax-st u{flex:1;height:1px;background:var(--ln2)}
+.ax-t{font:700 42px/1.05 var(--serif);margin:0;background:linear-gradient(180deg,#fff 15%,#ffb3ba 65%,#ff4658);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ax-l{color:var(--mu);margin:8px 0 24px}
+.ax-f{display:block;margin-bottom:16px;position:relative}.ax-f>span{display:block;margin-bottom:7px;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.ax-f svg{position:absolute;left:15px;bottom:15px;width:18px;height:18px;stroke:var(--mu);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:.2s;pointer-events:none}
+.ax-f input{width:100%;padding:15px 16px 15px 46px;border-radius:15px;border:1px solid var(--ln);background:rgba(5,2,3,.9);color:var(--tx);outline:0;font:400 16px var(--body);transition:.2s}
+.ax-f input:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(255,42,61,.16),0 0 24px rgba(255,42,61,.12)}.ax-f input:focus+svg,.ax-f:focus-within svg{stroke:var(--ac2)}
+.ax-eye{position:absolute;right:8px;bottom:8px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--mu);font-size:12px;font-weight:700;cursor:pointer}.ax-eye:hover{color:#fff}
+.ax-sg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:-6px 0 18px}.ax-sg i{height:4px;border-radius:4px;background:var(--s3);transition:.3s}
+.ax-sg i.on{background:var(--ac);box-shadow:0 0 8px var(--ac)}.ax-sl{margin:-10px 0 14px;font-size:11.5px;color:var(--mu);text-align:right;min-height:16px}
 .ax-m{min-height:20px;margin:0 0 12px;font-size:13px;color:var(--ac2)}.ax-m.ok{color:#5be39a}
-.ax-b{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid rgba(255,179,186,.55);background:var(--metal);color:#fff;cursor:pointer;text-shadow:0 1px 2px rgba(60,0,8,.55);box-shadow:0 12px 34px rgba(255,42,61,.32),inset 0 1px rgba(255,255,255,.5),inset 0 -2px rgba(70,0,10,.45);transition:.2s}
-.ax-b:hover{transform:translateY(-2px);filter:brightness(1.08)}.ax-b:disabled{opacity:.5;cursor:not-allowed;transform:none}.ax-b.w{width:100%}
-.ax-alt{margin:20px 0 0;text-align:center;color:var(--mu);font-size:14px}.ax-alt a{color:var(--ac2);font-weight:700;cursor:pointer}
-.ax-dash{width:min(560px,calc(100% - 36px));margin:0 auto;padding:40px 0 80px;display:grid;gap:20px}
-.ax-p{padding:26px 28px;border:1px solid var(--ln);border-radius:var(--r);background:linear-gradient(160deg,rgba(28,10,14,.9),rgba(14,5,8,.92));box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.05)}
-.ax-p.g{border-color:rgba(255,72,88,.45);box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 70px rgba(255,42,61,.12),inset 0 1px rgba(255,255,255,.06)}
+.ax-b{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 26px;border-radius:999px;font-weight:700;font-size:14.5px;letter-spacing:.3px;border:1px solid rgba(255,179,186,.55);background:var(--metal);color:#fff;cursor:pointer;text-shadow:0 1px 2px rgba(60,0,8,.55);box-shadow:0 12px 34px rgba(255,42,61,.34),inset 0 1px rgba(255,255,255,.5),inset 0 -2px rgba(70,0,10,.45);transition:.2s}
+.ax-b:after{content:"";position:absolute;top:-60%;left:-40%;width:26%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);transition:left .7s}.ax-b:hover:after{left:130%}
+.ax-b:hover{transform:translateY(-2px)}.ax-b:disabled{opacity:.5;cursor:not-allowed;transform:none}.ax-b.w{width:100%}
+.ax-alt{margin:22px 0 0;text-align:center;color:var(--mu);font-size:14px}.ax-alt a{color:var(--ac2);font-weight:700;cursor:pointer}.ax-alt a:hover{color:#fff}.ax-alt a.off{opacity:.5;pointer-events:none}
+.ax-otp{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:4px 0 18px}
+.ax-otp input{width:100%;aspect-ratio:1/1.12;text-align:center;padding:0;border-radius:14px;border:1px solid var(--ln2);background:rgba(5,2,3,.9);color:#fff;outline:0;font:800 26px var(--mono);transition:.2s}
+.ax-otp input:focus{border-color:var(--ac);box-shadow:0 0 0 4px rgba(255,42,61,.16),0 0 22px rgba(255,42,61,.25);transform:translateY(-2px)}.ax-otp input.f{border-color:var(--ac2)}
+/* dashboard */
+.ax-dash{width:min(940px,calc(100% - 36px));margin:0 auto;padding:36px 0 80px;display:grid;gap:20px}
+.ax-hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.ax-hero>div:nth-child(2){flex:1;min-width:200px}.ax-hero p{margin:6px 0 0;color:var(--mu)}
+.ax-av{display:grid;place-items:center;width:68px;height:68px;border-radius:22px;background:var(--metal);font:800 28px var(--head);text-transform:uppercase;box-shadow:0 0 36px rgba(255,42,61,.45),inset 0 1px rgba(255,255,255,.5)}
+.ax-g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ax-p{position:relative;padding:28px;border:1px solid var(--ln);border-radius:var(--r);background:linear-gradient(160deg,rgba(28,10,14,.92),rgba(14,5,8,.94));box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.05)}
+.ax-p.g{border-color:rgba(255,72,88,.45);box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 80px rgba(255,42,61,.13),inset 0 1px rgba(255,255,255,.06)}
 .ax-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
-.ax-bd{padding:4px 12px;border-radius:999px;border:1px solid var(--ln2);font-size:11px;letter-spacing:.08em;color:var(--ac2);background:rgba(255,42,61,.08)}
-.ax-bd.on{color:#5be39a;border-color:rgba(91,227,154,.45);background:rgba(91,227,154,.08)}.ax-bd.pr{color:#fff;background:var(--metal);border-color:rgba(255,179,186,.55)}
-.ax-bal{margin:20px 0 14px;font:800 66px/1 var(--head);letter-spacing:-.04em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.ax-bal small{font:500 22px var(--body);color:var(--mu);margin-right:12px}
-.ax-br{height:6px;border-radius:9px;background:var(--s3);overflow:hidden}.ax-br i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f0817,var(--ac),var(--ac2));box-shadow:0 0 14px var(--ac);transition:width .6s}
-.ax-mt{margin-top:14px;font-size:13px;color:var(--mu)}
-.ax-e{display:flex;align-items:center;gap:16px;margin-top:18px;padding-top:18px;border-top:1px solid var(--ln)}
-.ax-e i{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:var(--metal);font-style:normal;font-size:22px}
-.ax-e b{display:block;font-size:16px}.ax-e span{font-size:13px;color:var(--mu)}.ax-e .ax-b{margin-left:auto;padding:11px 22px}
-.ax-r{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);font-size:14px}.ax-r:last-child{border:0}.ax-r span{color:var(--mu)}.ax-r b{overflow-wrap:anywhere;text-align:right}
-@media(max-width:480px){.ax-card{padding:30px 22px}.ax-bal{font-size:52px}.ax-e{flex-wrap:wrap}.ax-e .ax-b{margin:0;width:100%}}
+.ax-bd{padding:5px 13px;border-radius:999px;border:1px solid var(--ln2);font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--ac2);background:rgba(255,42,61,.08)}
+.ax-bd.on{color:#5be39a;border-color:rgba(91,227,154,.45);background:rgba(91,227,154,.08)}.ax-bd.pr{color:#fff;background:var(--metal);border-color:rgba(255,179,186,.55);box-shadow:0 0 18px rgba(255,42,61,.4)}
+.ax-ring{position:relative;width:190px;height:190px;margin:22px auto 18px}.ax-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ax-ring circle{fill:none;stroke-width:9;stroke-linecap:round}.ax-ring .tr{stroke:var(--s3)}.ax-ring .pg{stroke:url(#axgr);stroke-dasharray:339.3;stroke-dashoffset:339.3;transition:stroke-dashoffset .8s;filter:drop-shadow(0 0 7px rgba(255,42,61,.7))}
+.ax-rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ax-bal{font:800 38px/1 var(--head);letter-spacing:-.03em}.ax-bal small{font:500 15px var(--body);color:var(--mu);margin:0 5px 0 2px}.ax-rc em{margin-top:8px;font-style:normal;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}
+.ax-tl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ax-tl div{padding:12px;border:1px solid var(--ln);border-radius:14px;background:rgba(5,2,3,.55);text-align:center}.ax-tl small{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}.ax-tl b{display:block;margin-top:3px;font-size:14px}
+.ax-sps{list-style:none;margin:22px 0;padding:0;display:grid;gap:0}
+.ax-sps li{position:relative;display:flex;gap:14px;padding:0 0 22px;color:var(--mu);font-size:14px}.ax-sps li:last-child{padding:0}
+.ax-sps li:before{content:"";position:absolute;left:15px;top:32px;bottom:2px;width:1px;background:var(--ln2)}.ax-sps li:last-child:before{display:none}
+.ax-sps i{flex:none;display:grid;place-items:center;width:31px;height:31px;border-radius:50%;border:1px solid var(--ln2);font-style:normal;font-weight:700;font-size:13px;background:var(--s2)}
+.ax-sps b{display:block;color:var(--tx);font-size:14.5px}.ax-sps .on{color:#f1d3d6}.ax-sps .on i{background:var(--metal);border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(255,42,61,.5)}.ax-sps .dn i{background:rgba(91,227,154,.12);border-color:rgba(91,227,154,.5);color:#5be39a}
+.ax-up{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-color:rgba(255,72,88,.4);background:linear-gradient(120deg,rgba(80,10,22,.7),rgba(14,5,8,.94))}.ax-up>div{flex:1;min-width:220px}.ax-up h3{font:700 28px var(--serif);margin:0}.ax-up p{margin:5px 0 0;color:var(--mu);font-size:14px}
+.ax-r{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--ln);font-size:14px}.ax-r:last-child{border:0;padding-bottom:0}.ax-r span{color:var(--mu)}.ax-r b{overflow-wrap:anywhere;text-align:right}
+@media(max-width:820px){.ax-shell{grid-template-columns:1fr}.ax-side{display:none}.ax-form{padding:34px 24px}.ax-g2{grid-template-columns:1fr}}
+@media(max-width:420px){.ax-otp{gap:6px}.ax-otp input{font-size:22px}.ax-tl b{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -1022,28 +1052,41 @@ background-image:radial-gradient(900px 520px at 80% -5%,rgba(255,42,61,.22),tran
 <div id="acct" role="dialog" aria-modal="true" aria-label="Account">
 <div class="ax-bar"><a class="brand" id="axHome" href="#home" style="cursor:pointer"><span class="mark">VH</span>VRILZZHUB</a><div><a class="pill" id="axOut" hidden style="cursor:pointer">Logout</a><a class="pill" id="axX" style="cursor:pointer">✕ Close</a></div></div>
 <div class="ax-c" id="axC">
-<div class="ax-card" id="axv-login"><h2 class="ax-t">Welcome back</h2><p class="ax-l">Login to manage your account time.</p>
-<label class="ax-f"><span>Username or Gmail</span><input id="axl" autocomplete="username"></label>
-<label class="ax-f"><span>Password</span><input id="axp" type="password" autocomplete="current-password"></label>
+<div class="ax-shell" id="axshell">
+<aside class="ax-side"><div class="ax-lg"><span class="mark">VH</span>VRILZZHUB</div>
+<div><h2 class="ax-hd">Your access,<br>your time.</h2><p class="ax-sp">One account to track your balance and unlock the hub.</p></div>
+<ul class="ax-pk"><li><i>⚡</i><div><b>Earn time free</b>Complete 1 checkpoint, get 1 day of balance.</div></li><li><i>♛</i><div><b>Go Premium</b>Upgrade your account anytime via Discord.</div></li><li><i>✓</i><div><b>Gmail verified</b>Every account is confirmed with an email code.</div></li></ul></aside>
+<div class="ax-form">
+<div class="ax-st" id="axstep" hidden><span class="on" id="axs1"><em>1</em>Details</span><u></u><span id="axs2"><em>2</em>Verify</span></div>
+<div id="axv-login"><h2 class="ax-t">Welcome back</h2><p class="ax-l">Login to manage your account time.</p>
+<label class="ax-f"><span>Username or Gmail</span><input id="axl" autocomplete="username" placeholder="your username"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></label>
+<label class="ax-f"><span>Password</span><input id="axp" type="password" autocomplete="current-password" placeholder="••••••••"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><button class="ax-eye" type="button" data-eye="axp">Show</button></label>
 <p class="ax-m" id="axm-login" role="status"></p><button class="ax-b w" id="axg-login" type="button">Login</button>
-<p class="ax-alt">No account yet? <a data-v="register">Register</a></p></div>
-<div class="ax-card" id="axv-register" hidden><h2 class="ax-t">Create account</h2><p class="ax-l">Verify your Gmail with a 6-digit code.</p>
-<label class="ax-f"><span>Username</span><input id="axu" autocomplete="username" maxlength="20" placeholder="3–20 letters, numbers, _"></label>
-<label class="ax-f"><span>Gmail</span><input id="axe" type="email" autocomplete="email" placeholder="you@gmail.com"></label>
-<label class="ax-f"><span>Password (min 8 characters)</span><input id="axw" type="password" autocomplete="new-password" maxlength="64"></label>
+<p class="ax-alt">No account yet? <a data-v="register">Create one</a></p></div>
+<div id="axv-register" hidden><h2 class="ax-t">Create account</h2><p class="ax-l">Verify your Gmail with a 6-digit code.</p>
+<label class="ax-f"><span>Username</span><input id="axu" autocomplete="username" maxlength="20" placeholder="3–20 letters, numbers, _"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></label>
+<label class="ax-f"><span>Gmail</span><input id="axe" type="email" autocomplete="email" placeholder="you@gmail.com"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></label>
+<label class="ax-f"><span>Password</span><input id="axw" type="password" autocomplete="new-password" maxlength="64" placeholder="Min 8 characters"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><button class="ax-eye" type="button" data-eye="axw">Show</button></label>
+<div class="ax-sg" id="axsg"><i></i><i></i><i></i><i></i></div><div class="ax-sl" id="axsl"></div>
 <p class="ax-m" id="axm-register" role="status"></p><button class="ax-b w" id="axg-register" type="button">Send verification code</button>
 <p class="ax-alt">Already registered? <a data-v="login">Login</a></p></div>
-<div class="ax-card" id="axv-verify" hidden><h2 class="ax-t">Check your email</h2><p class="ax-l" id="axsent"></p>
-<label class="ax-f"><span>Verification code</span><input id="axcd" class="cd" inputmode="numeric" maxlength="6" placeholder="••••••"></label>
+<div id="axv-verify" hidden><h2 class="ax-t">Check your email</h2><p class="ax-l" id="axsent"></p>
+<div class="ax-otp" id="axotp"><input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
 <p class="ax-m" id="axm-verify" role="status"></p><button class="ax-b w" id="axg-verify" type="button">Verify &amp; create account</button>
-<p class="ax-alt"><a data-v="register">← Change details / resend</a></p></div>
+<p class="ax-alt"><a id="axrs">Resend code</a> · <a data-v="register">Change details</a></p></div>
+</div></div>
 <div class="ax-dash" id="axv-dash" hidden>
-<div><h2 class="ax-t" id="axhi">Hey, …</h2><p style="margin:6px 0 0;color:var(--mu)">Your time, balance and ways to earn more.</p></div>
+<div class="ax-hero"><div class="ax-av" id="axav">V</div><div><h2 class="ax-t" id="axhi">Hey, …</h2><p>Your time, balance and ways to earn more.</p></div><span class="ax-bd" id="axpl">FREE</span></div>
+<div class="ax-g2">
 <section class="ax-p g"><div class="ax-h"><span>Account balance</span><span class="ax-bd" id="axst">…</span></div>
-<div class="ax-bal" id="axbal">–</div><div class="ax-br"><i id="axbar"></i></div><div class="ax-mt" id="axruns"></div>
-<div class="ax-e"><i>⏳</i><div><b>LootLabs mission</b><span id="axmd">1 checkpoint · +1 day balance</span></div><button class="ax-b" id="axmb" type="button">Start</button></div></section>
-<section class="ax-p"><div class="ax-h"><span>Account</span><span class="ax-bd" id="axpl">FREE</span></div>
-<div class="ax-r"><span>Username</span><b id="axiu"></b></div><div class="ax-r"><span>Gmail</span><b id="axie"></b></div><div class="ax-r"><span>Member since</span><b id="axic"></b></div></section>
+<div class="ax-ring"><svg viewBox="0 0 120 120"><defs><linearGradient id="axgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8f99"/><stop offset="1" stop-color="#e5112b"/></linearGradient></defs><circle class="tr" cx="60" cy="60" r="54"/><circle class="pg" id="axpg" cx="60" cy="60" r="54"/></svg><div class="ax-rc"><div class="ax-bal" id="axbal">–</div><em id="axof">of 7 days</em></div></div>
+<div class="ax-tl"><div><small>Status</small><b id="axt1">–</b></div><div><small>Plan</small><b id="axt2">–</b></div><div><small>Ends</small><b id="axt3">–</b></div></div></section>
+<section class="ax-p"><div class="ax-h"><span>Earn time</span><span class="ax-bd">+1 DAY</span></div>
+<ul class="ax-sps" id="axsps"><li><i>1</i><div><b>Start the mission</b>Opens a LootLabs checkpoint.</div></li><li><i>2</i><div><b>Finish 1 checkpoint</b>Complete it, then return here.</div></li><li><i>3</i><div><b>Claim your time</b>1 day is added to your balance.</div></li></ul>
+<p class="ax-m" id="axmm" role="status"></p><button class="ax-b w" id="axmb" type="button">Start mission</button></section>
+</div>
+<section class="ax-p ax-up"><div><h3>Want more than free?</h3><p>Premium accounts get longer access and priority support. Upgrade through our Discord.</p></div><a class="ax-b" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Get Premium ↗</a></section>
+<section class="ax-p"><div class="ax-h"><span>Account details</span></div><div style="margin-top:12px"><div class="ax-r"><span>Username</span><b id="axiu"></b></div><div class="ax-r"><span>Gmail</span><b id="axie"></b></div><div class="ax-r"><span>Member since</span><b id="axic"></b></div></div></section>
 </div></div></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -1679,53 +1722,73 @@ checkMission();refreshKeys();
 </script>
 <script>
 (function(){
-const AX=document.getElementById("acct"),T="vrilz_user_token",g=id=>document.getElementById(id),DAY=864e5;
+const AX=document.getElementById("acct"),T="vrilz_user_token",g=id=>document.getElementById(id),DAY=864e5,CIRC=339.3;
 const tok=()=>{try{return localStorage.getItem(T)||""}catch(e){return""}};
-let A=null,skew=0,mis="none",poll=null,tm=null,cur="login";
+let A=null,skew=0,mis="none",poll=null,cur="login",rsT=null;
 async function api(p,b){const h={"Content-Type":"application/json"};if(tok())h.Authorization="Bearer "+tok();
  const r=await fetch(p,{method:b?"POST":"GET",headers:h,body:b?JSON.stringify(b):undefined});let d={};try{d=await r.json()}catch(e){}return{status:r.status,d}}
-function msg(v,t,ok){const e=g("axm-"+v);e.textContent=t||"";e.classList.toggle("ok",!!ok)}
+function msg(v,t,ok){const e=g("axm-"+v);if(!e)return;e.textContent=t||"";e.classList.toggle("ok",!!ok)}
 function busy(b,on,t){if(on){b.dataset.t=b.textContent;b.disabled=true;b.textContent=t}else{b.disabled=false;b.textContent=b.dataset.t||b.textContent}}
 function nav(){const on=!!tok();g("axA").textContent=on?"Dashboard":"Login";g("axA").dataset.ax=on?"dash":"login";g("axA").setAttribute("href",on?"#account":"#login");
- g("axM1").textContent=on?"Dashboard":"Login";g("axM1").dataset.ax=on?"dash":"login";}
-function view(v){cur=v;["login","register","verify","dash"].forEach(x=>g("axv-"+x).hidden=x!==v);g("axOut").hidden=v!=="dash";g("axC").scrollTop=0;AX.scrollTop=0}
+ g("axM1").textContent=on?"Dashboard":"Login";g("axM1").dataset.ax=on?"dash":"login"}
+function view(v){cur=v;const auth=v!=="dash";g("axshell").hidden=!auth;g("axv-dash").hidden=auth;
+ ["login","register","verify"].forEach(x=>g("axv-"+x).hidden=x!==v);
+ g("axstep").hidden=!(v==="register"||v==="verify");g("axs2").classList.toggle("on",v==="verify");g("axs1").classList.toggle("on",v!=="verify");
+ g("axOut").hidden=auth;AX.scrollTop=0}
 function open(v){if(tok()&&v!=="verify")v="dash";if(!tok()&&v==="dash")v="login";AX.classList.add("on");document.documentElement.style.overflow="hidden";view(v);
- if(v==="dash")load();document.getElementById("mobile")&&document.getElementById("mobile").classList.remove("open","on","show")}
+ if(v==="dash")load();const mm=document.getElementById("mobile");if(mm)mm.classList.remove("open","on","show")}
 function close(){AX.classList.remove("on");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
 function logout(){try{localStorage.removeItem(T)}catch(e){}A=null;clearInterval(poll);nav();view("login")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-ax]");if(t){e.preventDefault();open(t.dataset.ax)}
- const v=e.target.closest("[data-v]");if(v&&AX.contains(v)){e.preventDefault();view(v.dataset.v)}});
+ const v=e.target.closest("[data-v]");if(v&&AX.contains(v)){e.preventDefault();view(v.dataset.v)}
+ const y=e.target.closest("[data-eye]");if(y){const i=g(y.dataset.eye),s=i.type==="password";i.type=s?"text":"password";y.textContent=s?"Hide":"Show"}});
 g("axX").onclick=close;g("axHome").onclick=e=>{e.preventDefault();close()};g("axOut").onclick=logout;
 document.addEventListener("keydown",e=>{if(!AX.classList.contains("on"))return;if(e.key==="Escape")close();if(e.key==="Enter"){const b=g("axg-"+cur);if(b&&!b.disabled)b.click()}});
+/* password strength */
+g("axw").addEventListener("input",()=>{const p=g("axw").value;let n=0;if(p.length>=8)n++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))n++;if(/\d/.test(p))n++;if(/[^A-Za-z0-9]/.test(p)||p.length>=12)n++;if(!p)n=0;
+ [...g("axsg").children].forEach((i,k)=>i.classList.toggle("on",k<n));g("axsl").textContent=p?["Too short","Weak","Fair","Good","Strong"][n]:""});
+/* OTP boxes */
+const OT=[...g("axotp").children];
+const code=()=>OT.map(i=>i.value).join("");
+OT.forEach((el,i)=>{el.addEventListener("input",()=>{el.value=el.value.replace(/\D/g,"").slice(-1);el.classList.toggle("f",!!el.value);if(el.value&&OT[i+1])OT[i+1].focus();if(code().length===6)g("axg-verify").click()});
+ el.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!el.value&&OT[i-1]){OT[i-1].value="";OT[i-1].classList.remove("f");OT[i-1].focus()}});
+ el.addEventListener("paste",e=>{e.preventDefault();const t=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);t.split("").forEach((c,k)=>{OT[k].value=c;OT[k].classList.add("f")});(OT[Math.min(t.length,5)]).focus();if(t.length===6)g("axg-verify").click()})});
+function clearOtp(){OT.forEach(i=>{i.value="";i.classList.remove("f")})}
+function startResend(){let s=60;const a=g("axrs");clearInterval(rsT);a.classList.add("off");a.textContent="Resend in "+s+"s";
+ rsT=setInterval(()=>{s--;if(s<=0){clearInterval(rsT);a.classList.remove("off");a.textContent="Resend code"}else a.textContent="Resend in "+s+"s"},1000)}
+async function sendCode(btn){const{d}=await api("/api/auth/register",{username:g("axu").value,email:g("axe").value,password:g("axw").value});return d}
 g("axg-login").onclick=async()=>{const b=g("axg-login");msg("login","");busy(b,1,"Logging in…");
  const{d}=await api("/api/auth/login",{login:g("axl").value,password:g("axp").value});busy(b,0);
  if(d.success){localStorage.setItem(T,d.token);g("axp").value="";nav();open("dash")}else msg("login",d.message||"Login failed.")};
-g("axg-register").onclick=async()=>{const b=g("axg-register");msg("register","");busy(b,1,"Sending…");
- const{d}=await api("/api/auth/register",{username:g("axu").value,email:g("axe").value,password:g("axw").value});busy(b,0);
- if(d.success){g("axsent").textContent="We sent a code to "+g("axe").value.trim()+". It is valid for 10 minutes.";msg("verify","");view("verify");g("axcd").focus()}else msg("register",d.message||"Failed.")};
-g("axg-verify").onclick=async()=>{const b=g("axg-verify");msg("verify","");busy(b,1,"Verifying…");
- const{d}=await api("/api/auth/verify",{email:g("axe").value,code:g("axcd").value});busy(b,0);
- if(d.success){msg("verify",d.message,1);setTimeout(()=>{g("axl").value=g("axu").value;g("axcd").value="";view("login");msg("login","Account created. Please login.",1)},1100)}else msg("verify",d.message||"Failed.")};
-function fmt(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
- return d?`${d}<small>d</small>${h}<small>h</small>${m}<small>m</small>`:`${h}<small>h</small>${m}<small>m</small>${s}<small>s</small>`}
+g("axg-register").onclick=async()=>{const b=g("axg-register");msg("register","");busy(b,1,"Sending code…");const d=await sendCode();busy(b,0);
+ if(d.success){g("axsent").textContent="We sent a 6-digit code to "+g("axe").value.trim()+". It is valid for 10 minutes.";msg("verify","");clearOtp();view("verify");startResend();OT[0].focus()}else msg("register",d.message||"Failed.")};
+g("axrs").onclick=async()=>{if(g("axrs").classList.contains("off"))return;msg("verify","Sending a new code…",1);const d=await sendCode();
+ if(d.success){clearOtp();OT[0].focus();msg("verify","New code sent.",1);startResend()}else msg("verify",d.message||"Failed.")};
+g("axg-verify").onclick=async()=>{const b=g("axg-verify");if(code().length<6)return msg("verify","Enter the 6-digit code.");msg("verify","");busy(b,1,"Verifying…");
+ const{d}=await api("/api/auth/verify",{email:g("axe").value,code:code()});busy(b,0);
+ if(d.success){msg("verify",d.message,1);setTimeout(()=>{g("axl").value=g("axu").value;clearOtp();view("login");msg("login","Account created. Please login.",1)},1100)}else{msg("verify",d.message||"Failed.");clearOtp();OT[0].focus()}};
+/* dashboard */
+function fmt(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4);
+ return d?`${d}<small>d</small>${h}<small>h</small>`:`${h}<small>h</small>${m}<small>m</small>`}
 function tick(){if(!A||cur!=="dash")return;const left=A.expires_at-(Date.now()+skew),on=left>0;
- g("axbal").innerHTML=on?fmt(left):"0<small>h</small>0<small>m</small>";g("axst").textContent=on?"Active":"Expired";g("axst").classList.toggle("on",on);
- g("axbar").style.width=on?Math.min(100,left/DAY*100)+"%":"0";
- g("axruns").textContent=on?"Session ends "+new Date(A.expires_at).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Session expired — complete a mission to activate your account."}
+ g("axbal").innerHTML=on?fmt(left):"0<small>h</small>";g("axof").textContent=on?"remaining":"expired";
+ g("axpg").style.strokeDashoffset=CIRC*(1-(on?Math.min(1,left/(7*DAY)):0));
+ g("axst").textContent=on?"Active":"Expired";g("axst").classList.toggle("on",on);
+ g("axt1").textContent=on?"Active":"Expired";g("axt1").style.color=on?"#5be39a":"var(--ac2)";
+ g("axt3").textContent=on?new Date(A.expires_at).toLocaleDateString(undefined,{day:"numeric",month:"short"}):"—"}
 function render(d){A=d.account;skew=d.now-Date.now();mis=d.mission;
- g("axhi").textContent="Hey, "+A.username;g("axiu").textContent=A.username;g("axie").textContent=A.email;
+ g("axhi").textContent="Hey, "+A.username;g("axav").textContent=A.username.charAt(0);g("axiu").textContent=A.username;g("axie").textContent=A.email;
  g("axic").textContent=new Date(A.created_at).toLocaleDateString(undefined,{dateStyle:"medium"});
- const p=g("axpl");p.textContent=A.plan;p.classList.toggle("pr",A.plan==="PREMIUM");
- const b=g("axmb");b.disabled=false;
- if(mis==="completed"){b.textContent="Claim +1 day";g("axmd").textContent="Mission complete — claim your time"}
- else if(mis==="started"){b.textContent="Open again";g("axmd").textContent="Finish the checkpoint, then come back here"}
- else{b.textContent="Start";g("axmd").textContent="1 checkpoint · +1 day balance"}
+ const p=g("axpl");p.textContent=A.plan;p.classList.toggle("pr",A.plan==="PREMIUM");g("axt2").textContent=A.plan==="PREMIUM"?"Premium":"Free";
+ const st=mis==="completed"?3:mis==="started"?2:1;
+ [...g("axsps").children].forEach((li,k)=>{li.className=k+1<st?"dn":k+1===st?"on":"";li.firstChild.textContent=k+1<st?"✓":k+1});
+ const b=g("axmb");b.disabled=false;b.textContent=mis==="completed"?"Claim +1 day":mis==="started"?"Open mission again":"Start mission";
  clearInterval(poll);if(mis==="started")poll=setInterval(load,4000);tick()}
 async function load(){const{status,d}=await api("/api/account/me");if(status===401)return logout();if(d.success)render(d)}
-g("axmb").onclick=async()=>{const b=g("axmb");
- if(mis==="completed"){busy(b,1,"Claiming…");const{d}=await api("/api/account/claim",{});busy(b,0);if(d.success)render(d);else load();return}
+g("axmb").onclick=async()=>{const b=g("axmb");msg("mm","");
+ if(mis==="completed"){busy(b,1,"Claiming…");const{d}=await api("/api/account/claim",{});busy(b,0);if(d.success){render(d);msg("mm","+1 day added to your balance.",1)}else{msg("mm",d.message||"Failed.");load()}return}
  const w=window.open("","_blank");busy(b,1,"Starting…");const{d}=await api("/api/account/mission",{});busy(b,0);
- if(d.success){if(w)w.location=d.mission_url;else location.href=d.mission_url;load()}else if(w)w.close()};
+ if(d.success){if(w)w.location=d.mission_url;else location.href=d.mission_url;load()}else{if(w)w.close();msg("mm",d.message||"Failed.")}};
 setInterval(tick,1000);nav();
 const h=location.hash;if(h==="#login")open("login");else if(h==="#register")open("register");else if(h==="#account")open("dash");
 })();
