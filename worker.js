@@ -1863,27 +1863,74 @@ async function adminAccounts(request, env) {
     return json({ success: true, accounts: r.results || [], now: Date.now() });
 }
 
+// Kurangi balance: kalau sisanya sudah habis, jadi 0. Akun yang sudah expired tidak berubah.
+const SUB_BALANCE_SQL = `UPDATE accounts SET expires_at = CASE WHEN expires_at - ?1 <= ?2 THEN 0 ELSE expires_at - ?1 END WHERE expires_at > ?2`;
+// Tambah balance: dihitung dari sisa waktu yang ada, atau dari sekarang kalau sudah expired.
+const ADD_BALANCE_SQL = `UPDATE accounts SET expires_at = MAX(expires_at, ?2) + ?1`;
+const MAX_ADMIN_DAYS = 36500;
+
 async function adminAccountUpdate(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
     try {
         const b = await request.json();
         const id = Number(b.id);
-        if (!id) return json({ success: false, message: "ID tidak valid." }, 400);
+        if (!Number.isInteger(id) || id < 1) return json({ success: false, message: "ID tidak valid." }, 400);
         await ensureAccountTables(env);
+        const acc = await env.DB.prepare(`SELECT username, expires_at FROM accounts WHERE id = ?`).bind(id).first();
+        if (!acc) return json({ success: false, message: `Akun #${id} tidak ditemukan.` }, 404);
         if (b.action === "delete") {
             await env.DB.prepare(`DELETE FROM accounts WHERE id = ?`).bind(id).run();
             return json({ success: true, message: "Akun dihapus." });
         }
-        const plan = String(b.plan || "").toUpperCase();
-        if (plan !== "FREE" && plan !== "PREMIUM") return json({ success: false, message: "Plan harus FREE atau PREMIUM." }, 400);
+        const plan = b.plan === undefined ? "" : String(b.plan).toUpperCase();
+        if (plan && plan !== "FREE" && plan !== "PREMIUM") return json({ success: false, message: "Plan harus FREE atau PREMIUM." }, 400);
+        // add_days positif = tambah, negatif = kurangi
         const days = Number(b.add_days || 0);
-        if (!Number.isInteger(days) || days < 0 || days > 36500) return json({ success: false, message: "Tambah hari tidak valid." }, 400);
-        const acc = await env.DB.prepare(`SELECT expires_at FROM accounts WHERE id = ?`).bind(id).first();
-        if (!acc) return json({ success: false, message: "Akun tidak ditemukan." }, 404);
-        const exp = days ? Math.max(Date.now(), Number(acc.expires_at || 0)) + days * DAY_MS : Number(acc.expires_at || 0);
-        await env.DB.prepare(`UPDATE accounts SET plan = ?, expires_at = ? WHERE id = ?`).bind(plan, exp, id).run();
-        return json({ success: true, message: `Akun diubah ke ${plan}.` });
+        if (!Number.isInteger(days) || Math.abs(days) > MAX_ADMIN_DAYS) return json({ success: false, message: "Jumlah hari tidak valid." }, 400);
+        if (!plan && !days) return json({ success: false, message: "Tidak ada yang diubah." }, 400);
+        const now = Date.now();
+        if (days < 0 && Number(acc.expires_at || 0) <= now) return json({ success: false, message: `Balance akun #${id} sudah habis.` }, 409);
+        if (plan) await env.DB.prepare(`UPDATE accounts SET plan = ? WHERE id = ?`).bind(plan, id).run();
+        if (days) await env.DB.prepare(`${days > 0 ? ADD_BALANCE_SQL + " WHERE" : SUB_BALANCE_SQL + " AND"} id = ?3`).bind(Math.abs(days) * DAY_MS, now, id).run();
+        const done = [];
+        if (plan) done.push(`plan ${plan}`);
+        if (days) done.push(`${days > 0 ? "+" : "-"}${Math.abs(days)} hari`);
+        return json({ success: true, message: `Akun #${id} (${acc.username}): ${done.join(", ")}.` });
     } catch { return json({ success: false, message: "Gagal mengubah akun." }, 500); }
+}
+
+// Aksi massal untuk SEMUA akun.
+async function adminAccountsBulk(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const b = await request.json();
+        const action = String(b.action || "");
+        const days = Number(b.days || 0);
+        const needDays = action === "add_days" || action === "sub_days";
+        if (needDays && (!Number.isInteger(days) || days < 1 || days > MAX_ADMIN_DAYS)) return json({ success: false, message: "Jumlah hari tidak valid." }, 400);
+        await ensureAccountTables(env);
+        const now = Date.now();
+        let stmt, text;
+        if (action === "premium_all") {
+            stmt = env.DB.prepare(`UPDATE accounts SET plan = 'PREMIUM' WHERE plan != 'PREMIUM'`);
+            text = n => `${n} akun dijadikan Premium.`;
+        } else if (action === "free_all") {
+            stmt = env.DB.prepare(`UPDATE accounts SET plan = 'FREE' WHERE plan != 'FREE'`);
+            text = n => `Premium ditarik dari ${n} akun.`;
+        } else if (action === "add_days") {
+            stmt = env.DB.prepare(ADD_BALANCE_SQL).bind(days * DAY_MS, now);
+            text = n => `+${days} hari diberikan ke ${n} akun.`;
+        } else if (action === "sub_days") {
+            stmt = env.DB.prepare(SUB_BALANCE_SQL).bind(days * DAY_MS, now);
+            text = n => `-${days} hari ditarik dari ${n} akun.`;
+        } else if (action === "reset_balance") {
+            stmt = env.DB.prepare(`UPDATE accounts SET expires_at = 0 WHERE expires_at != 0`);
+            text = n => `Semua balance ditarik dari ${n} akun.`;
+        } else return json({ success: false, message: "Aksi tidak dikenal." }, 400);
+        const r = await stmt.run();
+        const n = Number(r?.meta?.changes || 0);
+        return json({ success: true, affected: n, message: text(n) });
+    } catch { return json({ success: false, message: "Aksi massal gagal." }, 500); }
 }
 
 /* =========================================
@@ -1921,6 +1968,7 @@ const ROUTES = {
     "/api/account/claim":   ["POST", (req, env) => accountClaim(req, env)],
     "/api/admin/accounts":  ["GET",  (req, env) => adminAccounts(req, env)],
     "/api/admin/account":   ["POST", (req, env) => adminAccountUpdate(req, env)],
+    "/api/admin/accounts/bulk": ["POST", (req, env) => adminAccountsBulk(req, env)],
     "/api/admin/delete":    ["POST", (req, env) => adminDelete(req, env)],
 };
 
