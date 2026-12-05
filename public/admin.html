@@ -83,7 +83,7 @@ input::placeholder{color:var(--dim)}
 /* satu halaman per menu */
 .main>.stats,.main>.panel{display:none}
 .main[data-view=top]>.stats{display:grid}
-.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links{display:block;animation:in .35s ease}
+.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;translate:0 8px}}
 
 .card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:6px}
@@ -256,6 +256,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    <button class="nav" data-go="breaks">Jadwal Libur</button>
    <button class="nav" data-go="generate">Generate Key</button>
    <button class="nav" data-go="database">Key Database</button>
+   <button class="nav" data-go="accounts">Accounts</button>
    <button class="nav" data-go="links">Link Settings</button>
   </nav>
   <div class="side-st"><span class="dot"></span>System online<span class="clock" id="wibClock">--:--:--<small>WIB</small></span></div>
@@ -409,6 +410,18 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    </table></div>
   </div>
 
+  <!-- ACCOUNTS -->
+  <div class="panel card" id="accounts">
+   <div class="ph"><h2>Accounts</h2></div>
+   <p class="sub">Akun user yang terdaftar. Ubah plan FREE ↔ PREMIUM, tambah hari balance, atau hapus akun.</p>
+   <div class="dbtools"><div class="fgroup sw"><span class="flbl">Cari</span><input id="accSearch" type="search" placeholder="Cari username atau email…" aria-label="Cari akun"></div></div>
+   <div class="dbinfo"><span id="accCount">Memuat…</span><button id="accReload" class="btn ghost mini" type="button">Refresh</button></div>
+   <div class="tw"><table>
+    <thead><tr><th>ID</th><th>User</th><th>Gmail</th><th>Plan</th><th>Balance</th><th>Aksi</th></tr></thead>
+    <tbody id="accBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+   </table></div>
+  </div>
+
   <!-- LINKS -->
   <div class="panel card" id="links">
    <div class="ph"><h2>Link Settings</h2></div>
@@ -443,7 +456,7 @@ function esc(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").
 function confirmBox(title,text){return new Promise(res=>{$("mTitle").textContent=title;$("mText").textContent=text;$("ov").classList.add("show");
  const done=v=>{$("ov").classList.remove("show");$("mYes").onclick=$("mNo").onclick=null;res(v)};$("mYes").onclick=()=>done(true);$("mNo").onclick=()=>done(false)})}
 function authHeaders(){return{"Content-Type":"application/json","Authorization":"Bearer "+adminToken}}
-function showAdmin(){$("loginView").classList.add("hidden");$("adminView").classList.remove("hidden");renderChips();loadKeys();loadRespawn();loadBreaks();loadLinks()}
+function showAdmin(){$("loginView").classList.add("hidden");$("adminView").classList.remove("hidden");renderChips();loadAccounts();loadKeys();loadRespawn();loadBreaks();loadLinks()}
 function showLogin(msg=""){$("loginView").classList.remove("hidden");$("adminView").classList.add("hidden");$("loginError").textContent=msg}
 
 async function login(){
@@ -708,6 +721,25 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
  const sv=`<svg viewBox="0 0 1200 220" preserveAspectRatio="none">${w}</svg>`;$("silk").innerHTML=sv+sv})();
 
 if(adminToken)showAdmin();
+
+/* ---- ACCOUNTS ---- */
+let allAcc=[];
+function accLeft(a,now){const ms=Number(a.expires_at)-now;if(ms<=0)return"Expired";const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+"d "+h+"h":h+"h "+Math.floor(ms%36e5/6e4)+"m"}
+function renderAcc(now){
+ const q=$("accSearch").value.trim().toLowerCase(),tb=$("accBody");
+ const rows=allAcc.filter(a=>!q||a.username.toLowerCase().includes(q)||a.email.toLowerCase().includes(q));
+ $("accCount").innerHTML=`Menampilkan <b>${rows.length}</b> dari <b>${allAcc.length}</b> akun`;
+ if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="empty">Belum ada akun.</td></tr>`;return}
+ tb.innerHTML=rows.map(a=>{const prem=a.plan==="PREMIUM";return `<tr><td class="id">#${esc(a.id)}</td><td>${esc(a.username)}</td><td>${esc(a.email)}</td>
+ <td><span class="badge ${prem?"b-prem":"b-free"}">${prem?"Premium":"Free"}</span></td><td>${esc(accLeft(a,now))}</td>
+ <td><div class="ra"><button class="btn mini dangerline" data-acc="plan" data-id="${esc(a.id)}" data-plan="${prem?"FREE":"PREMIUM"}">${prem?"→ Free":"→ Premium"}</button><button class="btn mini dangerline" data-acc="days" data-id="${esc(a.id)}" data-plan="${esc(a.plan)}">+ Hari</button><button class="btn mini dangerline" data-acc="del" data-id="${esc(a.id)}">Delete</button></div></td></tr>`}).join("")}
+async function loadAccounts(){try{const{d}=await api("/api/admin/accounts");if(d.success){allAcc=d.accounts;renderAcc(d.now)}}catch(e){}}
+async function accUpdate(body){const{d}=await api("/api/admin/account",{method:"POST",body:JSON.stringify(body)});toast(d.message||"Selesai");loadAccounts()}
+$("accSearch").addEventListener("input",()=>renderAcc(Date.now()));$("accReload").addEventListener("click",loadAccounts);
+$("accBody").addEventListener("click",async e=>{const b=e.target.closest("[data-acc]");if(!b)return;const id=Number(b.dataset.id);
+ if(b.dataset.acc==="plan"){if(await confirmBox("Ubah plan","Ubah akun #"+id+" menjadi "+b.dataset.plan+"?"))accUpdate({id,plan:b.dataset.plan})}
+ else if(b.dataset.acc==="days"){const n=parseInt(prompt("Tambah berapa hari balance?","1"),10);if(n>0)accUpdate({id,plan:b.dataset.plan,add_days:n})}
+ else if(await confirmBox("Hapus akun","Akun #"+id+" akan dihapus permanen."))accUpdate({id,action:"delete"})});
 </script>
 </body>
 </html>
