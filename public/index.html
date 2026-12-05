@@ -1054,6 +1054,17 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 /* ---- v3: vault, tiles, equal plans, mission popup ---- */
 .toast{z-index:130!important}
 @media(prefers-reduced-motion:reduce){#acct *{animation:none!important}}
+/* ===== dashboard ringan di HP: tanpa efek berat ===== */
+@media (max-width:900px),(pointer:coarse){
+ html.ax-on body>*:not(#acct):not(#axpop):not(#toast){visibility:hidden!important}
+ html.ax-on body::before,html.ax-on body::after{display:none!important}
+ #acct,#acct *,#acct *::before,#acct *::after,#axpop,#axpop *,#axpop *::before,#axpop *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important;mix-blend-mode:normal!important}
+ #acct .silk,#acct .fx,#acct .spot,#acct .vx-beams,#acct .vx-floor,#acct .vx-shine,#acct .vd-fx>.bc-rose,#acct .vx-rip{display:none!important}
+ #acct *{filter:none!important}
+ #acct .vd-fx,#acct .vd-row,#acct .vd-box{transform:none!important;box-shadow:none!important}
+ #acct{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ #acct header,#acct .vx-top,#acct .vx-bar{background:#140507!important}
+}
 </style>
 </head>
 <body>
@@ -1923,15 +1934,15 @@ function nav(){const on=!!tok();g("axA").textContent=on?"Dashboard":"Login";g("a
 function setTab(t){tab=t;["home","premium","settings"].forEach(x=>g("axt-"+x).hidden=x!==t);
  AX.querySelectorAll("[data-tab]").forEach(b=>{if(b.classList.contains("vx-back"))return;const on=b.dataset.tab===t;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"page":"false")});menu(false);if(t==="home")countUp();AX.scrollTop=0}
 function menu(o){AX.classList.toggle("menu",o);g("axdots").setAttribute("aria-expanded",o)}
-let t0=0;function countUp(){t0=performance.now();const f=()=>{tick();if(performance.now()-t0<1100)requestAnimationFrame(f)};requestAnimationFrame(f)}
+let t0=0;function countUp(){if(matchMedia("(max-width:900px),(pointer:coarse)").matches){t0=-1e5;return tick()}t0=performance.now();const f=()=>{tick();if(performance.now()-t0<1100)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function paintLang(){AX.querySelectorAll("[data-axlang]").forEach(b=>b.classList.toggle("on",b.dataset.axlang===lang))}
 function view(v){cur=v;const auth=v!=="dash";g("axshell").hidden=!auth;g("axv-dash").hidden=auth;
  ["login","register","verify"].forEach(x=>g("axv-"+x).hidden=x!==v);
  g("axstep").hidden=!(v==="register"||v==="verify");g("axs2").classList.toggle("on",v==="verify");
  g("axdots").hidden=auth;g("axX").hidden=!auth;menu(false);if(!auth)setTab(tab);paintLang();AX.scrollTop=0}
-function open(v){if(tok()&&v!=="verify")v="dash";if(!tok()&&v==="dash")v="login";AX.classList.add("on");document.documentElement.style.overflow="hidden";view(v);
+function open(v){if(tok()&&v!=="verify")v="dash";if(!tok()&&v==="dash")v="login";AX.classList.add("on");document.documentElement.classList.add("ax-on");document.documentElement.style.overflow="hidden";view(v);
  if(v==="dash"){claimErr="";load()}const mm=document.getElementById("mobile");if(mm)mm.classList.remove("open","on","show")}
-function close(){closePop();AX.classList.remove("on","menu");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
+function close(){closePop();AX.classList.remove("on","menu");document.documentElement.classList.remove("ax-on");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
 function logout(){closePop();steps=fresh();claimErr="";try{localStorage.removeItem(T)}catch(e){}A=null;last=null;tab="home";clearInterval(poll);nav();view("login")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-ax]");if(t){e.preventDefault();open(t.dataset.ax)}
  const v=e.target.closest("[data-v]");if(v&&AX.contains(v)){e.preventDefault();view(v.dataset.v)}
@@ -2040,13 +2051,13 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){claimErr=
 g("axdots").onclick=()=>menu(!AX.classList.contains("menu"));g("axveil").onclick=g("axdx").onclick=()=>menu(false);
 g("axweb").onclick=close;g("axout2").onclick=logout;
 /* effects */
-const calmFx0=0,calmFx=matchMedia("(prefers-reduced-motion:reduce)").matches,FX=".vx-frame,.vd-fx,.vd-row,.vd-box";
-AX.addEventListener("pointermove",e=>{const t=e.target.closest(FX);if(!t)return;const r=t.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;t.style.setProperty("--mx",x+"px");t.style.setProperty("--my",y+"px");
+const calmFx0=0,liteFx=matchMedia("(max-width:900px),(pointer:coarse)").matches,calmFx=liteFx||matchMedia("(prefers-reduced-motion:reduce)").matches,FX=".vx-frame,.vd-fx,.vd-row,.vd-box";
+AX.addEventListener("pointermove",e=>{if(liteFx)return;const t=e.target.closest(FX);if(!t)return;const r=t.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;t.style.setProperty("--mx",x+"px");t.style.setProperty("--my",y+"px");
  if(!calmFx&&e.pointerType==="mouse"&&t.matches(".vd-pass,.vx-auth")){const m=t.matches(".vd-pass")?9:3.5;t.style.transform=`perspective(1100px) rotateX(${(.5-y/r.height)*m}deg) rotateY(${(x/r.width-.5)*m}deg)`}});
 AX.addEventListener("pointerout",e=>{const t=e.target.closest(".vd-pass,.vx-auth");if(t&&!t.contains(e.relatedTarget))t.style.transform=""});
 AX.addEventListener("pointerdown",e=>{const b=e.target.closest(".vx-btn,.vx-ghost,.vx-drawer nav button,#acct .mgo");if(!b||calmFx)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="vx-rip";s.style.left=e.clientX-r.left+"px";s.style.top=e.clientY-r.top+"px";b.appendChild(s);setTimeout(()=>s.remove(),650)});
 /* efek Create Key (aurora, sutra, bintang, bara, ukiran, sorot kursor) */
-AX.querySelectorAll(".vd-fx").forEach(c=>c.insertAdjacentHTML("beforeend",'<i class="spot"></i>'+rosette()+silk()+embers()));
+if(!liteFx)AX.querySelectorAll(".vd-fx").forEach(c=>c.insertAdjacentHTML("beforeend",'<i class="spot"></i>'+rosette()+silk()+embers()));
 setInterval(tick,1000);nav();if(lang==="id")translateStatic();
 const h=location.hash;if(h==="#login")open("login");else if(h==="#register")open("register");else if(h==="#account")open("dash");
 if(!AX.classList.contains("on"))load();
