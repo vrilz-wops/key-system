@@ -831,6 +831,43 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
   .term-h .tchip{min-width:96px;padding:5px 9px;font-size:9.5px;letter-spacing:.1em}
 }
 
+
+/* ===== Account layer (login / register / dashboard) — overlay di index, tidak mengubah section lain ===== */
+#acct{position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);
+background-image:radial-gradient(900px 520px at 80% -5%,rgba(255,42,61,.22),transparent 65%),radial-gradient(640px 420px at 0% 60%,rgba(255,42,61,.1),transparent 65%)}
+#acct.on{display:block;animation:axin .3s ease}@keyframes axin{from{opacity:0}}
+#acct[hidden],#acct [hidden]{display:none!important}
+.ax-bar{position:sticky;top:0;z-index:2;height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,5vw);background:rgba(6,2,3,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--ln)}
+.ax-bar:after{content:"";position:absolute;left:8%;right:8%;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+.ax-bar>div{display:flex;gap:10px}
+.ax-c{min-height:calc(100% - 66px);display:grid;place-items:center;padding:34px 18px}
+.ax-card{position:relative;width:min(440px,100%);padding:36px 32px;border:1px solid rgba(255,72,88,.45);border-radius:var(--r);background:rgba(16,6,9,.9);box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 90px rgba(255,42,61,.14),inset 0 1px rgba(255,255,255,.06)}
+.ax-card:before,.ax-card:after{content:"";position:absolute;width:24px;height:24px;border:2px solid var(--ac);pointer-events:none}
+.ax-card:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:var(--r)}.ax-card:after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:var(--r)}
+.ax-t{font:700 42px/1.05 var(--serif);background:linear-gradient(180deg,#fff 15%,#ffb3ba 65%,#ff4658);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ax-l{color:var(--mu);margin:8px 0 22px}
+.ax-f{display:block;margin-bottom:15px}.ax-f span{display:block;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.ax-f input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--ln);background:#050203;color:var(--tx);outline:0;font:400 16px var(--body);transition:.2s}
+.ax-f input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,42,61,.18)}
+.ax-f input.cd{text-align:center;font:800 28px var(--mono);letter-spacing:.4em}
+.ax-m{min-height:20px;margin:0 0 12px;font-size:13px;color:var(--ac2)}.ax-m.ok{color:#5be39a}
+.ax-b{position:relative;display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid rgba(255,179,186,.55);background:var(--metal);color:#fff;cursor:pointer;text-shadow:0 1px 2px rgba(60,0,8,.55);box-shadow:0 12px 34px rgba(255,42,61,.32),inset 0 1px rgba(255,255,255,.5),inset 0 -2px rgba(70,0,10,.45);transition:.2s}
+.ax-b:hover{transform:translateY(-2px);filter:brightness(1.08)}.ax-b:disabled{opacity:.5;cursor:not-allowed;transform:none}.ax-b.w{width:100%}
+.ax-alt{margin:20px 0 0;text-align:center;color:var(--mu);font-size:14px}.ax-alt a{color:var(--ac2);font-weight:700;cursor:pointer}
+.ax-dash{width:min(560px,calc(100% - 36px));margin:0 auto;padding:40px 0 80px;display:grid;gap:20px}
+.ax-p{padding:26px 28px;border:1px solid var(--ln);border-radius:var(--r);background:linear-gradient(160deg,rgba(28,10,14,.9),rgba(14,5,8,.92));box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.05)}
+.ax-p.g{border-color:rgba(255,72,88,.45);box-shadow:0 24px 70px rgba(0,0,0,.5),0 0 70px rgba(255,42,61,.12),inset 0 1px rgba(255,255,255,.06)}
+.ax-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.ax-bd{padding:4px 12px;border-radius:999px;border:1px solid var(--ln2);font-size:11px;letter-spacing:.08em;color:var(--ac2);background:rgba(255,42,61,.08)}
+.ax-bd.on{color:#5be39a;border-color:rgba(91,227,154,.45);background:rgba(91,227,154,.08)}.ax-bd.pr{color:#fff;background:var(--metal);border-color:rgba(255,179,186,.55)}
+.ax-bal{margin:20px 0 14px;font:800 66px/1 var(--head);letter-spacing:-.04em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.ax-bal small{font:500 22px var(--body);color:var(--mu);margin-right:12px}
+.ax-br{height:6px;border-radius:9px;background:var(--s3);overflow:hidden}.ax-br i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f0817,var(--ac),var(--ac2));box-shadow:0 0 14px var(--ac);transition:width .6s}
+.ax-mt{margin-top:14px;font-size:13px;color:var(--mu)}
+.ax-e{display:flex;align-items:center;gap:16px;margin-top:18px;padding-top:18px;border-top:1px solid var(--ln)}
+.ax-e i{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:14px;background:var(--metal);font-style:normal;font-size:22px}
+.ax-e b{display:block;font-size:16px}.ax-e span{font-size:13px;color:var(--mu)}.ax-e .ax-b{margin-left:auto;padding:11px 22px}
+.ax-r{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);font-size:14px}.ax-r:last-child{border:0}.ax-r span{color:var(--mu)}.ax-r b{overflow-wrap:anywhere;text-align:right}
+@media(max-width:480px){.ax-card{padding:30px 22px}.ax-bal{font-size:52px}.ax-e{flex-wrap:wrap}.ax-e .ax-b{margin:0;width:100%}}
 </style>
 </head>
 <body>
@@ -838,9 +875,9 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 <nav class="nav" id="nav">
  <a class="brand" href="#home"><span class="mark">VH</span>VRILZZHUB</a>
  <div class="links"><a href="#loader">Loader</a><a href="#daily">Daily Keys</a><a href="#games">Support Games</a><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#guide">Guide</a><a href="#faq">FAQ</a></div>
- <div class="nr"><div class="lsw" id="lsw" role="group" aria-label="Language"><button type="button" data-setlang="en">EN</button><button type="button" data-setlang="id">ID</button></div><a class="pill" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Discord ↗</a><button class="hamb" id="hamb" aria-label="Menu">☰</button></div>
+ <div class="nr"><div class="lsw" id="lsw" role="group" aria-label="Language"><button type="button" data-setlang="en">EN</button><button type="button" data-setlang="id">ID</button></div><a class="pill" id="axA" data-ax="login" href="#login">Login</a><a class="pill" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Discord ↗</a><button class="hamb" id="hamb" aria-label="Menu">☰</button></div>
 </nav>
-<div class="mobile" id="mobile"><a href="#loader">Loader</a><a href="#daily">Daily Keys</a><a href="#games">Support Games</a><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#guide">Guide</a><a href="#faq">FAQ</a><a href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join Discord ↗</a></div>
+<div class="mobile" id="mobile"><a href="#loader">Loader</a><a href="#daily">Daily Keys</a><a href="#games">Support Games</a><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#guide">Guide</a><a href="#faq">FAQ</a><a id="axM1" data-ax="login" href="#login">Login</a><a href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join Discord ↗</a></div>
 
 <header class="hero" id="home"><span class="orb o1"></span><span class="orb o2"></span><span class="beams"></span><canvas id="embers"></canvas><div class="wrap hg">
  <div>
@@ -982,6 +1019,32 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 <div class="mback" id="mback"><div class="mbox" id="mbox"></div></div>
 
 
+<div id="acct" role="dialog" aria-modal="true" aria-label="Account">
+<div class="ax-bar"><a class="brand" id="axHome" href="#home" style="cursor:pointer"><span class="mark">VH</span>VRILZZHUB</a><div><a class="pill" id="axOut" hidden style="cursor:pointer">Logout</a><a class="pill" id="axX" style="cursor:pointer">✕ Close</a></div></div>
+<div class="ax-c" id="axC">
+<div class="ax-card" id="axv-login"><h2 class="ax-t">Welcome back</h2><p class="ax-l">Login to manage your account time.</p>
+<label class="ax-f"><span>Username or Gmail</span><input id="axl" autocomplete="username"></label>
+<label class="ax-f"><span>Password</span><input id="axp" type="password" autocomplete="current-password"></label>
+<p class="ax-m" id="axm-login" role="status"></p><button class="ax-b w" id="axg-login" type="button">Login</button>
+<p class="ax-alt">No account yet? <a data-v="register">Register</a></p></div>
+<div class="ax-card" id="axv-register" hidden><h2 class="ax-t">Create account</h2><p class="ax-l">Verify your Gmail with a 6-digit code.</p>
+<label class="ax-f"><span>Username</span><input id="axu" autocomplete="username" maxlength="20" placeholder="3–20 letters, numbers, _"></label>
+<label class="ax-f"><span>Gmail</span><input id="axe" type="email" autocomplete="email" placeholder="you@gmail.com"></label>
+<label class="ax-f"><span>Password (min 8 characters)</span><input id="axw" type="password" autocomplete="new-password" maxlength="64"></label>
+<p class="ax-m" id="axm-register" role="status"></p><button class="ax-b w" id="axg-register" type="button">Send verification code</button>
+<p class="ax-alt">Already registered? <a data-v="login">Login</a></p></div>
+<div class="ax-card" id="axv-verify" hidden><h2 class="ax-t">Check your email</h2><p class="ax-l" id="axsent"></p>
+<label class="ax-f"><span>Verification code</span><input id="axcd" class="cd" inputmode="numeric" maxlength="6" placeholder="••••••"></label>
+<p class="ax-m" id="axm-verify" role="status"></p><button class="ax-b w" id="axg-verify" type="button">Verify &amp; create account</button>
+<p class="ax-alt"><a data-v="register">← Change details / resend</a></p></div>
+<div class="ax-dash" id="axv-dash" hidden>
+<div><h2 class="ax-t" id="axhi">Hey, …</h2><p style="margin:6px 0 0;color:var(--mu)">Your time, balance and ways to earn more.</p></div>
+<section class="ax-p g"><div class="ax-h"><span>Account balance</span><span class="ax-bd" id="axst">…</span></div>
+<div class="ax-bal" id="axbal">–</div><div class="ax-br"><i id="axbar"></i></div><div class="ax-mt" id="axruns"></div>
+<div class="ax-e"><i>⏳</i><div><b>LootLabs mission</b><span id="axmd">1 checkpoint · +1 day balance</span></div><button class="ax-b" id="axmb" type="button">Start</button></div></section>
+<section class="ax-p"><div class="ax-h"><span>Account</span><span class="ax-bd" id="axpl">FREE</span></div>
+<div class="ax-r"><span>Username</span><b id="axiu"></b></div><div class="ax-r"><span>Gmail</span><b id="axie"></b></div><div class="ax-r"><span>Member since</span><b id="axic"></b></div></section>
+</div></div></div>
 <script>
 const $=s=>document.querySelector(s);
 
@@ -1613,6 +1676,59 @@ $("#dkBreak").addEventListener("pointermove",e=>{const c=e.target.closest(".dbre
 })();
 applyLang();
 checkMission();refreshKeys();
+</script>
+<script>
+(function(){
+const AX=document.getElementById("acct"),T="vrilz_user_token",g=id=>document.getElementById(id),DAY=864e5;
+const tok=()=>{try{return localStorage.getItem(T)||""}catch(e){return""}};
+let A=null,skew=0,mis="none",poll=null,tm=null,cur="login";
+async function api(p,b){const h={"Content-Type":"application/json"};if(tok())h.Authorization="Bearer "+tok();
+ const r=await fetch(p,{method:b?"POST":"GET",headers:h,body:b?JSON.stringify(b):undefined});let d={};try{d=await r.json()}catch(e){}return{status:r.status,d}}
+function msg(v,t,ok){const e=g("axm-"+v);e.textContent=t||"";e.classList.toggle("ok",!!ok)}
+function busy(b,on,t){if(on){b.dataset.t=b.textContent;b.disabled=true;b.textContent=t}else{b.disabled=false;b.textContent=b.dataset.t||b.textContent}}
+function nav(){const on=!!tok();g("axA").textContent=on?"Dashboard":"Login";g("axA").dataset.ax=on?"dash":"login";g("axA").setAttribute("href",on?"#account":"#login");
+ g("axM1").textContent=on?"Dashboard":"Login";g("axM1").dataset.ax=on?"dash":"login";}
+function view(v){cur=v;["login","register","verify","dash"].forEach(x=>g("axv-"+x).hidden=x!==v);g("axOut").hidden=v!=="dash";g("axC").scrollTop=0;AX.scrollTop=0}
+function open(v){if(tok()&&v!=="verify")v="dash";if(!tok()&&v==="dash")v="login";AX.classList.add("on");document.documentElement.style.overflow="hidden";view(v);
+ if(v==="dash")load();document.getElementById("mobile")&&document.getElementById("mobile").classList.remove("open","on","show")}
+function close(){AX.classList.remove("on");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
+function logout(){try{localStorage.removeItem(T)}catch(e){}A=null;clearInterval(poll);nav();view("login")}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-ax]");if(t){e.preventDefault();open(t.dataset.ax)}
+ const v=e.target.closest("[data-v]");if(v&&AX.contains(v)){e.preventDefault();view(v.dataset.v)}});
+g("axX").onclick=close;g("axHome").onclick=e=>{e.preventDefault();close()};g("axOut").onclick=logout;
+document.addEventListener("keydown",e=>{if(!AX.classList.contains("on"))return;if(e.key==="Escape")close();if(e.key==="Enter"){const b=g("axg-"+cur);if(b&&!b.disabled)b.click()}});
+g("axg-login").onclick=async()=>{const b=g("axg-login");msg("login","");busy(b,1,"Logging in…");
+ const{d}=await api("/api/auth/login",{login:g("axl").value,password:g("axp").value});busy(b,0);
+ if(d.success){localStorage.setItem(T,d.token);g("axp").value="";nav();open("dash")}else msg("login",d.message||"Login failed.")};
+g("axg-register").onclick=async()=>{const b=g("axg-register");msg("register","");busy(b,1,"Sending…");
+ const{d}=await api("/api/auth/register",{username:g("axu").value,email:g("axe").value,password:g("axw").value});busy(b,0);
+ if(d.success){g("axsent").textContent="We sent a code to "+g("axe").value.trim()+". It is valid for 10 minutes.";msg("verify","");view("verify");g("axcd").focus()}else msg("register",d.message||"Failed.")};
+g("axg-verify").onclick=async()=>{const b=g("axg-verify");msg("verify","");busy(b,1,"Verifying…");
+ const{d}=await api("/api/auth/verify",{email:g("axe").value,code:g("axcd").value});busy(b,0);
+ if(d.success){msg("verify",d.message,1);setTimeout(()=>{g("axl").value=g("axu").value;g("axcd").value="";view("login");msg("login","Account created. Please login.",1)},1100)}else msg("verify",d.message||"Failed.")};
+function fmt(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
+ return d?`${d}<small>d</small>${h}<small>h</small>${m}<small>m</small>`:`${h}<small>h</small>${m}<small>m</small>${s}<small>s</small>`}
+function tick(){if(!A||cur!=="dash")return;const left=A.expires_at-(Date.now()+skew),on=left>0;
+ g("axbal").innerHTML=on?fmt(left):"0<small>h</small>0<small>m</small>";g("axst").textContent=on?"Active":"Expired";g("axst").classList.toggle("on",on);
+ g("axbar").style.width=on?Math.min(100,left/DAY*100)+"%":"0";
+ g("axruns").textContent=on?"Session ends "+new Date(A.expires_at).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}):"Session expired — complete a mission to activate your account."}
+function render(d){A=d.account;skew=d.now-Date.now();mis=d.mission;
+ g("axhi").textContent="Hey, "+A.username;g("axiu").textContent=A.username;g("axie").textContent=A.email;
+ g("axic").textContent=new Date(A.created_at).toLocaleDateString(undefined,{dateStyle:"medium"});
+ const p=g("axpl");p.textContent=A.plan;p.classList.toggle("pr",A.plan==="PREMIUM");
+ const b=g("axmb");b.disabled=false;
+ if(mis==="completed"){b.textContent="Claim +1 day";g("axmd").textContent="Mission complete — claim your time"}
+ else if(mis==="started"){b.textContent="Open again";g("axmd").textContent="Finish the checkpoint, then come back here"}
+ else{b.textContent="Start";g("axmd").textContent="1 checkpoint · +1 day balance"}
+ clearInterval(poll);if(mis==="started")poll=setInterval(load,4000);tick()}
+async function load(){const{status,d}=await api("/api/account/me");if(status===401)return logout();if(d.success)render(d)}
+g("axmb").onclick=async()=>{const b=g("axmb");
+ if(mis==="completed"){busy(b,1,"Claiming…");const{d}=await api("/api/account/claim",{});busy(b,0);if(d.success)render(d);else load();return}
+ const w=window.open("","_blank");busy(b,1,"Starting…");const{d}=await api("/api/account/mission",{});busy(b,0);
+ if(d.success){if(w)w.location=d.mission_url;else location.href=d.mission_url;load()}else if(w)w.close()};
+setInterval(tick,1000);nav();
+const h=location.hash;if(h==="#login")open("login");else if(h==="#register")open("register");else if(h==="#account")open("dash");
+})();
 </script>
 </body>
 </html>
