@@ -204,6 +204,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
  td:nth-child(2){grid-column:1/-1;order:-1;padding-top:14px;border-bottom:1px solid var(--ln)!important}
  td:nth-child(8){grid-column:1/-1;padding-bottom:14px}
  .ra{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #accBody td:nth-child(3):before{content:"Gmail"}#accBody td:nth-child(4):before{content:"Plan"}#accBody td:nth-child(5):before{content:"Balance"}#accBody td:nth-child(6):before{content:"Aksi"}#accBody td:nth-child(3),#accBody td:nth-child(6){grid-column:1/-1}
  .empty{grid-column:1/-1}.empty:before{display:none}
 }
 @media(max-width:1040px){.rsw,.brkgrid,.genwrap{grid-template-columns:minmax(0,1fr)}}
@@ -227,6 +228,21 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
  .seg button{flex-direction:column;gap:0;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* ===== Accounts: atur per ID & aksi massal ===== */
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin-bottom:24px}
+.abox{min-width:0;padding:20px;border:1px solid var(--ln);border-radius:6px;background:rgba(5,2,3,.55)}
+.abox.mass{border-color:rgba(232,32,58,.45);background:radial-gradient(120% 90% at 100% 0,rgba(232,32,58,.16),transparent 60%),rgba(5,2,3,.55)}
+.abox h3{margin-bottom:14px;font-size:24px}
+.arow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.arow+.arow{margin-top:10px}
+#accBody .ra{grid-template-columns:repeat(2,minmax(0,1fr))}
+#accBody .ra .btn{letter-spacing:.06em}
+#accBody .ra .btn[data-acc=del]{grid-column:1/-1}
+@media(min-width:1241px){#accounts th:nth-child(1){width:7%}#accounts th:nth-child(2){width:14%}#accounts th:nth-child(3){width:22%}#accounts th:nth-child(4){width:13%}#accounts th:nth-child(5){width:13%}#accounts th:nth-child(6){width:31%}}
+.abox .hint{min-height:22px;margin:10px 0;color:var(--mu);font-size:12.5px;overflow-wrap:anywhere}
+.agroup{padding-top:14px;margin-top:14px;border-top:1px solid var(--ln)}
+@media(max-width:1100px){.agrid{grid-template-columns:1fr}}
+@media(max-width:480px){.abox{padding:16px}.abox .btn{padding-inline:10px;letter-spacing:.08em}}
 </style>
 </head>
 <body>
@@ -413,8 +429,23 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
   <!-- ACCOUNTS -->
   <div class="panel card" id="accounts">
    <div class="ph"><h2>Accounts</h2></div>
-   <p class="sub">Akun user yang terdaftar. Ubah plan FREE ↔ PREMIUM, tambah hari balance, atau hapus akun.</p>
-   <div class="dbtools"><div class="fgroup sw"><span class="flbl">Cari</span><input id="accSearch" type="search" placeholder="Cari username atau email…" aria-label="Cari akun"></div></div>
+   <p class="sub">Akun user yang terdaftar. Ubah plan, tambah atau kurangi hari balance per akun, atau jalankan aksi untuk semua user.</p>
+   <div class="agrid">
+    <div class="abox"><h3>Atur per ID akun</h3>
+     <div class="arow"><div><label class="lbl" for="oneId">ID akun</label><input id="oneId" type="number" min="1" step="1" inputmode="numeric" placeholder="contoh: 12"></div>
+     <div><label class="lbl" for="oneDays">Jumlah hari</label><input id="oneDays" type="number" min="1" max="36500" step="1" inputmode="numeric" value="1"></div></div>
+     <div class="hint" id="oneInfo" role="status">Isi ID, atau klik “Pilih” di tabel.</div>
+     <div class="arow"><button class="btn" type="button" data-one="add">+ Tambah hari</button><button class="btn dangerline" type="button" data-one="sub">− Kurangi hari</button></div>
+    </div>
+    <div class="abox mass"><h3>Semua user</h3>
+     <span class="flbl">Premium</span>
+     <div class="arow"><button class="btn" type="button" data-bulk="premium_all">Premium semua user</button><button class="btn dangerline" type="button" data-bulk="free_all">Tarik semua premium</button></div>
+     <div class="agroup"><label class="lbl" for="allDays">Balance (jumlah hari)</label><input id="allDays" type="number" min="1" max="36500" step="1" inputmode="numeric" value="1">
+     <div class="arow" style="margin-top:10px"><button class="btn" type="button" data-bulk="add_days">+ Kasih ke semua</button><button class="btn dangerline" type="button" data-bulk="sub_days">− Tarik dari semua</button></div>
+     <div class="arow"><button class="btn dangerline" type="button" data-bulk="reset_balance" style="grid-column:1/-1">Tarik seluruh balance semua user (jadi 0)</button></div></div>
+    </div>
+   </div>
+   <div class="dbtools"><div class="fgroup sw"><span class="flbl">Cari</span><input id="accSearch" type="search" placeholder="Cari ID, username, atau email…" aria-label="Cari akun"></div></div>
    <div class="dbinfo"><span id="accCount">Memuat…</span><button id="accReload" class="btn ghost mini" type="button">Refresh</button></div>
    <div class="tw"><table>
     <thead><tr><th>ID</th><th>User</th><th>Gmail</th><th>Plan</th><th>Balance</th><th>Aksi</th></tr></thead>
@@ -726,19 +757,47 @@ if(adminToken)showAdmin();
 let allAcc=[];
 function accLeft(a,now){const ms=Number(a.expires_at)-now;if(ms<=0)return"Expired";const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+"d "+h+"h":h+"h "+Math.floor(ms%36e5/6e4)+"m"}
 function renderAcc(now){
- const q=$("accSearch").value.trim().toLowerCase(),tb=$("accBody");
- const rows=allAcc.filter(a=>!q||a.username.toLowerCase().includes(q)||a.email.toLowerCase().includes(q));
+ const q=$("accSearch").value.trim().toLowerCase().replace(/^#/,""),tb=$("accBody");
+ const rows=allAcc.filter(a=>!q||String(a.id)===q||a.username.toLowerCase().includes(q)||a.email.toLowerCase().includes(q));
  $("accCount").innerHTML=`Menampilkan <b>${rows.length}</b> dari <b>${allAcc.length}</b> akun`;
+ paintOne(now);
  if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="empty">Belum ada akun.</td></tr>`;return}
- tb.innerHTML=rows.map(a=>{const prem=a.plan==="PREMIUM";return `<tr><td class="id">#${esc(a.id)}</td><td>${esc(a.username)}</td><td>${esc(a.email)}</td>
+ tb.innerHTML=rows.map(a=>{const prem=a.plan==="PREMIUM",id=esc(a.id);return `<tr><td class="id">#${id}</td><td>${esc(a.username)}</td><td>${esc(a.email)}</td>
  <td><span class="badge ${prem?"b-prem":"b-free"}">${prem?"Premium":"Free"}</span></td><td>${esc(accLeft(a,now))}</td>
- <td><div class="ra"><button class="btn mini dangerline" data-acc="plan" data-id="${esc(a.id)}" data-plan="${prem?"FREE":"PREMIUM"}">${prem?"→ Free":"→ Premium"}</button><button class="btn mini dangerline" data-acc="days" data-id="${esc(a.id)}" data-plan="${esc(a.plan)}">+ Hari</button><button class="btn mini dangerline" data-acc="del" data-id="${esc(a.id)}">Delete</button></div></td></tr>`}).join("")}
+ <td><div class="ra"><button class="btn mini dangerline" data-acc="pick" data-id="${id}">Pilih</button><button class="btn mini dangerline" data-acc="plan" data-id="${id}" data-plan="${prem?"FREE":"PREMIUM"}">${prem?"→ Free":"→ Premium"}</button><button class="btn mini dangerline" data-acc="add" data-id="${id}">+ Hari</button><button class="btn mini dangerline" data-acc="sub" data-id="${id}">− Hari</button><button class="btn mini dangerline" data-acc="del" data-id="${id}">Delete</button></div></td></tr>`}).join("")}
+let accNow=0;
+function paintOne(now){if(now)accNow=now-Date.now();const v=$("oneId").value.trim(),el=$("oneInfo");if(!v){el.textContent="Isi ID, atau klik “Pilih” di tabel.";return}
+ const a=allAcc.find(x=>String(x.id)===v);el.textContent=a?`${a.username} · ${a.plan==="PREMIUM"?"Premium":"Free"} · balance ${accLeft(a,Date.now()+accNow)}`:`ID #${v} tidak ada di daftar yang dimuat.`}
+function readDays(v){const n=Number(String(v).trim());return Number.isInteger(n)&&n>=1&&n<=36500?n:0}
 async function loadAccounts(){try{const{d}=await api("/api/admin/accounts");if(d.success){allAcc=d.accounts;renderAcc(d.now)}}catch(e){}}
-async function accUpdate(body){const{d}=await api("/api/admin/account",{method:"POST",body:JSON.stringify(body)});toast(d.message||"Selesai");loadAccounts()}
-$("accSearch").addEventListener("input",()=>renderAcc(Date.now()));$("accReload").addEventListener("click",loadAccounts);
-$("accBody").addEventListener("click",async e=>{const b=e.target.closest("[data-acc]");if(!b)return;const id=Number(b.dataset.id);
- if(b.dataset.acc==="plan"){if(await confirmBox("Ubah plan","Ubah akun #"+id+" menjadi "+b.dataset.plan+"?"))accUpdate({id,plan:b.dataset.plan})}
- else if(b.dataset.acc==="days"){const n=parseInt(prompt("Tambah berapa hari balance?","1"),10);if(n>0)accUpdate({id,plan:b.dataset.plan,add_days:n})}
+let accBusy=false;
+async function accSend(path,body){if(accBusy)return;accBusy=true;const btns=document.querySelectorAll("#accounts button");btns.forEach(b=>b.disabled=true);
+ try{const{r,d}=await api(path,{method:"POST",body:JSON.stringify(body)});toast(d.message||(r.ok?"Selesai":"Gagal. Pastikan worker.js terbaru sudah di-deploy."))}
+ catch(e){toast("Server tidak dapat dihubungi.")}
+ finally{await loadAccounts();accBusy=false;btns.forEach(b=>b.disabled=false)}}
+const accUpdate=body=>accSend("/api/admin/account",body);
+$("accSearch").addEventListener("input",()=>renderAcc(Date.now()+accNow));$("accReload").addEventListener("click",loadAccounts);
+$("oneId").addEventListener("input",()=>paintOne());
+async function changeDays(id,dir,n){const t=dir>0?"Tambah":"Kurangi";
+ if(await confirmBox(t+" hari",`${t} ${n} hari pada akun #${id}?`))accUpdate({id,add_days:dir*n})}
+document.querySelectorAll("[data-one]").forEach(b=>b.addEventListener("click",()=>{
+ const id=Number($("oneId").value),n=readDays($("oneDays").value);
+ if(!Number.isInteger(id)||id<1)return toast("Isi ID akun dulu.");
+ if(!n)return toast("Jumlah hari harus angka 1–36500.");
+ changeDays(id,b.dataset.one==="add"?1:-1,n)}));
+const BULK={premium_all:["Premium semua user",()=>"SEMUA akun dijadikan Premium."],
+ free_all:["Tarik semua premium",()=>"SEMUA akun Premium jadi Free, termasuk yang beli premium."],
+ add_days:["Kasih balance ke semua",n=>`SEMUA akun mendapat +${n} hari.`],
+ sub_days:["Tarik balance dari semua",n=>`SEMUA akun yang masih aktif dikurangi ${n} hari.`],
+ reset_balance:["Tarik seluruh balance",()=>"Balance SEMUA akun jadi 0, termasuk yang beli. Tidak bisa dibatalkan."]};
+document.querySelectorAll("[data-bulk]").forEach(b=>b.addEventListener("click",async()=>{
+ const action=b.dataset.bulk,need=action==="add_days"||action==="sub_days",n=need?readDays($("allDays").value):0;
+ if(need&&!n)return toast("Jumlah hari harus angka 1–36500.");
+ if(await confirmBox(BULK[action][0],BULK[action][1](n)))accSend("/api/admin/accounts/bulk",{action,days:n})}));
+$("accBody").addEventListener("click",async e=>{const b=e.target.closest("[data-acc]");if(!b)return;const id=Number(b.dataset.id),act=b.dataset.acc;
+ if(act==="pick"){$("oneId").value=id;paintOne();$("oneDays").focus({preventScroll:true});$("oneId").scrollIntoView({behavior:"smooth",block:"center"})}
+ else if(act==="plan"){if(await confirmBox("Ubah plan","Ubah akun #"+id+" menjadi "+b.dataset.plan+"?"))accUpdate({id,plan:b.dataset.plan})}
+ else if(act==="add"||act==="sub"){const v=prompt((act==="add"?"Tambah":"Kurangi")+" berapa hari balance?","1");if(v===null)return;const n=readDays(v);if(!n)return toast("Jumlah hari harus angka 1–36500.");accUpdate({id,add_days:act==="add"?n:-n})}
  else if(await confirmBox("Hapus akun","Akun #"+id+" akan dihapus permanen."))accUpdate({id,action:"delete"})});
 </script>
 </body>
