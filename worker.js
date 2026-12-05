@@ -186,6 +186,8 @@ const SESSION_COOKIE = "vrilz_session";
 const MONTHLY_CREATE_LIMIT = 3;
 const MISSION_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 const CLAIM_REDEEM_WINDOW_MS = 60 * 60 * 1000;
+const BAN_DURATION_MS = 12 * 60 * 60 * 1000; // ban bypass: 12 jam
+const BAN_BY_IP = true; // true = ban juga berdasarkan IP (anti hapus cookie). Set false kalau mau ban per-sesi saja.
 
 function randomToken(bytes = 24) {
     const data = new Uint8Array(bytes);
@@ -232,6 +234,16 @@ async function ensureMissionTables(env) {
         session_id TEXT PRIMARY KEY,
         last_action_at INTEGER NOT NULL
     )`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS bypass_bans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id TEXT,
+        ip TEXT,
+        reason TEXT,
+        banned_until INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+    )`).run();
+    await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_bypass_bans_session ON bypass_bans(session_id, banned_until)`).run();
+    await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_bypass_bans_ip ON bypass_bans(ip, banned_until)`).run();
 }
 
 function monthKey(now = new Date()) {
@@ -251,11 +263,58 @@ function withSessionCookie(response, sessionId, shouldSet) {
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+/* =========================================
+   ANTI-BYPASS BAN (12 jam)
+========================================= */
+
+function clientIp(request) {
+    return (request.headers.get("CF-Connecting-IP") || "").trim();
+}
+
+// Return banned_until (ms) kalau sesi/IP ini masih kena ban, selain itu null.
+async function getActiveBan(env, sessionId, ip) {
+    const conds = [];
+    const binds = [];
+    if (sessionId) { conds.push("session_id = ?"); binds.push(sessionId); }
+    if (BAN_BY_IP && ip) { conds.push("ip = ?"); binds.push(ip); }
+    if (!conds.length) return null;
+    const row = await env.DB.prepare(
+        `SELECT banned_until FROM bypass_bans WHERE banned_until > ? AND (${conds.join(" OR ")}) ORDER BY banned_until DESC LIMIT 1`
+    ).bind(Date.now(), ...binds).first();
+    return row ? Number(row.banned_until) : null;
+}
+
+async function banBypasser(env, sessionId, ip, reason) {
+    const now = Date.now();
+    const until = now + BAN_DURATION_MS;
+    await env.DB.prepare(
+        `INSERT INTO bypass_bans (session_id, ip, reason, banned_until, created_at) VALUES (?, ?, ?, ?, ?)`
+    ).bind(sessionId || null, ip || null, reason, until, now).run();
+    return until;
+}
+
+function banMessage(bannedUntil) {
+    const mins = Math.max(1, Math.ceil((bannedUntil - Date.now()) / 60000));
+    return `Anda menggunakan bypass, anda telah dibanned selama 12 jam. Jangan mengulanginya lagi. (Sisa: ${Math.floor(mins / 60)}j ${mins % 60}m)`;
+}
+
+function banResponse(bannedUntil) {
+    return json({
+        success: false,
+        banned: true,
+        remaining_ms: Math.max(0, bannedUntil - Date.now()),
+        message: banMessage(bannedUntil)
+    }, 403);
+}
+
 async function startLootMission(request, env) {
     try {
         await ensureMissionTables(env);
         const session = await getOrSetSession(request);
         const now = Date.now();
+
+        const bannedUntil = await getActiveBan(env, session.id, clientIp(request));
+        if (bannedUntil) return withSessionCookie(banResponse(bannedUntil), session.id, session.setCookie);
 
         // Cooldown hanya mulai setelah key berhasil dibuat/diperbarui,
         // bukan karena user sekadar membuka LootLabs tanpa menyelesaikannya.
@@ -289,6 +348,18 @@ async function lootMissionStatus(request, env) {
     try {
         await ensureMissionTables(env);
         const sessionId = cookieValue(request, SESSION_COOKIE);
+
+        const bannedUntil = await getActiveBan(env, /^[a-f0-9]{48}$/.test(sessionId) ? sessionId : null, clientIp(request));
+        if (bannedUntil) {
+            return json({
+                success: true,
+                verified: false,
+                banned: true,
+                remaining_ms: Math.max(0, bannedUntil - Date.now()),
+                message: banMessage(bannedUntil)
+            });
+        }
+
         if (!/^[a-f0-9]{48}$/.test(sessionId)) {
             return json({ success: true, verified: false, message: "Mulai misi terlebih dahulu." });
         }
@@ -328,12 +399,20 @@ async function startLootCheckpoint2(request, env) {
     try {
         await ensureMissionTables(env);
         const sessionId = cookieValue(request, SESSION_COOKIE);
-        if (!/^[a-f0-9]{48}$/.test(sessionId)) {
-            return json({ success: false, message: "Sesi browser tidak ditemukan. Mulai misi dulu." }, 400);
+        const ip = clientIp(request);
+        const validSession = /^[a-f0-9]{48}$/.test(sessionId);
+
+        const activeBan = await getActiveBan(env, validSession ? sessionId : null, ip);
+        if (activeBan) return banResponse(activeBan);
+
+        // Tembak checkpoint2 langsung tanpa sesi = bypass.
+        if (!validSession) {
+            return banResponse(await banBypasser(env, null, ip, "checkpoint2 tanpa sesi"));
         }
         const now = Date.now();
         const cp1 = await env.DB.prepare(`SELECT id, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
-        if (!cp1) return json({ success: false, message: "Selesaikan Checkpoint 1 dulu." }, 403);
+        // Lompat ke checkpoint2 tanpa menyelesaikan checkpoint1 = bypass.
+        if (!cp1) return banResponse(await banBypasser(env, sessionId, ip, "checkpoint2 tanpa checkpoint1"));
 
         const clickId = STAGE2_PREFIX + randomToken(20);
         await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, sessionId, now).run();
@@ -412,8 +491,15 @@ async function createOrRenewSessionKey(request, env) {
     try {
         await ensureMissionTables(env);
         const sessionId = cookieValue(request, SESSION_COOKIE);
-        if (!/^[a-f0-9]{48}$/.test(sessionId)) {
-            return json({ success: false, message: "Sesi browser tidak ditemukan. Klik START terlebih dahulu." }, 400);
+        const ip = clientIp(request);
+        const validSession = /^[a-f0-9]{48}$/.test(sessionId);
+
+        const activeBan = await getActiveBan(env, validSession ? sessionId : null, ip);
+        if (activeBan) return banResponse(activeBan);
+
+        // Tembak /api/claim langsung tanpa sesi = bypass.
+        if (!validSession) {
+            return banResponse(await banBypasser(env, null, ip, "claim tanpa sesi"));
         }
 
         const now = Date.now();
@@ -433,7 +519,8 @@ async function createOrRenewSessionKey(request, env) {
         const latest = await env.DB.prepare(`SELECT id, status, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         const latest2 = latest ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, latest.created_at).first() : null;
         if (!latest || (!latest2 && !isMobileRequest(request))) {
-            return json({ success: false, message: "Selesaikan kedua checkpoint LootLabs sampai terverifikasi terlebih dahulu." }, 403);
+            // Minta key padahal misi belum selesai = bypass.
+            return banResponse(await banBypasser(env, sessionId, ip, "claim tanpa misi selesai"));
         }
 
         const existing = await env.DB.prepare(`SELECT k.id, k.key, k.active, k.expires_at, k.redeemed_at, k.claim_expires_at
