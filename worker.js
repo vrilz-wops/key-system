@@ -184,7 +184,7 @@ function isMobileRequest(request) {
     return /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(request.headers.get("User-Agent") || "");
 }
 const SESSION_COOKIE = "vrilz_session";
-const MONTHLY_CREATE_LIMIT = 3;
+const WEEKLY_CREATE_LIMIT = 3; // key baru per minggu per user; reset Senin 00:00 WIB
 const MISSION_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 const CLAIM_REDEEM_WINDOW_MS = 60 * 60 * 1000;
 const BAN_DURATION_MS = 12 * 60 * 60 * 1000; // ban bypass: 12 jam
@@ -246,6 +246,18 @@ async function ensureMissionTables(env) {
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_bypass_bans_session ON bypass_bans(session_id, banned_until)`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_bypass_bans_ip ON bypass_bans(ip, banned_until)`).run();
+}
+
+// Awal minggu berjalan: Senin 00:00 WIB (UTC+7).
+function weekStart(now = Date.now()) {
+    const offset = 7 * 60 * 60 * 1000, day = 24 * 60 * 60 * 1000;
+    const d = Math.floor((now + offset) / day); // 1970-01-01 = Kamis
+    return (d - (d + 3) % 7) * day - offset;
+}
+
+async function weeklyCreated(env, sessionId) {
+    const row = await env.DB.prepare(`SELECT COUNT(*) AS count FROM browser_key_history WHERE session_id = ? AND created_at >= ?`).bind(sessionId, weekStart()).first();
+    return Number(row?.count || 0);
 }
 
 function monthKey(now = new Date()) {
@@ -490,7 +502,7 @@ async function listSessionKeys(request, env) {
     try {
         await ensureMissionTables(env);
         const sessionId = cookieValue(request, SESSION_COOKIE);
-        if (!/^[a-f0-9]{48}$/.test(sessionId)) return json({ success: true, keys: [] });
+        if (!/^[a-f0-9]{48}$/.test(sessionId)) return json({ success: true, keys: [], max_keys: WEEKLY_CREATE_LIMIT, can_create: true });
 
         const rows = await env.DB.prepare(`SELECT k.key, k.type, k.active, k.claim_expires_at, k.redeemed_at, k.expires_at, h.created_at
             FROM browser_key_history h JOIN keys k ON k.id = h.key_id
@@ -509,7 +521,8 @@ async function listSessionKeys(request, env) {
                 created_at: Number(k.created_at || 0)
             };
         });
-        return json({ success: true, keys });
+        const used = await weeklyCreated(env, sessionId);
+        return json({ success: true, keys, max_keys: WEEKLY_CREATE_LIMIT, created_this_week: used, can_create: used < WEEKLY_CREATE_LIMIT, reset_at: weekStart() + 7 * 24 * 60 * 60 * 1000 });
     } catch {
         return json({ success: false, keys: [], message: "Gagal memuat daftar key." }, 500);
     }
@@ -533,6 +546,9 @@ async function createOrRenewSessionKey(request, env) {
         const fastUntil = await punishFastCompletion(env, sessionId, ip);
         if (fastUntil) return banResponse(fastUntil);
 
+        const body = await request.json().catch(() => null);
+        const renewKey = String(body?.renew_key || "").trim();
+
         const now = Date.now();
         const cooldownRow = await env.DB.prepare(`SELECT last_action_at FROM mission_action_cooldowns WHERE session_id = ? LIMIT 1`).bind(sessionId).first();
         const lastActionAt = Number(cooldownRow?.last_action_at || 0);
@@ -554,14 +570,23 @@ async function createOrRenewSessionKey(request, env) {
             return banResponse(await banBypasser(env, sessionId, ip, "claim tanpa misi selesai"));
         }
 
-        const existing = await env.DB.prepare(`SELECT k.id, k.key, k.active, k.expires_at, k.redeemed_at, k.claim_expires_at
-            FROM browser_key_history h JOIN keys k ON k.id = h.key_id
-            WHERE h.session_id = ? ORDER BY h.created_at DESC LIMIT 1`).bind(sessionId).first();
+        const month = monthKey(new Date(now));
+        let existing = null;
+        if (renewKey) {
+            // Renew: hanya key yang dipilih, milik sesi ini, dan sudah kedaluwarsa.
+            existing = await env.DB.prepare(`SELECT k.id, k.key, k.expires_at, k.claim_expires_at
+                FROM browser_key_history h JOIN keys k ON k.id = h.key_id
+                WHERE h.session_id = ? AND k.key = ? LIMIT 1`).bind(sessionId, renewKey).first();
+            if (!existing) return json({ success: false, message: "Key tidak ditemukan di daftar kamu." }, 404);
+            const exp = Number(existing.expires_at || existing.claim_expires_at || 0);
+            if (!(exp > 0 && exp <= now)) return json({ success: false, message: "Key ini belum kedaluwarsa." }, 409);
+        } else {
+            if (await weeklyCreated(env, sessionId) >= WEEKLY_CREATE_LIMIT) {
+                return json({ success: false, message: `Batas ${WEEKLY_CREATE_LIMIT} key baru minggu ini sudah habis (reset Senin 00:00 WIB). Key kedaluwarsa tetap bisa di-Renew.` }, 429);
+            }
+        }
 
-        const redeemedExpired = existing && Number(existing.expires_at || 0) > 0 && Number(existing.expires_at) <= now;
-        const neverRedeemedExpired = existing && !existing.redeemed_at && Number(existing.claim_expires_at || 0) > 0 && Number(existing.claim_expires_at) <= now;
-
-        if (redeemedExpired || neverRedeemedExpired) {
+        if (existing) {
             await env.DB.prepare(`UPDATE keys SET active = 1, type = 'FREE', duration_seconds = 86400, claimed_at = ?, claim_expires_at = ?, redeemed_at = NULL, expires_at = NULL WHERE id = ?`).bind(now, now + CLAIM_REDEEM_WINDOW_MS, existing.id).run();
             await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id IN (?, ?)`).bind(latest.id, latest2 ? latest2.id : latest.id).run();
             await env.DB.prepare(`INSERT INTO mission_action_cooldowns (session_id, last_action_at) VALUES (?, ?) ON CONFLICT(session_id) DO UPDATE SET last_action_at = excluded.last_action_at`).bind(sessionId, now).run();
@@ -572,15 +597,6 @@ async function createOrRenewSessionKey(request, env) {
                 cooldown_ms: MISSION_COOLDOWN_MS,
                 message: "Key lama berhasil diperbarui. Redeem dalam 10 menit; masa aktif 24 jam dimulai saat redeem. Mission cooldown: 2 hours."
             });
-        }
-
-        const month = monthKey(new Date(now));
-        const countRow = await env.DB.prepare(`SELECT COUNT(*) AS count FROM browser_key_history WHERE session_id = ? AND month_key = ?`).bind(sessionId, month).first();
-        if (Number(countRow?.count || 0) >= MONTHLY_CREATE_LIMIT) {
-            return json({
-                success: false,
-                message: "Batas Create Key bulan ini sudah mencapai 3 kali. Key expired tetap bisa diperbarui setelah misi selesai."
-            }, 429);
         }
 
         let newKey, exists;
