@@ -1046,7 +1046,7 @@ async function refreshKeys(){
   if(!missionVerified){showToast(X('Complete a mission first. Each renewal needs one mission.','Selesaikan misi dulu. Tiap perpanjangan butuh satu misi.'));return}
   const old=b.textContent;b.disabled=true;b.textContent=X('Renewing…','Memperpanjang…');
   try{const r=await fetch('/api/claim',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},credentials:'same-origin',body:JSON.stringify({renew_key:b.dataset.renewKey})});
-   const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||X('Unable to renew key.','Tidak bisa memperpanjang key.'));
+   const data=await r.json();if(data.banned)showBanned(data.remaining_ms);if(!r.ok||!data.success)throw new Error(data.message||X('Unable to renew key.','Tidak bisa memperpanjang key.'));
    const nk=data.key||b.dataset.renewKey;out.classList.add("ready");setKey(out,nk,"type");copy.dataset.key=nk;showToast(X('Key renewed successfully!','Key berhasil diperpanjang!'));
    missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent=X('Mission cooldown','Cooldown misi');missionStatus.textContent=X('Key renewed. Checking mission cooldown…','Key diperpanjang. Mengecek cooldown misi…');
    await checkMission();
@@ -1059,6 +1059,7 @@ async function checkMission(){
  try{
   const r=await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"});
   const data=await r.json();
+  if(data.banned){missionVerified=false;setRenew(false);hideCreate();startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi");missionStatus.textContent=X("Status: you are banned for using a bypass.","Status: kamu dibanned karena menggunakan bypass.");if(!window.__banShown)showBanned(data.remaining_ms);return false}
   if(data.success&&data.cooldown&&data.remaining_ms>0){
    missionVerified=false;missionCooldownUntil=Date.now()+Number(data.remaining_ms);setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent=X("Mission cooldown","Cooldown misi");missionStatus.textContent=X(`Status: cooldown active. You can start another mission in ${cooldownLabel(data.remaining_ms)}.`,`Status: cooldown aktif. Kamu bisa memulai misi lagi dalam ${cooldownLabel(data.remaining_ms)}.`);
    if(cooldownPoll)clearInterval(cooldownPoll);cooldownPoll=setInterval(()=>{const left=missionCooldownUntil-Date.now();if(left<=0){clearInterval(cooldownPoll);cooldownPoll=null;startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi");missionStatus.textContent=X("Status: cooldown finished. You can start a new mission.","Status: cooldown selesai. Kamu bisa memulai misi baru.");checkMission()}else{missionStatus.textContent=X(`Status: cooldown active. You can start another mission in ${cooldownLabel(left)}.`,`Status: cooldown aktif. Kamu bisa memulai misi lagi dalam ${cooldownLabel(left)}.`)}},10000);
@@ -1104,6 +1105,14 @@ addEventListener("blur",()=>leaveCheck(false));addEventListener("focus",returnCh
 let cpTimer=null;
 function openModal(){mback.classList.add("open")}
 function closeModal(){mback.classList.remove("open")}
+function showBanned(ms){
+ window.__banShown=true;
+ const left=Number(ms)>0?cooldownLabel(Number(ms)):"";
+ mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">!</span><span class="mlab">${X("Security","Keamanan")}</span></div><h3>${X("You are banned","Kamu dibanned")}</h3><p class="mdesc">${X("You used a bypass. You have been banned for 12 hours. Do not do it again.","Anda menggunakan bypass, anda telah dibanned selama 12 jam. Jangan mengulanginya lagi.")}${left?`<br><br>${X("Time left","Sisa waktu")}: <b>${left}</b>`:""}</p><button class="mgo" id="mdone" type="button">${X("Close","Tutup")}</button>`;
+ bindClose();
+ const d=$("#mdone");if(d)d.onclick=closeModal;
+ openModal();
+}
 function closeBtn(){return `<button class="mclose" id="mx" type="button">✕</button>`}
 function bindClose(){const x=$("#mx");if(x)x.onclick=closeModal}
 const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
@@ -1144,6 +1153,7 @@ async function startCheckpoint(n){
  try{
   const r=await fetch(n===1?"/api/mission/start":"/api/mission/checkpoint2",{method:"POST",headers:{"Accept":"application/json"},credentials:"same-origin"});
   const data=await r.json();
+  if(data.banned){if(tab)tab.close();showBanned(data.remaining_ms);return}
   if(!r.ok||!data.success){if(data.cooldown&&data.remaining_ms){const t=Math.ceil(data.remaining_ms/60000);throw new Error(X(`Mission cooldown active. Try again in ${Math.floor(t/60)}h ${t%60}m.`,`Cooldown misi aktif. Coba lagi dalam ${Math.floor(t/60)}j ${t%60}m.`))}throw new Error(data.message||X("Unable to start.","Tidak bisa memulai."))}
   if(tab)tab.location.href=data.mission_url;else showToast(X("Allow pop-ups to open LootLabs.","Izinkan pop-up untuk membuka LootLabs."));
   renderCp(n,"wait",X("Finish the checkpoint in the new tab. We will confirm it automatically.","Selesaikan checkpoint di tab baru. Kami konfirmasi otomatis."));
@@ -1166,6 +1176,7 @@ startMission.addEventListener("click",async()=>{
  await loadLinks();
  let s=null;try{s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json()}catch(e){}
  if(s&&s.required)REQ=s.required;
+ if(s&&s.banned){showBanned(s.remaining_ms);return}
  openModal();
  if(s&&s.cooldown&&s.remaining_ms>0){renderCp(1,"wait",X(`Cooldown active: ${cooldownLabel(s.remaining_ms)} left.`,`Cooldown aktif: sisa ${cooldownLabel(s.remaining_ms)}.`));return}
  if(s&&s.verified){renderCp(REQ,"ok",X("All missions completed! Head back to Create Key to create a new key or renew an expired one.","Semua misi telah selesai! Kembali ke Create Key untuk membuat key baru atau memperbarui key yang kedaluwarsa."));return}
@@ -1178,7 +1189,7 @@ create.addEventListener("click",async()=>{
  create.disabled=true;create.textContent=X("Creating…","Membuat…");out.classList.remove("ready");setKey(out,X("Verifying mission and creating key","Memverifikasi misi dan membuat key"),"wait");
  try{
   const r=await fetch("/api/claim",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},credentials:"same-origin",body:JSON.stringify(create.dataset.renewKey?{renew_key:create.dataset.renewKey}:{})});
-  const data=await r.json();if(!r.ok||!data.success)throw new Error(data.message||X("Unable to create key.","Tidak bisa membuat key."));
+  const data=await r.json();if(data.banned)showBanned(data.remaining_ms);if(!r.ok||!data.success)throw new Error(data.message||X("Unable to create key.","Tidak bisa membuat key."));
   const key=data.key;if(!key)throw new Error(X("Key was not returned by the server.","Server tidak mengembalikan key."));
   out.classList.add("ready");setKey(out,key,"type");copy.dataset.key=key;showToast(data.renewed?X("Key renewed successfully!","Key berhasil diperpanjang!"):X("Key created successfully!","Key berhasil dibuat!"));
   missionVerified=false;setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent=X("Mission cooldown","Cooldown misi");missionStatus.textContent=X("Success. Checking the 2-hour mission cooldown…","Berhasil. Mengecek cooldown misi 2 jam…");
