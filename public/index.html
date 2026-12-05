@@ -1970,22 +1970,27 @@ function fmt(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.flo
  return d?`${d}<small>${D}</small>${h}<small>${H}</small>`:`${h}<small>${H}</small>${m}<small>m</small>`}
 const day=(t,o)=>new Date(t).toLocaleDateString(lang==="id"?"id-ID":"en-GB",o);
 function put(id,v){const e=g(id);if(e.textContent!==v)e.textContent=v}
-function tick(){if(!A||cur!=="dash")return;const left=Math.max(0,A.expires_at-(Date.now()+skew)),on=left>0,p=Math.min(1,(performance.now()-t0)/1100),k=1-Math.pow(1-p,3),v=left*k,two=n=>String(n).padStart(2,"0");
+function tick(){if(!A||cur!=="dash")return;paintCd();const left=Math.max(0,A.expires_at-(Date.now()+skew)),on=left>0,p=Math.min(1,(performance.now()-t0)/1100),k=1-Math.pow(1-p,3),v=left*k,two=n=>String(n).padStart(2,"0");
  put("axH",two(Math.floor(v%DAY/36e5)));put("axM",two(Math.floor(v%36e5/6e4)));put("axS",two(Math.floor(v%6e4/1e3)));
  put("axdays",String(Math.floor(v/DAY)));put("axdl",X("days left","hari lagi"));
  [...g("axbar").children].forEach((c,i)=>c.firstChild.style.width=Math.max(0,Math.min(1,v/DAY-i))*100+"%");
  put("axt1",on?X("Access active","Akses aktif"):X("Access expired","Akses habis"));g("axt1").style.color=on?"#79dfa8":"#ff8a97";
  const end=on?day(A.expires_at,{day:"numeric",month:"short",year:"numeric"}):"—";put("axt3",end);put("axix",end)}
 const node=(i,txt,ok,now)=>`<li class="${ok?"dn":now?"on":""}"><i>${ok?"✓":i}</i><span>${txt}</span></li>`;
-function drawPath(){const n=mis==="none"?steps.filter(t=>t.done).length:3,cp=mis==="completed";
+function drawPath(){const n=mis==="none"?steps.filter(t=>t.done).length:3,cp=mis==="completed"||mis==="cooldown";
  const h=node(1,"YouTube",n>0,n===0)+node(2,"Video",n>1,n===1)+node(3,"Discord",n>2,n===2)+node("★","Checkpoint",cp,n===3&&!cp),e=g("axpath");if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
+const cdLeft=()=>last&&last.cooldown_until?Math.max(0,last.cooldown_until-(Date.now()+skew)):0;
+function paintCd(){const b=g("axmb"),cd=mis==="cooldown";b.disabled=cd;b.style.opacity=cd?".55":"";b.style.cursor=cd?"not-allowed":"";if(!cd)return;
+ const s=Math.ceil(cdLeft()/1000),two=n=>String(n).padStart(2,"0");put("axmb",X("Available in ","Tersedia dalam ")+two(Math.floor(s/3600))+":"+two(Math.floor(s%3600/60))+":"+two(s%60));
+ if(!s&&Date.now()-cdAt>5000){cdAt=Date.now();load()}}
+let cdAt=0;
 function paint(){const d=last;if(!d)return;mis=d.mission;const pr=A.plan==="PREMIUM",num="#"+String(A.id).padStart(4,"0"),pl=pr?"Premium":X("Free","Gratis"),since=day(A.created_at,{day:"numeric",month:"short",year:"numeric"});
  put("axhi",X("Hi, ","Halo, ")+A.username);put("axid",num);put("axcn",A.username);put("axcs",since);put("axav2",A.username.charAt(0));put("axname",A.username);put("axmail",A.email);
  put("axiu",A.username);put("axie",A.email);put("axmid",num);put("axic",day(A.created_at,{dateStyle:"long"}));
  ["axpl","axpl2"].forEach(i=>{put(i,A.plan);g(i).classList.toggle("pr",pr)});put("axip",pl);
- put("axms",mis==="completed"?(claimErr||X("Mission complete. Adding +1 day to your balance…","Misi selesai. +1 hari sedang masuk ke saldo…")):mis==="started"?X("Waiting for your checkpoint. Your balance is added automatically.","Menunggu checkpoint kamu. Saldo masuk otomatis."):X("3 steps and 1 checkpoint. +1 day goes straight to your balance.","3 langkah dan 1 checkpoint. +1 hari langsung masuk ke saldo."));
+ put("axms",mis==="cooldown"?X("Today's mission is done. You can take it again after the 24-hour cooldown.","Misi hari ini sudah diambil. Bisa ambil lagi setelah cooldown 24 jam."):mis==="completed"?(claimErr||X("Mission complete. Adding +1 day to your balance…","Misi selesai. +1 hari sedang masuk ke saldo…")):mis==="started"?X("Waiting for your checkpoint. Your balance is added automatically.","Menunggu checkpoint kamu. Saldo masuk otomatis."):X("3 steps and 1 checkpoint. +1 day goes straight to your balance.","3 langkah dan 1 checkpoint. +1 hari langsung masuk ke saldo."));
  put("axmb",mis==="completed"?(claimErr?X("Try again","Coba lagi"):X("Adding balance…","Menambah saldo…")):mis==="started"?X("Continue mission","Lanjutkan misi"):X("Open mission","Buka misi"));
- drawPath();tick();drawPop()}
+ drawPath();paintCd();tick();drawPop()}
 function render(d){const first=!last;last=d;A=d.account;skew=d.now-Date.now();paint();if(first)countUp();
  clearInterval(poll);if(d.mission==="started")poll=setInterval(load,4000);
  if(d.mission==="completed"&&!adding&&!claimErr)addBalance()}
@@ -2003,7 +2008,7 @@ const fresh=()=>["yt","vid","dc"].map(k=>({k,opened:false,done:false,busy:false}
 let steps=fresh(),pop=false,sig="",pbusy=false,perr="",won=false,launched=false,watch=null;
 function openPop(){pop=true;sig="";perr="";won=false;launched=false;g("axpop").classList.add("open");loadLinks();clearInterval(watch);watch=setInterval(drawPop,400);drawPop()}
 function closePop(){if(!pop)return;pop=false;won=false;g("axpop").classList.remove("open");clearInterval(watch);resetAway()}
-function drawPop(){if(!pop)return;
+function drawPop(){if(!pop)return;if(mis==="cooldown"&&!won)return closePop();
  const done=steps.filter(t=>t.done).length,all=done===3,idx=Math.min(done,2),t=steps[idx];
  const state=won?"won":mis==="completed"?"add":mis==="started"?"wait":all?"cp":"task";
  const s=[lang,state,done,t.opened,t.busy,awayTask===t,pbusy,perr,claimErr,launched].join("|");if(s===sig)return;sig=s;drawPath();
@@ -2026,11 +2031,11 @@ g("axpop").addEventListener("click",async e=>{if(e.target===g("axpop"))return cl
  if(act==="close")return closePop();
  if(act==="go"&&t){t.opened=false;beginAway(t);window.open(LINKS[t.k],"_blank","noopener")}
  else if(act==="confirm"&&t){if(t.busy)return;t.busy=true;setTimeout(()=>{t.busy=false;t.done=true;drawPop()},3000)}
- else if(act==="cp"){const w=window.open("about:blank","_blank");pbusy=true;drawPop();try{const{d}=await api("/api/account/mission",{});if(d.success){launched=true;if(w)w.location=d.mission_url;else location.href=d.mission_url;await load()}else{if(w)w.close();perr=d.message||X("Unable to start.","Tidak bisa memulai.")}}catch(x){if(w)w.close();perr=X("Connection failed.","Koneksi gagal.")}pbusy=false}
+ else if(act==="cp"){const w=window.open("about:blank","_blank");pbusy=true;drawPop();try{const{d}=await api("/api/account/mission",{});if(d.success){launched=true;if(w)w.location=d.mission_url;else location.href=d.mission_url;await load()}else{if(w)w.close();perr=d.message||X("Unable to start.","Tidak bisa memulai.");await load()}}catch(x){if(w)w.close();perr=X("Connection failed.","Koneksi gagal.")}pbusy=false}
  else if(act==="retry")addBalance();
  sig="";drawPop()});
 async function load(){const at=gen,who=tok();if(!who)return;try{const{status,d}=await api("/api/account/me");if(who!==tok()||at!==gen||adding)return;if(status===401)return logout();if(d.success){if(d.mission!=="completed")claimErr="";render(d)}}catch(x){}}
-g("axmb").onclick=()=>{if(mis!=="completed")openPop();else if(claimErr)addBalance()};
+g("axmb").onclick=()=>{if(mis==="cooldown")return;if(mis!=="completed")openPop();else if(claimErr)addBalance()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){claimErr="";load()}});
 g("axdots").onclick=()=>menu(!AX.classList.contains("menu"));g("axveil").onclick=g("axdx").onclick=()=>menu(false);
 g("axweb").onclick=close;g("axout2").onclick=logout;
