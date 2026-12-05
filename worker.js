@@ -1625,6 +1625,8 @@ const USER_SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CODE_TTL_MS = 10 * 60 * 1000;
 const ACC_MISSION_PREFIX = "a_";
+const ACC_LOOTLABS_URL = "https://lootdest.org/s?7fXgetu7"; // khusus misi balance di dashboard
+const ACC_MISSION_COOLDOWN_MS = DAY_MS; // misi balance: 1x per 24 jam per akun
 
 async function ensureAccountTables(env) {
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS accounts (
@@ -1804,13 +1806,28 @@ async function currentUser(request, env) {
     } catch { return null; }
 }
 
+// Waktu (ms) cooldown misi balance berakhir; 0 kalau akun boleh ambil misi.
+async function accountCooldownUntil(env, sid) {
+    const row = await env.DB.prepare(`SELECT last_action_at FROM mission_action_cooldowns WHERE session_id = ? LIMIT 1`).bind(sid).first();
+    const until = Number(row?.last_action_at || 0) + ACC_MISSION_COOLDOWN_MS;
+    return row && until > Date.now() ? until : 0;
+}
+
+function accountCooldownResponse(until) {
+    const remaining = Math.max(0, until - Date.now()), min = Math.ceil(remaining / 60000);
+    return json({ success: false, cooldown: true, cooldown_until: until, remaining_ms: remaining,
+        message: `Misi sudah diambil. Coba lagi dalam ${Math.floor(min / 60)} jam ${min % 60} menit.` }, 429);
+}
+
 async function accountView(env, acc) {
+    const cooldownUntil = await accountCooldownUntil(env, "acc:" + acc.id);
     const m = await env.DB.prepare(`SELECT status FROM loot_missions WHERE session_id = ? AND status IN ('started','completed') ORDER BY created_at DESC LIMIT 1`).bind("acc:" + acc.id).first();
     const exp = Number(acc.expires_at || 0), now = Date.now();
     return {
         success: true, now,
         account: { id: acc.id, username: acc.username, email: acc.email, plan: acc.plan, expires_at: exp, active: exp > now, created_at: Number(acc.created_at) },
-        mission: m ? m.status : "none"
+        mission: cooldownUntil ? "cooldown" : m ? m.status : "none",
+        cooldown_until: cooldownUntil
     };
 }
 
@@ -1826,16 +1843,20 @@ async function accountMissionStart(request, env) {
     const sid = "acc:" + acc.id, ip = clientIp(request);
     const ban = await getActiveBan(env, sid, ip);
     if (ban) return banResponse(ban);
+    const until = await accountCooldownUntil(env, sid);
+    if (until) return accountCooldownResponse(until);
+    const done = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' LIMIT 1`).bind(sid).first();
+    if (done) return json({ success: false, message: "Misi sudah selesai, saldo sedang diproses." }, 409);
     const now = Date.now();
     // Satu misi aktif per akun: kalau sudah ada yang berjalan, pakai ulang.
     const open = await env.DB.prepare(`SELECT click_id FROM loot_missions WHERE session_id = ? AND status = 'started' ORDER BY created_at DESC LIMIT 1`).bind(sid).first();
     const clickId = open ? open.click_id : ACC_MISSION_PREFIX + randomToken(20);
     if (!open) await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, sid, now).run();
-    const url = `${LOOTLABS_URL}${LOOTLABS_URL.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
+    const url = `${ACC_LOOTLABS_URL}${ACC_LOOTLABS_URL.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
     return json({ success: true, mission_url: url });
 }
 
-// Misi selesai (postback LootLabs) -> +1 hari balance. Sekali klaim per misi.
+// Misi selesai (postback LootLabs) -> +1 hari balance. Maksimal sekali per 24 jam.
 async function accountClaim(request, env) {
     const acc = await currentUser(request, env);
     if (!acc) return json({ success: false, message: "Session expired." }, 401);
@@ -1848,12 +1869,22 @@ async function accountClaim(request, env) {
         await env.DB.prepare(`UPDATE loot_missions SET status = 'bypassed' WHERE id = ?`).bind(m.id).run();
         return banResponse(await banBypasser(env, sid, ip, "misi akun selesai terlalu cepat"));
     }
-    const used = await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id = ? AND status = 'completed'`).bind(m.id).run();
-    if (Number(used?.meta?.changes || 0) === 0) return json({ success: false, message: "Misi sudah diklaim." }, 409);
-    const now = Date.now();
-    const exp = Math.max(now, Number(acc.expires_at || 0)) + DAY_MS;
-    await env.DB.prepare(`UPDATE accounts SET expires_at = ? WHERE id = ?`).bind(exp, acc.id).run();
-    return json({ ...(await accountView(env, { ...acc, expires_at: exp })), message: "+1 hari balance ditambahkan." });
+    const until = await accountCooldownUntil(env, sid);
+    if (until) return accountCooldownResponse(until);
+    // Satu transaksi: saldo, status misi, dan cooldown. Request ganda tidak bisa dapat saldo dua kali.
+    const now = Date.now(), cutoff = now - ACC_MISSION_COOLDOWN_MS;
+    const FREE = `NOT EXISTS (SELECT 1 FROM mission_action_cooldowns WHERE session_id = ?3 AND last_action_at > ?4)`;
+    const [added] = await env.DB.batch([
+        env.DB.prepare(`UPDATE accounts SET expires_at = MAX(expires_at, ?1) + ${DAY_MS} WHERE id = ?2 AND ${FREE}
+            AND EXISTS (SELECT 1 FROM loot_missions WHERE id = ?5 AND status = 'completed')`).bind(now, acc.id, sid, cutoff, m.id),
+        env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id = ?1 AND status = 'completed' AND ?2 = ?2 AND ${FREE}`).bind(m.id, now, sid, cutoff),
+        env.DB.prepare(`INSERT INTO mission_action_cooldowns (session_id, last_action_at)
+            SELECT ?1, ?2 WHERE EXISTS (SELECT 1 FROM loot_missions WHERE id = ?3 AND status = 'used')
+            ON CONFLICT(session_id) DO UPDATE SET last_action_at = excluded.last_action_at WHERE last_action_at <= ?4`).bind(sid, now, m.id, cutoff)
+    ]);
+    if (Number(added?.meta?.changes || 0) === 0) return json({ success: false, message: "Misi sudah diklaim." }, 409);
+    const fresh = await env.DB.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(acc.id).first();
+    return json({ ...(await accountView(env, fresh)), message: "+1 hari balance ditambahkan." });
 }
 
 async function adminAccounts(request, env) {
