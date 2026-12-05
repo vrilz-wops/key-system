@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-6%20-6%20132%20122%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lgA%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.7%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffc4ca%22/%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23ff3b4e%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b00a20%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22lgB%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23c30e25%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23420209%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22lgC%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ffb3ba%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff3b4e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M3%2020H31L60%2078V108Z%22%20fill%3D%22url%28%23lgA%29%22/%3E%3Cpath%20d%3D%22M31%2020%2043%2020%2060%2055V78Z%22%20fill%3D%22url%28%23lgB%29%22/%3E%3Cpath%20d%3D%22M117%2020H89L60%2078V108Z%22%20fill%3D%22url%28%23lgB%29%22/%3E%3Cpath%20d%3D%22M89%2020%2077%2020%2060%2055V78Z%22%20fill%3D%22url%28%23lgA%29%22/%3E%3Cpath%20d%3D%22M0%207H27L30.5%2014H3.5ZM120%207H93L89.5%2014H116.5Z%22%20fill%3D%22url%28%23lgA%29%22/%3E%3Cpath%20d%3D%22M60%201%2074%2023%2060%2047%2046%2023Z%22%20fill%3D%22url%28%23lgC%29%22/%3E%3Cpath%20d%3D%22M60%201V47L74%2023Z%22%20fill%3D%22%23e5112b%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M46%2023H74L60%2029Z%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22/%3E%3Cpath%20d%3D%22M3%2020%2060%20108%20117%2020M3%2020H31L60%2078%2089%2020H117%22%20fill%3D%22none%22%20stroke%3D%22%23ffd9dc%22%20stroke-width%3D%22.9%22%20stroke-linejoin%3D%22round%22%20opacity%3D%22.75%22/%3E%3C/svg%3E">
 <title>VRILZZHUB — Roblox Lua Loader & Key System</title>
 <meta name="description" content="VRILZZHUB: Roblox Lua loader, free keys, premium access and the official Discord community.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -833,7 +834,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 
 
 /* ===== Account area — Onyx, Gold & Ruby ===== */
-#acct{--g1:#fff3d6;--g2:#e8c477;--g3:#a8782f;--ink:#f7f1e8;--dim:#a89c95;--line:rgba(232,196,119,.16);--rb:#d3203c;position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;color:var(--ink);background:radial-gradient(1000px 620px at 85% -10%,rgba(168,24,48,.30),transparent 65%),radial-gradient(800px 560px at -10% 105%,rgba(168,120,47,.16),transparent 65%),#08060a}
+#acct{--g1:#fff1f2;--g2:#ff6a77;--g3:#ff2a3d;--ink:#fff1f2;--dim:#b89ca0;--line:rgba(255,72,88,.16);--rb:#d3203c;position:fixed;inset:0;z-index:70;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;color:var(--ink);background:radial-gradient(1000px 620px at 85% -10%,rgba(255,42,61,.30),transparent 65%),radial-gradient(800px 560px at -10% 105%,rgba(190,10,35,.16),transparent 65%),#060203}
 #acct.on{display:block;animation:vxfade .35s ease}
 #acct[hidden],#acct [hidden]{display:none!important}
 #acct *{box-sizing:border-box}
@@ -843,42 +844,42 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 #acct :focus-visible{outline:2px solid var(--g2);outline-offset:2px}
 @keyframes vxfade{from{opacity:0}}
 @keyframes vxrise{from{opacity:0;transform:translateY(14px)}}
-.vx-bar{position:sticky;top:0;z-index:8;height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(16px,4vw);background:rgba(8,6,10,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.vx-bar{position:sticky;top:0;z-index:8;height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(16px,4vw);background:rgba(6,2,3,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .vx-brand{display:flex;align-items:center;gap:11px;cursor:pointer}
-.vx-brand svg{width:40px;height:44px;filter:drop-shadow(0 4px 12px rgba(232,196,119,.28))}
+.vx-brand svg{width:40px;height:44px;filter:drop-shadow(0 4px 12px rgba(255,72,88,.28))}
 .vx-brand b{display:block;font:700 21px/1 var(--serif);letter-spacing:.19em;background:linear-gradient(180deg,var(--g1),var(--g2) 55%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
 .vx-brand small{display:block;margin-top:4px;font-size:8.5px;font-weight:700;letter-spacing:.46em;color:var(--dim)}
 .vx-bar .vx-ghost{padding:10px 18px}
 .vx-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;transition:.25s}
-.vx-ghost:hover{border-color:var(--g2);background:rgba(232,196,119,.09)}
-.vx-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 28px;border:0;border-radius:14px;cursor:pointer;color:#24170a!important;font-size:14px;font-weight:700;letter-spacing:.04em;background:linear-gradient(180deg,#fff0cc 0%,#e8c477 48%,#c29445 100%);box-shadow:0 14px 34px -10px rgba(232,196,119,.55),inset 0 1px #fffaf0;transition:transform .25s,box-shadow .25s,filter .25s}
+.vx-ghost:hover{border-color:var(--g2);background:rgba(255,72,88,.09)}
+.vx-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 28px;border:0;border-radius:14px;cursor:pointer;color:#fff!important;font-size:14px;font-weight:700;letter-spacing:.04em;background:linear-gradient(180deg,#ff6a77 0%,#ff6a77 48%,#8f0817 100%);box-shadow:0 14px 34px -10px rgba(255,72,88,.55),inset 0 1px rgba(255,255,255,.55);transition:transform .25s,box-shadow .25s,filter .25s}
 .vx-btn:after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:30%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transition:left .6s ease}
-.vx-btn:hover{transform:translateY(-2px);box-shadow:0 20px 40px -10px rgba(232,196,119,.7),inset 0 1px #fffaf0}
+.vx-btn:hover{transform:translateY(-2px);box-shadow:0 20px 40px -10px rgba(255,72,88,.7),inset 0 1px rgba(255,255,255,.55)}
 .vx-btn:hover:after{left:120%}
 .vx-btn:disabled{opacity:.55;cursor:wait;transform:none}
 .vx-btn.w{width:100%}
 .vx-main{min-height:calc(100% - 70px);display:flex;align-items:center;justify-content:center;padding:34px 16px 48px}
-.vx-frame{position:relative;border-radius:28px;border:1px solid var(--line);background:linear-gradient(160deg,#181117,#0d0a0f 55%,#120a0e);box-shadow:0 50px 110px -30px rgba(0,0,0,.9),0 0 90px -40px rgba(211,32,60,.55),inset 0 1px rgba(255,255,255,.06);overflow:hidden;animation:vxrise .55s cubic-bezier(.2,.8,.2,1) both}
+.vx-frame{position:relative;border-radius:28px;border:1px solid var(--line);background:linear-gradient(160deg,#1c0a0e,#0c0406 55%,#160609);box-shadow:0 50px 110px -30px rgba(0,0,0,.9),0 0 90px -40px rgba(211,32,60,.55),inset 0 1px rgba(255,255,255,.06);overflow:hidden;animation:vxrise .55s cubic-bezier(.2,.8,.2,1) both}
 .vx-frame:before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;z-index:3;background:linear-gradient(90deg,transparent,var(--g1),transparent)}
 /* auth */
 .vx-auth{width:min(1020px,100%);display:grid;grid-template-columns:1fr 1fr;min-height:620px}
-.vx-art{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:38px;border-right:1px solid var(--line);background:#12080d}
+.vx-art{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:38px;border-right:1px solid var(--line);background:#12070a}
 .vx-art>svg{position:absolute;inset:0;width:100%;height:100%}
-.vx-art>svg.vx-crest{inset:auto;left:50%;top:17%;width:148px;height:166px;transform:translateX(-50%);filter:drop-shadow(0 18px 30px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(232,196,119,.28))}
+.vx-art>svg.vx-crest{inset:auto;left:50%;top:17%;width:148px;height:166px;transform:translateX(-50%);filter:drop-shadow(0 18px 30px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(255,72,88,.28))}
 .vx-art div{position:relative}
-.vx-art h3{text-shadow:0 2px 14px #09050a,0 0 6px #09050a;font:700 38px/1.08 var(--serif);text-wrap:balance}
-#acct .vx-art p{margin-top:12px;max-width:34ch;color:#d4c5bd;font-size:14px;line-height:1.65}
+.vx-art h3{text-shadow:0 2px 14px #060203,0 0 6px #060203;font:700 38px/1.08 var(--serif);text-wrap:balance}
+#acct .vx-art p{margin-top:12px;max-width:34ch;color:#e6cdd0;font-size:14px;line-height:1.65}
 .vx-form{display:flex;flex-direction:column;justify-content:center;padding:48px clamp(24px,4.6vw,56px)}
 .vx-form>div[id]{animation:vxrise .4s ease both}
 #acct .vx-t{font:700 42px/1.05 var(--serif)}
 #acct .vx-sub{margin:9px 0 28px;color:var(--dim);font-size:14px;line-height:1.55}
 .vx-f{display:block;margin-bottom:17px}
-.vx-f>span{display:block;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#d9ccc4}
+.vx-f>span{display:block;margin-bottom:8px;font-size:12.5px;font-weight:700;color:#ecd5d8}
 .vx-in{position:relative;display:flex;align-items:center;border-radius:14px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.035);transition:.25s}
-.vx-in:focus-within{border-color:var(--g2);background:rgba(232,196,119,.05);box-shadow:0 0 0 4px rgba(232,196,119,.12)}
+.vx-in:focus-within{border-color:var(--g2);background:rgba(255,72,88,.05);box-shadow:0 0 0 4px rgba(255,72,88,.12)}
 .vx-in>svg{flex:none;width:19px;height:19px;margin-left:16px;fill:none;stroke:var(--g2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #acct .vx-in input{flex:1;min-width:0;width:100%;height:52px;padding:0 14px 0 12px;border:0;outline:0;background:transparent;color:#fff;font:400 16px var(--body);box-shadow:none}
-.vx-in input::placeholder{color:#6f636a}
+.vx-in input::placeholder{color:#6f565a}
 .vx-in input:-webkit-autofill{-webkit-text-fill-color:#fff;transition:background-color 9999s}
 .vx-eye{margin-right:8px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--g2);font-size:10.5px;font-weight:700;letter-spacing:.1em;cursor:pointer}
 .vx-sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:-6px}
@@ -896,24 +897,24 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .vx-st span.on{border-color:var(--g2);color:var(--g1)}
 .vx-otp{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:0 0 16px}
 #acct .vx-otp input{width:100%;min-width:0;height:60px;padding:0;text-align:center;border-radius:13px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.035);color:var(--g1);outline:0;font:700 28px var(--serif);transition:.2s}
-#acct .vx-otp input:focus,#acct .vx-otp input.f{border-color:var(--g2);box-shadow:0 0 0 3px rgba(232,196,119,.13)}
+#acct .vx-otp input:focus,#acct .vx-otp input.f{border-color:var(--g2);box-shadow:0 0 0 3px rgba(255,72,88,.13)}
 /* member area */
 .vx-app{width:min(1040px,100%);align-self:flex-start}
 .vx-tabs{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line);background:rgba(0,0,0,.22)}
 .vx-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--dim);font-size:13.5px;font-weight:700;cursor:pointer;transition:.25s}
 .vx-tabs button:hover{color:var(--ink);background:rgba(255,255,255,.035)}
-.vx-tabs button.on{color:var(--g1);border-color:rgba(232,196,119,.35);background:linear-gradient(180deg,rgba(232,196,119,.17),rgba(232,196,119,.04))}
+.vx-tabs button.on{color:var(--g1);border-color:rgba(255,72,88,.35);background:linear-gradient(180deg,rgba(255,72,88,.17),rgba(255,72,88,.04))}
 .vx-tabs svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .vx-page{animation:vxrise .4s ease both}
-.vx-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:34px clamp(20px,4vw,46px);border-bottom:1px solid var(--line);background:#150a10}
+.vx-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:34px clamp(20px,4vw,46px);border-bottom:1px solid var(--line);background:#17060a}
 .vx-hero>svg{position:absolute;inset:0;width:100%;height:100%}
 .vx-hero>*:not(svg){position:relative}
-.vx-av{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;border:2px solid var(--g2);background:linear-gradient(145deg,#a5162f,#3a0812);box-shadow:0 0 0 5px rgba(232,196,119,.13);font:700 31px var(--serif);color:var(--g1);text-transform:uppercase}
+.vx-av{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;border:2px solid var(--g2);background:linear-gradient(145deg,#a5162f,#3a0812);box-shadow:0 0 0 5px rgba(255,72,88,.13);font:700 31px var(--serif);color:var(--g1);text-transform:uppercase}
 .vx-who{flex:1;min-width:0}
 .vx-who h2{font:700 clamp(27px,4vw,40px)/1.1 var(--serif);overflow-wrap:anywhere}
-#acct .vx-who p{margin-top:5px;color:#d4c5bd;font-size:13px}
-.vx-tag{flex:none;padding:8px 15px;border-radius:999px;border:1px solid rgba(232,196,119,.4);background:rgba(8,6,10,.55);color:var(--g2);font-size:11px;font-weight:700;letter-spacing:.14em}
-.vx-tag.pr{background:linear-gradient(180deg,#fff0cc,#c29445);color:#24170a;border-color:transparent}
+#acct .vx-who p{margin-top:5px;color:#e6cdd0;font-size:13px}
+.vx-tag{flex:none;padding:8px 15px;border-radius:999px;border:1px solid rgba(255,72,88,.4);background:rgba(6,2,3,.55);color:var(--g2);font-size:11px;font-weight:700;letter-spacing:.14em}
+.vx-tag.pr{background:linear-gradient(180deg,#ff6a77,#8f0817);color:#fff;border-color:transparent}
 .vx-sec{padding:34px clamp(20px,4vw,46px)}
 .vx-sec+.vx-sec{border-top:1px solid var(--line)}
 .vx-bal{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:22px}
@@ -933,15 +934,15 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .vx-steps li{display:flex;gap:13px;color:var(--dim);font-size:13px;line-height:1.5}
 .vx-steps i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);font-style:normal;font-weight:700;color:var(--g2)}
 .vx-steps b{display:block;margin-bottom:2px;color:var(--ink);font-size:14.5px}
-.vx-steps li.on i{background:linear-gradient(180deg,#fff0cc,#c29445);color:#24170a;border-color:transparent;box-shadow:0 0 0 5px rgba(232,196,119,.14)}
+.vx-steps li.on i{background:linear-gradient(180deg,#ff6a77,#8f0817);color:#fff;border-color:transparent;box-shadow:0 0 0 5px rgba(255,72,88,.14)}
 .vx-steps li.dn i{background:rgba(121,223,168,.13);color:#79dfa8;border-color:rgba(121,223,168,.45)}
 #acct .vx-sec .vx-m{text-align:left}
 /* premium */
 .vx-plans{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .vx-plan{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:34px 12px 20px;text-align:center;transition:background .3s}
 .vx-plan+.vx-plan{border-left:1px solid var(--line)}
-.vx-plan:hover{background:rgba(232,196,119,.06)}
-.vx-plan.hot{background:linear-gradient(180deg,rgba(211,32,60,.30),rgba(232,196,119,.07))}
+.vx-plan:hover{background:rgba(255,72,88,.06)}
+.vx-plan.hot{background:linear-gradient(180deg,rgba(211,32,60,.30),rgba(255,72,88,.07))}
 .vx-plan em{position:absolute;top:10px;font-style:normal;font-size:10.5px;font-weight:700;color:var(--g1)}
 .vx-plan h3{font:700 23px var(--serif)}
 .vx-plan strong{margin-top:6px;font:700 24px var(--head);color:var(--g2);white-space:nowrap}
@@ -960,17 +961,99 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .vx-row b{font-size:15px;overflow-wrap:anywhere}
 .vx-row .vx-ghost{flex:none;padding:9px 17px}
 .vx-lang{display:flex;gap:6px;flex:none}
-.vx-lang button.on{background:var(--g2);color:#24170a;border-color:transparent}
+.vx-lang button.on{background:var(--g2);color:#fff;border-color:transparent}
 .vx-row .vx-ghost.danger{border-color:rgba(255,100,118,.45);color:#ff8a97}
 @media(max-width:860px){.vx-auth{grid-template-columns:1fr;width:min(480px,100%);min-height:0}.vx-art{min-height:210px;padding:22px 24px;border-right:0;border-bottom:1px solid var(--line)}.vx-art h3{font-size:27px;max-width:11ch}.vx-art>svg.vx-crest{left:auto;right:24px;top:50%;width:104px;height:117px;transform:translateY(-50%)}#acct .vx-art p{display:none}.vx-plans{grid-template-columns:1fr}.vx-plan{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;padding:18px;text-align:left}.vx-plan+.vx-plan{border-left:0;border-top:1px solid var(--line)}.vx-plan em{position:static;grid-column:1/-1}.vx-plan strong{grid-column:2;grid-row:span 2;margin:0;text-align:right}.vx-plan.hot strong{grid-row:2/span 2}.vx-plan span{grid-column:1}.vx-plan a{grid-column:1/-1;margin-top:12px}.vx-steps,.vx-perks{grid-template-columns:1fr}}
 @media(max-width:560px){.vx-main{padding:16px 10px 30px}.vx-form{padding:30px 20px}#acct .vx-t{font-size:35px}.vx-otp{gap:6px}#acct .vx-otp input{height:52px;font-size:23px}.vx-brand b{font-size:17px}.vx-bar .vx-ghost{padding:9px 13px}.vx-tabs{padding:8px;gap:4px}.vx-tabs button{flex-direction:column;gap:3px;min-height:56px;font-size:11.5px}.vx-hero{flex-wrap:wrap;padding-top:26px;padding-bottom:26px}.vx-av{width:54px;height:54px;font-size:25px}.vx-sec{padding-top:26px;padding-bottom:26px}.vx-sec .vx-btn{width:100%}.vx-facts{gap:22px}}
 @media(prefers-reduced-motion:reduce){#acct *{animation:none!important;transition:none!important}}
+
+.mark svg{width:29px;height:27px;filter:drop-shadow(0 1px 3px rgba(40,0,6,.8))}
+.mark{background:linear-gradient(160deg,#2a0a10,#0c0305)!important}
+/* ---- luxe layer ---- */
+.vx-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.vx-bg i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(closest-side,rgba(255,30,52,.34),transparent);animation:vxdrift 13s ease-in-out infinite alternate}
+.vx-bg i:nth-child(1){left:-28vmax;top:-30vmax}.vx-bg i:nth-child(2){right:-32vmax;top:20vh;animation-delay:-5s;animation-duration:17s}.vx-bg i:nth-child(3){left:20vw;bottom:-48vmax;animation-delay:-9s}
+@keyframes vxdrift{to{transform:translate(9vw,7vh) scale(1.25)}}
+.vx-main{position:relative;z-index:1}
+.vx-frame{overflow:visible;isolation:isolate;transition:transform .25s ease-out;box-shadow:0 50px 120px -30px #000,0 0 110px -28px rgba(255,42,61,.75),inset 0 1px rgba(255,255,255,.08)}
+.vx-frame:before{left:-1.5px;right:-1.5px;top:-1.5px;bottom:-1.5px;height:auto;border-radius:29px;padding:1.5px;pointer-events:none;background:linear-gradient(115deg,rgba(255,72,88,.2) 20%,#ff2a3d 36%,#fff 44%,#ff2a3d 52%,rgba(255,72,88,.2) 68%);background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:vxflow 5s linear infinite}
+@keyframes vxflow{from{background-position:100% 0}to{background-position:-50% 0}}
+.vx-frame:after{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0),rgba(255,120,135,.17),transparent 60%)}
+.vx-frame:hover:after{opacity:1}
+.vx-auth>.vx-art{border-radius:27px 0 0 27px}.vx-form{position:relative}
+.vx-art{justify-content:flex-end;align-items:center;text-align:center;background:radial-gradient(75% 55% at 50% 38%,rgba(255,42,61,.55),transparent 70%),linear-gradient(180deg,#1d060b,#080203)}
+.vx-art h3{font-size:40px}.vx-art h3 em{display:block;font-style:italic;font-size:30px;color:#ff8f99}
+#acct .vx-art p{margin-inline:auto}
+.vx-art>.vx-beams{position:absolute;inset:-10% -30% 25%;background:repeating-linear-gradient(104deg,transparent 0 46px,rgba(255,80,96,.13) 62px,transparent 84px 128px);-webkit-mask:radial-gradient(closest-side,#000,transparent);mask:radial-gradient(closest-side,#000,transparent);animation:vxbeam 8s ease-in-out infinite alternate}
+@keyframes vxbeam{from{transform:translateX(-45px);opacity:.55}to{transform:translateX(45px);opacity:1}}
+.vx-art>.vx-floor{position:absolute;left:-40%;right:-40%;bottom:0;height:46%;background:repeating-linear-gradient(90deg,rgba(255,72,88,.28) 0 1px,transparent 1px 44px),repeating-linear-gradient(0deg,rgba(255,72,88,.28) 0 1px,transparent 1px 30px);transform:perspective(300px) rotateX(58deg);transform-origin:bottom;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000);opacity:.55}
+.vx-emb{position:absolute;left:50%;top:13%;width:230px;aspect-ratio:128/118;translate:-50% 0;animation:vxfloat 5s ease-in-out infinite}
+.vx-emb svg{width:100%;height:100%;overflow:visible;animation:vxglow 3s ease-in-out infinite alternate}
+.vx-shine{position:absolute;inset:0;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.9) 50%,transparent 62%);background-size:300% 100%;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-4%20-4%20128%20118%22%3E%3Cpath%20d%3D%22M3%2020H31L60%2078%2089%2020H117L60%20108ZM60%201%2074%2023%2060%2047%2046%2023ZM0%207H27L30.5%2014H3.5ZM120%207H93L89.5%2014H116.5Z%22/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-4%20-4%20128%20118%22%3E%3Cpath%20d%3D%22M3%2020H31L60%2078%2089%2020H117L60%20108ZM60%201%2074%2023%2060%2047%2046%2023ZM0%207H27L30.5%2014H3.5ZM120%207H93L89.5%2014H116.5Z%22/%3E%3C/svg%3E") center/100% 100% no-repeat;animation:vxshine 3.8s ease-in-out infinite}
+@keyframes vxshine{0%,35%{background-position:100% 0}80%,100%{background-position:0 0}}
+@keyframes vxfloat{50%{transform:translateY(-14px)}}
+@keyframes vxglow{from{filter:drop-shadow(0 0 14px rgba(255,42,61,.55))}to{filter:drop-shadow(0 0 38px rgba(255,42,61,1))}}
+#acct .vx-t,#acct .vx-h,.vx-who h2{background:linear-gradient(100deg,#fff 30%,#ff8f99 43%,#ff2a3d 50%,#ff8f99 57%,#fff 70%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vxflow 6s linear infinite;padding-bottom:3px}
+.vx-btn,.vx-ghost,.vx-drawer nav button{position:relative;overflow:hidden}
+.vx-btn{background:linear-gradient(180deg,#ff6a77 0%,#e5112b 46%,#8f0817 100%);border:1px solid rgba(255,179,186,.6);text-shadow:0 1px 2px rgba(60,0,8,.6);box-shadow:0 14px 38px -8px rgba(255,42,61,.75),inset 0 1px rgba(255,255,255,.5),inset 0 -3px rgba(70,0,10,.45)}
+.vx-btn:hover{box-shadow:0 0 0 5px rgba(255,42,61,.18),0 22px 52px -8px rgba(255,42,61,.95),inset 0 1px rgba(255,255,255,.55)}
+.vx-btn:after{animation:vxsweep 3.2s ease-in-out infinite}.vx-btn:hover:after{left:-45%}
+@keyframes vxsweep{0%,45%{left:-45%}100%{left:135%}}
+.vx-rip{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none;animation:vxrip .65s ease-out forwards}
+@keyframes vxrip{to{transform:scale(26);opacity:0}}
+.vx-acts{display:flex;gap:10px}
+#acct .vx-icon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,72,88,.4);background:linear-gradient(160deg,#2a0a10,#12070a);color:#fff;font-size:14px;cursor:pointer;transition:.25s}
+#acct .vx-icon:hover{border-color:#ff8f99;box-shadow:0 0 24px rgba(255,42,61,.6)}
+.vx-icon i{width:5px;height:5px;border-radius:50%;background:#fff;transition:.25s}.vx-icon:hover i{background:#ff8f99}
+.vx-veil{position:fixed;inset:0;z-index:20;background:rgba(3,0,1,.65);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;visibility:hidden;transition:.35s}
+.vx-drawer{position:fixed;top:0;right:0;bottom:0;z-index:21;width:min(330px,86vw);padding:18px;display:flex;flex-direction:column;gap:18px;border-left:1px solid rgba(255,72,88,.4);background:radial-gradient(120% 50% at 100% 0,rgba(255,42,61,.35),transparent 70%),#0e0406;box-shadow:-30px 0 80px rgba(0,0,0,.7);transform:translateX(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.85,.2,1),visibility .45s}
+#acct.menu .vx-veil{opacity:1;visibility:visible}#acct.menu .vx-drawer{transform:none;visibility:visible}
+.vx-dh{display:flex;align-items:center;justify-content:space-between;font:700 28px var(--serif)}
+.vx-drawer nav{position:static;display:flex;flex-direction:column;align-items:stretch;gap:10px;height:100%;padding:0;margin:0;background:none;border:0}
+#acct .vx-drawer nav button{display:flex;align-items:center;gap:14px;min-height:58px;padding:0 18px;text-align:left;border-radius:16px;border:1px solid rgba(255,72,88,.16);background:rgba(255,255,255,.025);color:#fff1f2;font-size:14.5px;font-weight:700;cursor:pointer;opacity:0;transform:translateX(34px);transition:opacity .35s,transform .35s,background .25s,border-color .25s}
+#acct.menu .vx-drawer nav button{opacity:1;transform:none}
+#acct.menu .vx-drawer nav button:nth-of-type(2){transition-delay:.05s}#acct.menu .vx-drawer nav button:nth-of-type(3){transition-delay:.1s}#acct.menu .vx-drawer nav button:nth-of-type(4){transition-delay:.15s}#acct.menu .vx-drawer nav button:nth-of-type(5){transition-delay:.2s}
+#acct .vx-drawer nav button:hover{border-color:#ff2a3d;background:rgba(255,42,61,.13)}
+#acct .vx-drawer nav button.on{border-color:rgba(255,179,186,.6);background:linear-gradient(180deg,#ff5365,#c30e25 55%,#8f0817);box-shadow:0 12px 30px -8px rgba(255,42,61,.8)}
+#acct .vx-drawer nav button.out{margin-top:auto;color:#ff8f99}
+.vx-drawer svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vx-hero{border-radius:27px 27px 0 0;min-height:158px;background:#17060a}
+.vx-hero:after{content:"";position:absolute!important;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,150,160,.2) 50%,transparent 60%);background-size:300% 100%;animation:vxshine 5s ease-in-out infinite;pointer-events:none}
+.vx-av{box-shadow:0 0 0 5px rgba(255,72,88,.15),0 0 34px rgba(255,42,61,.8)}
+.vx-num{filter:drop-shadow(0 0 24px rgba(255,42,61,.6))}
+.vx-track{height:11px}.vx-track i{background:linear-gradient(90deg,#8f0817,#ff2a3d,#ffd0d5,#ff2a3d,#8f0817);background-size:220px 100%;box-shadow:0 0 18px #ff2a3d;animation:vxbar 2.2s linear infinite}
+@keyframes vxbar{to{background-position:220px 0}}
+.vx-steps li.on i{animation:vxpulse 1.8s ease-out infinite}
+@keyframes vxpulse{from{box-shadow:0 0 0 0 rgba(255,42,61,.75)}to{box-shadow:0 0 0 14px rgba(255,42,61,0)}}
+.vx-page>*{animation:vxin .6s cubic-bezier(.2,.8,.2,1) both}.vx-page>*:nth-child(2){animation-delay:.09s}.vx-page>*:nth-child(3){animation-delay:.18s}
+@keyframes vxin{from{opacity:0;transform:translateY(22px);filter:blur(8px)}}
+.vx-page{animation:none}
+#acct .vx-back{display:inline-flex;gap:6px;margin-bottom:20px;padding:0;border:0;background:none;color:#ff8f99;font-size:13px;font-weight:700;cursor:pointer}
+.vx-plans{border:0;overflow:visible;gap:12px;border-radius:0}
+.vx-plan,.vx-plan+.vx-plan{border:1px solid rgba(255,72,88,.24);border-radius:20px;background:linear-gradient(170deg,#24090f,#0d0406);transition:transform .2s ease-out,border-color .3s,box-shadow .3s;animation:vxin .6s cubic-bezier(.2,.8,.2,1) both}
+.vx-plan:nth-child(2){animation-delay:.07s}.vx-plan:nth-child(3){animation-delay:.14s}.vx-plan:nth-child(4){animation-delay:.21s}.vx-plan:nth-child(5){animation-delay:.28s}
+.vx-plan:hover{border-color:#ff5c6c;box-shadow:0 24px 50px -16px rgba(255,42,61,.8);background:radial-gradient(220px circle at var(--mx,50%) var(--my,0),rgba(255,90,108,.34),transparent 70%),linear-gradient(170deg,#2a0a11,#0d0406)}
+.vx-plan.hot{border-color:#ff8f99;background:linear-gradient(180deg,#8f0c1f,#2a070e);box-shadow:0 0 46px -8px rgba(255,42,61,.85)}
+.vx-plan strong{color:#fff;text-shadow:0 0 18px rgba(255,42,61,.9)}.vx-plan span{color:#d9b8bc}
+.vx-plan.hot a.vx-btn{background:#fff;color:#a90b20!important;text-shadow:none}
+@media(max-width:860px){.vx-auth>.vx-art{border-radius:27px 27px 0 0;min-height:270px}.vx-art h3{font-size:27px;max-width:none}.vx-art h3 em{display:inline;font-size:22px}.vx-emb{width:150px;top:22px}.vx-plan,.vx-plan+.vx-plan{border:1px solid rgba(255,72,88,.28)}.vx-plan.hot{border-color:#ff8f99}}
+@media(max-width:420px){.vx-brand b{font-size:16px;letter-spacing:.12em}}
+@media(prefers-reduced-motion:reduce){#acct *,#acct *:before,#acct *:after{animation:none!important;transition:none!important}#acct.menu .vx-drawer nav button{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
+<linearGradient id="vxgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dd"/><stop offset=".4" stop-color="#ff6a77"/><stop offset=".62" stop-color="#9c6d29"/><stop offset="1" stop-color="#f4d99a"/></linearGradient>
+<linearGradient id="vxruby" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6577"/><stop offset="1" stop-color="#76061a"/></linearGradient>
+<linearGradient id="vxcore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1119"/><stop offset="1" stop-color="#0b070b"/></linearGradient>
+<linearGradient id="vxsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0204"/><stop offset=".65" stop-color="#33060e"/><stop offset="1" stop-color="#12070a"/></linearGradient>
+<linearGradient id="vxshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060203" stop-opacity="0"/><stop offset=".75" stop-color="#060203" stop-opacity=".95"/></linearGradient>
+<radialGradient id="vxhalo"><stop offset="0" stop-color="#ff2a3d" stop-opacity=".62"/><stop offset=".55" stop-color="#a90b20" stop-opacity=".22"/><stop offset="1" stop-color="#a90b20" stop-opacity="0"/></radialGradient>
+<symbol id="vxcrest" viewBox="0 0 120 110" overflow="visible"><path d="M3 20H31L60 78V108Z" fill="url(#lgA)"/><path d="M31 20 43 20 60 55V78Z" fill="url(#lgB)"/><path d="M117 20H89L60 78V108Z" fill="url(#lgB)"/><path d="M89 20 77 20 60 55V78Z" fill="url(#lgA)"/><path d="M0 7H27L30.5 14H3.5ZM120 7H93L89.5 14H116.5Z" fill="url(#lgA)"/><path d="M60 1 74 23 60 47 46 23Z" fill="url(#lgC)"/><path d="M60 1V47L74 23Z" fill="#e5112b" opacity=".55"/><path d="M46 23H74L60 29Z" fill="#fff" opacity=".6"/><path d="M3 20 60 108 117 20M3 20H31L60 78 89 20H117" fill="none" stroke="#ffd9dc" stroke-width=".9" stroke-linejoin="round" opacity=".75"/></symbol>
+</defs></svg>
 <div class="prog" id="prog"></div>
 <nav class="nav" id="nav">
- <a class="brand" href="#home"><span class="mark">VH</span>VRILZZHUB</a>
+ <a class="brand" href="#home"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span>VRILZZHUB</a>
  <div class="links"><a href="#loader">Loader</a><a href="#daily">Daily Keys</a><a href="#games">Support Games</a><a href="#create">Create Key</a><a href="#premium">Premium</a><a href="#guide">Guide</a><a href="#faq">FAQ</a></div>
  <div class="nr"><div class="lsw" id="lsw" role="group" aria-label="Language"><button type="button" data-setlang="en">EN</button><button type="button" data-setlang="id">ID</button></div><a class="pill" id="axA" data-ax="login" href="#login">Login</a><a class="pill" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Discord ↗</a><button class="hamb" id="hamb" aria-label="Menu">☰</button></div>
 </nav>
@@ -1107,7 +1190,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 <footer><b>VRILZZHUB</b><br>Roblox · Community · © 2026 VRILZZHUB</footer>
 <button class="cfab" id="cfab" type="button" aria-label="Chat assistant" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></button>
 <div class="cwin" id="cwin" role="dialog" aria-label="VrilzHub Assistant">
- <div class="chd"><span class="mark">VH</span><div><b>VrilzHub Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
+ <div class="chd"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><div><b>VrilzHub Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
  <div class="cbody" id="cbody"></div>
  <div class="cq" id="cq"></div>
 </div>
@@ -1117,24 +1200,13 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 
 
 <div id="acct" role="dialog" aria-modal="true" aria-label="Account">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="vxgold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dd"/><stop offset=".4" stop-color="#e8c477"/><stop offset=".62" stop-color="#9c6d29"/><stop offset="1" stop-color="#f4d99a"/></linearGradient>
-<linearGradient id="vxruby" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6577"/><stop offset="1" stop-color="#76061a"/></linearGradient>
-<linearGradient id="vxcore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1119"/><stop offset="1" stop-color="#0b070b"/></linearGradient>
-<linearGradient id="vxsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d070d"/><stop offset=".65" stop-color="#2b0c18"/><stop offset="1" stop-color="#12070d"/></linearGradient>
-<linearGradient id="vxshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#09050a" stop-opacity="0"/><stop offset=".75" stop-color="#09050a" stop-opacity=".95"/></linearGradient>
-<radialGradient id="vxhalo"><stop offset="0" stop-color="#e0334d" stop-opacity=".62"/><stop offset=".55" stop-color="#a31530" stop-opacity=".22"/><stop offset="1" stop-color="#a31530" stop-opacity="0"/></radialGradient>
-<symbol id="vxcrest" viewBox="0 0 100 112" overflow="visible"><path d="M50 2 95 22V66C95 87 76 101 50 110 24 101 5 87 5 66V22Z" fill="url(#vxcore)" stroke="url(#vxgold)" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 10 88 27V65C88 82 72 94 50 102 28 94 12 82 12 65V27Z" fill="none" stroke="url(#vxgold)" stroke-width="1" opacity=".55"/><path d="M19 34H38L50 66 62 34H81L55 90H45Z" fill="url(#vxgold)"/><path d="M19 34H28L50 82V90H45Z" fill="#fff8e4" opacity=".45"/><path d="M50 18 60 31 50 49 40 31Z" fill="url(#vxruby)" stroke="url(#vxgold)" stroke-width="1.6" stroke-linejoin="round"/><path d="M50 18 40 31H50Z" fill="#fff" opacity=".38"/></symbol>
-</defs></svg>
-<div class="vx-bar"><a class="vx-brand" id="axHome" href="#home"><svg viewBox="0 0 100 112" aria-hidden="true"><use href="#vxcrest"/></svg><span><b>VRILZZ</b><small>HUB MEMBERS</small></span></a><a class="vx-ghost" id="axX">Close ✕</a></div>
+
+<div class="vx-bar"><a class="vx-brand" id="axHome" href="#home"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg><span><b>VRILZZHUB</b><small>MEMBER AREA</small></span></a><div class="vx-acts"><button class="vx-icon" id="axX" type="button" aria-label="Close">✕</button><button class="vx-icon" id="axdots" type="button" aria-label="Menu" aria-expanded="false" hidden><i></i><i></i><i></i></button></div></div>
+<div class="vx-veil" id="axveil"></div><aside class="vx-drawer" id="axdrawer" aria-label="Menu"><div class="vx-dh"><span>Menu</span><button class="vx-icon" id="axdx" type="button" aria-label="Close menu">✕</button></div><nav><button type="button" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v11h14V10"/></svg><span>Dashboard</span></button><button type="button" data-tab="premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg><span>Premium &amp; pricing</span></button><button type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Account settings</span></button><button type="button" id="axweb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Back to website</span></button><button type="button" id="axout2" class="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span>Logout</span></button></nav></aside>
+<div class="vx-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="vx-main">
 <div class="vx-frame vx-auth" id="axshell">
-<div class="vx-art"><svg viewBox="0 0 500 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="500" height="640" fill="url(#vxsky)"/><circle cx="250" cy="225" r="211.6" fill="url(#vxhalo)"/><circle cx="250" cy="225" r="124.2" fill="none" stroke="#e8c477" stroke-opacity="0.3"/><circle cx="250" cy="225" r="156.4" fill="none" stroke="#e8c477" stroke-opacity="0.17"/><circle cx="250" cy="225" r="193.20000000000002" fill="none" stroke="#e8c477" stroke-opacity="0.09"/><path d="M0 455 70 400 118 432 205 340 262 398 318 362 402 438 452 405 500 436V640H0Z" fill="#3a1020"/>
-<path d="M205 340 262 398 238 392 222 410 205 384 184 404 170 378Z" fill="#e8c477" opacity=".55"/>
-<path d="M0 505 92 446 160 492 296 392 366 470 428 448 500 502V640H0Z" fill="#220a15"/>
-<path d="M296 392 366 470 332 458 318 474 294 436 270 456 248 427Z" fill="#e8c477" opacity=".32"/>
-<path d="M0 455 70 400 118 432 205 340 262 398 318 362 402 438 452 405 500 436M0 505 92 446 160 492 296 392 366 470 428 448 500 502" fill="none" stroke="#e8c477" stroke-opacity=".35"/>
-<rect y="380" width="500" height="260" fill="url(#vxshade)"/></svg><svg class="vx-crest" viewBox="0 0 100 112" aria-hidden="true"><use href="#vxcrest"/></svg><div><h3>Your summit starts here.</h3><p>One account for your balance, daily mission, and premium access.</p></div></div>
+<div class="vx-art"><i class="vx-beams"></i><i class="vx-floor"></i><span class="vx-emb"><svg viewBox="-4 -4 128 118" aria-hidden="true"><use href="#vxcrest"/></svg><i class="vx-shine"></i></span><div><h3>VRILZZHUB <em>Members</em></h3><p>One account for your balance, daily mission, and premium access.</p></div></div>
 <div class="vx-form">
 <div class="vx-st" id="axstep" hidden><span class="on" id="axs1">1. Details</span><span id="axs2">2. Verify</span></div>
 <div id="axv-login"><h2 class="vx-t">Welcome back</h2><p class="vx-sub">Sign in to open your member dashboard.</p>
@@ -1156,13 +1228,8 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 </div></div>
 
 <div class="vx-frame vx-app" id="axv-dash" hidden>
-<div class="vx-tabs" role="tablist">
-<button type="button" role="tab" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8"/><path d="M5 10v11h14V10"/></svg><span>Dashboard</span></button>
-<button type="button" role="tab" data-tab="premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></svg><span>Premium</span></button>
-<button type="button" role="tab" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></div>
-
 <div class="vx-page" id="axt-home">
-<div class="vx-hero"><svg viewBox="0 0 1000 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="160" fill="url(#vxsky)"/><circle cx="800" cy="70" r="105.8" fill="url(#vxhalo)"/><circle cx="800" cy="70" r="62.1" fill="none" stroke="#e8c477" stroke-opacity="0.3"/><circle cx="800" cy="70" r="78.2" fill="none" stroke="#e8c477" stroke-opacity="0.17"/><circle cx="800" cy="70" r="96.60000000000001" fill="none" stroke="#e8c477" stroke-opacity="0.09"/><path d="M380 160 500 96 560 126 668 52 742 112 806 84 900 134 950 110 1000 130V160Z" fill="#33101e"/><path d="M380 160 500 96 560 126 668 52 742 112 806 84 900 134 950 110 1000 130" fill="none" stroke="#e8c477" stroke-opacity=".4"/><path d="M560 160 700 116 760 142 868 96 1000 156V160Z" fill="#1c0912"/></svg><div class="vx-av" id="axav">V</div><div class="vx-who"><h2 id="axhi">…</h2><p id="axid">ID</p></div><span class="vx-tag" id="axpl">FREE</span></div>
+<div class="vx-hero"><svg viewBox="0 0 1000 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1000" height="160" fill="url(#vxsky)"/><circle cx="800" cy="70" r="105.8" fill="url(#vxhalo)"/><circle cx="800" cy="70" r="62.1" fill="none" stroke="#ff6a77" stroke-opacity="0.3"/><circle cx="800" cy="70" r="78.2" fill="none" stroke="#ff6a77" stroke-opacity="0.17"/><circle cx="800" cy="70" r="96.60000000000001" fill="none" stroke="#ff6a77" stroke-opacity="0.09"/><path d="M380 160 500 96 560 126 668 52 742 112 806 84 900 134 950 110 1000 130V160Z" fill="#330812"/><path d="M380 160 500 96 560 126 668 52 742 112 806 84 900 134 950 110 1000 130" fill="none" stroke="#ff6a77" stroke-opacity=".4"/><path d="M560 160 700 116 760 142 868 96 1000 156V160Z" fill="#1c050a"/></svg><div class="vx-av" id="axav">V</div><div class="vx-who"><h2 id="axhi">…</h2><p id="axid">ID</p></div><span class="vx-tag" id="axpl">FREE</span></div>
 <div class="vx-sec"><div class="vx-bal"><div><div class="vx-lbl">Your balance</div><div class="vx-num" id="axbal">–</div></div>
 <div class="vx-facts"><div><small>Status</small><b id="axt1">–</b></div><div><small>Plan</small><b id="axt2">–</b></div><div><small>Ends</small><b id="axt3">–</b></div></div></div>
 <div class="vx-track"><i id="axpg"></i></div><p class="vx-note">The bar is full at 7 days or more.</p></div>
@@ -1171,14 +1238,14 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 <p class="vx-m" id="axm-mm" role="status"></p><button class="vx-btn" id="axmb" type="button">Start mission</button></div>
 </div>
 
-<div class="vx-page" id="axt-premium" hidden><div class="vx-sec">
+<div class="vx-page" id="axt-premium" hidden><div class="vx-sec"><button class="vx-back" type="button" data-tab="home">← <span>Dashboard</span></button>
 <div class="vx-hd"><div><h3 class="vx-h">Premium pricing</h3><p>Pick a duration, then order through the official VRILZ Discord.</p></div></div>
 <div class="vx-plans"><div class="vx-plan"><h3>3 Days</h3><strong>Rp5.000</strong><span>$0.28 / 3 days</span><a class="vx-ghost" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><h3>10 Days</h3><strong>Rp10.000</strong><span>$0.56 / 10 days</span><a class="vx-ghost" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><h3>15 Days</h3><strong>Rp15.000</strong><span>$0.84 / 15 days</span><a class="vx-ghost" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan hot"><em>Most popular</em><h3>1 Month</h3><strong>Rp30.000</strong><span>$1.68 / 1 month</span><a class="vx-btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div><div class="vx-plan"><h3>Permanent</h3><strong>Rp100.000</strong><span>$5.59 / lifetime</span><a class="vx-ghost" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></div></div>
 <ul class="vx-perks"><li><b>Premium Lua access</b><span>Included in every plan.</span></li><li><b>Discord support</b><span>Staff help you with your order.</span></li><li><b>Your Member ID</b><span>Find it in Settings if staff ask for it.</span></li></ul>
 </div></div>
 
 <div class="vx-page" id="axt-settings" hidden>
-<div class="vx-sec"><div class="vx-hd"><div><h3 class="vx-h">About your account</h3><p>Your profile and membership details.</p></div></div>
+<div class="vx-sec"><button class="vx-back" type="button" data-tab="home">← <span>Dashboard</span></button><div class="vx-hd"><div><h3 class="vx-h">About your account</h3><p>Your profile and membership details.</p></div></div>
 <div class="vx-row"><div><small>Username</small><b id="axiu">–</b></div><button class="vx-ghost" type="button" data-copy="axiu">Copy</button></div><div class="vx-row"><div><small>Gmail</small><b id="axie">–</b></div><button class="vx-ghost" type="button" data-copy="axie">Copy</button></div><div class="vx-row"><div><small>Member ID</small><b id="axmid">–</b></div><button class="vx-ghost" type="button" data-copy="axmid">Copy</button></div><div class="vx-row"><div><small>Member since</small><b id="axic">–</b></div></div><div class="vx-row"><div><small>Plan</small><b id="axip">–</b></div></div><div class="vx-row"><div><small>Access ends</small><b id="axix">–</b></div></div></div>
 <div class="vx-sec"><div class="vx-hd"><div><h3 class="vx-h">Preferences</h3></div></div>
 <div class="vx-row"><div><small>Language</small><b>Website language</b></div><div class="vx-lang"><button class="vx-ghost" type="button" data-axlang="en">EN</button><button class="vx-ghost" type="button" data-axlang="id">ID</button></div></div>
@@ -1821,7 +1888,7 @@ checkMission();refreshKeys();
 <script>
 (function(){
 const AX=document.getElementById("acct"),T="vrilz_user_token",g=id=>document.getElementById(id),DAY=864e5;
-const TR={"Close ✕": "Tutup ✕", "HUB MEMBERS": "HUB MEMBERS", "Your summit starts here.": "Puncakmu dimulai di sini.", "One account for your balance, daily mission, and premium access.": "Satu akun untuk saldo, misi harian, dan akses premium.", "1. Details": "1. Data", "2. Verify": "2. Verifikasi", "Welcome back": "Selamat datang", "Sign in to open your member dashboard.": "Masuk untuk membuka dashboard member.", "Username or Gmail": "Username atau Gmail", "Sign in": "Masuk", "New here?": "Baru di sini?", "Create your account": "Buat akun", "Create account": "Buat akun", "Free to start. We will send a code to your Gmail.": "Gratis. Kode akan dikirim ke Gmail kamu.", "Send verification code": "Kirim kode verifikasi", "Already a member?": "Sudah punya akun?", "Check your email": "Cek email kamu", "Verify and create account": "Verifikasi dan buat akun", "Change details": "Ubah data", "Settings": "Pengaturan", "Your balance": "Saldo kamu", "Ends": "Berakhir", "The bar is full at 7 days or more.": "Bar penuh jika 7 hari atau lebih.", "Daily mission": "Misi harian", "Complete one checkpoint to add time to your balance.": "Selesaikan satu checkpoint untuk menambah saldo waktu.", "+1 DAY": "+1 HARI", "Start the mission": "Mulai misi", "Opens a LootLabs checkpoint.": "Membuka checkpoint LootLabs.", "Finish 1 checkpoint": "Selesaikan 1 checkpoint", "Complete it, then return here.": "Selesaikan, lalu kembali ke sini.", "Claim your time": "Klaim waktu", "1 day is added to your balance.": "1 hari ditambahkan ke saldo.", "Premium pricing": "Harga premium", "Pick a duration, then order through the official VRILZ Discord.": "Pilih durasi, lalu pesan lewat Discord resmi VRILZ.", "Order on Discord": "Pesan di Discord", "Most popular": "Paling laris", "/ lifetime": "/ selamanya", "Permanent": "Permanen", "Included in every plan.": "Termasuk di semua paket.", "Staff help you with your order.": "Staff membantu pesanan kamu.", "Your Member ID": "Member ID kamu", "Find it in Settings if staff ask for it.": "Ada di Pengaturan jika diminta staff.", "About your account": "Tentang akun", "Your profile and membership details.": "Profil dan detail keanggotaan kamu.", "Member since": "Member sejak", "Access ends": "Akses berakhir", "Preferences": "Preferensi", "Language": "Bahasa", "Website language": "Bahasa website", "Session": "Sesi", "Sign out on this device": "Keluar dari perangkat ini", "Copy": "Salin"};
+const TR={"MEMBER AREA":"AREA MEMBER","Premium & pricing":"Premium & harga","Account settings":"Pengaturan akun","Back to website":"Kembali ke website","Logout":"Keluar","Close ✕": "Tutup ✕", "HUB MEMBERS": "HUB MEMBERS", "Your summit starts here.": "Puncakmu dimulai di sini.", "One account for your balance, daily mission, and premium access.": "Satu akun untuk saldo, misi harian, dan akses premium.", "1. Details": "1. Data", "2. Verify": "2. Verifikasi", "Welcome back": "Selamat datang", "Sign in to open your member dashboard.": "Masuk untuk membuka dashboard member.", "Username or Gmail": "Username atau Gmail", "Sign in": "Masuk", "New here?": "Baru di sini?", "Create your account": "Buat akun", "Create account": "Buat akun", "Free to start. We will send a code to your Gmail.": "Gratis. Kode akan dikirim ke Gmail kamu.", "Send verification code": "Kirim kode verifikasi", "Already a member?": "Sudah punya akun?", "Check your email": "Cek email kamu", "Verify and create account": "Verifikasi dan buat akun", "Change details": "Ubah data", "Settings": "Pengaturan", "Your balance": "Saldo kamu", "Ends": "Berakhir", "The bar is full at 7 days or more.": "Bar penuh jika 7 hari atau lebih.", "Daily mission": "Misi harian", "Complete one checkpoint to add time to your balance.": "Selesaikan satu checkpoint untuk menambah saldo waktu.", "+1 DAY": "+1 HARI", "Start the mission": "Mulai misi", "Opens a LootLabs checkpoint.": "Membuka checkpoint LootLabs.", "Finish 1 checkpoint": "Selesaikan 1 checkpoint", "Complete it, then return here.": "Selesaikan, lalu kembali ke sini.", "Claim your time": "Klaim waktu", "1 day is added to your balance.": "1 hari ditambahkan ke saldo.", "Premium pricing": "Harga premium", "Pick a duration, then order through the official VRILZ Discord.": "Pilih durasi, lalu pesan lewat Discord resmi VRILZ.", "Order on Discord": "Pesan di Discord", "Most popular": "Paling laris", "/ lifetime": "/ selamanya", "Permanent": "Permanen", "Included in every plan.": "Termasuk di semua paket.", "Staff help you with your order.": "Staff membantu pesanan kamu.", "Your Member ID": "Member ID kamu", "Find it in Settings if staff ask for it.": "Ada di Pengaturan jika diminta staff.", "About your account": "Tentang akun", "Your profile and membership details.": "Profil dan detail keanggotaan kamu.", "Member since": "Member sejak", "Access ends": "Akses berakhir", "Preferences": "Preferensi", "Language": "Bahasa", "Website language": "Bahasa website", "Session": "Sesi", "Sign out on this device": "Keluar dari perangkat ini", "Copy": "Salin"};
 for(const k in TR)if(!ID_DICT[k])ID_DICT[k]=TR[k];
 const tok=()=>{try{return localStorage.getItem(T)||""}catch(e){return""}};
 let A=null,skew=0,mis="none",poll=null,cur="login",rsT=null,last=null,tab="home";
@@ -1832,15 +1899,17 @@ function busy(b,on,t){b.dataset.busy=on?"1":"";if(on){b.dataset.t=b.textContent;
 function nav(){const on=!!tok();g("axA").textContent=on?"Dashboard":"Login";g("axA").dataset.ax=on?"dash":"login";g("axA").setAttribute("href",on?"#account":"#login");
  g("axM1").textContent=on?"Dashboard":"Login";g("axM1").dataset.ax=on?"dash":"login"}
 function setTab(t){tab=t;["home","premium","settings"].forEach(x=>g("axt-"+x).hidden=x!==t);
- AX.querySelectorAll("[data-tab]").forEach(b=>{const on=b.dataset.tab===t;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});AX.scrollTop=0}
+ AX.querySelectorAll("[data-tab]").forEach(b=>{if(b.classList.contains("vx-back"))return;const on=b.dataset.tab===t;b.classList.toggle("on",on);b.setAttribute("aria-current",on?"page":"false")});menu(false);if(t==="home")countUp();AX.scrollTop=0}
+function menu(o){AX.classList.toggle("menu",o);g("axdots").setAttribute("aria-expanded",o)}
+let t0=0;function countUp(){t0=performance.now();g("axpg").style.width="0%";const f=()=>{tick();if(performance.now()-t0<1100)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function paintLang(){AX.querySelectorAll("[data-axlang]").forEach(b=>b.classList.toggle("on",b.dataset.axlang===lang))}
 function view(v){cur=v;const auth=v!=="dash";g("axshell").hidden=!auth;g("axv-dash").hidden=auth;
  ["login","register","verify"].forEach(x=>g("axv-"+x).hidden=x!==v);
  g("axstep").hidden=!(v==="register"||v==="verify");g("axs2").classList.toggle("on",v==="verify");
- if(!auth)setTab(tab);paintLang();AX.scrollTop=0}
+ g("axdots").hidden=auth;g("axX").hidden=!auth;menu(false);if(!auth)setTab(tab);paintLang();AX.scrollTop=0}
 function open(v){if(tok()&&v!=="verify")v="dash";if(!tok()&&v==="dash")v="login";AX.classList.add("on");document.documentElement.style.overflow="hidden";view(v);
  if(v==="dash")load();const mm=document.getElementById("mobile");if(mm)mm.classList.remove("open","on","show")}
-function close(){AX.classList.remove("on");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
+function close(){AX.classList.remove("on","menu");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
 function logout(){try{localStorage.removeItem(T)}catch(e){}A=null;last=null;tab="home";clearInterval(poll);nav();view("login")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-ax]");if(t){e.preventDefault();open(t.dataset.ax)}
  const v=e.target.closest("[data-v]");if(v&&AX.contains(v)){e.preventDefault();view(v.dataset.v)}
@@ -1850,7 +1919,7 @@ AX.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab)
 AX.querySelectorAll("[data-axlang]").forEach(b=>b.onclick=()=>{setLang(b.dataset.axlang,true);paintLang();if(last)paint()});
 document.querySelectorAll("#lsw [data-setlang]").forEach(b=>b.addEventListener("click",()=>{paintLang();if(last)paint()}));
 AX.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(g(b.dataset.copy).textContent);showToast(X("Copied","Tersalin"))}catch(e){showToast(X("Copy failed","Gagal menyalin"))}});
-document.addEventListener("keydown",e=>{if(!AX.classList.contains("on"))return;if(e.key==="Escape")close();if(e.key==="Enter"&&e.target.tagName==="INPUT"){const b=g("axg-"+cur);if(b&&!b.disabled)b.click()}});
+document.addEventListener("keydown",e=>{if(!AX.classList.contains("on"))return;if(e.key==="Escape"){if(AX.classList.contains("menu"))menu(false);else close()}if(e.key==="Enter"&&e.target.tagName==="INPUT"){const b=g("axg-"+cur);if(b&&!b.disabled)b.click()}});
 /* password strength */
 g("axw").addEventListener("input",()=>{const p=g("axw").value;let n=0;if(p.length>=8)n++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))n++;if(/\d/.test(p))n++;if(/[^A-Za-z0-9]/.test(p)||p.length>=12)n++;if(!p)n=0;
  [...g("axsg").children].forEach((i,k)=>i.classList.toggle("on",k<n));g("axsl").textContent=p?["Too short","Weak","Fair","Good","Strong"][n]:""});
@@ -1879,8 +1948,8 @@ function fmt(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.flo
  return d?`${d}<small>${D}</small>${h}<small>${H}</small>`:`${h}<small>${H}</small>${m}<small>m</small>`}
 const day=(t,o)=>new Date(t).toLocaleDateString(lang==="id"?"id-ID":"en-GB",o);
 function put(id,v){const e=g(id);if(e.textContent!==v)e.textContent=v}
-function tick(){if(!A||cur!=="dash")return;const left=A.expires_at-(Date.now()+skew),on=left>0;
- const html=on?fmt(left):`0<small>${X("h","j")}</small>`;if(g("axbal").dataset.v!==html){g("axbal").dataset.v=html;g("axbal").innerHTML=html}
+function tick(){if(!A||cur!=="dash")return;const left=A.expires_at-(Date.now()+skew),on=left>0,p=Math.min(1,(performance.now()-t0)/1100),k=1-Math.pow(1-p,3);
+ const html=on?fmt(left*k):`0<small>${X("h","j")}</small>`;if(g("axbal").dataset.v!==html){g("axbal").dataset.v=html;g("axbal").innerHTML=html}
  g("axpg").style.width=(on?Math.min(1,left/(7*DAY))*100:0)+"%";
  put("axt1",on?X("Active","Aktif"):X("Expired","Habis"));g("axt1").style.color=on?"#79dfa8":"#ff8a97";
  const end=on?day(A.expires_at,{day:"numeric",month:"short",year:"numeric"}):"—";put("axt3",end);put("axix",end)}
@@ -1891,13 +1960,21 @@ function paint(){const d=last;if(!d)return;mis=d.mission;const pr=A.plan==="PREM
  const st=mis==="completed"?3:mis==="started"?2:1;
  [...g("axsps").children].forEach((li,k)=>{li.className=k+1<st?"dn":k+1===st?"on":"";li.firstElementChild.textContent=k+1<st?"✓":k+1});
  const b=g("axmb");if(!b.dataset.busy){b.disabled=false;b.textContent=mis==="completed"?X("Claim +1 day","Klaim +1 hari"):mis==="started"?X("Open mission again","Buka misi lagi"):X("Start mission","Mulai misi")}tick()}
-function render(d){last=d;A=d.account;skew=d.now-Date.now();paint();
+function render(d){const first=!last;last=d;A=d.account;skew=d.now-Date.now();paint();if(first)countUp();
  clearInterval(poll);if(d.mission==="started")poll=setInterval(load,4000)}
 async function load(){const{status,d}=await api("/api/account/me");if(status===401)return logout();if(d.success)render(d)}
 g("axmb").onclick=async()=>{const b=g("axmb");msg("mm","");
  if(mis==="completed"){busy(b,1,"Claiming…");const{d}=await api("/api/account/claim",{});busy(b,0);if(d.success){render(d);msg("mm","+1 day added to your balance.",1)}else{msg("mm",d.message||"Failed.");load()}return}
  const w=window.open("","_blank");busy(b,1,"Starting…");const{d}=await api("/api/account/mission",{});busy(b,0);
  if(d.success){if(w)w.location=d.mission_url;else location.href=d.mission_url;load()}else{if(w)w.close();msg("mm",d.message||"Failed.")}};
+g("axdots").onclick=()=>menu(!AX.classList.contains("menu"));g("axveil").onclick=g("axdx").onclick=()=>menu(false);
+g("axweb").onclick=close;g("axout2").onclick=logout;
+/* effects */
+const calmFx=matchMedia("(prefers-reduced-motion:reduce)").matches,FX=".vx-frame,.vx-plan";
+AX.addEventListener("pointermove",e=>{const t=e.target.closest(FX);if(!t)return;const r=t.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;t.style.setProperty("--mx",x+"px");t.style.setProperty("--my",y+"px");
+ if(!calmFx&&e.pointerType==="mouse"&&t.matches(".vx-plan,.vx-auth")){const m=t.matches(".vx-plan")?12:3.5;t.style.transform=`perspective(1100px) rotateX(${(.5-y/r.height)*m}deg) rotateY(${(x/r.width-.5)*m}deg)${t.matches(".vx-plan")?" translateY(-8px)":""}`}});
+AX.addEventListener("pointerout",e=>{const t=e.target.closest(".vx-plan,.vx-auth");if(t&&!t.contains(e.relatedTarget))t.style.transform=""});
+AX.addEventListener("pointerdown",e=>{const b=e.target.closest(".vx-btn,.vx-ghost,.vx-drawer nav button");if(!b||calmFx)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="vx-rip";s.style.left=e.clientX-r.left+"px";s.style.top=e.clientY-r.top+"px";b.appendChild(s);setTimeout(()=>s.remove(),650)});
 setInterval(tick,1000);nav();if(lang==="id")translateStatic();
 const h=location.hash;if(h==="#login")open("login");else if(h==="#register")open("register");else if(h==="#account")open("dash");
 })();
