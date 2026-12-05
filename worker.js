@@ -187,6 +187,7 @@ const MONTHLY_CREATE_LIMIT = 3;
 const MISSION_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 const CLAIM_REDEEM_WINDOW_MS = 60 * 60 * 1000;
 const BAN_DURATION_MS = 12 * 60 * 60 * 1000; // ban bypass: 12 jam
+const MIN_CHECKPOINT_MS = 10 * 1000; // checkpoint LootLabs selesai < 10 detik dari klik = dianggap bypass
 const BAN_BY_IP = true; // true = ban juga berdasarkan IP (anti hapus cookie). Set false kalau mau ban per-sesi saja.
 
 function randomToken(bytes = 24) {
@@ -293,6 +294,18 @@ async function banBypasser(env, sessionId, ip, reason) {
     return until;
 }
 
+// Misi yang "selesai" terlalu cepat setelah dimulai = bypass. Ban + batalkan misinya.
+async function punishFastCompletion(env, sessionId, ip) {
+    const fast = await env.DB.prepare(
+        `SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND completed_at IS NOT NULL AND (completed_at - created_at) < ? LIMIT 1`
+    ).bind(sessionId, MIN_CHECKPOINT_MS).first();
+    if (!fast) return null;
+    await env.DB.prepare(
+        `UPDATE loot_missions SET status = 'bypassed' WHERE session_id = ? AND status = 'completed' AND completed_at IS NOT NULL AND (completed_at - created_at) < ?`
+    ).bind(sessionId, MIN_CHECKPOINT_MS).run();
+    return banBypasser(env, sessionId, ip, "misi selesai terlalu cepat");
+}
+
 function banMessage(bannedUntil) {
     const mins = Math.max(1, Math.ceil((bannedUntil - Date.now()) / 60000));
     return `Anda menggunakan bypass, anda telah dibanned selama 12 jam. Jangan mengulanginya lagi. (Sisa: ${Math.floor(mins / 60)}j ${mins % 60}m)`;
@@ -364,6 +377,17 @@ async function lootMissionStatus(request, env) {
             return json({ success: true, verified: false, message: "Mulai misi terlebih dahulu." });
         }
 
+        const fastUntil = await punishFastCompletion(env, sessionId, clientIp(request));
+        if (fastUntil) {
+            return json({
+                success: true,
+                verified: false,
+                banned: true,
+                remaining_ms: Math.max(0, fastUntil - Date.now()),
+                message: banMessage(fastUntil)
+            });
+        }
+
         const cooldownRow = await env.DB.prepare(`SELECT last_action_at FROM mission_action_cooldowns WHERE session_id = ? LIMIT 1`).bind(sessionId).first();
         const lastActionAt = Number(cooldownRow?.last_action_at || 0);
         const remaining = MISSION_COOLDOWN_MS - (Date.now() - lastActionAt);
@@ -409,6 +433,9 @@ async function startLootCheckpoint2(request, env) {
         if (!validSession) {
             return banResponse(await banBypasser(env, null, ip, "checkpoint2 tanpa sesi"));
         }
+
+        const fastUntil = await punishFastCompletion(env, sessionId, ip);
+        if (fastUntil) return banResponse(fastUntil);
         const now = Date.now();
         const cp1 = await env.DB.prepare(`SELECT id, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         // Lompat ke checkpoint2 tanpa menyelesaikan checkpoint1 = bypass.
@@ -501,6 +528,9 @@ async function createOrRenewSessionKey(request, env) {
         if (!validSession) {
             return banResponse(await banBypasser(env, null, ip, "claim tanpa sesi"));
         }
+
+        const fastUntil = await punishFastCompletion(env, sessionId, ip);
+        if (fastUntil) return banResponse(fastUntil);
 
         const now = Date.now();
         const cooldownRow = await env.DB.prepare(`SELECT last_action_at FROM mission_action_cooldowns WHERE session_id = ? LIMIT 1`).bind(sessionId).first();
