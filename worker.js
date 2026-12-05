@@ -1,3 +1,4 @@
+import { connect } from "cloudflare:sockets";
 const JSON_HEADERS = {
     "Content-Type": "application/json; charset=UTF-8",
     "Cache-Control": "no-store"
@@ -1616,6 +1617,254 @@ async function adminSaveSettings(request, env) {
 }
 
 /* =========================================
+   AKUN USER (register + kode email Gmail SMTP, login, balance waktu)
+   Secrets: GMAIL_USER, GMAIL_APP_PASSWORD (+ ADMIN_SESSION_SECRET yang sudah ada)
+========================================= */
+
+const USER_SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CODE_TTL_MS = 10 * 60 * 1000;
+const ACC_MISSION_PREFIX = "a_";
+
+async function ensureAccountTables(env) {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS accounts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        salt TEXT NOT NULL, pass_hash TEXT NOT NULL,
+        plan TEXT NOT NULL DEFAULT 'FREE',
+        expires_at INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+    )`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS signup_codes (
+        email TEXT PRIMARY KEY COLLATE NOCASE,
+        username TEXT NOT NULL, salt TEXT NOT NULL, pass_hash TEXT NOT NULL,
+        code_hash TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+        expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL
+    )`).run();
+    await ensureMissionTables(env);
+}
+
+async function hashPassword(password, salt) {
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt), iterations: 100000 }, key, 256);
+    return base64url(bits);
+}
+
+// SMTP minimal lewat TCP socket Cloudflare (Gmail 465 / TLS). Butuh App Password Gmail.
+async function sendMail(env, to, subject, html) {
+    if (!env.GMAIL_USER || !env.GMAIL_APP_PASSWORD) throw new Error("SMTP belum dikonfigurasi");
+    const sock = connect({ hostname: "smtp.gmail.com", port: 465 }, { secureTransport: "on" });
+    const w = sock.writable.getWriter(), r = sock.readable.getReader();
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    let buf = "";
+    const reply = async () => {
+        for (;;) {
+            if (buf.endsWith("\r\n")) {
+                const lines = buf.split("\r\n");
+                if (/^\d{3} /.test(lines[lines.length - 2])) { const out = buf; buf = ""; return out; }
+            }
+            const { value, done } = await r.read();
+            if (done) throw new Error("SMTP terputus");
+            buf += dec.decode(value);
+        }
+    };
+    const cmd = async (line, ok) => {
+        await w.write(enc.encode(line + "\r\n"));
+        const x = await reply();
+        if (!x.startsWith(ok)) throw new Error("SMTP: " + x.trim());
+    };
+    try {
+        if (!(await reply()).startsWith("220")) throw new Error("SMTP greeting gagal");
+        await cmd("EHLO vrilzzhub", "250");
+        await cmd("AUTH LOGIN", "334");
+        await cmd(btoa(env.GMAIL_USER), "334");
+        await cmd(btoa(env.GMAIL_APP_PASSWORD.replace(/\s+/g, "")), "235");
+        await cmd(`MAIL FROM:<${env.GMAIL_USER}>`, "250");
+        await cmd(`RCPT TO:<${to}>`, "250");
+        await cmd("DATA", "354");
+        const b64 = btoa(unescape(encodeURIComponent(html))).replace(/(.{76})/g, "$1\r\n");
+        const msg = [
+            `From: VRILZZHUB <${env.GMAIL_USER}>`, `To: ${to}`,
+            `Subject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`,
+            "MIME-Version: 1.0", "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64
+        ].join("\r\n");
+        await cmd(msg + "\r\n.", "250");
+        try { await w.write(enc.encode("QUIT\r\n")); } catch {}
+    } finally {
+        try { await sock.close(); } catch {}
+    }
+}
+
+function emailTemplate(code) {
+    return `<div style="background:#060203;padding:32px;font-family:Arial,sans-serif;color:#fff1f2"><div style="max-width:420px;margin:auto;border:1px solid #ff2a3d55;border-radius:16px;padding:28px;background:#12070a;text-align:center"><div style="font-size:22px;font-weight:700;letter-spacing:2px;color:#ff2a3d">VRILZZHUB</div><p style="color:#b89ca0">Your verification code</p><div style="font-size:36px;font-weight:800;letter-spacing:10px;margin:18px 0;color:#fff">${code}</div><p style="color:#b89ca0;font-size:13px">Valid for 10 minutes. If this wasn't you, ignore this email.</p></div></div>`;
+}
+
+const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+const EMAIL_RE = /^[^\s@]+@gmail\.com$/i;
+
+async function authRegister(request, env) {
+    try {
+        await ensureAccountTables(env);
+        const b = await request.json();
+        const username = String(b.username || "").trim();
+        const email = String(b.email || "").trim().toLowerCase();
+        const password = String(b.password || "");
+        if (!USERNAME_RE.test(username)) return json({ success: false, message: "Username 3–20 karakter (huruf, angka, _)." }, 400);
+        if (!EMAIL_RE.test(email)) return json({ success: false, message: "Gunakan email Gmail yang valid (@gmail.com)." }, 400);
+        if (password.length < 8 || password.length > 64) return json({ success: false, message: "Password minimal 8 karakter." }, 400);
+
+        const taken = await env.DB.prepare(`SELECT id FROM accounts WHERE username = ? OR email = ? LIMIT 1`).bind(username, email).first();
+        if (taken) return json({ success: false, message: "Username atau email sudah terdaftar." }, 409);
+
+        const now = Date.now();
+        const prev = await env.DB.prepare(`SELECT created_at FROM signup_codes WHERE email = ?`).bind(email).first();
+        if (prev && now - Number(prev.created_at) < 60000) return json({ success: false, message: "Tunggu 60 detik sebelum kirim ulang kode." }, 429);
+
+        const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+        const salt = randomToken(12);
+        await env.DB.prepare(`INSERT INTO signup_codes (email, username, salt, pass_hash, code_hash, attempts, expires_at, created_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?)
+            ON CONFLICT(email) DO UPDATE SET username=excluded.username, salt=excluded.salt, pass_hash=excluded.pass_hash, code_hash=excluded.code_hash, attempts=0, expires_at=excluded.expires_at, created_at=excluded.created_at`)
+            .bind(email, username, salt, await hashPassword(password, salt), await hmacSign(email + ":" + code, env.ADMIN_SESSION_SECRET), now + CODE_TTL_MS, now).run();
+
+        try { await sendMail(env, email, "VRILZZHUB verification code", emailTemplate(code)); }
+        catch (e) { return json({ success: false, message: "Gagal mengirim email. Cek konfigurasi SMTP Gmail." }, 502); }
+        return json({ success: true, message: "Kode verifikasi dikirim ke email kamu." });
+    } catch { return json({ success: false, message: "Registrasi gagal." }, 500); }
+}
+
+async function authVerify(request, env) {
+    try {
+        await ensureAccountTables(env);
+        const b = await request.json();
+        const email = String(b.email || "").trim().toLowerCase();
+        const code = String(b.code || "").trim();
+        const row = await env.DB.prepare(`SELECT * FROM signup_codes WHERE email = ?`).bind(email).first();
+        if (!row || Number(row.expires_at) < Date.now()) return json({ success: false, message: "Kode kadaluarsa. Daftar ulang untuk kode baru." }, 400);
+        if (Number(row.attempts) >= 5) return json({ success: false, message: "Terlalu banyak percobaan. Daftar ulang." }, 429);
+        const ok = safeEqual(await hmacSign(email + ":" + code, env.ADMIN_SESSION_SECRET), row.code_hash);
+        if (!ok) {
+            await env.DB.prepare(`UPDATE signup_codes SET attempts = attempts + 1 WHERE email = ?`).bind(email).run();
+            return json({ success: false, message: "Kode salah." }, 400);
+        }
+        try {
+            await env.DB.prepare(`INSERT INTO accounts (username, email, salt, pass_hash, plan, expires_at, created_at) VALUES (?, ?, ?, ?, 'FREE', 0, ?)`)
+                .bind(row.username, email, row.salt, row.pass_hash, Date.now()).run();
+        } catch { return json({ success: false, message: "Username atau email sudah terdaftar." }, 409); }
+        await env.DB.prepare(`DELETE FROM signup_codes WHERE email = ?`).bind(email).run();
+        return json({ success: true, message: "Akun berhasil dibuat. Silakan login." });
+    } catch { return json({ success: false, message: "Verifikasi gagal." }, 500); }
+}
+
+async function authLogin(request, env) {
+    try {
+        await ensureAccountTables(env);
+        const b = await request.json();
+        const id = String(b.login || "").trim();
+        const acc = await env.DB.prepare(`SELECT * FROM accounts WHERE username = ? OR email = ? LIMIT 1`).bind(id, id.toLowerCase()).first();
+        const ok = acc && safeEqual(await hashPassword(String(b.password || ""), acc.salt), acc.pass_hash);
+        if (!ok) return json({ success: false, message: "Username/email atau password salah." }, 401);
+        const token = await signAdminSession({ role: "user", sub: acc.id, exp: Date.now() + USER_SESSION_TTL }, env.ADMIN_SESSION_SECRET);
+        return json({ success: true, token });
+    } catch { return json({ success: false, message: "Login gagal." }, 500); }
+}
+
+async function currentUser(request, env) {
+    const auth = request.headers.get("Authorization") || "";
+    const parts = auth.startsWith("Bearer ") ? auth.slice(7).trim().split(".") : [];
+    if (parts.length !== 2 || !env.ADMIN_SESSION_SECRET) return null;
+    try {
+        if (!safeEqual(await hmacSign(parts[0], env.ADMIN_SESSION_SECRET), parts[1])) return null;
+        const p = JSON.parse(decodeBase64urlText(parts[0]));
+        if (p.role !== "user" || Number(p.exp) <= Date.now()) return null;
+        await ensureAccountTables(env);
+        return await env.DB.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(Number(p.sub)).first();
+    } catch { return null; }
+}
+
+async function accountView(env, acc) {
+    const m = await env.DB.prepare(`SELECT status FROM loot_missions WHERE session_id = ? AND status IN ('started','completed') ORDER BY created_at DESC LIMIT 1`).bind("acc:" + acc.id).first();
+    const exp = Number(acc.expires_at || 0), now = Date.now();
+    return {
+        success: true, now,
+        account: { id: acc.id, username: acc.username, email: acc.email, plan: acc.plan, expires_at: exp, active: exp > now, created_at: Number(acc.created_at) },
+        mission: m ? m.status : "none"
+    };
+}
+
+async function accountMe(request, env) {
+    const acc = await currentUser(request, env);
+    if (!acc) return json({ success: false, message: "Session expired. Login lagi." }, 401);
+    return json(await accountView(env, acc));
+}
+
+async function accountMissionStart(request, env) {
+    const acc = await currentUser(request, env);
+    if (!acc) return json({ success: false, message: "Session expired." }, 401);
+    const sid = "acc:" + acc.id, ip = clientIp(request);
+    const ban = await getActiveBan(env, sid, ip);
+    if (ban) return banResponse(ban);
+    const now = Date.now();
+    // Satu misi aktif per akun: kalau sudah ada yang berjalan, pakai ulang.
+    const open = await env.DB.prepare(`SELECT click_id FROM loot_missions WHERE session_id = ? AND status = 'started' ORDER BY created_at DESC LIMIT 1`).bind(sid).first();
+    const clickId = open ? open.click_id : ACC_MISSION_PREFIX + randomToken(20);
+    if (!open) await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, sid, now).run();
+    const url = `${LOOTLABS_URL}${LOOTLABS_URL.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
+    return json({ success: true, mission_url: url });
+}
+
+// Misi selesai (postback LootLabs) -> +1 hari balance. Sekali klaim per misi.
+async function accountClaim(request, env) {
+    const acc = await currentUser(request, env);
+    if (!acc) return json({ success: false, message: "Session expired." }, 401);
+    const sid = "acc:" + acc.id, ip = clientIp(request);
+    const ban = await getActiveBan(env, sid, ip);
+    if (ban) return banResponse(ban);
+    const m = await env.DB.prepare(`SELECT id, created_at, completed_at FROM loot_missions WHERE session_id = ? AND status = 'completed' ORDER BY created_at DESC LIMIT 1`).bind(sid).first();
+    if (!m) return json({ success: false, message: "Misi belum selesai." }, 409);
+    if (Number(m.completed_at) - Number(m.created_at) < MIN_CHECKPOINT_MS) {
+        await env.DB.prepare(`UPDATE loot_missions SET status = 'bypassed' WHERE id = ?`).bind(m.id).run();
+        return banResponse(await banBypasser(env, sid, ip, "misi akun selesai terlalu cepat"));
+    }
+    const used = await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id = ? AND status = 'completed'`).bind(m.id).run();
+    if (Number(used?.meta?.changes || 0) === 0) return json({ success: false, message: "Misi sudah diklaim." }, 409);
+    const now = Date.now();
+    const exp = Math.max(now, Number(acc.expires_at || 0)) + DAY_MS;
+    await env.DB.prepare(`UPDATE accounts SET expires_at = ? WHERE id = ?`).bind(exp, acc.id).run();
+    return json({ ...(await accountView(env, { ...acc, expires_at: exp })), message: "+1 hari balance ditambahkan." });
+}
+
+async function adminAccounts(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    await ensureAccountTables(env);
+    const r = await env.DB.prepare(`SELECT id, username, email, plan, expires_at, created_at FROM accounts ORDER BY id DESC LIMIT 500`).all();
+    return json({ success: true, accounts: r.results || [], now: Date.now() });
+}
+
+async function adminAccountUpdate(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const b = await request.json();
+        const id = Number(b.id);
+        if (!id) return json({ success: false, message: "ID tidak valid." }, 400);
+        await ensureAccountTables(env);
+        if (b.action === "delete") {
+            await env.DB.prepare(`DELETE FROM accounts WHERE id = ?`).bind(id).run();
+            return json({ success: true, message: "Akun dihapus." });
+        }
+        const plan = String(b.plan || "").toUpperCase();
+        if (plan !== "FREE" && plan !== "PREMIUM") return json({ success: false, message: "Plan harus FREE atau PREMIUM." }, 400);
+        const days = Number(b.add_days || 0);
+        if (!Number.isInteger(days) || days < 0 || days > 36500) return json({ success: false, message: "Tambah hari tidak valid." }, 400);
+        const acc = await env.DB.prepare(`SELECT expires_at FROM accounts WHERE id = ?`).bind(id).first();
+        if (!acc) return json({ success: false, message: "Akun tidak ditemukan." }, 404);
+        const exp = days ? Math.max(Date.now(), Number(acc.expires_at || 0)) + days * DAY_MS : Number(acc.expires_at || 0);
+        await env.DB.prepare(`UPDATE accounts SET plan = ?, expires_at = ? WHERE id = ?`).bind(plan, exp, id).run();
+        return json({ success: true, message: `Akun diubah ke ${plan}.` });
+    } catch { return json({ success: false, message: "Gagal mengubah akun." }, 500); }
+}
+
+/* =========================================
    MAIN WORKER
 ========================================= */
 
@@ -1642,6 +1891,14 @@ const ROUTES = {
     "/api/admin/breaks/delete": ["POST", (req, env) => adminBreakDelete(req, env)],
     "/api/admin/keys":      ["GET",  (req, env) => adminListKeys(req, env)],
     "/api/admin/revoke":    ["POST", (req, env) => adminRevoke(req, env)],
+    "/api/auth/register":   ["POST", (req, env) => authRegister(req, env)],
+    "/api/auth/verify":     ["POST", (req, env) => authVerify(req, env)],
+    "/api/auth/login":      ["POST", (req, env) => authLogin(req, env)],
+    "/api/account/me":      ["GET",  (req, env) => accountMe(req, env)],
+    "/api/account/mission": ["POST", (req, env) => accountMissionStart(req, env)],
+    "/api/account/claim":   ["POST", (req, env) => accountClaim(req, env)],
+    "/api/admin/accounts":  ["GET",  (req, env) => adminAccounts(req, env)],
+    "/api/admin/account":   ["POST", (req, env) => adminAccountUpdate(req, env)],
     "/api/admin/delete":    ["POST", (req, env) => adminDelete(req, env)],
 };
 
