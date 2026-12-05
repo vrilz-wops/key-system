@@ -1847,6 +1847,44 @@ async function accountView(env, acc) {
     };
 }
 
+// Login akun dari script Roblox (key system). Wajib punya balance aktif.
+const SCRIPT_SESSION_TTL = 30 * DAY_MS;
+
+function scriptAccountResponse(acc, extra = {}) {
+    const exp = Number(acc.expires_at || 0);
+    if (!(exp > Date.now())) {
+        return json({ success: false, expired: true, message: "Balance expired. Add balance on the website first." }, 403);
+    }
+    return json({ success: true, username: acc.username, tier: String(acc.plan).toUpperCase() === "PREMIUM" ? "PREMIUM" : "FREE", expires_at: exp, ...extra });
+}
+
+async function scriptAccountLogin(request, env) {
+    try {
+        await ensureAccountTables(env);
+        const b = await request.json();
+        const id = String(b.login || "").trim();
+        const acc = await env.DB.prepare(`SELECT * FROM accounts WHERE username = ? OR email = ? LIMIT 1`).bind(id, id.toLowerCase()).first();
+        const ok = acc && safeEqual(await hashPassword(String(b.password || ""), acc.salt), acc.pass_hash);
+        if (!ok) return json({ success: false, message: "Wrong username or password." }, 401);
+        const token = await signAdminSession({ role: "script", sub: acc.id, exp: Date.now() + SCRIPT_SESSION_TTL }, env.ADMIN_SESSION_SECRET);
+        return scriptAccountResponse(acc, { token });
+    } catch { return json({ success: false, message: "Server error. Login failed." }, 500); }
+}
+
+async function scriptAccountVerify(request, env) {
+    try {
+        await ensureAccountTables(env);
+        const b = await request.json();
+        const parts = String(b.token || "").split(".");
+        const invalid = () => json({ success: false, message: "Session expired. Please login again." }, 401);
+        if (parts.length !== 2 || !safeEqual(await hmacSign(parts[0], env.ADMIN_SESSION_SECRET), parts[1])) return invalid();
+        const p = JSON.parse(decodeBase64urlText(parts[0]));
+        if (p.role !== "script" || Number(p.exp) <= Date.now()) return invalid();
+        const acc = await env.DB.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(Number(p.sub)).first();
+        return acc ? scriptAccountResponse(acc) : invalid();
+    } catch { return json({ success: false, message: "Server error. Verify failed." }, 500); }
+}
+
 async function accountMe(request, env) {
     const acc = await currentUser(request, env);
     if (!acc) return json({ success: false, message: "Session expired. Login lagi." }, 401);
@@ -2010,6 +2048,8 @@ const ROUTES = {
     "/api/auth/register":   ["POST", (req, env) => authRegister(req, env)],
     "/api/auth/verify":     ["POST", (req, env) => authVerify(req, env)],
     "/api/auth/login":      ["POST", (req, env) => authLogin(req, env)],
+    "/api/script/login":    ["POST", (req, env) => scriptAccountLogin(req, env)],
+    "/api/script/verify":   ["POST", (req, env) => scriptAccountVerify(req, env)],
     "/api/account/me":      ["GET",  (req, env) => accountMe(req, env)],
     "/api/account/mission": ["POST", (req, env) => accountMissionStart(req, env)],
     "/api/account/claim":   ["POST", (req, env) => accountClaim(req, env)],
