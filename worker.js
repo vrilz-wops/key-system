@@ -1696,8 +1696,30 @@ async function sendMail(env, to, subject, html) {
     }
 }
 
-function emailTemplate(code) {
-    return `<div style="background:#060203;padding:32px;font-family:Arial,sans-serif;color:#fff1f2"><div style="max-width:420px;margin:auto;border:1px solid #ff2a3d55;border-radius:16px;padding:28px;background:#12070a;text-align:center"><div style="font-size:22px;font-weight:700;letter-spacing:2px;color:#ff2a3d">VRILZZHUB</div><p style="color:#b89ca0">Your verification code</p><div style="font-size:36px;font-weight:800;letter-spacing:10px;margin:18px 0;color:#fff">${code}</div><p style="color:#b89ca0;font-size:13px">Valid for 10 minutes. If this wasn't you, ignore this email.</p></div></div>`;
+function emailTemplate(code, username) {
+    const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const cells = String(code).split("").map(d =>
+        `<td style="padding:0 4px"><div style="width:46px;height:58px;line-height:58px;text-align:center;font:800 30px 'Courier New',monospace;color:#ffffff;background:#1c0a0e;border:1px solid #ff2a3d;border-radius:12px">${d}</div></td>`).join("");
+    return `<!doctype html><html><body style="margin:0;padding:0;background:#060203">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Your VRILZZHUB verification code is ${code}. It expires in 10 minutes.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#060203;padding:32px 12px"><tr><td align="center">
+<table role="presentation" width="520" cellspacing="0" cellpadding="0" style="width:100%;max-width:520px;background:#12070a;border:1px solid #4a1019;border-radius:22px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
+<tr><td style="height:5px;background:#e5112b;background-image:linear-gradient(90deg,#8f0817,#ff2a3d,#ff8f99);font-size:0;line-height:0">&nbsp;</td></tr>
+<tr><td align="center" style="padding:34px 32px 6px">
+<table role="presentation" cellspacing="0" cellpadding="0"><tr>
+<td style="width:44px;height:44px;border-radius:12px;background:#e5112b;background-image:linear-gradient(180deg,#ff6a77,#8f0817);text-align:center;font:800 16px Arial,sans-serif;color:#fff">VH</td>
+<td style="padding-left:12px;font:700 26px Georgia,'Times New Roman',serif;letter-spacing:2px;color:#ffffff">VRILZZHUB</td></tr></table></td></tr>
+<tr><td align="center" style="padding:22px 32px 0">
+<div style="font:700 30px Georgia,'Times New Roman',serif;color:#ffffff;line-height:1.15">Verify your email</div>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:#d9bfc3">Hi <b style="color:#ffffff">${esc(username || "there")}</b>, use the code below to finish creating your account.</p></td></tr>
+<tr><td align="center" style="padding:28px 24px 10px"><table role="presentation" cellspacing="0" cellpadding="0"><tr>${cells}</tr></table></td></tr>
+<tr><td align="center" style="padding:14px 32px 0"><span style="display:inline-block;padding:7px 16px;border:1px solid #4a1019;border-radius:999px;background:#1c0a0e;font-size:12px;letter-spacing:.08em;color:#ff8f99">&#9201; EXPIRES IN 10 MINUTES</span></td></tr>
+<tr><td style="padding:30px 32px 0"><div style="height:1px;background:#3a1219;font-size:0;line-height:0">&nbsp;</div></td></tr>
+<tr><td style="padding:22px 36px 0;font-size:13px;line-height:1.7;color:#b89ca0">
+<b style="color:#e7c4c8">Keep this code private.</b> VRILZZHUB staff will never ask you for it.<br>
+Didn&rsquo;t try to sign up? You can safely ignore this email &mdash; no account will be created.</td></tr>
+<tr><td align="center" style="padding:28px 32px 32px;font-size:11.5px;letter-spacing:.06em;color:#7d5f64">VRILZZHUB &middot; Roblox Community Hub<br>This is an automated message, please do not reply.</td></tr>
+</table></td></tr></table></body></html>`;
 }
 
 const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
@@ -1727,7 +1749,7 @@ async function authRegister(request, env) {
             ON CONFLICT(email) DO UPDATE SET username=excluded.username, salt=excluded.salt, pass_hash=excluded.pass_hash, code_hash=excluded.code_hash, attempts=0, expires_at=excluded.expires_at, created_at=excluded.created_at`)
             .bind(email, username, salt, await hashPassword(password, salt), await hmacSign(email + ":" + code, env.ADMIN_SESSION_SECRET), now + CODE_TTL_MS, now).run();
 
-        try { await sendMail(env, email, "VRILZZHUB verification code", emailTemplate(code)); }
+        try { await sendMail(env, email, "VRILZZHUB verification code", emailTemplate(code, username)); }
         catch (e) { return json({ success: false, message: "Gagal mengirim email. Cek konfigurasi SMTP Gmail." }, 502); }
         return json({ success: true, message: "Kode verifikasi dikirim ke email kamu." });
     } catch { return json({ success: false, message: "Registrasi gagal." }, 500); }
