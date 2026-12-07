@@ -2005,12 +2005,8 @@ function paint(){const d=last;if(!d)return;mis=d.mission;const pr=A.plan==="PREM
  put("axms",mis==="cooldown"?X("Today's mission is done. You can take it again after the 24-hour cooldown.","Misi hari ini sudah diambil. Bisa ambil lagi setelah cooldown 24 jam."):mis==="completed"?(claimErr||X("Mission complete. Adding +1 day to your balance…","Misi selesai. +1 hari sedang masuk ke saldo…")):mis==="started"?X("Waiting for your checkpoint. Your balance is added automatically.","Menunggu checkpoint kamu. Saldo masuk otomatis."):X("3 steps and 1 checkpoint. +1 day goes straight to your balance.","3 langkah dan 1 checkpoint. +1 hari langsung masuk ke saldo."));
  put("axmb",mis==="completed"?(claimErr?X("Try again","Coba lagi"):X("Adding balance…","Menambah saldo…")):mis==="started"?X("Continue mission","Lanjutkan misi"):X("Open mission","Buka misi"));
  drawPath();paintCd();tick();drawPop();lockPremium()}
-/* akun Premium tidak bisa ambil misi: misi khusus akun Free */
-function lockPremium(){const pr=!!A&&A.plan==="PREMIUM",b=g("axmb"),sec=b.closest(".vd-mis");if(sec)sec.classList.toggle("vd-lock",pr);
- if(!pr){b.dataset.pr="";return}
- b.dataset.pr="1";b.disabled=true;b.style.opacity=".55";b.style.cursor="not-allowed";
- put("axmb",X("Free accounts only","Khusus akun Free"));
- put("axms",X("You are on Premium, so your time runs on your plan. Missions that add balance are for Free accounts only.","Kamu pakai Premium, jadi waktu akses jalan sesuai paketmu. Misi penambah balance khusus akun Free."))}
+/* akun Premium: bagian misi disembunyikan total (misi khusus akun Free) */
+function lockPremium(){const pr=!!A&&A.plan==="PREMIUM",sec=g("axmb").closest(".vd-mis");if(sec)sec.style.display=pr?"none":""}
 function render(d){const first=!last;last=d;A=d.account;skew=d.now-Date.now();paint();if(first)countUp();
  clearInterval(poll);if(d.mission==="started")poll=setInterval(load,4000);
  if(d.mission==="completed"&&!adding&&!claimErr&&d.account.plan!=="PREMIUM")addBalance()}
