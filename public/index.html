@@ -939,6 +939,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .vd-meta small{display:block;margin-bottom:3px;color:rgba(255,235,237,.66);font-size:11.5px}
 .vd-meta b{font-size:15px;overflow-wrap:anywhere}
 .vd-mis{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 220px;gap:30px;align-items:center;padding:30px clamp(22px,3.2vw,38px);animation-delay:0s,.1s}
+#acct .vd-mis.vd-lock{grid-template-columns:minmax(0,1fr) 220px}#acct .vd-mis.vd-lock .vd-path{display:none}@media(max-width:900px){#acct .vd-mis.vd-lock{grid-template-columns:1fr}}
 #acct .vd-mis h3{font:800 27px/1.15 var(--head);letter-spacing:-.03em}
 #acct .vd-mis p{margin-top:7px;color:#d9bec2;font-size:13.5px;line-height:1.55}
 .vd-path{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin:0;padding:0}
@@ -1983,7 +1984,7 @@ function fmt(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.flo
  return d?`${d}<small>${D}</small>${h}<small>${H}</small>`:`${h}<small>${H}</small>${m}<small>m</small>`}
 const day=(t,o)=>new Date(t).toLocaleDateString(lang==="id"?"id-ID":"en-GB",o);
 function put(id,v){const e=g(id);if(e.textContent!==v)e.textContent=v}
-function tick(){if(!A||cur!=="dash")return;paintCd();const left=Math.max(0,A.expires_at-(Date.now()+skew)),on=left>0,p=Math.min(1,(performance.now()-t0)/1100),k=1-Math.pow(1-p,3),v=left*k,two=n=>String(n).padStart(2,"0");
+function tick(){if(!A||cur!=="dash")return;if(A.plan==="PREMIUM"&&A.expires_at<=Date.now()+skew&&Date.now()-cdAt>5000){cdAt=Date.now();load()}paintCd();const left=Math.max(0,A.expires_at-(Date.now()+skew)),on=left>0,p=Math.min(1,(performance.now()-t0)/1100),k=1-Math.pow(1-p,3),v=left*k,two=n=>String(n).padStart(2,"0");
  put("axH",two(Math.floor(v%DAY/36e5)));put("axM",two(Math.floor(v%36e5/6e4)));put("axS",two(Math.floor(v%6e4/1e3)));
  put("axdays",String(Math.floor(v/DAY)));put("axdl",X("days left","hari lagi"));
  [...g("axbar").children].forEach((c,i)=>c.firstChild.style.width=Math.max(0,Math.min(1,v/DAY-i))*100+"%");
@@ -1993,7 +1994,7 @@ const node=(i,txt,ok,now)=>`<li class="${ok?"dn":now?"on":""}"><i>${ok?"✓":i}<
 function drawPath(){const n=mis==="none"?steps.filter(t=>t.done).length:3,cp=mis==="completed"||mis==="cooldown";
  const h=node(1,"YouTube",n>0,n===0)+node(2,"Video",n>1,n===1)+node(3,"Discord",n>2,n===2)+node("★","Checkpoint",cp,n===3&&!cp),e=g("axpath");if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 const cdLeft=()=>last&&last.cooldown_until?Math.max(0,last.cooldown_until-(Date.now()+skew)):0;
-function paintCd(){const b=g("axmb"),cd=mis==="cooldown";b.disabled=cd;b.style.opacity=cd?".55":"";b.style.cursor=cd?"not-allowed":"";if(!cd)return;
+function paintCd(){if(A&&A.plan==="PREMIUM")return;const b=g("axmb"),cd=mis==="cooldown";b.disabled=cd;b.style.opacity=cd?".55":"";b.style.cursor=cd?"not-allowed":"";if(!cd)return;
  const s=Math.ceil(cdLeft()/1000),two=n=>String(n).padStart(2,"0");put("axmb",X("Available in ","Tersedia dalam ")+two(Math.floor(s/3600))+":"+two(Math.floor(s%3600/60))+":"+two(s%60));
  if(!s&&Date.now()-cdAt>5000){cdAt=Date.now();load()}}
 let cdAt=0;
@@ -2003,10 +2004,16 @@ function paint(){const d=last;if(!d)return;mis=d.mission;const pr=A.plan==="PREM
  ["axpl","axpl2"].forEach(i=>{put(i,A.plan);g(i).classList.toggle("pr",pr)});put("axip",pl);
  put("axms",mis==="cooldown"?X("Today's mission is done. You can take it again after the 24-hour cooldown.","Misi hari ini sudah diambil. Bisa ambil lagi setelah cooldown 24 jam."):mis==="completed"?(claimErr||X("Mission complete. Adding +1 day to your balance…","Misi selesai. +1 hari sedang masuk ke saldo…")):mis==="started"?X("Waiting for your checkpoint. Your balance is added automatically.","Menunggu checkpoint kamu. Saldo masuk otomatis."):X("3 steps and 1 checkpoint. +1 day goes straight to your balance.","3 langkah dan 1 checkpoint. +1 hari langsung masuk ke saldo."));
  put("axmb",mis==="completed"?(claimErr?X("Try again","Coba lagi"):X("Adding balance…","Menambah saldo…")):mis==="started"?X("Continue mission","Lanjutkan misi"):X("Open mission","Buka misi"));
- drawPath();paintCd();tick();drawPop()}
+ drawPath();paintCd();tick();drawPop();lockPremium()}
+/* akun Premium tidak bisa ambil misi: misi khusus akun Free */
+function lockPremium(){const pr=!!A&&A.plan==="PREMIUM",b=g("axmb"),sec=b.closest(".vd-mis");if(sec)sec.classList.toggle("vd-lock",pr);
+ if(!pr){b.dataset.pr="";return}
+ b.dataset.pr="1";b.disabled=true;b.style.opacity=".55";b.style.cursor="not-allowed";
+ put("axmb",X("Free accounts only","Khusus akun Free"));
+ put("axms",X("You are on Premium, so your time runs on your plan. Missions that add balance are for Free accounts only.","Kamu pakai Premium, jadi waktu akses jalan sesuai paketmu. Misi penambah balance khusus akun Free."))}
 function render(d){const first=!last;last=d;A=d.account;skew=d.now-Date.now();paint();if(first)countUp();
  clearInterval(poll);if(d.mission==="started")poll=setInterval(load,4000);
- if(d.mission==="completed"&&!adding&&!claimErr)addBalance()}
+ if(d.mission==="completed"&&!adding&&!claimErr&&d.account.plan!=="PREMIUM")addBalance()}
 /* misi selesai: saldo langsung masuk otomatis */
 let adding=false,claimErr="",gen=0;
 async function addBalance(){if(adding)return;adding=true;claimErr="";gen++;const who=tok();paint();
@@ -2048,7 +2055,7 @@ g("axpop").addEventListener("click",async e=>{if(e.target===g("axpop"))return cl
  else if(act==="retry")addBalance();
  sig="";drawPop()});
 async function load(){const at=gen,who=tok();if(!who)return;try{const{status,d}=await api("/api/account/me");if(who!==tok()||at!==gen||adding)return;if(status===401)return logout();if(d.success){if(d.mission!=="completed")claimErr="";render(d)}}catch(x){}}
-g("axmb").onclick=()=>{if(mis==="cooldown")return;if(mis!=="completed")openPop();else if(claimErr)addBalance()};
+g("axmb").onclick=()=>{if(A&&A.plan==="PREMIUM")return;if(mis==="cooldown")return;if(mis!=="completed")openPop();else if(claimErr)addBalance()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){claimErr="";load()}});
 g("axdots").onclick=()=>menu(!AX.classList.contains("menu"));g("axveil").onclick=g("axdx").onclick=()=>menu(false);
 g("axweb").onclick=close;g("axout2").onclick=logout;
