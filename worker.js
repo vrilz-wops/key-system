@@ -1809,6 +1809,16 @@ async function authLogin(request, env) {
     } catch { return json({ success: false, message: "Login gagal." }, 500); }
 }
 
+// Premium hanya aktif selama masa waktunya (expires_at) belum habis. Kalau sudah habis, akun otomatis balik FREE.
+const effPlan = (acc, now = Date.now()) => String(acc.plan).toUpperCase() === "PREMIUM" && Number(acc.expires_at || 0) > now ? "PREMIUM" : "FREE";
+async function normalizePlan(env, acc) {
+    if (acc && String(acc.plan).toUpperCase() === "PREMIUM" && effPlan(acc) === "FREE") {
+        await env.DB.prepare(`UPDATE accounts SET plan = 'FREE' WHERE id = ? AND plan = 'PREMIUM' AND expires_at <= ?`).bind(acc.id, Date.now()).run();
+        acc.plan = "FREE";
+    }
+    return acc;
+}
+
 async function currentUser(request, env) {
     const auth = request.headers.get("Authorization") || "";
     const parts = auth.startsWith("Bearer ") ? auth.slice(7).trim().split(".") : [];
@@ -1818,7 +1828,7 @@ async function currentUser(request, env) {
         const p = JSON.parse(decodeBase64urlText(parts[0]));
         if (p.role !== "user" || Number(p.exp) <= Date.now()) return null;
         await ensureAccountTables(env);
-        return await env.DB.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(Number(p.sub)).first();
+        return await normalizePlan(env, await env.DB.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(Number(p.sub)).first());
     } catch { return null; }
 }
 
@@ -1841,7 +1851,7 @@ async function accountView(env, acc) {
     const exp = Number(acc.expires_at || 0), now = Date.now();
     return {
         success: true, now,
-        account: { id: acc.id, username: acc.username, email: acc.email, plan: acc.plan, expires_at: exp, active: exp > now, created_at: Number(acc.created_at) },
+        account: { id: acc.id, username: acc.username, email: acc.email, plan: effPlan(acc, now), expires_at: exp, active: exp > now, created_at: Number(acc.created_at) },
         mission: cooldownUntil ? "cooldown" : m ? m.status : "none",
         cooldown_until: cooldownUntil
     };
@@ -1855,7 +1865,7 @@ function scriptAccountResponse(acc, extra = {}) {
     if (!(exp > Date.now())) {
         return json({ success: false, expired: true, message: "Balance expired. Add balance on the website first." }, 403);
     }
-    return json({ success: true, username: acc.username, tier: String(acc.plan).toUpperCase() === "PREMIUM" ? "PREMIUM" : "FREE", expires_at: exp, ...extra });
+    return json({ success: true, username: acc.username, tier: effPlan(acc), expires_at: exp, ...extra });
 }
 
 async function scriptAccountLogin(request, env) {
@@ -1894,6 +1904,7 @@ async function accountMe(request, env) {
 async function accountMissionStart(request, env) {
     const acc = await currentUser(request, env);
     if (!acc) return json({ success: false, message: "Session expired." }, 401);
+    if (effPlan(acc) === "PREMIUM") return json({ success: false, premium: true, message: "Akun Premium tidak bisa menambah balance lewat misi. Misi khusus akun Free." }, 403);
     const sid = "acc:" + acc.id, ip = clientIp(request);
     const ban = await getActiveBan(env, sid, ip);
     if (ban) return banResponse(ban);
@@ -1914,6 +1925,7 @@ async function accountMissionStart(request, env) {
 async function accountClaim(request, env) {
     const acc = await currentUser(request, env);
     if (!acc) return json({ success: false, message: "Session expired." }, 401);
+    if (effPlan(acc) === "PREMIUM") return json({ success: false, premium: true, message: "Akun Premium tidak bisa menambah balance lewat misi. Misi khusus akun Free." }, 403);
     const sid = "acc:" + acc.id, ip = clientIp(request);
     const ban = await getActiveBan(env, sid, ip);
     if (ban) return banResponse(ban);
@@ -1944,6 +1956,8 @@ async function accountClaim(request, env) {
 async function adminAccounts(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
     await ensureAccountTables(env);
+    // Premium yang masa waktunya habis otomatis balik FREE
+    await env.DB.prepare(`UPDATE accounts SET plan = 'FREE' WHERE plan = 'PREMIUM' AND expires_at <= ?`).bind(Date.now()).run();
     const r = await env.DB.prepare(`SELECT id, username, email, plan, expires_at, created_at FROM accounts ORDER BY id DESC LIMIT 500`).all();
     return json({ success: true, accounts: r.results || [], now: Date.now() });
 }
@@ -1975,6 +1989,8 @@ async function adminAccountUpdate(request, env) {
         if (!plan && !days) return json({ success: false, message: "Tidak ada yang diubah." }, 400);
         const now = Date.now();
         if (days < 0 && Number(acc.expires_at || 0) <= now) return json({ success: false, message: `Balance akun #${id} sudah habis.` }, 409);
+        // Premium wajib punya masa hari: kalau waktunya 0/habis dan tidak ada tambahan hari, premium langsung habis lagi.
+        if (plan === "PREMIUM" && days <= 0 && Number(acc.expires_at || 0) <= now) return json({ success: false, message: "Isi jumlah hari dulu untuk Premium (masa premium akan habis otomatis lalu balik Free)." }, 400);
         if (plan) await env.DB.prepare(`UPDATE accounts SET plan = ? WHERE id = ?`).bind(plan, id).run();
         if (days) await env.DB.prepare(`${days > 0 ? ADD_BALANCE_SQL + " WHERE" : SUB_BALANCE_SQL + " AND"} id = ?3`).bind(Math.abs(days) * DAY_MS, now, id).run();
         const done = [];
@@ -1997,8 +2013,8 @@ async function adminAccountsBulk(request, env) {
         const now = Date.now();
         let stmt, text;
         if (action === "premium_all") {
-            stmt = env.DB.prepare(`UPDATE accounts SET plan = 'PREMIUM' WHERE plan != 'PREMIUM'`);
-            text = n => `${n} akun dijadikan Premium.`;
+            stmt = env.DB.prepare(`UPDATE accounts SET plan = 'PREMIUM' WHERE plan != 'PREMIUM' AND expires_at > ?`).bind(now);
+            text = n => `${n} akun yang masih punya waktu aktif dijadikan Premium (habis otomatis mengikuti sisa waktunya).`;
         } else if (action === "free_all") {
             stmt = env.DB.prepare(`UPDATE accounts SET plan = 'FREE' WHERE plan != 'FREE'`);
             text = n => `Premium ditarik dari ${n} akun.`;
