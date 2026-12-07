@@ -433,10 +433,11 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    <div class="agrid">
     <div class="abox"><h3>Atur per ID akun</h3>
      <div class="arow"><div><label class="lbl" for="oneId">ID akun</label><input id="oneId" type="number" min="1" step="1" inputmode="numeric" placeholder="contoh: 12"></div>
-     <div><label class="lbl" for="oneDays">Jumlah hari</label><input id="oneDays" type="number" min="1" max="36500" step="1" inputmode="numeric" value="1"></div></div>
+     <div><label class="lbl" for="oneDays">Hari</label><input id="oneDays" type="number" min="0" max="36500" step="1" inputmode="numeric" value="1"></div>
+     <div><label class="lbl" for="oneHours">Jam</label><input id="oneHours" type="number" min="0" max="23" step="1" inputmode="numeric" value="0"></div></div>
      <div class="hint" id="oneInfo" role="status">Isi ID, atau klik “Pilih” di tabel.</div>
      <div class="arow"><button class="btn" type="button" data-one="add">+ Tambah hari</button><button class="btn dangerline" type="button" data-one="sub">− Kurangi hari</button></div>
-     <div class="arow"><button class="btn" type="button" data-one="prem" style="grid-column:1/-1">Jadikan Premium sebanyak jumlah hari di atas</button></div>
+     <div class="arow"><button class="btn" type="button" data-one="prem" style="grid-column:1/-1">Jadikan Premium sesuai hari + jam di atas</button></div>
      <div class="arow"><button class="btn dangerline" type="button" data-one="free" style="grid-column:1/-1">Kembalikan ke Free sekarang</button></div>
     </div>
     <div class="abox mass"><h3>Semua user</h3>
@@ -766,10 +767,13 @@ function renderAcc(now){
  if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="empty">Belum ada akun.</td></tr>`;return}
  tb.innerHTML=rows.map(a=>{const prem=a.plan==="PREMIUM",id=esc(a.id);return `<tr><td class="id">#${id}</td><td>${esc(a.username)}</td><td>${esc(a.email)}</td>
  <td><span class="badge ${prem?"b-prem":"b-free"}">${prem?"Premium":"Free"}</span></td><td>${esc(accLeft(a,now))}</td>
- <td><div class="ra"><button class="btn mini dangerline" data-acc="pick" data-id="${id}">Pilih</button><button class="btn mini dangerline" data-acc="plan" data-id="${id}" data-plan="${prem?"FREE":"PREMIUM"}">${prem?"→ Free":"→ Premium (atur hari)"}</button><button class="btn mini dangerline" data-acc="add" data-id="${id}">+ Hari</button><button class="btn mini dangerline" data-acc="sub" data-id="${id}">− Hari</button><button class="btn mini dangerline" data-acc="del" data-id="${id}">Delete</button></div></td></tr>`}).join("")}
+ <td><div class="ra"><button class="btn mini dangerline" data-acc="pick" data-id="${id}">Pilih</button><button class="btn mini dangerline" data-acc="plan" data-id="${id}" data-plan="${prem?"FREE":"PREMIUM"}">${prem?"→ Free":"→ Premium (atur hari)"}</button><button class="btn mini dangerline" data-acc="add" data-id="${id}">+ Waktu</button><button class="btn mini dangerline" data-acc="sub" data-id="${id}">− Waktu</button><button class="btn mini dangerline" data-acc="del" data-id="${id}">Delete</button></div></td></tr>`}).join("")}
 let accNow=0;
 function paintOne(now){if(now)accNow=now-Date.now();const v=$("oneId").value.trim(),el=$("oneInfo");if(!v){el.textContent="Isi ID, atau klik “Pilih” di tabel.";return}
  const a=allAcc.find(x=>String(x.id)===v);el.textContent=a?`${a.username} · ${a.plan==="PREMIUM"?"Premium":"Free"} · balance ${accLeft(a,Date.now()+accNow)}`:`ID #${v} tidak ada di daftar yang dimuat.`}
+function readHours(v){const n=Number(String(v).trim()||0);return Number.isInteger(n)&&n>=0&&n<=23?n:-1}
+function parseDur(v){v=String(v).trim().toLowerCase();if(!v)return null;let d=0,h=0;if(/^\d+$/.test(v))d=+v;else{const md=v.match(/(\d+)\s*(d|hari)/),mh=v.match(/(\d+)\s*(h|jam)/);if(!md&&!mh)return null;d=md?+md[1]:0;h=mh?+mh[1]:0}return d>36500||h>36500*24||(!d&&!h)?null:{d:d+Math.floor(h/24),h:h%24}}
+const fmtDH=(d,h)=>[d&&d+" hari",h&&h+" jam"].filter(Boolean).join(" ");
 function readDays(v){const n=Number(String(v).trim());return Number.isInteger(n)&&n>=1&&n<=36500?n:0}
 async function loadAccounts(){try{const{d}=await api("/api/admin/accounts");if(d.success){allAcc=d.accounts;renderAcc(d.now)}}catch(e){}}
 let accBusy=false;
@@ -780,15 +784,16 @@ async function accSend(path,body){if(accBusy)return;accBusy=true;const btns=docu
 const accUpdate=body=>accSend("/api/admin/account",body);
 $("accSearch").addEventListener("input",()=>renderAcc(Date.now()+accNow));$("accReload").addEventListener("click",loadAccounts);
 $("oneId").addEventListener("input",()=>paintOne());
-async function changeDays(id,dir,n){const t=dir>0?"Tambah":"Kurangi";
- if(await confirmBox(t+" hari",`${t} ${n} hari pada akun #${id}?`))accUpdate({id,add_days:dir*n})}
+async function changeDays(id,dir,n,hr){const t=dir>0?"Tambah":"Kurangi";
+ if(await confirmBox(t+" waktu",`${t} ${fmtDH(n,hr)} pada akun #${id}?`))accUpdate({id,add_days:dir*n,add_hours:dir*hr})}
 document.querySelectorAll("[data-one]").forEach(b=>b.addEventListener("click",()=>{
- const id=Number($("oneId").value),n=readDays($("oneDays").value),k=b.dataset.one;
+ const id=Number($("oneId").value),dv=String($("oneDays").value).trim()||"0",n=/^\d+$/.test(dv)&&+dv<=36500?+dv:-1,hr=readHours($("oneHours").value),k=b.dataset.one;
  if(!Number.isInteger(id)||id<1)return toast("Isi ID akun dulu.");
  if(k==="free"){confirmBox("Kembalikan ke Free","Akun #"+id+" dijadikan Free sekarang?").then(ok=>{if(ok)accUpdate({id,plan:"FREE"})});return}
- if(!n)return toast("Jumlah hari harus angka 1–36500.");
- if(k==="prem"){confirmBox("Jadikan Premium","Akun #"+id+" jadi Premium selama "+n+" hari. Setelah habis otomatis balik Free.").then(ok=>{if(ok)accUpdate({id,plan:"PREMIUM",add_days:n})});return}
- changeDays(id,k==="add"?1:-1,n)}));
+ if(n<0||hr<0)return toast("Hari 0–36500 dan jam 0–23 (angka bulat).");
+ if(!n&&!hr)return toast("Isi hari atau jam dulu.");
+ if(k==="prem"){confirmBox("Jadikan Premium","Akun #"+id+" jadi Premium selama "+fmtDH(n,hr)+". Setelah habis otomatis balik Free.").then(ok=>{if(ok)accUpdate({id,plan:"PREMIUM",add_days:n,add_hours:hr})});return}
+ changeDays(id,k==="add"?1:-1,n,hr)}));
 const BULK={premium_all:["Premium semua user",()=>"SEMUA akun yang masih punya waktu aktif dijadikan Premium. Habis otomatis mengikuti sisa waktunya, lalu balik Free."],
  free_all:["Tarik semua premium",()=>"SEMUA akun Premium jadi Free, termasuk yang beli premium."],
  add_days:["Kasih balance ke semua",n=>`SEMUA akun mendapat +${n} hari.`],
@@ -800,9 +805,9 @@ document.querySelectorAll("[data-bulk]").forEach(b=>b.addEventListener("click",a
  if(await confirmBox(BULK[action][0],BULK[action][1](n)))accSend("/api/admin/accounts/bulk",{action,days:n})}));
 $("accBody").addEventListener("click",async e=>{const b=e.target.closest("[data-acc]");if(!b)return;const id=Number(b.dataset.id),act=b.dataset.acc;
  if(act==="pick"){$("oneId").value=id;paintOne();$("oneDays").focus({preventScroll:true});$("oneId").scrollIntoView({behavior:"smooth",block:"center"})}
- else if(act==="plan"&&b.dataset.plan==="PREMIUM"){const v=prompt("Premium berapa hari untuk akun #"+id+"? (habis otomatis balik Free)","7");if(v===null)return;const n=readDays(v);if(!n)return toast("Jumlah hari harus angka 1–36500.");accUpdate({id,plan:"PREMIUM",add_days:n})}
+ else if(act==="plan"&&b.dataset.plan==="PREMIUM"){const v=prompt("Premium berapa lama untuk akun #"+id+"? Contoh: 1d 20h, 3d, atau 12h (habis otomatis balik Free)","7d");if(v===null)return;const t=parseDur(v);if(!t)return toast("Format salah. Contoh: 1d 20h, 3d, atau 12h.");accUpdate({id,plan:"PREMIUM",add_days:t.d,add_hours:t.h})}
  else if(act==="plan"){if(await confirmBox("Ubah plan","Ubah akun #"+id+" menjadi Free?"))accUpdate({id,plan:"FREE"})}
- else if(act==="add"||act==="sub"){const v=prompt((act==="add"?"Tambah":"Kurangi")+" berapa hari balance?","1");if(v===null)return;const n=readDays(v);if(!n)return toast("Jumlah hari harus angka 1–36500.");accUpdate({id,add_days:act==="add"?n:-n})}
+ else if(act==="add"||act==="sub"){const v=prompt((act==="add"?"Tambah":"Kurangi")+" berapa lama? Contoh: 1d 20h, 3d, atau 12h","1d");if(v===null)return;const t=parseDur(v);if(!t)return toast("Format salah. Contoh: 1d 20h, 3d, atau 12h.");const s=act==="add"?1:-1;accUpdate({id,add_days:s*t.d,add_hours:s*t.h})}
  else if(await confirmBox("Hapus akun","Akun #"+id+" akan dihapus permanen."))accUpdate({id,action:"delete"})});
 </script>
 </body>
