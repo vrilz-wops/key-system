@@ -1639,6 +1639,7 @@ async function adminSaveSettings(request, env) {
 
 const USER_SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 const CODE_TTL_MS = 10 * 60 * 1000;
 const ACC_MISSION_PREFIX = "a_";
 const ACC_LOOTLABS_URL = "https://lootdest.org/s?7fXgetu7"; // khusus misi balance di dashboard
@@ -1983,19 +1984,24 @@ async function adminAccountUpdate(request, env) {
         }
         const plan = b.plan === undefined ? "" : String(b.plan).toUpperCase();
         if (plan && plan !== "FREE" && plan !== "PREMIUM") return json({ success: false, message: "Plan harus FREE atau PREMIUM." }, 400);
-        // add_days positif = tambah, negatif = kurangi
-        const days = Number(b.add_days || 0);
-        if (!Number.isInteger(days) || Math.abs(days) > MAX_ADMIN_DAYS) return json({ success: false, message: "Jumlah hari tidak valid." }, 400);
-        if (!plan && !days) return json({ success: false, message: "Tidak ada yang diubah." }, 400);
+        // add_days + add_hours: positif = tambah, negatif = kurangi (contoh: 1 hari 20 jam = add_days 1, add_hours 20)
+        const dd = Number(b.add_days || 0), hh = Number(b.add_hours || 0);
+        if (!Number.isInteger(dd) || Math.abs(dd) > MAX_ADMIN_DAYS || !Number.isInteger(hh) || Math.abs(hh) > MAX_ADMIN_DAYS * 24 || (dd > 0 && hh < 0) || (dd < 0 && hh > 0)) return json({ success: false, message: "Jumlah hari/jam tidak valid." }, 400);
+        const ms = dd * DAY_MS + hh * HOUR_MS;
+        if (Math.abs(ms) > MAX_ADMIN_DAYS * DAY_MS) return json({ success: false, message: "Jumlah hari/jam terlalu besar." }, 400);
+        if (!plan && !ms) return json({ success: false, message: "Tidak ada yang diubah." }, 400);
         const now = Date.now();
-        if (days < 0 && Number(acc.expires_at || 0) <= now) return json({ success: false, message: `Balance akun #${id} sudah habis.` }, 409);
+        if (ms < 0 && Number(acc.expires_at || 0) <= now) return json({ success: false, message: `Balance akun #${id} sudah habis.` }, 409);
         // Premium wajib punya masa hari: kalau waktunya 0/habis dan tidak ada tambahan hari, premium langsung habis lagi.
-        if (plan === "PREMIUM" && days <= 0 && Number(acc.expires_at || 0) <= now) return json({ success: false, message: "Isi jumlah hari dulu untuk Premium (masa premium akan habis otomatis lalu balik Free)." }, 400);
+        if (plan === "PREMIUM" && ms <= 0 && Number(acc.expires_at || 0) <= now) return json({ success: false, message: "Isi jumlah hari/jam dulu untuk Premium (masa premium akan habis otomatis lalu balik Free)." }, 400);
         if (plan) await env.DB.prepare(`UPDATE accounts SET plan = ? WHERE id = ?`).bind(plan, id).run();
-        if (days) await env.DB.prepare(`${days > 0 ? ADD_BALANCE_SQL + " WHERE" : SUB_BALANCE_SQL + " AND"} id = ?3`).bind(Math.abs(days) * DAY_MS, now, id).run();
+        if (ms) await env.DB.prepare(`${ms > 0 ? ADD_BALANCE_SQL + " WHERE" : SUB_BALANCE_SQL + " AND"} id = ?3`).bind(Math.abs(ms), now, id).run();
         const done = [];
         if (plan) done.push(`plan ${plan}`);
-        if (days) done.push(`${days > 0 ? "+" : "-"}${Math.abs(days)} hari`);
+        if (ms) {
+            const a = Math.abs(ms), d = Math.floor(a / DAY_MS), h = Math.floor((a % DAY_MS) / HOUR_MS), m = Math.round((a % HOUR_MS) / 60000);
+            done.push(`${ms > 0 ? "+" : "-"}${[d && d + " hari", h && h + " jam", m && m + " menit"].filter(Boolean).join(" ")}`);
+        }
         return json({ success: true, message: `Akun #${id} (${acc.username}): ${done.join(", ")}.` });
     } catch { return json({ success: false, message: "Gagal mengubah akun." }, 500); }
 }
