@@ -1717,27 +1717,51 @@ async function sendMail(env, to, subject, html) {
 
 function emailTemplate(code, username) {
     const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const cells = String(code).split("").map(d =>
-        `<td style="padding:0 4px"><div style="width:46px;height:58px;line-height:58px;text-align:center;font:800 30px 'Courier New',monospace;color:#ffffff;background:#1c0a0e;border:1px solid #ff2a3d;border-radius:12px">${d}</div></td>`).join("");
-    return `<!doctype html><html><body style="margin:0;padding:0;background:#060203">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Your VRILZZHUB verification code is ${code}. It expires in 10 minutes.</div>
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#060203;padding:32px 12px"><tr><td align="center">
-<table role="presentation" width="520" cellspacing="0" cellpadding="0" style="width:100%;max-width:520px;background:#12070a;border:1px solid #4a1019;border-radius:22px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
-<tr><td style="height:5px;background:#e5112b;background-image:linear-gradient(90deg,#8f0817,#ff2a3d,#ff8f99);font-size:0;line-height:0">&nbsp;</td></tr>
-<tr><td align="center" style="padding:34px 32px 6px">
-<table role="presentation" cellspacing="0" cellpadding="0"><tr>
-<td style="width:44px;height:44px;border-radius:12px;background:#e5112b;background-image:linear-gradient(180deg,#ff6a77,#8f0817);text-align:center;font:800 16px Arial,sans-serif;color:#fff">VH</td>
-<td style="padding-left:12px;font:700 26px Georgia,'Times New Roman',serif;letter-spacing:2px;color:#ffffff">VRILZZHUB</td></tr></table></td></tr>
-<tr><td align="center" style="padding:22px 32px 0">
-<div style="font:700 30px Georgia,'Times New Roman',serif;color:#ffffff;line-height:1.15">Verify your email</div>
-<p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:#d9bfc3">Hi <b style="color:#ffffff">${esc(username || "there")}</b>, use the code below to finish creating your account.</p></td></tr>
-<tr><td align="center" style="padding:28px 24px 10px"><table role="presentation" cellspacing="0" cellpadding="0"><tr>${cells}</tr></table></td></tr>
-<tr><td align="center" style="padding:14px 32px 0"><span style="display:inline-block;padding:7px 16px;border:1px solid #4a1019;border-radius:999px;background:#1c0a0e;font-size:12px;letter-spacing:.08em;color:#ff8f99">&#9201; EXPIRES IN 10 MINUTES</span></td></tr>
-<tr><td style="padding:30px 32px 0"><div style="height:1px;background:#3a1219;font-size:0;line-height:0">&nbsp;</div></td></tr>
-<tr><td style="padding:22px 36px 0;font-size:13px;line-height:1.7;color:#b89ca0">
+    const ds = String(code).padStart(6, "0").split("");
+    // 6 kotak: 3 + celah tengah + 3 (lebar persen supaya tetap simetris & muat di HP)
+    const digit = d => `<td width="14%" align="center" style="padding:0 3px"><div style="height:60px;line-height:60px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:700;color:#ffffff;background:#1f0b10;border:1px solid #ff2a3d;border-radius:12px">${d}</div></td>`;
+    const gap = `<td width="16%" align="center" valign="middle" style="font-size:0;line-height:0"><div style="width:12px;height:2px;margin:0 auto;background:#ff6a77;border-radius:2px;font-size:0;line-height:0">&nbsp;</div></td>`;
+    const cells = ds.slice(0, 3).map(digit).join("") + gap + ds.slice(3).map(digit).join("");
+    const F = "font-family:Arial,Helvetica,sans-serif;";
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>VRILZZHUB verification code</title></head>
+<body style="margin:0;padding:0;background:#060203;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#060203">Your VRILZZHUB verification code is ${ds.join("")}. It expires in 10 minutes.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#060203" style="background:#060203"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="520" cellspacing="0" cellpadding="0" border="0" align="center" bgcolor="#12070a" style="width:100%;max-width:520px;margin:0 auto;background:#12070a;border:1px solid #4a1019;border-radius:24px;overflow:hidden;${F}">
+
+<tr><td height="5" style="height:5px;font-size:0;line-height:0;background:#e5112b;background-image:linear-gradient(90deg,#8f0817,#ff2a3d,#ff8f99,#ff2a3d,#8f0817)">&nbsp;</td></tr>
+
+<tr><td align="center" style="padding:38px 32px 0;text-align:center">
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto"><tr><td align="center" width="56" height="56" bgcolor="#e5112b" style="width:56px;height:56px;border-radius:16px;background:#e5112b;background-image:linear-gradient(180deg,#ff6a77,#8f0817);border:1px solid #ff8f99;${F}font-size:20px;font-weight:700;line-height:56px;color:#ffffff;text-align:center">VH</td></tr></table>
+<div style="margin:16px 0 0;padding-left:5px;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;letter-spacing:5px;line-height:1.1;color:#ffffff;text-align:center">VRILZZHUB</div>
+<div style="margin:6px 0 0;padding-left:4px;${F}font-size:10px;font-weight:700;letter-spacing:4px;color:#ff8f99;text-align:center">MEMBER AREA</div>
+</td></tr>
+
+<tr><td align="center" style="padding:30px 32px 0;text-align:center">
+<div style="font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:700;line-height:1.15;color:#ffffff;text-align:center">Verify your email</div>
+<p style="margin:12px auto 0;max-width:380px;${F}font-size:15px;line-height:1.65;color:#d9bfc3;text-align:center">Hi <b style="color:#ffffff">${esc(username || "there")}</b>, enter the code below to finish creating your account.</p>
+</td></tr>
+
+<tr><td align="center" style="padding:26px 24px 0">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" align="center" bgcolor="#0b0406" style="width:100%;max-width:400px;margin:0 auto;background:#0b0406;border:1px solid #3a1219;border-radius:20px"><tr><td align="center" style="padding:20px 14px 22px;text-align:center">
+<div style="margin:0 0 14px;padding-left:4px;${F}font-size:10px;font-weight:700;letter-spacing:4px;color:#ff8f99;text-align:center">YOUR VERIFICATION CODE</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>${cells}</tr></table>
+</td></tr></table>
+</td></tr>
+
+<tr><td align="center" style="padding:18px 32px 0">
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto"><tr><td align="center" bgcolor="#1c0a0e" style="padding:8px 18px;background:#1c0a0e;border:1px solid #4a1019;border-radius:999px;${F}font-size:11.5px;font-weight:700;letter-spacing:1.4px;color:#ff8f99;text-align:center">EXPIRES IN 10 MINUTES</td></tr></table>
+</td></tr>
+
+<tr><td style="padding:30px 40px 0"><div style="height:1px;font-size:0;line-height:0;background:#3a1219;background-image:linear-gradient(90deg,#12070a,#4a1019,#12070a)">&nbsp;</div></td></tr>
+
+<tr><td align="center" style="padding:22px 36px 0;${F}font-size:13px;line-height:1.7;color:#b89ca0;text-align:center">
 <b style="color:#e7c4c8">Keep this code private.</b> VRILZZHUB staff will never ask you for it.<br>
-Didn&rsquo;t try to sign up? You can safely ignore this email &mdash; no account will be created.</td></tr>
-<tr><td align="center" style="padding:28px 32px 32px;font-size:11.5px;letter-spacing:.06em;color:#7d5f64">VRILZZHUB &middot; Roblox Community Hub<br>This is an automated message, please do not reply.</td></tr>
+Didn&rsquo;t try to sign up? You can safely ignore this email &mdash; no account will be created.
+</td></tr>
+
+<tr><td align="center" style="padding:26px 32px 32px;${F}font-size:11.5px;line-height:1.7;letter-spacing:1px;color:#7d5f64;text-align:center">VRILZZHUB &middot; Roblox Community Hub<br>This is an automated message, please do not reply.</td></tr>
+
 </table></td></tr></table></body></html>`;
 }
 
