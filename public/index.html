@@ -1057,15 +1057,43 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){#acct *{animation:none!important}}
 /* ===== dashboard ringan di HP: tanpa efek berat ===== */
 @media (max-width:900px),(pointer:coarse){
- html.ax-on body>*:not(#acct):not(#axpop):not(#toast){visibility:hidden!important}
+ html.ax-on body>*:not(#acct):not(#axpop):not(#axvpop):not(#toast){visibility:hidden!important}
  html.ax-on body::before,html.ax-on body::after{display:none!important}
- #acct,#acct *,#acct *::before,#acct *::after,#axpop,#axpop *,#axpop *::before,#axpop *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important;mix-blend-mode:normal!important}
+ #acct,#acct *,#acct *::before,#acct *::after,#axpop,#axpop *,#axpop *::before,#axpop *::after,#axvpop,#axvpop *,#axvpop *::before,#axvpop *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important;mix-blend-mode:normal!important}
  #acct .silk,#acct .fx,#acct .spot,#acct .vx-beams,#acct .vx-floor,#acct .vx-shine,#acct .vd-fx>.bc-rose,#acct .vx-rip{display:none!important}
  #acct *{filter:none!important}
  #acct .vd-fx,#acct .vd-row,#acct .vd-box{transform:none!important;box-shadow:none!important}
  #acct{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
  #acct header,#acct .vx-top,#acct .vx-bar{background:#140507!important}
 }
+
+/* ===== OTP popup: kode 6 digit (000 · 000) ===== */
+#axvpop{z-index:95}
+.otpbox{width:min(420px,100%);padding:34px 28px 24px;text-align:center}
+.otpbox .mclose{top:14px;right:14px}
+.otp-ico{width:64px;height:64px;margin:0 auto 16px;display:grid;place-items:center;border-radius:20px;background:var(--metal);border:1px solid rgba(255,179,186,.55);box-shadow:0 0 0 6px rgba(255,42,61,.1),0 0 38px rgba(255,42,61,.5),inset 0 1px rgba(255,255,255,.5),inset 0 -3px rgba(70,0,10,.4)}
+.otp-ico svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(60,0,8,.6))}
+.otp-lab{margin:0 0 8px;padding-left:.26em;font-size:10.5px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--ac2)}
+.otpbox h3{margin:0 0 8px;font-size:30px;text-align:center}
+.otp-sub{margin:0 auto 14px;max-width:320px;font-size:13.5px;line-height:1.55;color:var(--mu);word-break:break-word}
+.otp-sub b{color:var(--tx);font-weight:700}
+.otp-note{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 22px;padding:11px 14px;border-radius:14px;border:1px solid var(--ln2);background:rgba(255,42,61,.07);color:#ffd2d6;font-size:12.5px;line-height:1.4;font-weight:500;text-align:center}
+.otp-note svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--ac2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.otp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 22px repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin:0 0 14px}
+.otp-row input{width:100%;min-width:0;height:62px;padding:0;text-align:center;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:#fff;outline:0;font:700 28px var(--serif);caret-color:var(--ac2);transition:border-color .2s,box-shadow .2s,transform .2s}
+.otp-row input:focus,.otp-row input.f{border-color:var(--ac2);box-shadow:0 0 0 3px rgba(255,72,88,.16),0 0 22px rgba(255,42,61,.25)}
+.otp-row input:focus{transform:translateY(-2px)}
+.otp-sep{display:block;width:12px;height:2px;margin:0 auto;border-radius:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.otp-row.bad{animation:otpshake .38s}
+@keyframes otpshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.otp-m{min-height:20px;margin:0 0 12px;font-size:13px;color:#ff8a97}
+.otp-m.ok{color:#79dfa8}
+.otpbox .mgo{height:50px}
+.otp-alt{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;font-size:13px;color:var(--mu)}
+.otp-link{padding:4px 2px;border:0;background:none;color:var(--ac2);font:700 13px var(--body);cursor:pointer;transition:color .2s}
+.otp-link:hover{color:#fff}
+.otp-link.off{opacity:.55;pointer-events:none}
+@media(max-width:420px){.otpbox{padding:30px 18px 20px}.otpbox h3{font-size:26px}.otp-row{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr)) 14px repeat(3,minmax(0,1fr))}.otp-row input{height:52px;font-size:24px;border-radius:12px}}
 </style>
 </head>
 <body>
@@ -1248,10 +1276,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 <div class="vx-sg" id="axsg"><i></i><i></i><i></i><i></i></div><div class="vx-sl" id="axsl"></div>
 <p class="vx-m" id="axm-register" role="status"></p><button class="vx-btn w" id="axg-register" type="button">Send verification code</button>
 <p class="vx-alt"><span>Already a member?</span> <a data-v="login">Sign in</a></p></div>
-<div id="axv-verify" hidden><h2 class="vx-t">Check your email</h2><p class="vx-sub" id="axsent"></p>
-<div class="vx-otp" id="axotp"><input inputmode="numeric" maxlength="1" aria-label="Digit 1" autocomplete=one-time-code><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
-<p class="vx-m" id="axm-verify" role="status"></p><button class="vx-btn w" id="axg-verify" type="button">Verify and create account</button>
-<p class="vx-alt"><a id="axrs">Resend code</a> · <a data-v="register">Change details</a></p></div>
+
 </div></div>
 
 <div class="vd" id="axv-dash" hidden>
@@ -1286,6 +1311,19 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 </div>
 </div>
 <div class="mback" id="axpop" role="dialog" aria-modal="true" aria-label="Mission"><div class="mbox" id="axpbox"></div></div>
+
+<div class="mback" id="axvpop" role="dialog" aria-modal="true" aria-labelledby="axvt"><div class="mbox otpbox">
+<button class="mclose" id="axvx" type="button" aria-label="Close">✕</button>
+<div class="otp-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></div>
+<div class="otp-lab" id="axvlab"></div>
+<h3 id="axvt"></h3>
+<p class="otp-sub" id="axsent"></p>
+<div class="otp-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span id="axnote"></span></div>
+<div class="otp-row" id="axotp"><input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 1" autocomplete="one-time-code"><input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3"><i class="otp-sep" aria-hidden="true"></i><input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 6"></div>
+<p class="otp-m" id="axm-verify" role="status"></p>
+<button class="mgo" id="axg-verify" type="button"></button>
+<div class="otp-alt"><button class="otp-link" id="axrs" type="button"></button><b aria-hidden="true">·</b><button class="otp-link" id="axchg" type="button"></button></div>
+</div></div>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -1940,12 +1978,12 @@ function menu(o){AX.classList.toggle("menu",o);g("axdots").setAttribute("aria-ex
 let t0=0;function countUp(){if(matchMedia("(max-width:900px),(pointer:coarse)").matches){t0=-1e5;return tick()}t0=performance.now();const f=()=>{tick();if(performance.now()-t0<1100)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function paintLang(){AX.querySelectorAll("[data-axlang]").forEach(b=>b.classList.toggle("on",b.dataset.axlang===lang))}
 function view(v){cur=v;const auth=v!=="dash";g("axshell").hidden=!auth;g("axv-dash").hidden=auth;
- ["login","register","verify"].forEach(x=>g("axv-"+x).hidden=x!==v);
- g("axstep").hidden=!(v==="register"||v==="verify");g("axs2").classList.toggle("on",v==="verify");
+ const base=v==="verify"?"register":v;["login","register"].forEach(x=>g("axv-"+x).hidden=x!==base);
+ g("axstep").hidden=base!=="register";g("axs2").classList.toggle("on",v==="verify");otpShow(v==="verify");
  g("axdots").hidden=auth;g("axX").hidden=!auth;menu(false);if(!auth)setTab(tab);paintLang();AX.scrollTop=0}
 function open(v){if(tok()&&v!=="verify")v="dash";if(!tok()&&v==="dash")v="login";AX.classList.add("on");document.documentElement.classList.add("ax-on");document.documentElement.style.overflow="hidden";view(v);
  if(v==="dash"){claimErr="";load()}const mm=document.getElementById("mobile");if(mm)mm.classList.remove("open","on","show")}
-function close(){closePop();AX.classList.remove("on","menu");document.documentElement.classList.remove("ax-on");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
+function close(){otpShow(false);closePop();AX.classList.remove("on","menu");document.documentElement.classList.remove("ax-on");document.documentElement.style.overflow="";clearInterval(poll);if(/^#(login|register|account)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)}
 function logout(){closePop();steps=fresh();claimErr="";try{localStorage.removeItem(T)}catch(e){}A=null;last=null;tab="home";clearInterval(poll);nav();view("login")}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-ax]");if(t){e.preventDefault();open(t.dataset.ax)}
  const v=e.target.closest("[data-v]");if(v&&AX.contains(v)){e.preventDefault();view(v.dataset.v)}
@@ -1955,30 +1993,46 @@ AX.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab)
 AX.querySelectorAll("[data-axlang]").forEach(b=>b.onclick=()=>{setLang(b.dataset.axlang,true);paintLang();if(last)paint()});
 document.querySelectorAll("#lsw [data-setlang]").forEach(b=>b.addEventListener("click",()=>{paintLang();if(last)paint()}));
 AX.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(g(b.dataset.copy).textContent);showToast(X("Copied","Tersalin"))}catch(e){showToast(X("Copy failed","Gagal menyalin"))}});
-document.addEventListener("keydown",e=>{if(!AX.classList.contains("on"))return;if(e.key==="Escape"){if(pop)closePop();else if(AX.classList.contains("menu"))menu(false);else close()}if(e.key==="Enter"&&e.target.tagName==="INPUT"){const b=g("axg-"+cur);if(b&&!b.disabled)b.click()}});
+document.addEventListener("keydown",e=>{if(!AX.classList.contains("on"))return;if(e.key==="Escape"){if(g("axvpop").classList.contains("open"))view("register");else if(pop)closePop();else if(AX.classList.contains("menu"))menu(false);else close()}if(e.key==="Enter"&&e.target.tagName==="INPUT"){const b=g("axg-"+cur);if(b&&!b.disabled)b.click()}});
 /* password strength */
 g("axw").addEventListener("input",()=>{const p=g("axw").value;let n=0;if(p.length>=8)n++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))n++;if(/\d/.test(p))n++;if(/[^A-Za-z0-9]/.test(p)||p.length>=12)n++;if(!p)n=0;
  [...g("axsg").children].forEach((i,k)=>i.classList.toggle("on",k<n));g("axsl").textContent=p?["Too short","Weak","Fair","Good","Strong"][n]:""});
-/* OTP boxes */
-const OT=[...g("axotp").children];
+/* OTP popup */
+const OT=[...g("axotp").querySelectorAll("input")];
 const code=()=>OT.map(i=>i.value).join("");
+const escH=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let otpMail="",sentKey="",sentAt=0;
+function paintOtp(){g("axvlab").textContent=X("Email verification","Verifikasi email");g("axvt").textContent=X("Check your email","Cek email kamu");
+ g("axsent").innerHTML=X("We sent a 6-digit code to ","Kami kirim kode 6 digit ke ")+"<b>"+escH(otpMail)+"</b>"+X(". Valid for 10 minutes.",". Berlaku 10 menit.");
+ g("axnote").textContent=X("Check the Spam or Inbox folder in your Gmail.","Cek folder Spam atau Beranda di Gmail kamu.");
+ if(!g("axg-verify").dataset.busy)g("axg-verify").textContent=X("Verify and create account","Verifikasi & buat akun");
+ g("axchg").textContent=X("Change email","Ganti email");rsLabel()}
+function otpShow(on){g("axvpop").classList.toggle("open",on);if(on)paintOtp()}
 OT.forEach((el,i)=>{el.addEventListener("input",()=>{el.value=el.value.replace(/\D/g,"").slice(-1);el.classList.toggle("f",!!el.value);if(el.value&&OT[i+1])OT[i+1].focus();if(code().length===6)g("axg-verify").click()});
- el.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!el.value&&OT[i-1]){OT[i-1].value="";OT[i-1].classList.remove("f");OT[i-1].focus()}});
+ el.addEventListener("keydown",e=>{if(e.key==="Backspace"&&!el.value&&OT[i-1]){OT[i-1].value="";OT[i-1].classList.remove("f");OT[i-1].focus()}if(e.key==="ArrowLeft"&&OT[i-1]){e.preventDefault();OT[i-1].focus()}if(e.key==="ArrowRight"&&OT[i+1]){e.preventDefault();OT[i+1].focus()}});
+ el.addEventListener("focus",()=>el.select());
  el.addEventListener("paste",e=>{e.preventDefault();const t=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);t.split("").forEach((c,k)=>{OT[k].value=c;OT[k].classList.add("f")});(OT[Math.min(t.length,5)]).focus();if(t.length===6)g("axg-verify").click()})});
 function clearOtp(){OT.forEach(i=>{i.value="";i.classList.remove("f")})}
-function startResend(){let s=60;const a=g("axrs");clearInterval(rsT);a.classList.add("off");a.textContent="Resend in "+s+"s";
- rsT=setInterval(()=>{s--;if(s<=0){clearInterval(rsT);a.classList.remove("off");a.textContent="Resend code"}else a.textContent="Resend in "+s+"s"},1000)}
+function shakeOtp(){const r=g("axotp");r.classList.remove("bad");void r.offsetWidth;r.classList.add("bad")}
+let rsLeft=0;
+function rsLabel(){const a=g("axrs");a.classList.toggle("off",rsLeft>0);a.textContent=rsLeft>0?X("Resend in ","Kirim ulang dalam ")+rsLeft+"s":X("Resend code","Kirim ulang kode")}
+function startResend(){rsLeft=60;clearInterval(rsT);rsLabel();rsT=setInterval(()=>{rsLeft--;if(rsLeft<=0){rsLeft=0;clearInterval(rsT)}rsLabel()},1000)}
 async function sendCode(btn){const{d}=await api("/api/auth/register",{username:g("axu").value,email:g("axe").value,password:g("axw").value});return d}
+g("axvx").onclick=g("axchg").onclick=()=>view("register");
+g("axvpop").addEventListener("click",e=>{if(e.target===g("axvpop"))view("register")});
 g("axg-login").onclick=async()=>{const b=g("axg-login");msg("login","");busy(b,1,"Logging in…");
  const{d}=await api("/api/auth/login",{login:g("axl").value,password:g("axp").value});busy(b,0);
  if(d.success){localStorage.setItem(T,d.token);g("axp").value="";nav();open("dash")}else msg("login",d.message||"Login failed.")};
-g("axg-register").onclick=async()=>{const b=g("axg-register");msg("register","");busy(b,1,"Sending code…");const d=await sendCode();busy(b,0);
- if(d.success){g("axsent").textContent="We sent a 6-digit code to "+g("axe").value.trim()+". It is valid for 10 minutes.";msg("verify","");clearOtp();view("verify");startResend();OT[0].focus()}else msg("register",d.message||"Failed.")};
-g("axrs").onclick=async()=>{if(g("axrs").classList.contains("off"))return;msg("verify","Sending a new code…",1);const d=await sendCode();
- if(d.success){clearOtp();OT[0].focus();msg("verify","New code sent.",1);startResend()}else msg("verify",d.message||"Failed.")};
-g("axg-verify").onclick=async()=>{const b=g("axg-verify");if(code().length<6)return msg("verify","Enter the 6-digit code.");msg("verify","");busy(b,1,"Verifying…");
+g("axg-register").onclick=async()=>{const b=g("axg-register");msg("register","");
+ const key=[g("axu").value,g("axe").value,g("axw").value].join("\n");
+ if(sentKey===key&&Date.now()-sentAt<6e5){otpMail=g("axe").value.trim();view("verify");OT[(code().length<6?code().length:0)].focus();return}
+ busy(b,1,X("Sending code…","Mengirim kode…"));const d=await sendCode();busy(b,0);
+ if(d.success){sentKey=key;sentAt=Date.now();otpMail=g("axe").value.trim();msg("verify","");clearOtp();view("verify");startResend();OT[0].focus()}else msg("register",d.message||X("Failed.","Gagal."))};
+g("axrs").onclick=async()=>{if(g("axrs").classList.contains("off"))return;msg("verify",X("Sending a new code…","Mengirim kode baru…"),1);const d=await sendCode();
+ if(d.success){sentAt=Date.now();clearOtp();OT[0].focus();msg("verify",X("New code sent. Check Spam or Inbox.","Kode baru terkirim. Cek Spam atau Beranda."),1);startResend()}else msg("verify",d.message||X("Failed.","Gagal."))};
+g("axg-verify").onclick=async()=>{const b=g("axg-verify");if(b.disabled)return;if(code().length<6){shakeOtp();return msg("verify",X("Enter the 6-digit code.","Masukkan 6 digit kode."))}msg("verify","");busy(b,1,X("Verifying…","Memverifikasi…"));
  const{d}=await api("/api/auth/verify",{email:g("axe").value,code:code()});busy(b,0);
- if(d.success){msg("verify",d.message,1);setTimeout(()=>{g("axl").value=g("axu").value;clearOtp();view("login");msg("login","Account created. Please login.",1)},1100)}else{msg("verify",d.message||"Failed.");clearOtp();OT[0].focus()}};
+ if(d.success){msg("verify",d.message,1);setTimeout(()=>{sentKey="";g("axl").value=g("axu").value;clearOtp();view("login");msg("login","Account created. Please login.",1)},1100)}else{msg("verify",d.message||X("Failed.","Gagal."));shakeOtp();clearOtp();OT[0].focus()}};
 /* dashboard */
 function fmt(ms){const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5),m=Math.floor(ms%36e5/6e4),D=X("d","h"),H=X("h","j");
  return d?`${d}<small>${D}</small>${h}<small>${H}</small>`:`${h}<small>${H}</small>${m}<small>m</small>`}
