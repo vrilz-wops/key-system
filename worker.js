@@ -2075,7 +2075,7 @@ const AI_SYSTEM = `You are "VrilzHub Assistant", the support assistant on the VR
 
 Facts you can rely on:
 - Free key: press Start mission, finish the 3 tasks in the popup (subscribe to the YouTube channel, comment on the video, join the Discord), then complete the LootLabs checkpoint (2 checkpoints on PC, 1 on mobile), then press Create key and copy it. There is a cooldown between key missions.
-- Premium plans: 3 Days Rp5.000, 10 Days Rp10.000, 15 Days Rp15.000, 1 Month Rp30.000 (most popular), Permanent Rp100.000. Orders and activation are handled by staff on the official Discord: https://discord.gg/sWGKFdPdR
+- Premium plans: 3 Days Rp5.000, 10 Days Rp10.000, 15 Days Rp15.000, 1 Month Rp30.000 (most popular), Permanent Rp100.000. Buy directly on the website: press Order on a plan, fill in Discord username and Gmail, pick a payment method (QRIS/VA/e-wallet), pay, and the key appears automatically (no login needed). Staff help on the official Discord: https://discord.gg/sWGKFdPdR
 - Help with keys, scripts and supported games is given by the staff on that same Discord.
 - Members can create an account on the website with a Gmail address (a 6-digit code is emailed to verify it). The dashboard has a daily mission that adds +1 day to the member balance, once every 24 hours.
 
@@ -2139,11 +2139,286 @@ async function handleAiAsk(request, env) {
 }
 
 /* =========================================
+   SHOP: CHECKOUT PREMIUM KEY VIA BORDERPAY
+   Tanpa login. Alur: isi data -> pilih metode -> bayar -> key otomatis.
+   Secrets wajib : BORDERPAY_API_KEY (bp_live_... / bp_test_...), BORDERPAY_WEBHOOK_TOKEN
+   Opsional      : BORDERPAY_BASE_URL (default https://borderpay.id/api/v1)
+   Webhook URL   : https://DOMAIN-KAMU/api/borderpay/webhook
+========================================= */
+
+const BP_BASE_DEFAULT = "https://borderpay.id/api/v1";
+// Harga & durasi dipegang SERVER (client tidak bisa mengubah nominal).
+const SHOP_PLANS = {
+    "3d":   { name: "3 Days",    name_id: "3 Hari",    amount: 5000,   days: 3 },
+    "10d":  { name: "10 Days",   name_id: "10 Hari",   amount: 10000,  days: 10 },
+    "15d":  { name: "15 Days",   name_id: "15 Hari",   amount: 15000,  days: 15 },
+    "30d":  { name: "1 Month",   name_id: "1 Bulan",   amount: 30000,  days: 30 },
+    "perm": { name: "Permanent", name_id: "Permanen",  amount: 100000, days: 0 }
+};
+const SHOP_FALLBACK_METHODS = [{ method: "qris", bank_code: "", label: "QRIS" }];
+const ORDER_RATE_PER_10MIN = 6;
+const DISCORD_RE = /^(?!.*\.\.)[a-z0-9_.]{2,32}$/;      // username Discord (baru, tanpa #tag)
+const DISCORD_LEGACY_RE = /^.{2,32}#\d{4}$/;            // format lama
+const GMAIL_RE = /^[a-z0-9](?:[a-z0-9.+_-]{0,62})@gmail\.com$/i;
+
+let shopReady = false;
+async function ensureShopTables(env) {
+    if (shopReady) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS orders (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_id TEXT NOT NULL UNIQUE,
+        token TEXT NOT NULL,
+        plan TEXT NOT NULL,
+        amount INTEGER NOT NULL,
+        discord TEXT NOT NULL,
+        email TEXT NOT NULL,
+        method TEXT NOT NULL,
+        bank_code TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'pending',
+        pay_url TEXT,
+        qr_url TEXT,
+        pay_info TEXT,
+        expires_at INTEGER,
+        key_id INTEGER,
+        ip TEXT,
+        created_at INTEGER NOT NULL,
+        paid_at INTEGER,
+        fulfilling_at INTEGER
+    )`).run();
+    await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_orders_ip ON orders(ip, created_at)`).run();
+    shopReady = true;
+}
+
+function bpBase(env) { return String(env.BORDERPAY_BASE_URL || BP_BASE_DEFAULT).replace(/\/+$/, ""); }
+
+async function bpFetch(env, path, init = {}) {
+    if (!env.BORDERPAY_API_KEY) throw new Error("BORDERPAY_API_KEY belum diset");
+    const res = await fetch(bpBase(env) + path, {
+        ...init,
+        headers: { "Authorization": `Bearer ${env.BORDERPAY_API_KEY}`, "Content-Type": "application/json", ...(init.headers || {}) },
+        signal: AbortSignal.timeout(15000)
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+}
+
+// Respons API bisa dibungkus {data:{...}}; ambil objek payment-nya.
+const bpObj = d => (d && typeof d === "object" && d.data && typeof d.data === "object" && !Array.isArray(d.data)) ? d.data : d;
+
+function parseExpires(v) {
+    if (!v) return 0;
+    const n = typeof v === "number" ? (v < 1e12 ? v * 1000 : v) : Date.parse(v);
+    return Number.isFinite(n) ? n : 0;
+}
+
+/* ---- daftar metode pembayaran (dari BorderPay, fallback QRIS) ---- */
+async function shopMethods(request, env) {
+    let list = [];
+    try {
+        const r = await bpFetch(env, "/payment-methods");
+        const d = bpObj(r.data);
+        const arr = Array.isArray(d) ? d : (Array.isArray(d?.methods) ? d.methods : (Array.isArray(d?.items) ? d.items : []));
+        for (const m of arr) {
+            const method = String(m.method || m.type || "").toLowerCase();
+            if (!["qris", "va", "ewallet"].includes(method)) continue;
+            if (m.enabled === false || m.active === false) continue;
+            const bank = String(m.bank_code || m.code || m.provider || "").toUpperCase();
+            const label = String(m.name || m.label || m.display_name || bank || method.toUpperCase()).slice(0, 40);
+            list.push({ method, bank_code: method === "qris" ? "" : bank, label });
+        }
+    } catch {}
+    if (!list.some(m => m.method === "qris")) list.unshift(SHOP_FALLBACK_METHODS[0]);
+    list = list.filter(m => m.method === "qris" || m.bank_code);
+    return json({ success: true, methods: list.slice(0, 30) });
+}
+
+/* ---- buat order + pembayaran ---- */
+async function shopCreateOrder(request, env) {
+    try {
+        await ensureShopTables(env);
+        const b = await request.json().catch(() => ({}));
+        const plan = String(b.plan || "");
+        const p = SHOP_PLANS[plan];
+        if (!p) return json({ success: false, message: "Paket tidak valid." }, 400);
+
+        let discord = String(b.discord || "").trim().replace(/^@/, "");
+        const email = String(b.email || "").trim().toLowerCase();
+        if (!(DISCORD_RE.test(discord.toLowerCase()) || DISCORD_LEGACY_RE.test(discord))) {
+            return json({ success: false, message: "Username Discord tidak valid. Contoh: vrilz atau vrilz_01 (tanpa spasi)." }, 400);
+        }
+        discord = DISCORD_LEGACY_RE.test(discord) ? discord : discord.toLowerCase();
+        if (!GMAIL_RE.test(email)) return json({ success: false, message: "Gunakan Gmail aktif (@gmail.com). Key juga dikirim ke email ini." }, 400);
+
+        const method = String(b.method || "").toLowerCase();
+        const bank = String(b.bank_code || "").toUpperCase().replace(/[^A-Z0-9_]/g, "").slice(0, 20);
+        if (!["qris", "va", "ewallet"].includes(method)) return json({ success: false, message: "Pilih metode pembayaran." }, 400);
+        if (method !== "qris" && !bank) return json({ success: false, message: "Pilih bank / e-wallet." }, 400);
+
+        // anti spam order per IP
+        const ip = clientIp(request) || "unknown";
+        const now = Date.now();
+        const rc = await env.DB.prepare(`SELECT COUNT(*) AS c FROM orders WHERE ip = ? AND created_at > ?`).bind(ip, now - 10 * 60 * 1000).first();
+        if (Number(rc?.c || 0) >= ORDER_RATE_PER_10MIN) return json({ success: false, message: "Terlalu banyak pesanan. Coba lagi beberapa menit lagi." }, 429);
+
+        const orderId = "VH" + randomToken(8).toUpperCase();
+        const token = randomToken(24);
+        const payload = {
+            reference_id: orderId,
+            amount: p.amount,
+            method,
+            description: `VRILZZHUB Premium ${p.name}`.slice(0, 60),
+            customer: { name: discord, email },
+            return_url: new URL(request.url).origin + "/?order=" + orderId
+        };
+        if (method !== "qris") payload.bank_code = bank;
+
+        const r = await bpFetch(env, "/payments", { method: "POST", body: JSON.stringify(payload), headers: { "Idempotency-Key": orderId } });
+        const d = bpObj(r.data);
+        if (!r.ok) {
+            const msg = String(r.data?.message || r.data?.error?.message || r.data?.error || "").slice(0, 160);
+            return json({ success: false, message: "Gagal membuat pembayaran." + (msg ? " (" + msg + ")" : "") }, 502);
+        }
+
+        const payUrl = String(d.pay_url || d.payment_url || d.checkout_url || d.url || "");
+        const qrUrl = String(d.qr_url || d.qr_image || d.qr_image_url || "");
+        const payInfo = String(d.va_number || d.account_number || d.pay_code || d.qr_string || "");
+        const expiresAt = parseExpires(d.expires_at || d.expired_at) || now + 30 * 60 * 1000;
+
+        await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?)`)
+            .bind(orderId, token, plan, p.amount, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now).run();
+
+        return json({ success: true, order_id: orderId, token, pay_url: payUrl, qr_url: qrUrl, pay_info: payInfo, method, bank_code: bank, amount: p.amount, expires_at: expiresAt });
+    } catch (e) {
+        return json({ success: false, message: "Gagal membuat pesanan." }, 500);
+    }
+}
+
+/* ---- pemenuhan pesanan: buat PREMIUM key (sekali saja, atomik) ---- */
+async function fulfillOrder(env, order) {
+    const now = Date.now();
+    const claim = await env.DB.prepare(`UPDATE orders SET status = 'fulfilling', fulfilling_at = ?
+        WHERE order_id = ? AND (status IN ('pending','expired','failed') OR (status = 'fulfilling' AND fulfilling_at < ?))`)
+        .bind(now, order.order_id, now - 60000).run();
+    if (Number(claim?.meta?.changes || 0) === 0) return false;   // sudah diproses request lain
+
+    const p = SHOP_PLANS[order.plan];
+    const durationSeconds = p.days === 0 ? 0 : p.days * 86400;
+    let newKey, exists;
+    do {
+        newKey = generatePremiumKey();
+        exists = await env.DB.prepare(`SELECT id FROM keys WHERE key = ? LIMIT 1`).bind(newKey).first();
+    } while (exists);
+    await env.DB.prepare(`INSERT INTO keys (key, type, username, duration_seconds, claimed_at, claim_expires_at, redeemed_at, expires_at, active, created_at)
+        VALUES (?, 'PREMIUM', NULL, ?, NULL, NULL, NULL, NULL, 1, ?)`).bind(newKey, durationSeconds, now).run();
+    const row = await env.DB.prepare(`SELECT id FROM keys WHERE key = ? LIMIT 1`).bind(newKey).first();
+    await env.DB.prepare(`UPDATE orders SET status = 'paid', paid_at = ?, key_id = ? WHERE order_id = ?`).bind(now, row.id, order.order_id).run();
+
+    // Salinan key ke Gmail pembeli (cadangan kalau halaman tertutup). Gagal kirim tidak membatalkan order.
+    try { await sendMail(env, order.email, "VRILZZHUB Premium key", keyEmailTemplate(order, p, newKey)); } catch {}
+    return true;
+}
+
+function keyEmailTemplate(order, plan, key) {
+    const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const F = "font-family:Arial,Helvetica,sans-serif;";
+    return `<!doctype html><html><body style="margin:0;background:#060203;${F}"><table width="100%" bgcolor="#060203" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 12px">
+<table width="520" style="width:100%;max-width:520px;background:#12070a;border:1px solid #4a1019;border-radius:24px;${F}color:#fff1f2" cellpadding="0" cellspacing="0">
+<tr><td height="5" style="height:5px;background:#e5112b"></td></tr>
+<tr><td align="center" style="padding:32px 28px 8px;font-size:24px;font-weight:700;letter-spacing:4px">VRILZZHUB</td></tr>
+<tr><td align="center" style="padding:6px 28px;font-size:15px;color:#d9bfc3">Payment received. Here is your Premium key.</td></tr>
+<tr><td align="center" style="padding:18px 20px"><div style="padding:18px;background:#0b0406;border:1px solid #ff2a3d;border-radius:14px;font-family:Consolas,monospace;font-size:19px;font-weight:700;letter-spacing:1px;color:#fff">${esc(key)}</div></td></tr>
+<tr><td style="padding:6px 32px 0;font-size:13px;line-height:1.7;color:#b89ca0">Order <b style="color:#fff">${esc(order.order_id)}</b> &middot; ${esc(plan.name)} &middot; Rp${Number(order.amount).toLocaleString("id-ID")}<br>Discord: ${esc(order.discord)}<br>The key binds to the first Roblox username that activates it. Keep it private.</td></tr>
+<tr><td align="center" style="padding:24px;font-size:11.5px;color:#7d5f64">VRILZZHUB &middot; automated message</td></tr></table></td></tr></table></body></html>`;
+}
+
+/* ---- cek status ke BorderPay (sumber kebenaran), lalu penuhi order kalau PAID ---- */
+async function syncOrderWithGateway(env, order) {
+    if (order.status === "paid") return order;
+    const now = Date.now();
+    let gw = "";
+    try {
+        const r = await bpFetch(env, "/payments/" + encodeURIComponent(order.order_id));
+        if (r.ok) {
+            const d = bpObj(r.data);
+            gw = String(d.status || "").toLowerCase();
+            const amt = Number(d.amount);
+            if (gw === "paid" || gw === "success" || gw === "settled" || gw === "completed") {
+                // jangan percaya mentah: nominal harus sama dengan harga paket
+                if (Number.isFinite(amt) && amt !== Number(order.amount)) return order;
+                await fulfillOrder(env, order);
+            } else if (gw === "expired" || gw === "failed" || gw === "canceled" || gw === "cancelled") {
+                const st = gw === "failed" ? "failed" : "expired";
+                await env.DB.prepare(`UPDATE orders SET status = ? WHERE order_id = ? AND status = 'pending'`).bind(st, order.order_id).run();
+            }
+        }
+    } catch {}
+    if (!gw && Number(order.expires_at) && now > Number(order.expires_at) + 60000) {
+        await env.DB.prepare(`UPDATE orders SET status = 'expired' WHERE order_id = ? AND status = 'pending'`).bind(order.order_id).run();
+    }
+    return await env.DB.prepare(`SELECT * FROM orders WHERE order_id = ?`).bind(order.order_id).first();
+}
+
+async function shopStatus(request, env) {
+    try {
+        await ensureShopTables(env);
+        const url = new URL(request.url);
+        const id = String(url.searchParams.get("id") || "");
+        const token = String(url.searchParams.get("t") || "");
+        let order = await env.DB.prepare(`SELECT * FROM orders WHERE order_id = ?`).bind(id).first();
+        // token acak per pesanan = satu-satunya cara baca key (tanpa login)
+        if (!order || !safeEqual(token, order.token)) return json({ success: false, message: "Pesanan tidak ditemukan." }, 404);
+
+        order = await syncOrderWithGateway(env, order);
+
+        const out = {
+            success: true, order_id: order.order_id, status: order.status, plan: order.plan,
+            amount: Number(order.amount), method: order.method, bank_code: order.bank_code,
+            pay_url: order.pay_url || "", qr_url: order.qr_url || "", pay_info: order.pay_info || "",
+            expires_at: Number(order.expires_at || 0), now: Date.now()
+        };
+        if (order.status === "paid" && order.key_id) {
+            const k = await env.DB.prepare(`SELECT key FROM keys WHERE id = ?`).bind(order.key_id).first();
+            out.key = k?.key || null;
+            out.permanent = SHOP_PLANS[order.plan]?.days === 0;
+        }
+        return json(out);
+    } catch {
+        return json({ success: false, message: "Gagal memeriksa pesanan." }, 500);
+    }
+}
+
+/* ---- webhook BorderPay: verifikasi token header, lalu cek ulang ke API ---- */
+async function borderPayWebhook(request, env) {
+    try {
+        if (!env.BORDERPAY_WEBHOOK_TOKEN) return new Response("Webhook token not configured", { status: 500 });
+        const supplied = request.headers.get("x-borderpay-token") || "";
+        if (!safeEqual(supplied, env.BORDERPAY_WEBHOOK_TOKEN)) return new Response("Forbidden", { status: 403 });
+
+        const ev = await request.json().catch(() => ({}));
+        const obj = ev?.data?.object || ev?.data || ev?.payment || ev;
+        const ref = String(obj?.reference_id || obj?.reference || ev?.reference_id || "");
+        if (!ref) return new Response("OK", { status: 200 });
+
+        await ensureShopTables(env);
+        const order = await env.DB.prepare(`SELECT * FROM orders WHERE order_id = ?`).bind(ref).first();
+        if (order) await syncOrderWithGateway(env, order);   // status dikonfirmasi ulang ke API, bukan dari isi webhook
+        return new Response("OK", { status: 200, headers: { "Cache-Control": "no-store" } });
+    } catch {
+        return new Response("Error", { status: 500 });
+    }
+}
+
+/* =========================================
    MAIN WORKER
 ========================================= */
 
 const ROUTES = {
     // path: [method, handler]
+    "/api/shop/methods":    ["GET",  (req, env) => shopMethods(req, env)],
+    "/api/shop/order":      ["POST", (req, env) => shopCreateOrder(req, env)],
+    "/api/shop/status":     ["GET",  (req, env) => shopStatus(req, env)],
+    "/api/borderpay/webhook": ["POST", (req, env) => borderPayWebhook(req, env)],
     "/api/settings":        ["GET",  (req, env) => publicSettings(req, env)],
     "/api/ai/ask":          ["POST", (req, env) => handleAiAsk(req, env)],
     "/api/admin/settings":  ["POST", (req, env) => adminSaveSettings(req, env)],
