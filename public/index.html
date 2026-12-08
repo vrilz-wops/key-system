@@ -457,11 +457,11 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 
 /* ===== FIX: badge "Most popular" tidak lagi menimpa judul ===== */
 .pmq .plan .badge{position:static;display:inline-block;align-self:flex-start;margin:0 0 10px;padding:4px 10px;font-size:10.5px;white-space:nowrap}
-.pmq .plan.hot{padding-top:16px}
+
 @media(max-width:860px){
   .pmq{--pw:240px}
   .pmq .plan{padding:26px 20px 22px}
-  .pmq .plan.hot{padding-top:16px;transform:translateY(-6px) scale(1.02)}
+  .pmq .plan.hot{transform:translateY(-6px) scale(1.02)}
   .pmq .plan.hot:hover{transform:translateY(-8px) scale(1.02)}
   .pmq .plan ul{font-size:13px}
 }
@@ -1183,6 +1183,14 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .sp-resume{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:99px;border:1px solid var(--ln2);background:rgba(255,255,255,.03);font-size:13px;font-weight:700}
 .sp-resume:hover{border-color:var(--ac)}
 @media(max-width:860px){.sp-grid{grid-template-columns:1fr}.sp-sum{position:static}.sp-card{padding:20px}.sp-main{padding-top:22px}}
+
+/* ===== Tombol Buy now di kartu premium ===== */
+.pmq .plan .btn.buy{width:100%;min-height:50px;border-radius:14px;font-size:14px;font-weight:700;letter-spacing:.5px;color:#fff;flex:none}
+.pmq .plan .btn.buy:not(.primary){background:linear-gradient(160deg,rgba(255,42,61,.22),rgba(60,6,16,.75));border:1px solid rgba(255,100,115,.55);box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.14)}
+.pmq .plan .btn.buy:after{content:"";position:absolute;top:-60%;left:-40%;width:26%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transition:left .7s ease;pointer-events:none}
+.pmq .plan .btn.buy:hover:after{left:130%}
+.pmq .plan .btn.buy:not(.primary):hover,.pmq .plan:hover .btn.buy:not(.primary){background:var(--metal);border-color:rgba(255,179,186,.65);box-shadow:0 14px 34px rgba(255,42,61,.4),inset 0 1px rgba(255,255,255,.45)}
+.pmq .plan .btn.buy:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -1295,18 +1303,18 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
  <div class="sh"><h2>Premium, without the clutter</h2><p class="lead">Pick a plan, pay securely, and your key appears instantly. No login needed.</p></div>
  <div class="pmq" id="plansMq"><div class="ptrack">
   <div class="pset">
-   <div class="plan"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="3d">Buy now</button></div>
-   <div class="plan"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="10d">Buy now</button></div>
-   <div class="plan"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="15d">Buy now</button></div>
-   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><button type="button" class="btn primary" data-buy="30d">Buy now</button></div>
-   <div class="plan"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="perm">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="3d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="10d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="15d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="30d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="perm">Buy now</button></div>
   </div>
   <div class="pset" aria-hidden="true">
-   <div class="plan"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="3d">Buy now</button></div>
-   <div class="plan"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="10d">Buy now</button></div>
-   <div class="plan"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="15d">Buy now</button></div>
-   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><button type="button" class="btn primary" data-buy="30d">Buy now</button></div>
-   <div class="plan"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="perm">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="3d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="10d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="15d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="30d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><button type="button" class="btn primary buy" data-buy="perm">Buy now</button></div>
   </div>
  </div></div>
 </div></section>
