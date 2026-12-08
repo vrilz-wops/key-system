@@ -1106,6 +1106,83 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .cgo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cm.err{border-color:rgba(255,138,151,.5)!important;color:#ffb3bb}
 @media(max-width:560px){.cask{padding:8px 12px 12px}.cask input,.cgo{height:42px}.cgo{width:42px}}
+
+/* ===== SHOP / CHECKOUT PREMIUM (panel terpisah, tanpa login) ===== */
+#shop{--g1:#fff1f2;--g2:#ff6a77;--g3:#ff2a3d;--ink:#fff1f2;--dim:#b89ca0;--line:rgba(255,72,88,.18);position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;color:var(--ink);
+ background:radial-gradient(1000px 620px at 85% -10%,rgba(255,42,61,.28),transparent 65%),radial-gradient(800px 560px at -10% 105%,rgba(190,10,35,.16),transparent 65%),#060203}
+#shop.on{display:block;animation:vxfade .3s ease}
+#shop *{box-sizing:border-box}
+#shop :where(h1,h2,h3,h4,p){margin:0}
+#shop :where(button){font:inherit;color:inherit;cursor:pointer}
+.sp-bar{position:sticky;top:0;z-index:5;height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(16px,4vw);background:rgba(6,2,3,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.sp-brand{display:flex;align-items:center;gap:11px}
+.sp-brand svg{width:34px;height:38px;filter:drop-shadow(0 4px 12px rgba(255,72,88,.28))}
+.sp-brand b{display:block;font:700 19px/1 var(--serif);letter-spacing:.19em;background:linear-gradient(180deg,#fff1f2,#ff6a77 60%,#ff2a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-brand small{display:block;margin-top:4px;font-size:8.5px;font-weight:700;letter-spacing:.42em;color:var(--dim)}
+.sp-x{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:16px}
+.sp-x:hover{border-color:var(--g2);background:rgba(255,72,88,.1)}
+.sp-main{width:min(1040px,100%);margin:0 auto;padding:30px 16px 70px}
+.sp-st{display:flex;gap:8px;margin:0 0 26px}
+.sp-st span{flex:1;padding-top:10px;border-top:3px solid rgba(255,255,255,.09);color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.02em}
+.sp-st span.on{border-color:var(--g2);color:var(--g1)}
+.sp-st span.done{border-color:var(--g3);color:var(--g2)}
+.sp-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.sp-card{position:relative;border-radius:24px;border:1px solid var(--line);padding:26px;background:linear-gradient(160deg,#1c0a0e,#0c0406 60%,#160609);box-shadow:0 40px 90px -40px rgba(0,0,0,.9),inset 0 1px rgba(255,255,255,.05)}
+.sp-card+.sp-card{margin-top:16px}
+.sp-card h2{font:700 26px/1.1 var(--serif);margin-bottom:4px}
+.sp-card .sp-sub{color:var(--dim);font-size:13.5px;margin-bottom:20px}
+.sp-sum{position:sticky;top:86px}
+.sp-f{display:block;margin-bottom:16px}
+.sp-f>span{display:block;margin-bottom:7px;font-size:12.5px;font-weight:700;color:#ecd5d8}
+.sp-f small{display:block;margin-top:6px;color:var(--dim);font-size:11.5px;line-height:1.5}
+.sp-f input{width:100%;height:50px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:#fff;font:inherit;font-size:15px;outline:0;transition:.25s}
+.sp-f input:focus{border-color:var(--g2);background:rgba(255,72,88,.05);box-shadow:0 0 0 4px rgba(255,72,88,.12)}
+.sp-f input::placeholder{color:#6f565a}
+.sp-plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:6px}
+.sp-pl{position:relative;text-align:left;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);transition:.2s}
+.sp-pl b{display:block;font-size:14px}
+.sp-pl em{display:block;font-style:normal;color:var(--g2);font-size:13px;font-weight:700;margin-top:2px}
+.sp-pl:hover{border-color:var(--g2)}
+.sp-pl.on{border-color:var(--g3);background:rgba(255,42,61,.1);box-shadow:0 0 0 3px rgba(255,42,61,.14)}
+.sp-pl i{position:absolute;top:-8px;right:10px;padding:2px 8px;border-radius:99px;background:var(--g3);color:#fff;font-size:9.5px;font-style:normal;font-weight:700;letter-spacing:.06em}
+.sp-grp{margin-bottom:18px}
+.sp-grp h4{font:700 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.sp-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px}
+.sp-opt{padding:13px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:13.5px;font-weight:700;text-align:center;transition:.2s}
+.sp-opts.one{grid-template-columns:1fr}
+.sp-opt:hover{border-color:var(--g2)}
+.sp-opt.on{border-color:var(--g3);background:rgba(255,42,61,.12);box-shadow:0 0 0 3px rgba(255,42,61,.14)}
+.sp-row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.09);font-size:13.5px}
+.sp-row span{color:var(--dim)}
+.sp-row b{text-align:right;word-break:break-all}
+.sp-tot{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 18px}
+.sp-tot span{color:var(--dim);font-size:13px}
+.sp-tot b{font:700 30px/1 var(--serif)}
+.sp-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:0 24px;border:1px solid rgba(255,179,186,.55);border-radius:14px;background:linear-gradient(180deg,#ff6a77 0%,#e5112b 46%,#8f0817 100%);color:#fff!important;font-size:14.5px;font-weight:700;letter-spacing:.3px;text-shadow:0 1px 2px rgba(60,0,8,.55);box-shadow:0 14px 36px rgba(255,42,61,.32),inset 0 1px rgba(255,255,255,.5);transition:.25s;text-decoration:none}
+.sp-btn:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(255,42,61,.46),inset 0 1px rgba(255,255,255,.55)}
+.sp-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.sp-btn.ghost{background:rgba(255,255,255,.03);border-color:var(--line);box-shadow:none;text-shadow:none;margin-top:10px}
+.sp-btn.ghost:hover{border-color:var(--g2);background:rgba(255,72,88,.08);box-shadow:none}
+.sp-err{min-height:20px;margin:0 0 10px;color:#ff8f99;font-size:13px;font-weight:600}
+.sp-note{margin-top:14px;color:var(--dim);font-size:12px;line-height:1.6}
+.sp-center{text-align:center}
+.sp-pay{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 4px}
+.sp-qr{width:230px;height:230px;padding:10px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center}
+.sp-qr img{width:100%;height:100%;object-fit:contain}
+.sp-va{width:100%;padding:16px;border-radius:14px;border:1px solid var(--g3);background:#0b0406;text-align:center}
+.sp-va small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:6px}
+.sp-va b{font:700 22px/1.2 var(--mono);letter-spacing:.06em;word-break:break-all}
+.sp-cd{font:700 34px/1 var(--serif);font-variant-numeric:tabular-nums}
+.sp-wait{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;font-weight:700}
+.sp-wait:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--g3);animation:vdping 1.6s ease-out infinite}
+.sp-key{width:100%;padding:22px 14px;border-radius:16px;border:1px solid var(--g3);background:#0b0406;box-shadow:0 0 50px -18px rgba(255,42,61,.6);text-align:center;font:700 clamp(15px,3.6vw,22px)/1.3 var(--mono);letter-spacing:.04em;word-break:break-all;user-select:all}
+.sp-ok{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ff6a77,#8f0817);font-size:30px;box-shadow:0 12px 34px rgba(255,42,61,.4)}
+.sp-how{margin:6px 0 0;padding-left:20px;color:#d9bfc3;font-size:13.5px;line-height:1.8;text-align:left}
+.sp-spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spspin .7s linear infinite}
+@keyframes spspin{to{transform:rotate(360deg)}}
+.sp-resume{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:99px;border:1px solid var(--ln2);background:rgba(255,255,255,.03);font-size:13px;font-weight:700}
+.sp-resume:hover{border-color:var(--ac)}
+@media(max-width:860px){.sp-grid{grid-template-columns:1fr}.sp-sum{position:static}.sp-card{padding:20px}.sp-main{padding-top:22px}}
 </style>
 </head>
 <body>
@@ -1215,21 +1292,21 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 </div></section>
 
 <section class="section band" id="premium"><div class="wrap">
- <div class="sh"><h2>Premium, without the clutter</h2><p class="lead">Pick a plan and continue through the official VRILZ Discord.</p></div>
+ <div class="sh"><h2>Premium, without the clutter</h2><p class="lead">Pick a plan, pay securely, and your key appears instantly. No login needed.</p></div>
  <div class="pmq" id="plansMq"><div class="ptrack">
   <div class="pset">
-   <div class="plan"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
-   <div class="plan"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
-   <div class="plan"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
-   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
-   <div class="plan"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord ↗</a></div>
+   <div class="plan"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="3d">Buy now</button></div>
+   <div class="plan"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="10d">Buy now</button></div>
+   <div class="plan"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="15d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><button type="button" class="btn primary" data-buy="30d">Buy now</button></div>
+   <div class="plan"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="perm">Buy now</button></div>
   </div>
   <div class="pset" aria-hidden="true">
-   <div class="plan"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
-   <div class="plan"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
-   <div class="plan"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
-   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><a class="btn primary" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
-   <div class="plan"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener" tabindex="-1">Order on Discord ↗</a></div>
+   <div class="plan"><i class="spot"></i><h3>3 Days</h3><div class="price">$0.28 <small>/ 3 days</small></div><p class="idr">Rp5.000</p><ul><li>Premium Lua access</li><li>3-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="3d">Buy now</button></div>
+   <div class="plan"><i class="spot"></i><h3>10 Days</h3><div class="price">$0.56 <small>/ 10 days</small></div><p class="idr">Rp10.000</p><ul><li>Premium Lua access</li><li>10-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="10d">Buy now</button></div>
+   <div class="plan"><i class="spot"></i><h3>15 Days</h3><div class="price">$0.84 <small>/ 15 days</small></div><p class="idr">Rp15.000</p><ul><li>Premium Lua access</li><li>15-day access</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="15d">Buy now</button></div>
+   <div class="plan hot"><i class="spot"></i><span class="badge">Most popular</span><h3>1 Month</h3><div class="price">$1.68 <small>/ 1 month</small></div><p class="idr">Rp30.000</p><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><button type="button" class="btn primary" data-buy="30d">Buy now</button></div>
+   <div class="plan"><i class="spot"></i><h3>Permanent</h3><div class="price">$5.59 <small>/ lifetime</small></div><p class="idr">Rp100.000</p><ul><li>Permanent Lua access</li><li>No expiry</li><li>Discord support</li></ul><button type="button" class="btnNone" data-buy="perm">Buy now</button></div>
   </div>
  </div></div>
 </div></section>
@@ -1239,7 +1316,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
  <div class="steps">
   <div class="step"><i class="spot"></i><h3>Create a key</h3><p>Click Start mission, complete LootLabs, wait for verification, then click Create key and copy it.</p></div>
   <div class="step"><i class="spot"></i><h3>Use your key</h3><p>Copy the Loader, run it in your executor, then paste your key into the script's key system.</p></div>
-  <div class="step"><i class="spot"></i><h3>Get premium</h3><p>Choose a plan, click Order on Discord, contact staff, and follow the payment instructions.</p></div>
+  <div class="step"><i class="spot"></i><h3>Get premium</h3><p>Choose a plan, click Buy now, fill in your Discord and Gmail, pay, and your key appears automatically.</p></div>
  </div>
 </div></section>
 
@@ -1249,7 +1326,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
   <div class="faqi"><i class="spot"></i><h3>Do I need to enter a username?</h3><p>No. The website does not ask for a username when creating a free key.</p></div>
   <div class="faqi"><i class="spot"></i><h3>Does the website redeem my key?</h3><p>No. There is no redeem feature here. The Lua script handles key validation.</p></div>
   <div class="faqi"><i class="spot"></i><h3>How much is Premium?</h3><p>$0.28 (Rp5k) for 3 days, $0.56 (Rp10k) for 10 days, $0.84 (Rp15k) for 15 days, $1.68 (Rp30k) for 1 month, and $5.59 (Rp100k) for a permanent plan.</p></div>
-  <div class="faqi"><i class="spot"></i><h3>Where can I get Premium?</h3><p>Use an Order on Discord button and contact the official VRILZ staff.</p></div>
+  <div class="faqi"><i class="spot"></i><h3>Where can I get Premium?</h3><p>Click Buy now on any plan, pay, and your key is created automatically. Staff help is on the official Discord.</p></div>
  </div>
 </div></section>
 
@@ -1263,6 +1340,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
  <form class="cask" id="cask" autocomplete="off"><input id="cin" type="text" maxlength="400" enterkeyhint="send"><button class="cgo" id="csend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4Z"/></svg></button></form>
 </div>
 <button class="totop" id="totop" aria-label="Back to top">↑</button>
+<div id="shop" role="dialog" aria-modal="true" aria-label="Checkout"><div class="sp-bar"><div class="sp-brand"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg><span><b>VRILZZHUB</b><small>CHECKOUT</small></span></div><button class="sp-x" id="spX" type="button" aria-label="Close">✕</button></div><div class="sp-main" id="spMain"></div></div>
 <div class="toast" id="toast"></div>
 <div class="mback" id="mback"><div class="mbox" id="mbox"></div></div>
 
@@ -1306,11 +1384,11 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 <section class="vd-fx vd-mis"><div><h3>Daily mission</h3><p id="axms">3 steps and 1 checkpoint for +1 day.</p></div><ol class="vd-path" id="axpath"></ol><button class="mgo" id="axmb" type="button">Open mission</button></section>
 </div></div>
 
-<div class="vx-page" id="axt-premium" hidden><div class="vd-title"><h2>Premium pricing</h2><p>Pick a duration, then order through the official VRILZ Discord.</p></div>
+<div class="vx-page" id="axt-premium" hidden><div class="vd-title"><h2>Premium pricing</h2><p>Pick a duration, pay, and your key appears instantly.</p></div>
 <div class="vd-grid">
-<section class="vd-fx vd-hot"><span class="vd-badge">Most popular</span><h3>1 Month</h3><div><strong>Rp30.000</strong><br><span class="s">$1.68</span></div><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><a class="mgo" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order on Discord</a></section>
-<div class="vd-rows"><div class="vd-row" style="animation-delay:0.05s"><i class="spot"></i><div><h3>3 Days</h3><small>Premium Lua access</small></div><div class="vd-price"><b>Rp5.000</b><small>$0.28</small></div><a class="mgo" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order</a></div><div class="vd-row" style="animation-delay:0.1s"><i class="spot"></i><div><h3>10 Days</h3><small>Premium Lua access</small></div><div class="vd-price"><b>Rp10.000</b><small>$0.56</small></div><a class="mgo" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order</a></div><div class="vd-row" style="animation-delay:0.15s"><i class="spot"></i><div><h3>15 Days</h3><small>Premium Lua access</small></div><div class="vd-price"><b>Rp15.000</b><small>$0.84</small></div><a class="mgo" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order</a></div><div class="vd-row" style="animation-delay:0.2s"><i class="spot"></i><div><h3>Permanent</h3><small>No expiry</small></div><div class="vd-price"><b>Rp100.000</b><small>$5.59</small></div><a class="mgo" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Order</a></div></div>
-<ol class="vd-how"><li><i>1</i><span>Choose a plan</span></li><li><i>2</i><span>Contact staff on Discord</span></li><li><i>3</i><span>Share your Member ID if asked</span></li></ol>
+<section class="vd-fx vd-hot"><span class="vd-badge">Most popular</span><h3>1 Month</h3><div><strong>Rp30.000</strong><br><span class="s">$1.68</span></div><ul><li>Premium Lua access</li><li>1-month access</li><li>Discord support</li></ul><button type="button" class="mgo" data-buy="30d">Buy now</button></section>
+<div class="vd-rows"><div class="vd-row" style="animation-delay:0.05s"><i class="spot"></i><div><h3>3 Days</h3><small>Premium Lua access</small></div><div class="vd-price"><b>Rp5.000</b><small>$0.28</small></div><button type="button" class="mgo" data-buy="3d">Buy</button></div><div class="vd-row" style="animation-delay:0.1s"><i class="spot"></i><div><h3>10 Days</h3><small>Premium Lua access</small></div><div class="vd-price"><b>Rp10.000</b><small>$0.56</small></div><button type="button" class="mgo" data-buy="10d">Buy</button></div><div class="vd-row" style="animation-delay:0.15s"><i class="spot"></i><div><h3>15 Days</h3><small>Premium Lua access</small></div><div class="vd-price"><b>Rp15.000</b><small>$0.84</small></div><button type="button" class="mgo" data-buy="15d">Buy</button></div><div class="vd-row" style="animation-delay:0.2s"><i class="spot"></i><div><h3>Permanent</h3><small>No expiry</small></div><div class="vd-price"><b>Rp100.000</b><small>$5.59</small></div><button type="button" class="mgo" data-buy="perm">Buy</button></div></div>
+<ol class="vd-how"><li><i>1</i><span>Choose a plan</span></li><li><i>2</i><span>Fill in details and pay</span></li><li><i>3</i><span>Your key appears automatically</span></li></ol>
 </div></div>
 
 <div class="vx-page" id="axt-settings" hidden><div class="vd-title"><h2>Account settings</h2><p>Your profile and membership details.</p></div>
@@ -1342,7 +1420,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 const $=s=>document.querySelector(s);
 
 /* ===== language (EN / ID) ===== */
-const ID_DICT={"New": "Baru", "Instant fish": "Mancing instan", "Reach the summit automatically, catch fish instantly, and stay in the game with anti-AFK.": "Sampai puncak otomatis, dapat ikan secara instan, dan tetap di dalam game dengan anti-AFK.", "10 Days": "10 Hari", "/ 10 days": "/ 10 hari", "10-day access": "Akses 10 hari", "3 Days": "3 Hari", "/ 3 days": "/ 3 hari", "3-day access": "Akses 3 hari", "15 Days": "15 Hari", "/ 15 days": "/ 15 hari", "15-day access": "Akses 15 hari", "1 Month": "1 Bulan", "/ 1 month": "/ 1 bulan", "1-month access": "Akses 1 bulan", "Daily Keys": "Key Harian", "Support Games": "Game Didukung", "Create Key": "Buat Key", "Guide": "Panduan", "Join Discord ↗": "Gabung Discord ↗", "Official VRILZZHUB community": "Komunitas resmi VRILZZHUB", "Copy the loader.": "Salin loader.", "Paste. Play.": "Tempel. Mainkan.", "Roblox Lua loader, free keys through a LootLabs mission, and premium access through Discord. Everything in one place.": "Loader Lua Roblox, key gratis lewat misi LootLabs, dan akses premium lewat Discord. Semua ada di satu tempat.", "Create free key": "Buat key gratis", "Supported games": "Game didukung", "Premium plans": "Paket premium", "Discord support": "Dukungan Discord", "ready": "siap", "Copy Loader": "Salin Loader", "Click to copy": "Klik untuk menyalin", "Copy the script, then paste it into your executor.": "Salin skrip, lalu tempel ke executor kamu.", "Premium Access": "Akses Premium", "Free Keys": "Key Gratis", "Official Discord": "Discord Resmi", "Daily keys": "Key harian", "Fresh keys respawn every day at 00:00 WIB. First come, first served: once someone claims a key, it is locked to them.": "Key baru muncul setiap hari pukul 00:00 WIB. Siapa cepat dia dapat: begitu ada yang mengklaim key, key itu terkunci untuknya.", "Free daily": "Harian gratis", "1 day": "1 hari", "Loading": "Memuat", "Loading key…": "Memuat key…", "Copy key": "Salin key", "Premium daily": "Harian premium", "12 hours": "12 jam", "Server time · WIB (UTC+7)": "Waktu server · WIB (UTC+7)", "Next respawn at 00:00 WIB in": "Respawn berikutnya pukul 00:00 WIB dalam", "Support games": "Game yang didukung", "Games currently supported by VRILZZHUB. One Loader covers them all.": "Game yang saat ini didukung VRILZZHUB. Satu Loader untuk semuanya.", "Supported": "Didukung", "Ride pets and move faster while hunting eggs, with a smoother run and fewer interruptions.": "Tunggangi pet dan bergerak lebih cepat saat berburu telur, dengan permainan lebih mulus dan minim gangguan.", "Pet riding": "Tunggang pet", "Fast egg runs": "Berburu telur cepat", "Smooth play": "Main mulus", "Climb faster and fish quicker, with automatic summit runs and an anti-AFK option to keep your session going.": "Mendaki lebih cepat dan memancing lebih kilat, dengan summit otomatis dan opsi anti-AFK agar sesi kamu tetap jalan.", "Auto summit": "Auto summit", "Fast fishing": "Mancing cepat", "Grow your stand on autopilot: upgrades, the best food purchases, and instant throwing, all handled for you.": "Kembangkan stand kamu secara otomatis: upgrade, pembelian makanan terbaik, dan lempar instan, semua diurus untukmu.", "Auto upgrade stand": "Auto upgrade stand", "Auto best buy food": "Auto beli makanan terbaik", "Auto throw instant": "Auto lempar instan", "Use the": "Gunakan", "at the top of the page for every game above.": "di bagian atas halaman untuk semua game di atas.", "Create your key": "Buat key kamu", "Complete the LootLabs mission, then create your key once server verification succeeds.": "Selesaikan misi LootLabs, lalu buat key kamu setelah verifikasi server berhasil.", "Free key generator": "Generator key gratis", "No username is required. Complete the LootLabs mission first to unlock key creation.": "Tidak perlu username. Selesaikan misi LootLabs dulu untuk membuka pembuatan key.", "Start mission": "Mulai misi", "Create key": "Buat key", "View premium": "Lihat premium", "Status: mission has not started.": "Status: misi belum dimulai.", "Free key creation is limited to 3 new keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit: each renewal needs one completed mission, and each mission has a 2-hour cooldown.": "Pembuatan key gratis dibatasi 3 key baru per minggu (reset Senin 00:00 WIB). Key yang kedaluwarsa bisa diperpanjang tanpa batas: tiap perpanjangan butuh satu misi yang selesai, dan tiap misi punya cooldown 2 jam.", "Your key": "Key kamu", "Your key will appear here after verification.": "Key kamu akan muncul di sini setelah verifikasi.", "Redeem your key in the script within 1 hour of creating it. The 24-hour access period starts when it is redeemed. Expired keys stay listed and can be renewed after a completed mission.": "Tukarkan key kamu di skrip dalam 1 jam setelah dibuat. Masa akses 24 jam dimulai saat key ditukarkan. Key yang kedaluwarsa tetap tercantum dan bisa diperpanjang setelah menyelesaikan misi.", "Your keys": "Daftar key kamu", "Time left": "Sisa waktu", "Actions": "Aksi", "No keys yet.": "Belum ada key.", "Premium, without the clutter": "Premium, tanpa ribet", "Pick a plan and continue through the official VRILZ Discord.": "Pilih paket lalu lanjutkan lewat Discord resmi VRILZ.", "30 Days": "30 Hari", "/ 30 days": "/ 30 hari", "Premium Lua access": "Akses Lua Premium", "30-day access": "Akses 30 hari", "Order on Discord ↗": "Pesan di Discord ↗", "Most popular": "Paling populer", "2 Months": "2 Bulan", "/ 2 months": "/ 2 bulan", "2-month access": "Akses 2 bulan", "Permanent": "Permanen", "/ lifetime": "/ seumur hidup", "Permanent Lua access": "Akses Lua permanen", "No expiry": "Tanpa masa kedaluwarsa", "Step by step": "Langkah demi langkah", "There is no redeem feature on this website. The Lua script validates your key.": "Website ini tidak punya fitur redeem. Skrip Lua yang memvalidasi key kamu.", "Create a key": "Buat key", "Click Start mission, complete LootLabs, wait for verification, then click Create key and copy it.": "Klik Mulai misi, selesaikan LootLabs, tunggu verifikasi, lalu klik Buat key dan salin.", "Use your key": "Gunakan key kamu", "Copy the Loader, run it in your executor, then paste your key into the script's key system.": "Salin Loader, jalankan di executor kamu, lalu tempel key ke sistem key di skrip.", "Get premium": "Dapatkan premium", "Choose a plan, click Order on Discord, contact staff, and follow the payment instructions.": "Pilih paket, klik Pesan di Discord, hubungi staf, dan ikuti petunjuk pembayaran.", "Questions, answered": "Pertanyaan & jawaban", "Do I need to enter a username?": "Apakah saya perlu memasukkan username?", "No. The website does not ask for a username when creating a free key.": "Tidak. Website tidak meminta username saat membuat key gratis.", "Does the website redeem my key?": "Apakah website menukarkan key saya?", "No. There is no redeem feature here. The Lua script handles key validation.": "Tidak. Di sini tidak ada fitur redeem. Validasi key dilakukan oleh skrip Lua.", "How much is Premium?": "Berapa harga Premium?", "$0.28 (Rp5k) for 3 days, $0.56 (Rp10k) for 10 days, $0.84 (Rp15k) for 15 days, $1.68 (Rp30k) for 1 month, and $5.59 (Rp100k) for a permanent plan.": "$0.28 (Rp5k) untuk 3 hari, $0.56 (Rp10k) untuk 10 hari, $0.84 (Rp15k) untuk 15 hari, $1.68 (Rp30k) untuk 1 bulan, dan $5.59 (Rp100k) untuk paket permanen.", "Where can I get Premium?": "Di mana saya bisa beli Premium?", "Use an Order on Discord button and contact the official VRILZ staff.": "Gunakan tombol Pesan di Discord dan hubungi staf resmi VRILZ.", "Ready to go further?": "Siap melangkah lebih jauh?", "Need premium, support, or updates? Join the official VRILZ Discord.": "Butuh premium, bantuan, atau update? Gabung Discord resmi VRILZ.", "Join VRILZ Discord ↗": "Gabung Discord VRILZ ↗", "Roblox · Community · © 2026 VRILZZHUB": "Roblox · Komunitas · © 2026 VRILZZHUB"};
+const ID_DICT={"Buy now":"Beli sekarang","Buy":"Beli","Pick a plan, pay securely, and your key appears instantly. No login needed.":"Pilih paket, bayar dengan aman, dan key muncul seketika. Tanpa login.","Pick a duration, pay, and your key appears instantly.":"Pilih durasi, bayar, dan key muncul seketika.","Choose a plan, click Buy now, fill in your Discord and Gmail, pay, and your key appears automatically.":"Pilih paket, klik Beli sekarang, isi Discord dan Gmail, bayar, lalu key muncul otomatis.","Click Buy now on any plan, pay, and your key is created automatically. Staff help is on the official Discord.":"Klik Beli sekarang di paket mana pun, bayar, dan key dibuat otomatis. Bantuan staf ada di Discord resmi.","Fill in details and pay":"Isi data dan bayar","Your key appears automatically":"Key muncul otomatis","New": "Baru", "Instant fish": "Mancing instan", "Reach the summit automatically, catch fish instantly, and stay in the game with anti-AFK.": "Sampai puncak otomatis, dapat ikan secara instan, dan tetap di dalam game dengan anti-AFK.", "10 Days": "10 Hari", "/ 10 days": "/ 10 hari", "10-day access": "Akses 10 hari", "3 Days": "3 Hari", "/ 3 days": "/ 3 hari", "3-day access": "Akses 3 hari", "15 Days": "15 Hari", "/ 15 days": "/ 15 hari", "15-day access": "Akses 15 hari", "1 Month": "1 Bulan", "/ 1 month": "/ 1 bulan", "1-month access": "Akses 1 bulan", "Daily Keys": "Key Harian", "Support Games": "Game Didukung", "Create Key": "Buat Key", "Guide": "Panduan", "Join Discord ↗": "Gabung Discord ↗", "Official VRILZZHUB community": "Komunitas resmi VRILZZHUB", "Copy the loader.": "Salin loader.", "Paste. Play.": "Tempel. Mainkan.", "Roblox Lua loader, free keys through a LootLabs mission, and premium access through Discord. Everything in one place.": "Loader Lua Roblox, key gratis lewat misi LootLabs, dan akses premium lewat Discord. Semua ada di satu tempat.", "Create free key": "Buat key gratis", "Supported games": "Game didukung", "Premium plans": "Paket premium", "Discord support": "Dukungan Discord", "ready": "siap", "Copy Loader": "Salin Loader", "Click to copy": "Klik untuk menyalin", "Copy the script, then paste it into your executor.": "Salin skrip, lalu tempel ke executor kamu.", "Premium Access": "Akses Premium", "Free Keys": "Key Gratis", "Official Discord": "Discord Resmi", "Daily keys": "Key harian", "Fresh keys respawn every day at 00:00 WIB. First come, first served: once someone claims a key, it is locked to them.": "Key baru muncul setiap hari pukul 00:00 WIB. Siapa cepat dia dapat: begitu ada yang mengklaim key, key itu terkunci untuknya.", "Free daily": "Harian gratis", "1 day": "1 hari", "Loading": "Memuat", "Loading key…": "Memuat key…", "Copy key": "Salin key", "Premium daily": "Harian premium", "12 hours": "12 jam", "Server time · WIB (UTC+7)": "Waktu server · WIB (UTC+7)", "Next respawn at 00:00 WIB in": "Respawn berikutnya pukul 00:00 WIB dalam", "Support games": "Game yang didukung", "Games currently supported by VRILZZHUB. One Loader covers them all.": "Game yang saat ini didukung VRILZZHUB. Satu Loader untuk semuanya.", "Supported": "Didukung", "Ride pets and move faster while hunting eggs, with a smoother run and fewer interruptions.": "Tunggangi pet dan bergerak lebih cepat saat berburu telur, dengan permainan lebih mulus dan minim gangguan.", "Pet riding": "Tunggang pet", "Fast egg runs": "Berburu telur cepat", "Smooth play": "Main mulus", "Climb faster and fish quicker, with automatic summit runs and an anti-AFK option to keep your session going.": "Mendaki lebih cepat dan memancing lebih kilat, dengan summit otomatis dan opsi anti-AFK agar sesi kamu tetap jalan.", "Auto summit": "Auto summit", "Fast fishing": "Mancing cepat", "Grow your stand on autopilot: upgrades, the best food purchases, and instant throwing, all handled for you.": "Kembangkan stand kamu secara otomatis: upgrade, pembelian makanan terbaik, dan lempar instan, semua diurus untukmu.", "Auto upgrade stand": "Auto upgrade stand", "Auto best buy food": "Auto beli makanan terbaik", "Auto throw instant": "Auto lempar instan", "Use the": "Gunakan", "at the top of the page for every game above.": "di bagian atas halaman untuk semua game di atas.", "Create your key": "Buat key kamu", "Complete the LootLabs mission, then create your key once server verification succeeds.": "Selesaikan misi LootLabs, lalu buat key kamu setelah verifikasi server berhasil.", "Free key generator": "Generator key gratis", "No username is required. Complete the LootLabs mission first to unlock key creation.": "Tidak perlu username. Selesaikan misi LootLabs dulu untuk membuka pembuatan key.", "Start mission": "Mulai misi", "Create key": "Buat key", "View premium": "Lihat premium", "Status: mission has not started.": "Status: misi belum dimulai.", "Free key creation is limited to 3 new keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit: each renewal needs one completed mission, and each mission has a 2-hour cooldown.": "Pembuatan key gratis dibatasi 3 key baru per minggu (reset Senin 00:00 WIB). Key yang kedaluwarsa bisa diperpanjang tanpa batas: tiap perpanjangan butuh satu misi yang selesai, dan tiap misi punya cooldown 2 jam.", "Your key": "Key kamu", "Your key will appear here after verification.": "Key kamu akan muncul di sini setelah verifikasi.", "Redeem your key in the script within 1 hour of creating it. The 24-hour access period starts when it is redeemed. Expired keys stay listed and can be renewed after a completed mission.": "Tukarkan key kamu di skrip dalam 1 jam setelah dibuat. Masa akses 24 jam dimulai saat key ditukarkan. Key yang kedaluwarsa tetap tercantum dan bisa diperpanjang setelah menyelesaikan misi.", "Your keys": "Daftar key kamu", "Time left": "Sisa waktu", "Actions": "Aksi", "No keys yet.": "Belum ada key.", "Premium, without the clutter": "Premium, tanpa ribet", "Pick a plan, pay securely, and your key appears instantly. No login needed.": "Pilih paket lalu lanjutkan lewat Discord resmi VRILZ.", "30 Days": "30 Hari", "/ 30 days": "/ 30 hari", "Premium Lua access": "Akses Lua Premium", "30-day access": "Akses 30 hari", "Order on Discord ↗": "Pesan di Discord ↗", "Most popular": "Paling populer", "2 Months": "2 Bulan", "/ 2 months": "/ 2 bulan", "2-month access": "Akses 2 bulan", "Permanent": "Permanen", "/ lifetime": "/ seumur hidup", "Permanent Lua access": "Akses Lua permanen", "No expiry": "Tanpa masa kedaluwarsa", "Step by step": "Langkah demi langkah", "There is no redeem feature on this website. The Lua script validates your key.": "Website ini tidak punya fitur redeem. Skrip Lua yang memvalidasi key kamu.", "Create a key": "Buat key", "Click Start mission, complete LootLabs, wait for verification, then click Create key and copy it.": "Klik Mulai misi, selesaikan LootLabs, tunggu verifikasi, lalu klik Buat key dan salin.", "Use your key": "Gunakan key kamu", "Copy the Loader, run it in your executor, then paste your key into the script's key system.": "Salin Loader, jalankan di executor kamu, lalu tempel key ke sistem key di skrip.", "Get premium": "Dapatkan premium", "Choose a plan, click Buy now, fill in your Discord and Gmail, pay, and your key appears automatically.": "Pilih paket, klik Pesan di Discord, hubungi staf, dan ikuti petunjuk pembayaran.", "Questions, answered": "Pertanyaan & jawaban", "Do I need to enter a username?": "Apakah saya perlu memasukkan username?", "No. The website does not ask for a username when creating a free key.": "Tidak. Website tidak meminta username saat membuat key gratis.", "Does the website redeem my key?": "Apakah website menukarkan key saya?", "No. There is no redeem feature here. The Lua script handles key validation.": "Tidak. Di sini tidak ada fitur redeem. Validasi key dilakukan oleh skrip Lua.", "How much is Premium?": "Berapa harga Premium?", "$0.28 (Rp5k) for 3 days, $0.56 (Rp10k) for 10 days, $0.84 (Rp15k) for 15 days, $1.68 (Rp30k) for 1 month, and $5.59 (Rp100k) for a permanent plan.": "$0.28 (Rp5k) untuk 3 hari, $0.56 (Rp10k) untuk 10 hari, $0.84 (Rp15k) untuk 15 hari, $1.68 (Rp30k) untuk 1 bulan, dan $5.59 (Rp100k) untuk paket permanen.", "Where can I get Premium?": "Di mana saya bisa beli Premium?", "Click Buy now on any plan, pay, and your key is created automatically. Staff help is on the official Discord.": "Gunakan tombol Pesan di Discord dan hubungi staf resmi VRILZ.", "Ready to go further?": "Siap melangkah lebih jauh?", "Need premium, support, or updates? Join the official VRILZ Discord.": "Butuh premium, bantuan, atau update? Gabung Discord resmi VRILZ.", "Join VRILZ Discord ↗": "Gabung Discord VRILZ ↗", "Roblox · Community · © 2026 VRILZZHUB": "Roblox · Komunitas · © 2026 VRILZZHUB"};
 const META_DESC={en:"VRILZZHUB: Roblox Lua loader, free keys, premium access and the official Discord community.",id:"VRILZZHUB: loader Lua Roblox, key gratis, akses premium, dan komunitas Discord resmi."};
 const TITLE={en:"VRILZZHUB — Roblox Lua Loader & Key System",id:"VRILZZHUB — Loader Lua Roblox & Sistem Key"};
 let lang="en";
@@ -1717,7 +1795,7 @@ loadDaily();setInterval(loadDaily,15000);setInterval(paintDaily,1000);
 /* ===== chat assistant (template answers) ===== */
 let DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
- premium:{q:["Need a premium key?","Butuh key premium?"],a:["Level up with Premium! Pick a plan below and our staff will guide you from payment to activation.","Naik level dengan Premium! Pilih paket di bawah, staf kami bantu dari pembayaran sampai aktif."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]],plans:true},
+ premium:{q:["Need a premium key?","Butuh key premium?"],a:["Level up with Premium! Pick a plan below, pay, and your key appears automatically.","Naik level dengan Premium! Pilih paket di bawah, bayar, lalu key muncul otomatis."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]],plans:true},
  help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Our team is ready to help on Discord with keys, scripts, or supported games.","Butuh bantuan? Tim VrilzHub siap bantu di Discord soal key, script, atau game yang didukung."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
  key:{q:["How to create a key?","Cara buat key?"],a:["Quick steps:\n1. Press Start mission.\n2. Finish the 3 tasks in the popup.\n3. Complete the LootLabs checkpoint (2 on PC, 1 on mobile).\n4. Press Create key and copy it.","Langkah singkat:\n1. Klik Start mission.\n2. Selesaikan 3 tugas di popup.\n3. Selesaikan checkpoint LootLabs (2 di PC, 1 di HP).\n4. Klik Create key lalu salin."],act:["create",["Go to Create Key","Ke Buat Key"]]},
  use:{q:["How to use the script?","Cara pakai script?"],a:["Here is the quick guide, from copying the loader to your first run.","Ini panduan singkatnya, dari salin loader sampai pertama jalan."],guide:true}
@@ -1745,8 +1823,8 @@ function mkPlanCard(){
  [X("Premium Lua access","Akses Lua Premium"),X("Discord support","Dukungan Discord"),X("From Rp5.000","Mulai Rp5.000")].forEach(t=>{const s=document.createElement("span");s.textContent=t;perks.appendChild(s)});
  head.append(eye,ttl,perks);
  const list=document.createElement("div");list.className="pc-list";
- const cta=document.createElement("a");cta.className="btn primary pc-cta";cta.href=DISCORD;cta.target="_blank";cta.rel="noopener";
- const setCta=()=>{const p=PLANS[selPlan];cta.textContent=X(`Order ${p[0]} on Discord ↗`,`Pesan ${p[1]} di Discord ↗`)};
+ const cta=document.createElement("button");cta.type="button";cta.className="btn primary pc-cta";cta.onclick=()=>window.openShop&&openShop(["3d","10d","15d","30d","perm"][selPlan]);
+ const setCta=()=>{const p=PLANS[selPlan];cta.textContent=X(`Buy ${p[0]} now`,`Beli ${p[1]} sekarang`)};
  const rows=PLANS.map((p,i)=>{
   const r=document.createElement("button");r.type="button";r.className="pc-row"+(i===selPlan?" sel":"");
   const l=document.createElement("div");l.className="pc-l";
@@ -1762,7 +1840,7 @@ function mkPlanCard(){
   r.addEventListener("click",()=>{selPlan=i;rows.forEach((x,j)=>x.classList.toggle("sel",j===i));setCta()});
   list.appendChild(r);return r;
  });
- const foot=document.createElement("div");foot.className="pc-foot";foot.textContent=X("Official staff guide you through payment and activation.","Staf resmi bantu proses pembayaran dan aktivasi.");
+ const foot=document.createElement("div");foot.className="pc-foot";foot.textContent=X("Pay with QRIS, VA, or e-wallet. Key appears instantly.","Bayar lewat QRIS, VA, atau e-wallet. Key muncul seketika.");
  setCta();
  card.append(head,list,foot,cta);
  return card;
@@ -1987,7 +2065,7 @@ checkMission();refreshKeys();
 <script>
 (function(){
 const AX=document.getElementById("acct"),T="vrilz_user_token",g=id=>document.getElementById(id),DAY=864e5;
-const TR={"Your access time and daily mission.":"Waktu akses dan misi harian kamu.","Each block is 1 day, up to 7":"Tiap kotak = 1 hari, maksimal 7","Member":"Member","Order":"Pesan","days left": "hari lagi", "Time remaining": "Sisa waktu", "Days": "Hari", "Hours": "Jam", "Minutes": "Menit", "Seconds": "Detik", "Premium Lua access": "Akses Lua Premium", "3-day access": "Akses 3 hari", "10-day access": "Akses 10 hari", "15-day access": "Akses 15 hari", "1-month access": "Akses 1 bulan", "No expiry": "Tanpa kedaluwarsa", "1. Pick": "1. Pilih", "Choose a plan": "Pilih paket", "2. Order": "2. Pesan", "Contact staff on Discord": "Hubungi staff di Discord", "3. Confirm": "3. Konfirmasi", "Share your Member ID if asked": "Beri Member ID jika diminta","MEMBER AREA":"AREA MEMBER","Premium & pricing":"Premium & harga","Account settings":"Pengaturan akun","Back to website":"Kembali ke website","Logout":"Keluar","Close ✕": "Tutup ✕", "HUB MEMBERS": "HUB MEMBERS", "Your summit starts here.": "Puncakmu dimulai di sini.", "One account for your balance, daily mission, and premium access.": "Satu akun untuk saldo, misi harian, dan akses premium.", "1. Details": "1. Data", "2. Verify": "2. Verifikasi", "Welcome back": "Selamat datang", "Sign in to open your member dashboard.": "Masuk untuk membuka dashboard member.", "Username or Gmail": "Username atau Gmail", "Sign in": "Masuk", "New here?": "Baru di sini?", "Create your account": "Buat akun", "Create account": "Buat akun", "Free to start. We will send a code to your Gmail.": "Gratis. Kode akan dikirim ke Gmail kamu.", "Send verification code": "Kirim kode verifikasi", "Already a member?": "Sudah punya akun?", "Check your email": "Cek email kamu", "Verify and create account": "Verifikasi dan buat akun", "Change details": "Ubah data", "Settings": "Pengaturan", "Your balance": "Saldo kamu", "Ends": "Berakhir", "The bar is full at 7 days or more.": "Bar penuh jika 7 hari atau lebih.", "Daily mission": "Misi harian", "Complete one checkpoint to add time to your balance.": "Selesaikan satu checkpoint untuk menambah saldo waktu.", "+1 DAY": "+1 HARI", "Start the mission": "Mulai misi", "Opens a LootLabs checkpoint.": "Membuka checkpoint LootLabs.", "Finish 1 checkpoint": "Selesaikan 1 checkpoint", "Complete it, then return here.": "Selesaikan, lalu kembali ke sini.", "Claim your time": "Klaim waktu", "1 day is added to your balance.": "1 hari ditambahkan ke saldo.", "Premium pricing": "Harga premium", "Pick a duration, then order through the official VRILZ Discord.": "Pilih durasi, lalu pesan lewat Discord resmi VRILZ.", "Order on Discord": "Pesan di Discord", "Most popular": "Paling laris", "/ lifetime": "/ selamanya", "Permanent": "Permanen", "Included in every plan.": "Termasuk di semua paket.", "Staff help you with your order.": "Staff membantu pesanan kamu.", "Your Member ID": "Member ID kamu", "Find it in Settings if staff ask for it.": "Ada di Pengaturan jika diminta staff.", "About your account": "Tentang akun", "Your profile and membership details.": "Profil dan detail keanggotaan kamu.", "Member since": "Member sejak", "Access ends": "Akses berakhir", "Preferences": "Preferensi", "Language": "Bahasa", "Website language": "Bahasa website", "Session": "Sesi", "Sign out on this device": "Keluar dari perangkat ini", "Copy": "Salin"};
+const TR={"Your access time and daily mission.":"Waktu akses dan misi harian kamu.","Each block is 1 day, up to 7":"Tiap kotak = 1 hari, maksimal 7","Member":"Member","Order":"Pesan","days left": "hari lagi", "Time remaining": "Sisa waktu", "Days": "Hari", "Hours": "Jam", "Minutes": "Menit", "Seconds": "Detik", "Premium Lua access": "Akses Lua Premium", "3-day access": "Akses 3 hari", "10-day access": "Akses 10 hari", "15-day access": "Akses 15 hari", "1-month access": "Akses 1 bulan", "No expiry": "Tanpa kedaluwarsa", "1. Pick": "1. Pilih", "Choose a plan": "Pilih paket", "2. Order": "2. Pesan", "Contact staff on Discord": "Hubungi staff di Discord", "3. Confirm": "3. Konfirmasi", "Share your Member ID if asked": "Beri Member ID jika diminta","MEMBER AREA":"AREA MEMBER","Premium & pricing":"Premium & harga","Account settings":"Pengaturan akun","Back to website":"Kembali ke website","Logout":"Keluar","Close ✕": "Tutup ✕", "HUB MEMBERS": "HUB MEMBERS", "Your summit starts here.": "Puncakmu dimulai di sini.", "One account for your balance, daily mission, and premium access.": "Satu akun untuk saldo, misi harian, dan akses premium.", "1. Details": "1. Data", "2. Verify": "2. Verifikasi", "Welcome back": "Selamat datang", "Sign in to open your member dashboard.": "Masuk untuk membuka dashboard member.", "Username or Gmail": "Username atau Gmail", "Sign in": "Masuk", "New here?": "Baru di sini?", "Create your account": "Buat akun", "Create account": "Buat akun", "Free to start. We will send a code to your Gmail.": "Gratis. Kode akan dikirim ke Gmail kamu.", "Send verification code": "Kirim kode verifikasi", "Already a member?": "Sudah punya akun?", "Check your email": "Cek email kamu", "Verify and create account": "Verifikasi dan buat akun", "Change details": "Ubah data", "Settings": "Pengaturan", "Your balance": "Saldo kamu", "Ends": "Berakhir", "The bar is full at 7 days or more.": "Bar penuh jika 7 hari atau lebih.", "Daily mission": "Misi harian", "Complete one checkpoint to add time to your balance.": "Selesaikan satu checkpoint untuk menambah saldo waktu.", "+1 DAY": "+1 HARI", "Start the mission": "Mulai misi", "Opens a LootLabs checkpoint.": "Membuka checkpoint LootLabs.", "Finish 1 checkpoint": "Selesaikan 1 checkpoint", "Complete it, then return here.": "Selesaikan, lalu kembali ke sini.", "Claim your time": "Klaim waktu", "1 day is added to your balance.": "1 hari ditambahkan ke saldo.", "Premium pricing": "Harga premium", "Pick a duration, pay, and your key appears instantly.": "Pilih durasi, lalu pesan lewat Discord resmi VRILZ.", "Order on Discord": "Pesan di Discord", "Most popular": "Paling laris", "/ lifetime": "/ selamanya", "Permanent": "Permanen", "Included in every plan.": "Termasuk di semua paket.", "Staff help you with your order.": "Staff membantu pesanan kamu.", "Your Member ID": "Member ID kamu", "Find it in Settings if staff ask for it.": "Ada di Pengaturan jika diminta staff.", "About your account": "Tentang akun", "Your profile and membership details.": "Profil dan detail keanggotaan kamu.", "Member since": "Member sejak", "Access ends": "Akses berakhir", "Preferences": "Preferensi", "Language": "Bahasa", "Website language": "Bahasa website", "Session": "Sesi", "Sign out on this device": "Keluar dari perangkat ini", "Copy": "Salin"};
 for(const k in TR)if(!ID_DICT[k])ID_DICT[k]=TR[k];
 const tok=()=>{try{return localStorage.getItem(T)||""}catch(e){return""}};
 let A=null,skew=0,mis="none",poll=null,cur="login",rsT=null,last=null,tab="home";
@@ -2145,6 +2223,218 @@ if(!liteFx)AX.querySelectorAll(".vd-fx").forEach(c=>c.insertAdjacentHTML("before
 setInterval(tick,1000);nav();if(lang==="id")translateStatic();
 const h=location.hash;if(h==="#login")open("login");else if(h==="#register")open("register");else if(h==="#account")open("dash");
 if(!AX.classList.contains("on"))load();
+})();
+</script>
+<script>
+/* ===== SHOP: checkout premium via BorderPay (tanpa login) ===== */
+(()=>{
+const PL={"3d":{n:["3 Days","3 Hari"],a:5000,d:3},"10d":{n:["10 Days","10 Hari"],a:10000,d:10},"15d":{n:["15 Days","15 Hari"],a:15000,d:15},"30d":{n:["1 Month","1 Bulan"],a:30000,d:30,hot:1},"perm":{n:["Permanent","Permanen"],a:100000,d:0}};
+const KEY="vh_order",root=document.getElementById("shop"),main=document.getElementById("spMain");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const pn=k=>X(PL[k].n[0],PL[k].n[1]);
+const DC=/^(?!.*\.\.)[a-z0-9_.]{2,32}$/,DCL=/^.{2,32}#\d{4}$/,GM=/^[a-z0-9](?:[a-z0-9.+_-]{0,62})@gmail\.com$/i;
+let st={step:1,plan:"30d",discord:"",email:"",method:"qris",bank:"",methods:null,order:null,final:"",key:"",err:"",busy:false,skew:0};
+let poll=null,tickT=null,open=false;
+
+const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}};
+const clear=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+async function api(path,opt){
+ try{const r=await fetch(path,opt);const d=await r.json().catch(()=>({}));return d}
+ catch(e){return{success:false,message:X("Network error. Check your connection.","Gangguan jaringan. Cek koneksimu.")}}
+}
+function stopTimers(){clearInterval(poll);clearInterval(tickT);poll=tickT=null}
+
+function steps(){
+ const L=[X("Details","Data"),X("Payment method","Metode"),X("Pay","Bayar"),X("Key","Key")];
+ return `<div class="sp-st">${L.map((t,i)=>`<span class="${st.step===i+1?"on":st.step>i+1?"done":""}">${i+1}. ${esc(t)}</span>`).join("")}</div>`;
+}
+function summary(btn){
+ const p=PL[st.plan];
+ return `<aside class="sp-card sp-sum"><h2>${X("Order summary","Rincian pembelian")}</h2><p class="sp-sub">VRILZZHUB Premium</p>
+ <div class="sp-row"><span>${X("Plan","Paket")}</span><b>${esc(pn(st.plan))}</b></div>
+ <div class="sp-row"><span>${X("Access","Akses")}</span><b>${p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")}</b></div>
+ <div class="sp-row"><span>Discord</span><b id="spSd">${esc(st.discord||"–")}</b></div>
+ <div class="sp-row"><span>Gmail</span><b id="spSe">${esc(st.email||"–")}</b></div>
+ ${st.step===2?`<div class="sp-row"><span>${X("Payment","Pembayaran")}</span><b>${esc(methodLabel())}</b></div>`:""}
+ <div class="sp-tot"><span>Total</span><b>${rp(p.a)}</b></div>${btn||""}
+ <p class="sp-note">${X("Your key is created automatically once the payment is confirmed. No login needed.","Key dibuat otomatis setelah pembayaran terkonfirmasi. Tanpa login.")}</p></aside>`;
+}
+function methodLabel(){
+ if(st.method==="qris")return "QRIS";
+ const m=(st.methods||[]).find(x=>x.method===st.method&&x.bank_code===st.bank);
+ return (st.method==="va"?"VA ":"")+(m?m.label:st.bank);
+}
+
+/* ---- step 1: data ---- */
+function s1(){
+ main.innerHTML=steps()+`<div class="sp-grid"><section class="sp-card"><h2>${X("Your details","Data kamu")}</h2><p class="sp-sub">${X("Use an active Discord and Gmail. Support runs on Discord and a copy of your key is emailed.","Pakai Discord & Gmail yang aktif. Support lewat Discord dan salinan key dikirim ke email.")}</p>
+ <div class="sp-f"><span>${X("Plan","Paket")}</span><div class="sp-plans">${Object.keys(PL).map(k=>`<button type="button" class="sp-pl${k===st.plan?" on":""}" data-act="plan" data-k="${k}">${PL[k].hot?`<i>${X("POPULAR","POPULER")}</i>`:""}<b>${esc(pn(k))}</b><em>${rp(PL[k].a)}</em></button>`).join("")}</div></div>
+ <label class="sp-f"><span>${X("Discord username","Username Discord")}</span><input id="spD" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="37" placeholder="vrilz_01" value="${esc(st.discord)}"><small>${X("Your username, not the display name. Example: vrilz_01","Username-nya, bukan nama tampilan. Contoh: vrilz_01")}</small></label>
+ <label class="sp-f"><span>Gmail</span><input id="spE" type="email" autocomplete="email" inputmode="email" maxlength="80" placeholder="nama@gmail.com" value="${esc(st.email)}"><small>${X("Gmail only. Your key will also be sent here.","Hanya Gmail. Key juga dikirim ke sini.")}</small></label>
+ <div class="sp-err" id="spErr">${esc(st.err)}</div></section>
+ ${summary(`<button class="sp-btn" type="button" data-act="next1">${X("Continue to payment →","Lanjut ke pembayaran →")}</button>`)}</div>`;
+}
+/* ---- step 2: metode ---- */
+function s2(){
+ const ms=st.methods||[{method:"qris",bank_code:"",label:"QRIS"}];
+ const g=t=>ms.filter(m=>m.method===t);
+ const b=(m,t)=>`<button type="button" class="sp-opt${st.method===m.method&&st.bank===m.bank_code?" on":""}" data-act="pm" data-m="${esc(m.method)}" data-b="${esc(m.bank_code)}">${esc(t||m.label)}</button>`;
+ let h=`<div class="sp-grp"><h4>QRIS</h4><div class="sp-opts one">${g("qris").map(m=>b(m,"QRIS · "+X("all banks & e-wallets","semua bank & e-wallet"))).join("")}</div></div>`;
+ if(g("va").length)h+=`<div class="sp-grp"><h4>Virtual Account</h4><div class="sp-opts">${g("va").map(m=>b(m)).join("")}</div></div>`;
+ if(g("ewallet").length)h+=`<div class="sp-grp"><h4>E-Wallet</h4><div class="sp-opts">${g("ewallet").map(m=>b(m)).join("")}</div></div>`;
+ main.innerHTML=steps()+`<div class="sp-grid"><section class="sp-card"><h2>${X("Choose payment method","Pilih metode pembayaran")}</h2><p class="sp-sub">${X("Pick how you want to pay.","Pilih cara bayar yang kamu mau.")}</p>${h}<div class="sp-err" id="spErr">${esc(st.err)}</div>
+ <button class="sp-btn ghost" type="button" data-act="back1">${X("← Back","← Kembali")}</button></section>
+ ${summary(`<button class="sp-btn" type="button" data-act="pay" id="spPay"${st.busy?" disabled":""}>${st.busy?'<span class="sp-spin"></span>':X("Pay ","Bayar ")+rp(PL[st.plan].a)}</button>`)}</div>`;
+}
+/* ---- step 3: bayar ---- */
+function s3(){
+ const o=st.order;
+ let body="";
+ if(o.qr_url)body+=`<div class="sp-qr"><img src="${esc(o.qr_url)}" alt="QRIS"></div>`;
+ if(o.method!=="qris"&&o.pay_info)body+=`<div class="sp-va"><small>${o.method==="va"?X("Virtual account number","Nomor virtual account"):X("Payment code","Kode pembayaran")}</small><b>${esc(o.pay_info)}</b></div><button class="sp-btn ghost" type="button" data-act="copyva" style="margin-top:0">${X("Copy number","Salin nomor")}</button>`;
+ if(o.pay_url)body+=`<a class="sp-btn" href="${esc(o.pay_url)}" target="_blank" rel="noopener">${o.method==="qris"&&!o.qr_url?X("Open QRIS payment page ↗","Buka halaman bayar QRIS ↗"):X("Open payment page ↗","Buka halaman pembayaran ↗")}</a>`;
+ main.innerHTML=steps()+`<div class="sp-grid"><section class="sp-card sp-center"><h2>${X("Complete your payment","Selesaikan pembayaran")}</h2><p class="sp-sub">${esc(methodLabel())} · ${rp(o.amount)}</p>
+ <div class="sp-pay">${body}<div class="sp-cd" id="spCd">--:--</div><div class="sp-wait" id="spWait">${X("Waiting for payment…","Menunggu pembayaran…")}</div></div>
+ <p class="sp-note">${X("Don't close this page. The key appears here automatically. If you close it, open the site again: your order is saved in this browser.","Jangan tutup halaman ini. Key muncul otomatis di sini. Kalau tertutup, buka lagi situsnya: pesananmu tersimpan di browser ini.")}</p>
+ <button class="sp-btn ghost" type="button" data-act="check">${X("I've paid, check status","Sudah bayar, cek status")}</button>
+ <button class="sp-btn ghost" type="button" data-act="cancel">${X("Cancel & change method","Batalkan & ganti metode")}</button></section>
+ ${summaryOrder()}</div>`;
+ tick();
+}
+function summaryOrder(){
+ const o=st.order,pk=o.plan||st.plan;
+ return `<aside class="sp-card sp-sum"><h2>${X("Order","Pesanan")}</h2><p class="sp-sub">${esc(o.order_id)}</p>
+ <div class="sp-row"><span>${X("Plan","Paket")}</span><b>${esc(pn(pk))}</b></div>
+ <div class="sp-row"><span>Discord</span><b>${esc(o.discord||st.discord)}</b></div>
+ <div class="sp-row"><span>Gmail</span><b>${esc(o.email||st.email)}</b></div>
+ <div class="sp-tot"><span>Total</span><b>${rp(o.amount)}</b></div></aside>`;
+}
+/* ---- step 4: key ---- */
+function s4(){
+ const o=st.order||{};
+ main.innerHTML=steps()+`<div class="sp-grid"><section class="sp-card sp-center"><div class="sp-pay"><div class="sp-ok">✓</div><h2>${X("Payment received!","Pembayaran berhasil!")}</h2><p class="sp-sub" style="margin:0">${X("Here is your Premium key. Save it now.","Ini key Premium kamu. Simpan sekarang.")}</p>
+ <div class="sp-key" id="spKey">${esc(st.key)}</div>
+ <button class="sp-btn" type="button" data-act="copykey">${X("Copy key","Salin key")}</button>
+ <ol class="sp-how"><li>${X("Open the script and paste this key.","Buka script lalu tempel key ini.")}</li><li>${X("The key binds to the first Roblox username that activates it.","Key terikat ke username Roblox pertama yang mengaktifkannya.")}</li><li>${X("A copy was sent to your Gmail. Keep it private.","Salinan dikirim ke Gmail kamu. Jaga kerahasiaannya.")}</li></ol></div></section>
+ ${o.order_id?summaryOrder():""}</div>`;
+}
+function sEnd(){
+ const exp=st.final==="expired";
+ main.innerHTML=steps()+`<section class="sp-card sp-center" style="max-width:520px;margin:0 auto"><div class="sp-pay"><h2>${exp?X("Payment expired","Pembayaran kedaluwarsa"):X("Payment failed","Pembayaran gagal")}</h2><p class="sp-sub" style="margin:0">${X("No charge was made. You can start a new order.","Tidak ada dana yang terpotong. Kamu bisa buat pesanan baru.")}</p><button class="sp-btn" type="button" data-act="again">${X("Create new order","Buat pesanan baru")}</button></div></section>`;
+}
+function render(){
+ if(!open)return;
+ ({1:s1,2:s2,3:s3,4:s4}[st.step]||s1)();
+ if(st.final&&st.step===3)sEnd();
+}
+
+/* ---- timers ---- */
+function tick(){
+ clearInterval(tickT);
+ const f=()=>{const el=document.getElementById("spCd");if(!el||!st.order)return;
+  const left=Math.max(0,st.order.expires_at-(Date.now()+st.skew)),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+  el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")};
+ f();tickT=setInterval(f,1000);
+}
+async function check(manual){
+ if(!st.order)return;
+ const d=await api("/api/shop/status?id="+encodeURIComponent(st.order.order_id)+"&t="+encodeURIComponent(st.order.token));
+ if(!d.success){if(manual)showToast(d.message||X("Failed to check.","Gagal memeriksa."));return}
+ st.skew=(d.now||Date.now())-Date.now();
+ if(d.expires_at)st.order.expires_at=d.expires_at;
+ if(d.status==="paid"&&d.key){stopTimers();st.key=d.key;st.step=4;st.final="";render();return}
+ if(d.status==="expired"||d.status==="failed"){stopTimers();st.final=d.status;clear();render();return}
+ if(manual)showToast(X("Payment not received yet.","Pembayaran belum diterima."));
+}
+function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(open&&st.step===3&&!st.final)check(false)},3000)}
+
+/* ---- actions ---- */
+async function loadMethods(){
+ if(st.methods)return;
+ const d=await api("/api/shop/methods");
+ st.methods=d.success&&d.methods&&d.methods.length?d.methods:[{method:"qris",bank_code:"",label:"QRIS"}];
+ if(open&&st.step===2)render();
+}
+async function createOrder(){
+ if(st.busy)return;
+ st.busy=true;st.err="";render();
+ const d=await api("/api/shop/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:st.plan,discord:st.discord,email:st.email,method:st.method,bank_code:st.bank})});
+ st.busy=false;
+ if(!d.success){st.err=d.message||X("Failed to create order.","Gagal membuat pesanan.");render();return}
+ st.order={order_id:d.order_id,token:d.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:d.method,bank_code:d.bank_code,amount:d.amount,expires_at:d.expires_at,plan:st.plan,discord:st.discord,email:st.email};
+ st.skew=0;st.final="";
+ save({id:d.order_id,token:d.token,plan:st.plan,discord:st.discord,email:st.email,method:d.method,bank:d.bank_code});
+ st.step=3;render();startPoll();
+ if(d.pay_url&&!d.qr_url&&d.method==="qris"){/* halaman bayar dibuka manual lewat tombol, supaya tidak diblokir popup */}
+}
+async function resume(){
+ const s=load();if(!s)return false;
+ const d=await api("/api/shop/status?id="+encodeURIComponent(s.id)+"&t="+encodeURIComponent(s.token));
+ if(!d.success){clear();return false}
+ st.plan=PL[s.plan]?s.plan:st.plan;st.discord=s.discord||"";st.email=s.email||"";
+ st.order={order_id:s.id,token:s.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:d.method,bank_code:d.bank_code,amount:d.amount,expires_at:d.expires_at,plan:s.plan,discord:s.discord,email:s.email};
+ st.method=d.method;st.bank=d.bank_code||"";st.skew=(d.now||Date.now())-Date.now();
+ if(d.status==="paid"&&d.key){st.key=d.key;st.step=4;st.final="";return true}
+ if(d.status==="pending"){st.step=3;st.final="";startPoll();return true}
+ clear();return false
+}
+function copyText(t,msg){
+ const ok=()=>showToast(msg);
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>fb());else fb();
+ function fb(){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}
+}
+
+main.addEventListener("input",e=>{
+ if(e.target.id==="spD"){st.discord=e.target.value.trim().replace(/^@/,"");const s=document.getElementById("spSd");if(s)s.textContent=st.discord||"–"}
+ if(e.target.id==="spE"){st.email=e.target.value.trim();const s=document.getElementById("spSe");if(s)s.textContent=st.email||"–"}
+});
+main.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const a=b.dataset.act;
+ if(a==="plan"){st.plan=b.dataset.k;render()}
+ else if(a==="next1"){
+  const d=st.discord.toLowerCase();
+  if(!(DC.test(d)||DCL.test(st.discord))){st.err=X("Invalid Discord username (no spaces). Example: vrilz_01","Username Discord tidak valid (tanpa spasi). Contoh: vrilz_01");render();return}
+  if(!GM.test(st.email)){st.err=X("Use an active Gmail (@gmail.com).","Pakai Gmail aktif (@gmail.com).");render();return}
+  st.err="";st.step=2;render();loadMethods();window.scrollTo&&root.scrollTo({top:0})}
+ else if(a==="back1"){st.err="";st.step=1;render()}
+ else if(a==="pm"){st.method=b.dataset.m;st.bank=b.dataset.b||"";render()}
+ else if(a==="pay")createOrder();
+ else if(a==="check")check(true);
+ else if(a==="cancel"){stopTimers();clear();st.order=null;st.final="";st.step=2;render()}
+ else if(a==="again"){st.order=null;st.final="";st.step=1;render()}
+ else if(a==="copykey")copyText(st.key,X("Key copied","Key disalin"));
+ else if(a==="copyva")copyText(st.order.pay_info,X("Copied","Disalin"));
+});
+
+function openShop(plan){
+ if(plan&&PL[plan])st.plan=plan;
+ open=true;root.classList.add("on");document.documentElement.style.overflow="hidden";
+ const have=st.order&&(st.step===3||st.step===4);
+ if(!have){st.step=1;st.err="";st.final=""}
+ render();
+ if(!have)resume().then(ok=>{if(ok){render()}});
+ else if(st.step===3)startPoll();
+}
+function closeShop(){open=false;root.classList.remove("on");stopTimers();
+ if(!document.getElementById("acct")?.classList.contains("on"))document.documentElement.style.overflow=""}
+window.openShop=openShop;
+
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-buy]");if(b){e.preventDefault();openShop(b.dataset.buy);return}
+ const r=e.target.closest("[data-resume]");if(r){e.preventDefault();openShop()}
+});
+document.getElementById("spX").addEventListener("click",closeShop);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open)closeShop()});
+document.querySelectorAll("[data-setlang]").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{if(open){const a=document.activeElement;render()}},0)));
+
+/* tombol "Cek pesanan" kalau ada pesanan tersimpan; auto-buka saat balik dari halaman bayar (?order=) */
+const sv=load();
+if(sv){const l=document.querySelector("#premium .sh");if(l){const a=document.createElement("button");a.type="button";a.className="sp-resume";a.setAttribute("data-resume","1");a.textContent=X("Already paid? Check my order","Sudah bayar? Cek pesananku");l.appendChild(a)}}
+const q=new URLSearchParams(location.search).get("order");
+if(q&&sv&&sv.id===q){openShop();history.replaceState(null,"",location.pathname+location.hash)}
 })();
 </script>
 </body>
