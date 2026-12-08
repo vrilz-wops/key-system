@@ -1094,6 +1094,18 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .otp-link:hover{color:#fff}
 .otp-link.off{opacity:.55;pointer-events:none}
 @media(max-width:420px){.otpbox{padding:30px 18px 20px}.otpbox h3{font-size:26px}.otp-row{gap:5px;grid-template-columns:repeat(3,minmax(0,1fr)) 14px repeat(3,minmax(0,1fr))}.otp-row input{height:52px;font-size:24px;border-radius:12px}}
+
+/* ===== asisten AI: kolom tanya jawab ===== */
+.cask{display:flex;gap:8px;align-items:center;padding:10px 14px 14px;border-top:1px solid var(--ln);background:#12070a}
+.cask input{flex:1;min-width:0;height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ln2);background:rgba(255,255,255,.04);color:var(--tx);font:500 14px var(--body);outline:0;transition:border-color .2s,box-shadow .2s}
+.cask input::placeholder{color:var(--mu)}
+.cask input:focus{border-color:var(--ac2);box-shadow:0 0 0 3px rgba(255,72,88,.14)}
+.cgo{flex:none;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid rgba(255,179,186,.55);background:var(--metal);color:#fff;box-shadow:0 8px 22px rgba(255,42,61,.35),inset 0 1px rgba(255,255,255,.45);transition:transform .2s,opacity .2s}
+.cgo:hover:not(:disabled){transform:translateY(-1px)}
+.cgo:disabled{opacity:.5;cursor:not-allowed}
+.cgo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cm.err{border-color:rgba(255,138,151,.5)!important;color:#ffb3bb}
+@media(max-width:560px){.cask{padding:8px 12px 12px}.cask input,.cgo{height:42px}.cgo{width:42px}}
 </style>
 </head>
 <body>
@@ -1248,6 +1260,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
  <div class="chd"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><div><b>VrilzHub Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
  <div class="cbody" id="cbody"></div>
  <div class="cq" id="cq"></div>
+ <form class="cask" id="cask" autocomplete="off"><input id="cin" type="text" maxlength="400" enterkeyhint="send"><button class="cgo" id="csend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4Z"/></svg></button></form>
 </div>
 <button class="totop" id="totop" aria-label="Back to top">↑</button>
 <div class="toast" id="toast"></div>
@@ -1835,7 +1848,8 @@ const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
 let chatLog=[],chatBusy=false;/* items: {w:"bot"|"me",k:key|"hi"} */
 function mkMsg(m){
  const d=document.createElement("div");d.className="cm "+m.w;
- if(m.k==="hi"){d.classList.add("hi");const t=document.createElement("div");t.className="hi-t";t.textContent=X("Hi! 👋 Welcome to VrilzHub","Halo! 👋 Selamat datang di VrilzHub");const x=document.createElement("div");x.className="hi-d";x.textContent=X("I'm your assistant. Tap a topic below and I will answer right away.","Saya asisten kamu. Pilih topik di bawah, nanti langsung saya jawab.");d.append(t,x)}
+ if(m.t!==undefined){d.textContent=m.t;if(m.err)d.classList.add("err");return d}
+ if(m.k==="hi"){d.classList.add("hi");const t=document.createElement("div");t.className="hi-t";t.textContent=X("Hi! 👋 Welcome to VrilzHub","Halo! 👋 Selamat datang di VrilzHub");const x=document.createElement("div");x.className="hi-d";x.textContent=X("I'm your assistant. Tap a topic below or type your own question.","Saya asisten kamu. Pilih topik di bawah atau ketik pertanyaanmu sendiri.");d.append(t,x)}
  else if(m.w==="me")d.textContent=X(...CHAT[m.k].q);
  else{
   const c=CHAT[m.k];
@@ -1856,10 +1870,11 @@ function mkMsg(m){
 function renderChat(){
  cbody.innerHTML="";chatLog.forEach(m=>cbody.appendChild(mkMsg(m)));
  {const last=cbody.lastElementChild,lm=chatLog[chatLog.length-1];
-  if(last&&lm&&lm.w==="bot"&&lm.k!=="hi"&&(CHAT[lm.k].plans||CHAT[lm.k].guide))cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
+  if(last&&lm&&lm.w==="bot"&&lm.k&&lm.k!=="hi"&&(CHAT[lm.k].plans||CHAT[lm.k].guide))cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
   else cbody.scrollTop=cbody.scrollHeight}
  cq.innerHTML="";Object.keys(CHAT).forEach(k=>{const b=document.createElement("button");b.type="button";const ic=document.createElement("span");ic.className="qi";ic.innerHTML=QI[k]||"";const tw=document.createElement("span");tw.className="qw";const qt=document.createElement("span");qt.className="qt";qt.textContent=X(...CHAT[k].q);const qs=document.createElement("span");qs.className="qs";qs.textContent=X(...(QD[k]||["",""]));tw.append(qt,qs);b.append(ic,tw);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
  $("#cstat").textContent=X("Online","Online");
+ $("#cin").placeholder=X("Ask me anything…","Tanya apa saja…");$("#csend").setAttribute("aria-label",X("Send","Kirim"));$("#cin").setAttribute("aria-label",X("Ask a question","Tulis pertanyaan"));$("#csend").disabled=chatBusy;
  cfab.setAttribute("aria-label",X("Chat assistant","Asisten chat"));$("#cx").setAttribute("aria-label",X("Close","Tutup"));
 }
 function askChat(k){
@@ -1868,6 +1883,16 @@ function askChat(k){
  const t=document.createElement("div");t.className="ctyp";t.innerHTML="<i></i><i></i><i></i>";cbody.appendChild(t);cbody.scrollTop=cbody.scrollHeight;
  setTimeout(()=>{chatBusy=false;chatLog.push({w:"bot",k});renderChat()},calm?0:650);
 }
+async function askAI(text){
+ if(chatBusy)return;chatBusy=true;chatLog.push({w:"me",t:text});renderChat();
+ const ty=document.createElement("div");ty.className="ctyp";ty.innerHTML="<i></i><i></i><i></i>";cbody.appendChild(ty);cbody.scrollTop=cbody.scrollHeight;
+ const hist=chatLog.filter(m=>m.t!==undefined&&!m.err).slice(-8).map(m=>({role:m.w==="me"?"user":"assistant",content:m.t}));
+ let out;
+ try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist})});const d=await r.json().catch(()=>({}));
+  out=d.success?{w:"bot",t:d.reply}:{w:"bot",t:d.message||X("The assistant is unavailable right now.","Asisten lagi tidak bisa dipakai."),err:1}}
+ catch(e){out={w:"bot",t:X("Connection failed. Please try again.","Koneksi gagal. Coba lagi."),err:1}}
+ chatBusy=false;chatLog.push(out);renderChat();$("#cin").focus()}
+$("#cask").addEventListener("submit",e=>{e.preventDefault();const i=$("#cin"),t=i.value.trim();if(!t||chatBusy)return;i.value="";askAI(t)});
 function setChat(open){
  document.body.classList.toggle("chat-open",open);cfab.setAttribute("aria-expanded",open);
  if(open&&!chatLog.length)chatLog.push({w:"bot",k:"hi"});
