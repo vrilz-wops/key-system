@@ -416,13 +416,13 @@ async function lootMissionStatus(request, env) {
 
         const cp1 = await env.DB.prepare(`SELECT id, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         const cp2 = cp1 ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, cp1.created_at).first() : null;
-        const mobile = isMobileRequest(request);
-        const verified = !!(cp1 && (mobile || cp2));
+        // Semua perangkat (PC & HP) cukup 1 checkpoint.
+        const verified = !!cp1;
         return json({
             success: true,
             checkpoint1: !!cp1,
             checkpoint2: !!cp2,
-            required: mobile ? 1 : 2,
+            required: 1,
             verified,
             message: verified ? "Misi berhasil diverifikasi." : "Misi belum terverifikasi."
         });
@@ -565,7 +565,7 @@ async function createOrRenewSessionKey(request, env) {
         // Pakai misi yang sudah completed dan belum dipakai.
         const latest = await env.DB.prepare(`SELECT id, status, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         const latest2 = latest ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, latest.created_at).first() : null;
-        if (!latest || (!latest2 && !isMobileRequest(request))) {
+        if (!latest) {
             // Minta key padahal misi belum selesai = bypass.
             return banResponse(await banBypasser(env, sessionId, ip, "claim tanpa misi selesai"));
         }
@@ -2097,7 +2097,7 @@ WEBSITE STRUCTURE (sections of the main page):
 - Loader: terminal box at the top with the Copy Loader button.
 - Daily Keys: one FREE daily key and one PREMIUM daily key, respawn every day at 00:00 WIB (server time). First come, first served: once someone claims it, it is locked to that person. Free daily lasts 1 day, premium daily lasts 12 hours. On holidays/breaks the daily keys are hidden with a reason and a countdown until the next respawn.
 - Support Games: Mount Lonely (auto summit, instant fish, anti-AFK), Ride A Pet (pet riding, fast egg runs), Mount Soreya (auto summit, fast fishing, anti-AFK), Throw Food For Animals (auto upgrade stand, auto best buy food, auto throw instant).
-- Create Key (free key): press Start mission, finish the 3 tasks in the popup (subscribe to the YouTube channel, comment on the video, join the Discord, each verified after about 3 seconds), then complete the LootLabs checkpoints (2 on PC, 1 on mobile), then press Create key and copy it. Limits: 3 new free keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit, each renewal needs one finished mission, and each mission has a 2-hour cooldown. Redeem the key in the script within 1 hour of creating it. The 24-hour access starts when it is redeemed in the script.
+- Create Key (free key): press Start mission, finish the 3 tasks in the popup (subscribe to the YouTube channel, comment on the video, join the Discord, each verified after about 3 seconds), then complete the single LootLabs checkpoint (1 checkpoint on both PC and mobile), then press Create key and copy it. Limits: 3 new free keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit, each renewal needs one finished mission, and each mission has a 2-hour cooldown. Redeem the key in the script within 1 hour of creating it. The 24-hour access starts when it is redeemed in the script.
 - Premium: 3 Days Rp5.000, 10 Days Rp10.000, 15 Days Rp15.000, 1 Month Rp30.000 (most popular), Permanent Rp100.000. Press Buy now on a plan, fill in Discord username and Gmail, pick a payment method (QRIS/VA/e-wallet), pay, and the key appears automatically on the website and is emailed. No login needed.
 - Guide and FAQ: step by step usage.
 - Account: members can register with a Gmail address (a 6-digit code is emailed to verify) and log in to a dashboard with balance, a daily mission (+1 day, once per 24 hours) and premium plans.
