@@ -177,7 +177,7 @@ async function cleanupExpired(env) {
    LOOTLABS MISSION + BROWSER SESSION
 ========================================= */
 
-const LOOTLABS_URL = "https://loot-link.com/s?a8Njp841";
+const LOOTLABS_URL = "https://loot-link.com/s?KSG3W3UY";
 const LOOTLABS_URL_2 = "https://lootdest.org/s?OIoDBLI5";
 const STAGE2_PREFIX = "s2_";
 function isMobileRequest(request) {
@@ -215,6 +215,15 @@ function cookieValue(request, name) {
     return "";
 }
 
+let _returnedColReady = false;
+async function ensureReturnedColumn(env) {
+    if (_returnedColReady) return;
+    try {
+        await env.DB.prepare(`ALTER TABLE loot_missions ADD COLUMN returned_at INTEGER`).run();
+    } catch (e) { /* kolom sudah ada */ }
+    _returnedColReady = true;
+}
+
 async function ensureMissionTables(env) {
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS loot_missions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -226,6 +235,7 @@ async function ensureMissionTables(env) {
         completed_at INTEGER
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_loot_missions_session ON loot_missions(session_id, status, created_at)`).run();
+    await ensureReturnedColumn(env);
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS browser_key_history (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         session_id TEXT NOT NULL,
@@ -495,7 +505,7 @@ async function lootMissionStatus(request, env) {
             });
         }
 
-        const cp1 = await env.DB.prepare(`SELECT id, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
+        const cp1 = await env.DB.prepare(`SELECT id, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND returned_at IS NOT NULL AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         const cp2 = cp1 ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, cp1.created_at).first() : null;
         // Semua perangkat (PC & HP) cukup 1 checkpoint.
         const verified = !!cp1;
@@ -597,6 +607,24 @@ async function lootLabsPostback(request, env, url) {
     }
 }
 
+// Tujuan (Destination URL) LootLabs: hanya kebuka setelah user klik Claim Reward.
+// Menandai misi terbaru sesi ini sebagai 'returned', lalu lempar ke /create-key.
+// Urutan postback vs return tidak masalah; key baru bisa dibuat kalau dua-duanya sudah ada.
+async function lootReturn(request, env) {
+    try {
+        await ensureMissionTables(env);
+        const sid = cookieValue(request, SESSION_COOKIE);
+        if (/^[a-f0-9]{48}$/.test(sid)) {
+            await env.DB.prepare(`UPDATE loot_missions SET returned_at = ?
+                WHERE id = (SELECT id FROM loot_missions WHERE session_id = ?
+                            AND status IN ('started','completed') AND substr(click_id,1,3) != ?
+                            ORDER BY created_at DESC LIMIT 1)
+                AND returned_at IS NULL`).bind(Date.now(), sid, STAGE2_PREFIX).run();
+        }
+    } catch (e) { /* tetap redirect */ }
+    return new Response(null, { status: 302, headers: { "Location": new URL("/create-key", request.url).toString(), "Cache-Control": "no-store" } });
+}
+
 async function listSessionKeys(request, env) {
     try {
         await ensureMissionTables(env);
@@ -653,7 +681,7 @@ async function createKeyCheck(request, env) {
         const remaining = MISSION_COOLDOWN_MS - (now - lastAt);
         if (lastAt && remaining > 0) return json({ success: true, state: "cooldown", remaining_ms: remaining });
 
-        const cp1 = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
+        const cp1 = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND returned_at IS NOT NULL AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         if (cp1) {
             const used = await weeklyCreated(env, sessionId);
             return json({ success: true, state: "ready", max_keys: WEEKLY_CREATE_LIMIT, created_this_week: used, can_create: used < WEEKLY_CREATE_LIMIT });
@@ -714,9 +742,12 @@ async function createOrRenewSessionKey(request, env) {
         }
 
         // Key HANYA bisa dibuat dari misi yang dikonfirmasi postback LootLabs (status 'completed').
-        const latest = await env.DB.prepare(`SELECT id, status, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
+        const latest = await env.DB.prepare(`SELECT id, status, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND returned_at IS NOT NULL AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         const latest2 = latest ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, latest.created_at).first() : null;
         if (!latest) {
+            // Task LootLabs sudah selesai (postback masuk) tapi user belum klik Claim Reward: pesan biasa, tanpa ban.
+            const unclaimed = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND returned_at IS NULL AND substr(click_id,1,3) != ? LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
+            if (unclaimed) return json({ success: false, message: "Klik tombol Claim Reward di LootLabs dulu sebelum membuat key." }, 409);
             // Misi yang hangus (kelamaan) bukan bypass: kasih pesan biasa, tanpa ban.
             const lapsed = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'expired' AND created_at >= ? LIMIT 1`).bind(sessionId, now - 2 * 60 * 60 * 1000).first();
             if (lapsed) return json({ success: false, message: "Misi sudah kedaluwarsa. Mulai misi lagi." }, 409);
@@ -2731,6 +2762,7 @@ const ROUTES = {
     "/api/chat/poll":       ["GET",  (req, env) => handleChatPoll(req, env)],
     "/api/keys/list":       ["GET",  (req, env) => listSessionKeys(req, env)],
     "/api/mission/start":   ["POST", (req, env) => startLootMission(req, env)],
+    "/api/mission/return":  ["GET",  (req, env) => lootReturn(req, env)],
     "/api/mission/status":  ["GET",  (req, env) => lootMissionStatus(req, env)],
     "/api/mission/checkpoint2": ["POST", (req, env) => startLootCheckpoint2(req, env)],
     "/api/create-key/check": ["GET",  (req, env) => createKeyCheck(req, env)],
