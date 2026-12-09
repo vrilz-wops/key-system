@@ -1433,6 +1433,14 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 #shop .bb-card.r{animation-delay:.07s,-3.5s}
 #shop .sp-key{border:1.5px solid transparent;background:linear-gradient(#0a0304,#0a0304) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.2),var(--ac) 16%,#fff 26%,var(--ac) 36%,rgba(255,42,61,.2) 56%,rgba(255,42,61,.2) 100%) border-box;animation:mspin 5s linear infinite;box-shadow:0 0 36px rgba(255,42,61,.28),inset 0 0 0 5px rgba(255,42,61,.06)}
 @media(prefers-reduced-motion:reduce){#shop .lx-card,#shop .lx-pane,#shop .bb-card,#shop .sp-key{animation:none!important}}
+
+/* ===== kartu loader di chat asisten ===== */
+.cm{overflow-wrap:anywhere}
+.ccode{width:100%;border:1px solid rgba(255,72,88,.35);border-radius:14px;background:#0b0406;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ccode-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 12px;background:rgba(255,42,61,.1);border-bottom:1px solid rgba(255,72,88,.25);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#ff8f99}
+.ccode-b{border:0;cursor:pointer;padding:6px 14px;border-radius:9px;font:inherit;font-size:11.5px;letter-spacing:.4px;text-transform:none;color:#fff;background:linear-gradient(180deg,#ff4a5c,#c3101f);box-shadow:inset 0 1px rgba(255,255,255,.35)}
+.ccode-b:active{transform:scale(.96)}
+.ccode pre{margin:0;padding:12px;font-family:Consolas,Menlo,monospace;font-size:12px;line-height:1.55;color:#ffd9dd;white-space:pre-wrap;word-break:break-all}
 </style>
 </head>
 <body>
@@ -2174,9 +2182,32 @@ const QD={
 };
 const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
 let chatLog=[],chatBusy=false;/* items: {w:"bot"|"me",k:key|"hi"} */
+function mkCodeCard(code){
+ const c=document.createElement("div");c.className="ccode";
+ const h=document.createElement("div");h.className="ccode-h";
+ const l=document.createElement("span");l.textContent="loader.lua";
+ const b=document.createElement("button");b.type="button";b.className="ccode-b";b.textContent=X("Copy","Salin");
+ b.addEventListener("click",async()=>{
+  try{await copyLoaderText();b.textContent=X("✓ Copied","✓ Tersalin");showToast(X("Loader copied!","Loader disalin!"))}
+  catch(e){b.textContent=X("Failed","Gagal")}
+  setTimeout(()=>{b.textContent=X("Copy","Salin")},1800);
+ });
+ h.append(l,b);
+ const p=document.createElement("pre");p.textContent=code;
+ c.append(h,p);return c;
+}
 function mkMsg(m){
  const d=document.createElement("div");d.className="cm "+m.w;
- if(m.t!==undefined){d.textContent=m.t;if(m.err)d.classList.add("err");return d}
+ if(m.t!==undefined){
+ const hit=(m.w==="bot"&&!m.err)?/loadstring\s*\(\s*game\s*:\s*HttpGet\([^\n]*?\)\s*\)\s*\(\s*\)/.exec(m.t):null;
+ if(!hit){d.textContent=m.t;if(m.err)d.classList.add("err");return d}
+ d.classList.add("wide");
+ const part=s=>{s=s.trim();if(!s)return;const t=document.createElement("div");t.className="ctext";t.textContent=s;d.appendChild(t)};
+ part(m.t.slice(0,hit.index));
+ d.appendChild(mkCodeCard(LOADER));
+ part(m.t.slice(hit.index+hit[0].length));
+ return d;
+}
  if(m.k==="hi"){d.classList.add("hi");const t=document.createElement("div");t.className="hi-t";t.textContent=X("Hi! 👋 Welcome to VrilzHub","Halo! 👋 Selamat datang di VrilzHub");const x=document.createElement("div");x.className="hi-d";x.textContent=X("I'm your assistant. Tap a topic below or type your own question.","Saya asisten kamu. Pilih topik di bawah atau ketik pertanyaanmu sendiri.");d.append(t,x)}
  else if(m.w==="me")d.textContent=X(...CHAT[m.k].q);
  else{
