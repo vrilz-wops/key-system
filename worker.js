@@ -177,7 +177,7 @@ async function cleanupExpired(env) {
    LOOTLABS MISSION + BROWSER SESSION
 ========================================= */
 
-const LOOTLABS_URL = "https://links.lootlabs.gg/s?rveZhVVu";
+const LOOTLABS_URL = "https://loot-link.com/s?a8Njp841";
 const LOOTLABS_URL_2 = "https://lootdest.org/s?OIoDBLI5";
 const STAGE2_PREFIX = "s2_";
 function isMobileRequest(request) {
