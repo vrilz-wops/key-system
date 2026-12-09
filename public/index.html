@@ -14,8 +14,8 @@
 <meta property="og:title" content="VRILZZHUB — Roblox Lua Loader & Key System">
 <meta property="og:description" content="Roblox Lua loader, free keys, premium access and the official Discord community.">
 <meta property="og:url" content="https://key-system.vrilzwops.workers.dev/">
-<meta property="og:image" content="https://key-system.vrilzwops.workers.dev/og-image.jpg">
-<meta property="og:image:secure_url" content="https://key-system.vrilzwops.workers.dev/og-image.jpg">
+<meta property="og:image" content="https://key-system.vrilzwops.workers.dev/ot-image.jpg?v=2">
+<meta property="og:image:secure_url" content="https://key-system.vrilzwops.workers.dev/ot-image.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,7 +23,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="VRILZZHUB — Roblox Lua Loader & Key System">
 <meta name="twitter:description" content="Roblox Lua loader, free keys, premium access and the official Discord community.">
-<meta name="twitter:image" content="https://key-system.vrilzwops.workers.dev/og-image.jpg">
+<meta name="twitter:image" content="https://key-system.vrilzwops.workers.dev/ot-image.jpg?v=2">
+<meta name="twitter:image:alt" content="VRILZZHUB — Roblox Lua Loader &amp; Key System">
+<meta name="twitter:url" content="https://key-system.vrilzwops.workers.dev/">
+<meta name="application-name" content="VRILZZHUB">
+<link rel="image_src" href="https://key-system.vrilzwops.workers.dev/ot-image.jpg?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -1791,7 +1795,7 @@ async function checkMission(){
   if(data.banned){missionVerified=false;setRenew(false);hideCreate();startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi");missionStatus.textContent=X("Status: you are banned for using a bypass.","Status: kamu dibanned karena menggunakan bypass.");if(!window.__banShown)showBanned(data.remaining_ms);return false}
   if(data.success&&data.cooldown&&data.remaining_ms>0){
    missionVerified=false;missionCooldownUntil=Date.now()+Number(data.remaining_ms);setRenew(false);hideCreate();startMission.disabled=true;startMission.textContent=X("Mission cooldown","Cooldown misi");missionStatus.textContent=X(`Status: cooldown active. You can start another mission in ${cooldownLabel(data.remaining_ms)}.`,`Status: cooldown aktif. Kamu bisa memulai misi lagi dalam ${cooldownLabel(data.remaining_ms)}.`);
-   if(cooldownPoll)clearInterval(cooldownPoll);cooldownPoll=setInterval(()=>{const left=missionCooldownUntil-Date.now();if(left<=0){clearInterval(cooldownPoll);cooldownPoll=null;startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi");missionStatus.textContent=X("Status: cooldown finished. You can start a new mission.","Status: cooldown selesai. Kamu bisa memulai misi baru.");checkMission()}else{missionStatus.textContent=X(`Status: cooldown active. You can start another mission in ${cooldownLabel(left)}.`,`Status: cooldown aktif. Kamu bisa memulai misi lagi dalam ${cooldownLabel(left)}.`)}},10000);
+   if(cooldownPoll)clearInterval(cooldownPoll);cooldownPoll=setInterval(()=>{const left=missionCooldownUntil-Date.now();if(left<=0){clearInterval(cooldownPoll);cooldownPoll=null;startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi");missionStatus.textContent=X("Status: cooldown finished. You can start a new mission.","Status: cooldown selesai. Kamu bisa memulai misi baru.");checkMission()}else{missionStatus.textContent=X(`Status: cooldown active. You can start another mission in ${cooldownLabel(left)}.`,`Status: cooldown aktif. Kamu bisa memulai misi lagi dalam ${cooldownLabel(left)}.`);checkMission()}},10000);
    return false}
   missionCooldownUntil=0;if(cooldownPoll){clearInterval(cooldownPoll);cooldownPoll=null}startMission.disabled=false;startMission.textContent=X("Start mission","Mulai misi");
   if(data.success&&data.verified){missionVerified=true;setRenew(true);showCreate();missionStatus.textContent=verifiedText();if(missionPoll){clearInterval(missionPoll);missionPoll=null}return true}
@@ -1892,6 +1896,7 @@ async function startCheckpoint(n){
   cpTimer=setInterval(async()=>{
    if(++ticks>300){clearInterval(cpTimer);cpTimer=null;return}
    try{const s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json();
+    if(s.banned){clearInterval(cpTimer);cpTimer=null;showBanned(s.remaining_ms);checkMission();return}
     if(s.required)REQ=s.required;
     if(n===1&&s.checkpoint1){clearInterval(cpTimer);cpTimer=null;
      if(s.verified){renderCp(1,"ok",X("All missions completed! Create your key now.","Semua misi selesai! Buat key kamu sekarang."));checkMission();showToast(X("All missions completed! Create your key now.","Semua misi selesai! Buat key kamu sekarang."),6000)}
