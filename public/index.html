@@ -1108,81 +1108,130 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 @media(max-width:560px){.cask{padding:8px 12px 12px}.cask input,.cgo{height:42px}.cgo{width:42px}}
 
 /* ===== SHOP / CHECKOUT PREMIUM (panel terpisah, tanpa login) ===== */
-#shop{--g1:#fff1f2;--g2:#ff6a77;--g3:#ff2a3d;--ink:#fff1f2;--dim:#b89ca0;--line:rgba(255,72,88,.18);position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;color:var(--ink);
- background:radial-gradient(1000px 620px at 85% -10%,rgba(255,42,61,.28),transparent 65%),radial-gradient(800px 560px at -10% 105%,rgba(190,10,35,.16),transparent 65%),#060203}
+#shop{--g1:#fff1f2;--g2:#ff6a77;--g3:#ff2a3d;--ink:#fff1f2;--dim:#a98d92;--line:rgba(255,255,255,.08);--card:rgba(20,8,12,.72);position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;color:var(--ink);
+ background:radial-gradient(900px 560px at 88% -8%,rgba(255,42,61,.30),transparent 62%),radial-gradient(760px 520px at -8% 108%,rgba(190,10,35,.20),transparent 62%),radial-gradient(500px 300px at 50% 40%,rgba(255,60,80,.05),transparent 70%),#050102}
 #shop.on{display:block;animation:vxfade .3s ease}
 #shop *{box-sizing:border-box}
-#shop :where(h1,h2,h3,h4,p){margin:0}
+#shop :where(h1,h2,h3,h4,p,ul,ol){margin:0}
 #shop :where(button){font:inherit;color:inherit;cursor:pointer}
-.sp-bar{position:sticky;top:0;z-index:5;height:66px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(16px,4vw);background:rgba(6,2,3,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.sp-bar{position:sticky;top:0;z-index:5;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 max(16px,4vw);background:rgba(5,1,2,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
 .sp-brand{display:flex;align-items:center;gap:11px}
-.sp-brand svg{width:34px;height:38px;filter:drop-shadow(0 4px 12px rgba(255,72,88,.28))}
-.sp-brand b{display:block;font:700 19px/1 var(--serif);letter-spacing:.19em;background:linear-gradient(180deg,#fff1f2,#ff6a77 60%,#ff2a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-brand svg{width:32px;height:36px;filter:drop-shadow(0 4px 12px rgba(255,72,88,.3))}
+.sp-brand b{display:block;font:700 18px/1 var(--serif);letter-spacing:.19em;background:linear-gradient(180deg,#fff1f2,#ff6a77 60%,#ff2a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sp-brand small{display:block;margin-top:4px;font-size:8.5px;font-weight:700;letter-spacing:.42em;color:var(--dim)}
-.sp-x{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:16px}
-.sp-x:hover{border-color:var(--g2);background:rgba(255,72,88,.1)}
-.sp-main{width:min(1040px,100%);margin:0 auto;padding:30px 16px 70px}
-.sp-st{display:flex;gap:8px;margin:0 0 26px}
-.sp-st span{flex:1;padding-top:10px;border-top:3px solid rgba(255,255,255,.09);color:var(--dim);font-size:12px;font-weight:700;letter-spacing:.02em}
-.sp-st span.on{border-color:var(--g2);color:var(--g1)}
-.sp-st span.done{border-color:var(--g3);color:var(--g2)}
-.sp-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
-.sp-card{position:relative;border-radius:24px;border:1px solid var(--line);padding:26px;background:linear-gradient(160deg,#1c0a0e,#0c0406 60%,#160609);box-shadow:0 40px 90px -40px rgba(0,0,0,.9),inset 0 1px rgba(255,255,255,.05)}
-.sp-card+.sp-card{margin-top:16px}
-.sp-card h2{font:700 26px/1.1 var(--serif);margin-bottom:4px}
-.sp-card .sp-sub{color:var(--dim);font-size:13.5px;margin-bottom:20px}
-.sp-sum{position:sticky;top:86px}
-.sp-f{display:block;margin-bottom:16px}
-.sp-f>span{display:block;margin-bottom:7px;font-size:12.5px;font-weight:700;color:#ecd5d8}
-.sp-f small{display:block;margin-top:6px;color:var(--dim);font-size:11.5px;line-height:1.5}
-.sp-f input{width:100%;height:50px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:#fff;font:inherit;font-size:15px;outline:0;transition:.25s}
-.sp-f input:focus{border-color:var(--g2);background:rgba(255,72,88,.05);box-shadow:0 0 0 4px rgba(255,72,88,.12)}
-.sp-f input::placeholder{color:#6f565a}
-.sp-plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:6px}
-.sp-pl{position:relative;text-align:left;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);transition:.2s}
+.sp-secure{display:flex;align-items:center;gap:7px;margin-left:auto;margin-right:6px;padding:7px 12px;border-radius:99px;border:1px solid rgba(80,220,140,.28);background:rgba(80,220,140,.07);color:#7ee8ac;font-size:11.5px;font-weight:700}
+.sp-secure svg{width:14px;height:14px}
+.sp-x{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:15px;transition:.2s}
+.sp-x:hover{border-color:var(--g2);background:rgba(255,72,88,.12);transform:rotate(90deg)}
+.sp-main{width:min(1080px,100%);margin:0 auto;padding:30px 16px 80px}
+.sp-title{margin:0 0 26px;text-align:center}
+.sp-title h1{font:700 clamp(30px,5vw,44px)/1.05 var(--serif);letter-spacing:-.01em;background:linear-gradient(180deg,#fff,#ffb3ba 70%,#ff6a77);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-title p{margin-top:8px;color:var(--dim);font-size:14px}
+/* stepper */
+.sp-st{display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto 28px;max-width:560px;list-style:none;padding:0}
+.sp-st li{display:flex;align-items:center;gap:9px;color:var(--dim);font-size:12.5px;font-weight:700;white-space:nowrap}
+.sp-st li i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);font-style:normal;font-size:12px;transition:.3s}
+.sp-st li.on{color:#fff}
+.sp-st li.on i{border-color:var(--g3);background:linear-gradient(180deg,#ff6a77,#c8102a);box-shadow:0 0 0 4px rgba(255,42,61,.16),0 8px 20px rgba(255,42,61,.4)}
+.sp-st li.done{color:var(--g2)}
+.sp-st li.done i{border-color:var(--g3);background:rgba(255,42,61,.14);color:var(--g2)}
+.sp-st em{flex:1;min-width:18px;height:1px;margin:0 10px;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+.sp-st em.done{background:linear-gradient(90deg,var(--g3),rgba(255,42,61,.3))}
+/* layout */
+.sp-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.sp-card{position:relative;border-radius:26px;border:1px solid var(--line);padding:28px;background:linear-gradient(160deg,rgba(32,12,18,.85),rgba(10,4,7,.9) 60%,rgba(22,7,11,.85));backdrop-filter:blur(8px);box-shadow:0 50px 100px -50px rgba(0,0,0,.95),inset 0 1px rgba(255,255,255,.06)}
+.sp-card:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(255,90,105,.35),transparent 35%,transparent 70%,rgba(255,60,80,.18));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.sp-card h2{font:700 24px/1.1 var(--serif);margin-bottom:4px}
+.sp-card .sp-sub{color:var(--dim);font-size:13.5px;margin-bottom:22px}
+.sp-sum{position:sticky;top:84px}
+/* sections */
+.sp-sec{margin-bottom:26px}
+.sp-sec:last-of-type{margin-bottom:8px}
+.sp-sh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sp-sh b{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(180deg,#ff6a77,#b00a20);font-size:12px;box-shadow:0 6px 14px rgba(255,42,61,.35)}
+.sp-sh span{font-size:14px;font-weight:700;letter-spacing:.01em}
+.sp-plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sp-pl{position:relative;text-align:left;padding:14px 15px;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);transition:.22s}
 .sp-pl b{display:block;font-size:14px}
-.sp-pl em{display:block;font-style:normal;color:var(--g2);font-size:13px;font-weight:700;margin-top:2px}
-.sp-pl:hover{border-color:var(--g2)}
-.sp-pl.on{border-color:var(--g3);background:rgba(255,42,61,.1);box-shadow:0 0 0 3px rgba(255,42,61,.14)}
-.sp-pl i{position:absolute;top:-8px;right:10px;padding:2px 8px;border-radius:99px;background:var(--g3);color:#fff;font-size:9.5px;font-style:normal;font-weight:700;letter-spacing:.06em}
-.sp-grp{margin-bottom:18px}
-.sp-grp h4{font:700 12px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
-.sp-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px}
-.sp-opt{padding:13px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);font-size:13.5px;font-weight:700;text-align:center;transition:.2s}
-.sp-opts.one{grid-template-columns:1fr}
-.sp-opt:hover{border-color:var(--g2)}
-.sp-opt.on{border-color:var(--g3);background:rgba(255,42,61,.12);box-shadow:0 0 0 3px rgba(255,42,61,.14)}
-.sp-row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.09);font-size:13.5px}
+.sp-pl em{display:block;font-style:normal;color:var(--g2);font-size:15px;font-weight:700;margin-top:3px}
+.sp-pl small{display:block;margin-top:2px;color:var(--dim);font-size:11px}
+.sp-pl:hover{border-color:rgba(255,106,119,.6);transform:translateY(-2px)}
+.sp-pl.on{border-color:var(--g3);background:linear-gradient(160deg,rgba(255,42,61,.16),rgba(255,42,61,.04));box-shadow:0 0 0 3px rgba(255,42,61,.14),0 14px 30px -14px rgba(255,42,61,.6)}
+.sp-pl i{position:absolute;top:-9px;right:12px;padding:3px 9px;border-radius:99px;background:linear-gradient(180deg,#ff6a77,#c8102a);color:#fff;font-size:9px;font-style:normal;font-weight:800;letter-spacing:.08em}
+.sp-f{display:block;margin-bottom:14px}
+.sp-f>span{display:block;margin-bottom:7px;font-size:12.5px;font-weight:700;color:#ecd5d8}
+.sp-in{position:relative}
+.sp-in svg{position:absolute;left:15px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:#7d6468;pointer-events:none;transition:.2s}
+.sp-in input{width:100%;height:52px;padding:0 16px 0 44px;border-radius:15px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:#fff;font:inherit;font-size:15px;outline:0;transition:.25s}
+.sp-in input:focus{border-color:var(--g2);background:rgba(255,72,88,.06);box-shadow:0 0 0 4px rgba(255,72,88,.13)}
+.sp-in:focus-within svg{color:var(--g2)}
+.sp-in input::placeholder{color:#6f565a}
+.sp-f small{display:block;margin-top:6px;color:var(--dim);font-size:11.5px;line-height:1.5}
+/* payment method */
+.sp-pm{display:flex;align-items:center;gap:14px;width:100%;padding:15px 16px;border-radius:18px;border:1px solid var(--g3);background:linear-gradient(160deg,rgba(255,42,61,.14),rgba(255,42,61,.03));box-shadow:0 0 0 3px rgba(255,42,61,.12),0 18px 40px -22px rgba(255,42,61,.7);text-align:left}
+.sp-qlogo{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;background:#fff;color:#0b0b0b}
+.sp-qlogo svg{width:34px;height:34px}
+.sp-pm div{flex:1;min-width:0}
+.sp-pm b{display:block;font-size:16px;letter-spacing:.04em}
+.sp-pm small{display:block;margin-top:2px;color:var(--dim);font-size:12px;line-height:1.4}
+.sp-radio{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--g3);display:grid;place-items:center}
+.sp-radio:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--g3);box-shadow:0 0 10px var(--g3)}
+.sp-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.sp-chips span{padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#cdb2b6;font-size:11px;font-weight:600}
+/* summary */
+.sp-row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px dashed rgba(255,255,255,.09);font-size:13.5px}
 .sp-row span{color:var(--dim)}
 .sp-row b{text-align:right;word-break:break-all}
-.sp-tot{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 18px}
-.sp-tot span{color:var(--dim);font-size:13px}
-.sp-tot b{font:700 30px/1 var(--serif)}
-.sp-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:0 24px;border:1px solid rgba(255,179,186,.55);border-radius:14px;background:linear-gradient(180deg,#ff6a77 0%,#e5112b 46%,#8f0817 100%);color:#fff!important;font-size:14.5px;font-weight:700;letter-spacing:.3px;text-shadow:0 1px 2px rgba(60,0,8,.55);box-shadow:0 14px 36px rgba(255,42,61,.32),inset 0 1px rgba(255,255,255,.5);transition:.25s;text-decoration:none}
+.sp-tot{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 18px;padding:16px;border-radius:16px;background:rgba(255,42,61,.07);border:1px solid rgba(255,72,88,.2)}
+.sp-tot span{color:#dcc3c7;font-size:13px;font-weight:600}
+.sp-tot b{font:700 30px/1 var(--serif);background:linear-gradient(180deg,#fff,#ffb3ba);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;padding:0 24px;border:1px solid rgba(255,179,186,.55);border-radius:16px;background:linear-gradient(180deg,#ff6a77 0%,#e5112b 46%,#8f0817 100%);color:#fff!important;font-size:15px;font-weight:700;letter-spacing:.3px;text-shadow:0 1px 2px rgba(60,0,8,.55);box-shadow:0 14px 36px rgba(255,42,61,.32),inset 0 1px rgba(255,255,255,.5);transition:.25s;text-decoration:none}
+.sp-btn svg{width:18px;height:18px}
+.sp-btn:after{content:"";position:absolute;top:-60%;left:-40%;width:24%;height:220%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transition:left .7s ease}
+.sp-btn:hover:after{left:130%}
 .sp-btn:hover{transform:translateY(-2px);box-shadow:0 20px 44px rgba(255,42,61,.46),inset 0 1px rgba(255,255,255,.55)}
-.sp-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.sp-btn.ghost{background:rgba(255,255,255,.03);border-color:var(--line);box-shadow:none;text-shadow:none;margin-top:10px}
+.sp-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.sp-btn.ghost{background:rgba(255,255,255,.03);border-color:var(--line);box-shadow:none;text-shadow:none;min-height:48px;font-size:13.5px;margin-top:10px}
+.sp-btn.ghost:after{display:none}
 .sp-btn.ghost:hover{border-color:var(--g2);background:rgba(255,72,88,.08);box-shadow:none}
-.sp-err{min-height:20px;margin:0 0 10px;color:#ff8f99;font-size:13px;font-weight:600}
-.sp-note{margin-top:14px;color:var(--dim);font-size:12px;line-height:1.6}
+.sp-err{min-height:20px;margin:0 0 12px;color:#ff8f99;font-size:13px;font-weight:600}
+.sp-note{margin-top:14px;color:var(--dim);font-size:12px;line-height:1.6;text-align:center}
+.sp-trust{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin-top:16px;color:#9c8286;font-size:11.5px;font-weight:600}
+.sp-trust span{display:inline-flex;align-items:center;gap:6px}
+.sp-trust svg{width:13px;height:13px;color:#7ee8ac}
+/* pay step */
 .sp-center{text-align:center}
-.sp-pay{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 4px}
-.sp-qr{width:230px;height:230px;padding:10px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center}
-.sp-qr img{width:100%;height:100%;object-fit:contain}
-.sp-va{width:100%;padding:16px;border-radius:14px;border:1px solid var(--g3);background:#0b0406;text-align:center}
-.sp-va small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:6px}
-.sp-va b{font:700 22px/1.2 var(--mono);letter-spacing:.06em;word-break:break-all}
-.sp-cd{font:700 34px/1 var(--serif);font-variant-numeric:tabular-nums}
-.sp-wait{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;font-weight:700}
+.sp-amt{margin:2px 0 4px;font:700 clamp(34px,7vw,46px)/1 var(--serif);background:linear-gradient(180deg,#fff,#ffb3ba);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp-qwrap{position:relative;width:min(290px,100%);margin:18px auto 6px;padding:16px;border-radius:26px;background:linear-gradient(160deg,#fff,#f3e9ea);box-shadow:0 30px 70px -20px rgba(255,42,61,.55),0 0 0 1px rgba(255,255,255,.3)}
+.sp-qwrap:before,.sp-qwrap:after{content:"";position:absolute;width:30px;height:30px;border:3px solid var(--g3);pointer-events:none}
+.sp-qwrap:before{top:-7px;left:-7px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.sp-qwrap:after{bottom:-7px;right:-7px;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.sp-qimg{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:14px;background:#fff}
+.sp-qimg img,.sp-qimg svg{width:100%;height:100%;object-fit:contain;display:block}
+.sp-qimg:after{content:"";position:absolute;left:0;right:0;height:46px;top:-46px;background:linear-gradient(180deg,transparent,rgba(255,42,61,.22),transparent);animation:spscan 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes spscan{0%{top:-46px}100%{top:100%}}
+.sp-qlbl{margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;color:#2a1a1d;font-size:12px;font-weight:800;letter-spacing:.18em}
+.sp-qlbl i{padding:2px 7px;border-radius:6px;background:#e5112b;color:#fff;font-style:normal;letter-spacing:.08em}
+.sp-timer{width:min(290px,100%);margin:18px auto 0}
+.sp-cd{font:700 30px/1 var(--serif);font-variant-numeric:tabular-nums}
+.sp-cdl{margin-top:4px;color:var(--dim);font-size:11.5px;letter-spacing:.06em}
+.sp-bar2{height:5px;margin-top:12px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.sp-bar2 i{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#ff2a3d,#ff8a95);transition:width 1s linear}
+.sp-wait{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:10px 18px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:13px;font-weight:700}
 .sp-wait:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--g3);animation:vdping 1.6s ease-out infinite}
-.sp-key{width:100%;padding:22px 14px;border-radius:16px;border:1px solid var(--g3);background:#0b0406;box-shadow:0 0 50px -18px rgba(255,42,61,.6);text-align:center;font:700 clamp(15px,3.6vw,22px)/1.3 var(--mono);letter-spacing:.04em;word-break:break-all;user-select:all}
-.sp-ok{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ff6a77,#8f0817);font-size:30px;box-shadow:0 12px 34px rgba(255,42,61,.4)}
-.sp-how{margin:6px 0 0;padding-left:20px;color:#d9bfc3;font-size:13.5px;line-height:1.8;text-align:left}
-.sp-spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spspin .7s linear infinite}
+.sp-qfall{margin:18px auto 0;max-width:340px;padding:18px;border-radius:16px;border:1px dashed rgba(255,106,119,.5);background:rgba(255,42,61,.05);color:#e7cdd0;font-size:13px;line-height:1.6}
+.sp-how{margin:22px 0 0;padding:0;list-style:none;text-align:left;display:grid;gap:10px}
+.sp-how li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--line);color:#d9bfc3;font-size:13px;line-height:1.5}
+.sp-how li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,42,61,.16);color:var(--g2);font-style:normal;font-size:11px;font-weight:800}
+/* success */
+.sp-key{width:100%;margin:6px 0 4px;padding:24px 14px;border-radius:18px;border:1px solid var(--g3);background:linear-gradient(160deg,#14060a,#0a0406);box-shadow:0 0 60px -18px rgba(255,42,61,.7),inset 0 1px rgba(255,255,255,.05);text-align:center;font:700 clamp(15px,3.6vw,22px)/1.3 var(--mono);letter-spacing:.04em;word-break:break-all;user-select:all}
+.sp-ok{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:linear-gradient(180deg,#ff6a77,#8f0817);font-size:32px;box-shadow:0 0 0 8px rgba(255,42,61,.12),0 16px 40px rgba(255,42,61,.45);animation:sppop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes sppop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.sp-spin{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spspin .7s linear infinite}
 @keyframes spspin{to{transform:rotate(360deg)}}
 .sp-resume{display:inline-block;margin-top:14px;padding:9px 16px;border-radius:99px;border:1px solid var(--ln2);background:rgba(255,255,255,.03);font-size:13px;font-weight:700}
 .sp-resume:hover{border-color:var(--ac)}
-@media(max-width:860px){.sp-grid{grid-template-columns:1fr}.sp-sum{position:static}.sp-card{padding:20px}.sp-main{padding-top:22px}}
+@media(max-width:860px){.sp-grid{grid-template-columns:1fr}.sp-sum{position:static}.sp-card{padding:20px;border-radius:22px}.sp-main{padding-top:22px}.sp-secure span{display:none}.sp-secure{padding:7px 9px}.sp-st li span{display:none}.sp-st li.on span{display:inline}}
 
 /* ===== Tombol Buy now di kartu premium ===== */
 .pmq .plan .btn.buy{width:100%;min-height:50px;border-radius:14px;font-size:14px;font-weight:700;letter-spacing:.5px;color:#fff;flex:none}
@@ -1348,7 +1397,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
  <form class="cask" id="cask" autocomplete="off"><input id="cin" type="text" maxlength="400" enterkeyhint="send"><button class="cgo" id="csend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4Z"/></svg></button></form>
 </div>
 <button class="totop" id="totop" aria-label="Back to top">↑</button>
-<div id="shop" role="dialog" aria-modal="true" aria-label="Checkout"><div class="sp-bar"><div class="sp-brand"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg><span><b>VRILZZHUB</b><small>CHECKOUT</small></span></div><button class="sp-x" id="spX" type="button" aria-label="Close">✕</button></div><div class="sp-main" id="spMain"></div></div>
+<div id="shop" role="dialog" aria-modal="true" aria-label="Checkout"><div class="sp-bar"><div class="sp-brand"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg><span><b>VRILZZHUB</b><small>CHECKOUT</small></span></div><div class="sp-secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Secure checkout</span></div><button class="sp-x" id="spX" type="button" aria-label="Close">✕</button></div><div class="sp-main" id="spMain"></div></div>
 <div class="toast" id="toast"></div>
 <div class="mback" id="mback"><div class="mbox" id="mbox"></div></div>
 
@@ -1848,7 +1897,7 @@ function mkPlanCard(){
   r.addEventListener("click",()=>{selPlan=i;rows.forEach((x,j)=>x.classList.toggle("sel",j===i));setCta()});
   list.appendChild(r);return r;
  });
- const foot=document.createElement("div");foot.className="pc-foot";foot.textContent=X("Pay with QRIS, VA, or e-wallet. Key appears instantly.","Bayar lewat QRIS, VA, atau e-wallet. Key muncul seketika.");
+ const foot=document.createElement("div");foot.className="pc-foot";foot.textContent=X("Pay with QRIS. Key appears instantly.","Bayar lewat QRIS. Key muncul seketika.");
  setCta();
  card.append(head,list,foot,cta);
  return card;
@@ -2234,7 +2283,7 @@ if(!AX.classList.contains("on"))load();
 })();
 </script>
 <script>
-/* ===== SHOP: checkout premium via BorderPay (tanpa login) ===== */
+/* ===== SHOP: checkout premium QRIS (tanpa login, QR tampil langsung di website) ===== */
 (()=>{
 const PL={"3d":{n:["3 Days","3 Hari"],a:5000,d:3},"10d":{n:["10 Days","10 Hari"],a:10000,d:10},"15d":{n:["15 Days","15 Hari"],a:15000,d:15},"30d":{n:["1 Month","1 Bulan"],a:30000,d:30,hot:1},"perm":{n:["Permanent","Permanen"],a:100000,d:0}};
 const KEY="vh_order",root=document.getElementById("shop"),main=document.getElementById("spMain");
@@ -2242,7 +2291,15 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
 const pn=k=>X(PL[k].n[0],PL[k].n[1]);
 const DC=/^(?!.*\.\.)[a-z0-9_.]{2,32}$/,DCL=/^.{2,32}#\d{4}$/,GM=/^[a-z0-9](?:[a-z0-9.+_-]{0,62})@gmail\.com$/i;
-let st={step:1,plan:"30d",discord:"",email:"",method:"qris",bank:"",methods:null,order:null,final:"",key:"",err:"",busy:false,skew:0};
+const I={
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+ qr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/></svg>',
+ chk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
+};
+let st={step:1,plan:"30d",discord:"",email:"",order:null,final:"",key:"",err:"",busy:false,skew:0,total:1800000};
 let poll=null,tickT=null,open=false;
 
 const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
@@ -2254,9 +2311,16 @@ async function api(path,opt){
 }
 function stopTimers(){clearInterval(poll);clearInterval(tickT);poll=tickT=null}
 
+/* ---- komponen ---- */
+function title(a,b){return `<div class="sp-title"><h1>${a}</h1><p>${b}</p></div>`}
 function steps(){
- const L=[X("Details","Data"),X("Payment method","Metode"),X("Pay","Bayar"),X("Key","Key")];
- return `<div class="sp-st">${L.map((t,i)=>`<span class="${st.step===i+1?"on":st.step>i+1?"done":""}">${i+1}. ${esc(t)}</span>`).join("")}</div>`;
+ const L=[X("Details","Data"),X("Pay with QRIS","Bayar QRIS"),X("Get key","Dapat key")];
+ return `<ol class="sp-st">${L.map((t,i)=>{
+  const c=st.step===i+1?"on":st.step>i+1?"done":"";
+  return `<li class="${c}"><i>${st.step>i+1?"✓":i+1}</i><span>${esc(t)}</span></li>${i<2?`<em class="${st.step>i+1?"done":""}"></em>`:""}`}).join("")}</ol>`;
+}
+function trust(){
+ return `<div class="sp-trust"><span>${I.shield}${X("Secure QRIS payment","Pembayaran QRIS aman")}</span><span>${I.shield}${X("Key sent instantly","Key dikirim instan")}</span><span>${I.shield}${X("Discord support","Support Discord")}</span></div>`;
 }
 function summary(btn){
  const p=PL[st.plan];
@@ -2265,51 +2329,8 @@ function summary(btn){
  <div class="sp-row"><span>${X("Access","Akses")}</span><b>${p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")}</b></div>
  <div class="sp-row"><span>Discord</span><b id="spSd">${esc(st.discord||"–")}</b></div>
  <div class="sp-row"><span>Gmail</span><b id="spSe">${esc(st.email||"–")}</b></div>
- ${st.step===2?`<div class="sp-row"><span>${X("Payment","Pembayaran")}</span><b>${esc(methodLabel())}</b></div>`:""}
- <div class="sp-tot"><span>Total</span><b>${rp(p.a)}</b></div>${btn||""}
- <p class="sp-note">${X("Your key is created automatically once the payment is confirmed. No login needed.","Key dibuat otomatis setelah pembayaran terkonfirmasi. Tanpa login.")}</p></aside>`;
-}
-function methodLabel(){
- if(st.method==="qris")return "QRIS";
- const m=(st.methods||[]).find(x=>x.method===st.method&&x.bank_code===st.bank);
- return (st.method==="va"?"VA ":"")+(m?m.label:st.bank);
-}
-
-/* ---- step 1: data ---- */
-function s1(){
- main.innerHTML=steps()+`<div class="sp-grid"><section class="sp-card"><h2>${X("Your details","Data kamu")}</h2><p class="sp-sub">${X("Use an active Discord and Gmail. Support runs on Discord and a copy of your key is emailed.","Pakai Discord & Gmail yang aktif. Support lewat Discord dan salinan key dikirim ke email.")}</p>
- <div class="sp-f"><span>${X("Plan","Paket")}</span><div class="sp-plans">${Object.keys(PL).map(k=>`<button type="button" class="sp-pl${k===st.plan?" on":""}" data-act="plan" data-k="${k}">${PL[k].hot?`<i>${X("POPULAR","POPULER")}</i>`:""}<b>${esc(pn(k))}</b><em>${rp(PL[k].a)}</em></button>`).join("")}</div></div>
- <label class="sp-f"><span>${X("Discord username","Username Discord")}</span><input id="spD" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="37" placeholder="vrilz_01" value="${esc(st.discord)}"><small>${X("Your username, not the display name. Example: vrilz_01","Username-nya, bukan nama tampilan. Contoh: vrilz_01")}</small></label>
- <label class="sp-f"><span>Gmail</span><input id="spE" type="email" autocomplete="email" inputmode="email" maxlength="80" placeholder="nama@gmail.com" value="${esc(st.email)}"><small>${X("Gmail only. Your key will also be sent here.","Hanya Gmail. Key juga dikirim ke sini.")}</small></label>
- <div class="sp-err" id="spErr">${esc(st.err)}</div></section>
- ${summary(`<button class="sp-btn" type="button" data-act="next1">${X("Continue to payment →","Lanjut ke pembayaran →")}</button>`)}</div>`;
-}
-/* ---- step 2: metode ---- */
-function s2(){
- const ms=st.methods||[{method:"qris",bank_code:"",label:"QRIS"}];
- const g=t=>ms.filter(m=>m.method===t);
- const b=(m,t)=>`<button type="button" class="sp-opt${st.method===m.method&&st.bank===m.bank_code?" on":""}" data-act="pm" data-m="${esc(m.method)}" data-b="${esc(m.bank_code)}">${esc(t||m.label)}</button>`;
- let h=`<div class="sp-grp"><h4>QRIS</h4><div class="sp-opts one">${g("qris").map(m=>b(m,"QRIS · "+X("all banks & e-wallets","semua bank & e-wallet"))).join("")}</div></div>`;
- if(g("va").length)h+=`<div class="sp-grp"><h4>Virtual Account</h4><div class="sp-opts">${g("va").map(m=>b(m)).join("")}</div></div>`;
- if(g("ewallet").length)h+=`<div class="sp-grp"><h4>E-Wallet</h4><div class="sp-opts">${g("ewallet").map(m=>b(m)).join("")}</div></div>`;
- main.innerHTML=steps()+`<div class="sp-grid"><section class="sp-card"><h2>${X("Choose payment method","Pilih metode pembayaran")}</h2><p class="sp-sub">${X("Pick how you want to pay.","Pilih cara bayar yang kamu mau.")}</p>${h}<div class="sp-err" id="spErr">${esc(st.err)}</div>
- <button class="sp-btn ghost" type="button" data-act="back1">${X("← Back","← Kembali")}</button></section>
- ${summary(`<button class="sp-btn" type="button" data-act="pay" id="spPay"${st.busy?" disabled":""}>${st.busy?'<span class="sp-spin"></span>':X("Pay ","Bayar ")+rp(PL[st.plan].a)}</button>`)}</div>`;
-}
-/* ---- step 3: bayar ---- */
-function s3(){
- const o=st.order;
- let body="";
- if(o.qr_url)body+=`<div class="sp-qr"><img src="${esc(o.qr_url)}" alt="QRIS"></div>`;
- if(o.method!=="qris"&&o.pay_info)body+=`<div class="sp-va"><small>${o.method==="va"?X("Virtual account number","Nomor virtual account"):X("Payment code","Kode pembayaran")}</small><b>${esc(o.pay_info)}</b></div><button class="sp-btn ghost" type="button" data-act="copyva" style="margin-top:0">${X("Copy number","Salin nomor")}</button>`;
- if(o.pay_url)body+=`<a class="sp-btn" href="${esc(o.pay_url)}" target="_blank" rel="noopener">${o.method==="qris"&&!o.qr_url?X("Open QRIS payment page ↗","Buka halaman bayar QRIS ↗"):X("Open payment page ↗","Buka halaman pembayaran ↗")}</a>`;
- main.innerHTML=steps()+`<div class="sp-grid"><section class="sp-card sp-center"><h2>${X("Complete your payment","Selesaikan pembayaran")}</h2><p class="sp-sub">${esc(methodLabel())} · ${rp(o.amount)}</p>
- <div class="sp-pay">${body}<div class="sp-cd" id="spCd">--:--</div><div class="sp-wait" id="spWait">${X("Waiting for payment…","Menunggu pembayaran…")}</div></div>
- <p class="sp-note">${X("Don't close this page. The key appears here automatically. If you close it, open the site again: your order is saved in this browser.","Jangan tutup halaman ini. Key muncul otomatis di sini. Kalau tertutup, buka lagi situsnya: pesananmu tersimpan di browser ini.")}</p>
- <button class="sp-btn ghost" type="button" data-act="check">${X("I've paid, check status","Sudah bayar, cek status")}</button>
- <button class="sp-btn ghost" type="button" data-act="cancel">${X("Cancel & change method","Batalkan & ganti metode")}</button></section>
- ${summaryOrder()}</div>`;
- tick();
+ <div class="sp-row"><span>${X("Payment","Pembayaran")}</span><b>QRIS</b></div>
+ <div class="sp-tot"><span>Total</span><b>${rp(p.a)}</b></div>${btn||""}${trust()}</aside>`;
 }
 function summaryOrder(){
  const o=st.order,pk=o.plan||st.plan;
@@ -2317,25 +2338,89 @@ function summaryOrder(){
  <div class="sp-row"><span>${X("Plan","Paket")}</span><b>${esc(pn(pk))}</b></div>
  <div class="sp-row"><span>Discord</span><b>${esc(o.discord||st.discord)}</b></div>
  <div class="sp-row"><span>Gmail</span><b>${esc(o.email||st.email)}</b></div>
- <div class="sp-tot"><span>Total</span><b>${rp(o.amount)}</b></div></aside>`;
+ <div class="sp-row"><span>${X("Payment","Pembayaran")}</span><b>QRIS</b></div>
+ <div class="sp-tot"><span>Total</span><b>${rp(o.amount)}</b></div>${trust()}</aside>`;
 }
-/* ---- step 4: key ---- */
-function s4(){
+const payBtn=()=>st.busy?'<span class="sp-spin"></span>':`${I.lock}${X("Pay ","Bayar ")}${rp(PL[st.plan].a)}`;
+
+/* ---- step 1: data + metode (QRIS saja) ---- */
+function s1(){
+ main.innerHTML=title(X("Checkout","Checkout"),X("Complete your order in under a minute.","Selesaikan pesananmu kurang dari semenit."))+steps()+`<div class="sp-grid"><section class="sp-card">
+ <div class="sp-sec"><div class="sp-sh"><b>1</b><span>${X("Choose your plan","Pilih paketmu")}</span></div>
+  <div class="sp-plans">${Object.keys(PL).map(k=>`<button type="button" class="sp-pl${k===st.plan?" on":""}" data-act="plan" data-k="${k}">${PL[k].hot?`<i>${X("POPULAR","POPULER")}</i>`:""}<b>${esc(pn(k))}</b><em>${rp(PL[k].a)}</em><small>${PL[k].d?PL[k].d+" "+X("days access","hari akses"):X("Lifetime access","Akses seumur hidup")}</small></button>`).join("")}</div></div>
+ <div class="sp-sec"><div class="sp-sh"><b>2</b><span>${X("Your details","Data kamu")}</span></div>
+  <label class="sp-f"><span>${X("Discord username","Username Discord")}</span><div class="sp-in">${I.user}<input id="spD" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="37" placeholder="${X("Active Discord username","Username Discord aktif")}" value="${esc(st.discord)}"></div><small>${X("Your username, not the display name. Support runs on Discord.","Username-nya, bukan nama tampilan. Support lewat Discord.")}</small></label>
+  <label class="sp-f"><span>Gmail</span><div class="sp-in">${I.mail}<input id="spE" type="email" autocomplete="email" inputmode="email" maxlength="80" placeholder="${X("Active Gmail","Gmail aktif")}" value="${esc(st.email)}"></div><small>${X("Gmail only. A copy of your key is emailed here.","Hanya Gmail. Salinan key dikirim ke sini.")}</small></label></div>
+ <div class="sp-sec"><div class="sp-sh"><b>3</b><span>${X("Payment method","Metode pembayaran")}</span></div>
+  <button type="button" class="sp-pm" tabindex="-1"><span class="sp-qlogo">${I.qr}</span><div><b>QRIS</b><small>${X("Scan with any banking or e-wallet app","Scan pakai aplikasi bank atau e-wallet apa saja")}</small></div><span class="sp-radio"></span></button>
+  <div class="sp-chips"><span>${X("All banks","Semua bank")}</span><span>${X("All e-wallets","Semua e-wallet")}</span><span>${X("Instant","Instan")}</span><span>24/7</span></div></div>
+ <div class="sp-err" id="spErr">${esc(st.err)}</div></section>
+ ${summary(`<button class="sp-btn" type="button" data-act="pay" id="spPay"${st.busy?" disabled":""}>${payBtn()}</button>`)}</div>`;
+}
+
+/* ---- QR: gambar dari gateway, atau dibuat dari QR string ---- */
+function loadQrLib(){
+ return new Promise(res=>{
+  if(window.qrcode)return res(true);
+  const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+  s.onload=()=>res(!!window.qrcode);s.onerror=()=>res(false);document.head.appendChild(s);
+ });
+}
+async function fillQr(){
+ const box=document.getElementById("spQ");if(!box||!st.order)return;
+ const o=st.order;
+ if(o.qr_url){
+  const im=new Image();im.alt="QRIS";im.src=o.qr_url;
+  im.onerror=()=>{if(o.pay_info&&o.pay_info.length>20)fromString(box,o.pay_info);else fallback(box)};
+  box.innerHTML="";box.appendChild(im);return;
+ }
+ if(o.pay_info&&o.pay_info.length>20)return fromString(box,o.pay_info);
+ fallback(box);
+}
+async function fromString(box,str){
+ if(await loadQrLib()){
+  try{const q=window.qrcode(0,"M");q.addData(str);q.make();box.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});return}catch(e){}
+ }
+ fallback(box);
+}
+function fallback(box){
+ const o=st.order;
+ const p=box.closest(".sp-qwrap");
+ if(p)p.outerHTML=`<div class="sp-qfall">${X("QR code could not be shown here.","QR tidak bisa ditampilkan di sini.")}${o.pay_url?`<br><br><a class="sp-btn" href="${esc(o.pay_url)}" target="_blank" rel="noopener">${X("Open QRIS payment page ↗","Buka halaman bayar QRIS ↗")}</a>`:""}</div>`;
+}
+
+/* ---- step 2: bayar (QR tampil di sini) ---- */
+function s2(){
+ const o=st.order;
+ main.innerHTML=title(X("Scan to pay","Scan untuk bayar"),X("Open your banking or e-wallet app and scan the QR code.","Buka aplikasi bank atau e-wallet dan scan kode QR."))+steps()+`<div class="sp-grid"><section class="sp-card sp-center">
+ <p class="sp-sub" style="margin:0">${X("Total payment","Total pembayaran")}</p><div class="sp-amt">${rp(o.amount)}</div>
+ <div class="sp-qwrap"><div class="sp-qimg" id="spQ"><span class="sp-spin" style="border-color:rgba(0,0,0,.15);border-top-color:#e5112b;width:30px;height:30px"></span></div><div class="sp-qlbl"><i>QRIS</i>${X("SCAN TO PAY","SCAN UNTUK BAYAR")}</div></div>
+ <div class="sp-timer"><div class="sp-cd" id="spCd">--:--</div><div class="sp-cdl">${X("TIME LEFT TO PAY","SISA WAKTU BAYAR")}</div><div class="sp-bar2"><i id="spBar"></i></div></div>
+ <div class="sp-wait" id="spWait">${X("Waiting for payment…","Menunggu pembayaran…")}</div>
+ <ol class="sp-how"><li><i>1</i><span>${X("Open any banking or e-wallet app that supports QRIS.","Buka aplikasi bank atau e-wallet yang mendukung QRIS.")}</span></li><li><i>2</i><span>${X("Scan the QR code above and confirm the exact amount.","Scan kode QR di atas dan pastikan nominalnya sesuai.")}</span></li><li><i>3</i><span>${X("Stay on this page. Your key appears here automatically.","Tetap di halaman ini. Key muncul otomatis di sini.")}</span></li></ol>
+ <button class="sp-btn ghost" type="button" data-act="check">${X("I've paid, check status","Sudah bayar, cek status")}</button>
+ <button class="sp-btn ghost" type="button" data-act="cancel">${X("Cancel order","Batalkan pesanan")}</button>
+ <p class="sp-note">${X("If you close this page, open the site again: your order is saved in this browser.","Kalau halaman tertutup, buka lagi situsnya: pesananmu tersimpan di browser ini.")}</p></section>
+ ${summaryOrder()}</div>`;
+ fillQr();tick();
+}
+/* ---- step 3: key ---- */
+function s3(){
  const o=st.order||{};
- main.innerHTML=steps()+`<div class="sp-grid"><section class="sp-card sp-center"><div class="sp-pay"><div class="sp-ok">✓</div><h2>${X("Payment received!","Pembayaran berhasil!")}</h2><p class="sp-sub" style="margin:0">${X("Here is your Premium key. Save it now.","Ini key Premium kamu. Simpan sekarang.")}</p>
+ main.innerHTML=title(X("You're all set","Semua beres"),X("Thanks for supporting VRILZZHUB.","Terima kasih sudah mendukung VRILZZHUB."))+steps()+`<div class="sp-grid"><section class="sp-card sp-center"><div class="sp-ok">${I.chk.replace("<svg",'<svg style="width:34px;height:34px"')}</div><h2>${X("Payment received!","Pembayaran berhasil!")}</h2><p class="sp-sub" style="margin:0 0 18px">${X("Here is your Premium key. Save it now.","Ini key Premium kamu. Simpan sekarang.")}</p>
  <div class="sp-key" id="spKey">${esc(st.key)}</div>
- <button class="sp-btn" type="button" data-act="copykey">${X("Copy key","Salin key")}</button>
- <ol class="sp-how"><li>${X("Open the script and paste this key.","Buka script lalu tempel key ini.")}</li><li>${X("The key binds to the first Roblox username that activates it.","Key terikat ke username Roblox pertama yang mengaktifkannya.")}</li><li>${X("A copy was sent to your Gmail. Keep it private.","Salinan dikirim ke Gmail kamu. Jaga kerahasiaannya.")}</li></ol></div></section>
+ <button class="sp-btn" type="button" data-act="copykey" style="margin-top:14px">${X("Copy key","Salin key")}</button>
+ <ol class="sp-how"><li><i>1</i><span>${X("Open the script and paste this key.","Buka script lalu tempel key ini.")}</span></li><li><i>2</i><span>${X("The key binds to the first Roblox username that activates it.","Key terikat ke username Roblox pertama yang mengaktifkannya.")}</span></li><li><i>3</i><span>${X("A copy was sent to your Gmail. Keep it private.","Salinan dikirim ke Gmail kamu. Jaga kerahasiaannya.")}</span></li></ol></section>
  ${o.order_id?summaryOrder():""}</div>`;
 }
 function sEnd(){
  const exp=st.final==="expired";
- main.innerHTML=steps()+`<section class="sp-card sp-center" style="max-width:520px;margin:0 auto"><div class="sp-pay"><h2>${exp?X("Payment expired","Pembayaran kedaluwarsa"):X("Payment failed","Pembayaran gagal")}</h2><p class="sp-sub" style="margin:0">${X("No charge was made. You can start a new order.","Tidak ada dana yang terpotong. Kamu bisa buat pesanan baru.")}</p><button class="sp-btn" type="button" data-act="again">${X("Create new order","Buat pesanan baru")}</button></div></section>`;
+ main.innerHTML=steps()+`<section class="sp-card sp-center" style="max-width:520px;margin:0 auto"><h2>${exp?X("Payment expired","Pembayaran kedaluwarsa"):X("Payment failed","Pembayaran gagal")}</h2><p class="sp-sub" style="margin:0 0 20px">${X("No charge was made. You can start a new order.","Tidak ada dana yang terpotong. Kamu bisa buat pesanan baru.")}</p><button class="sp-btn" type="button" data-act="again">${X("Create new order","Buat pesanan baru")}</button></section>`;
 }
 function render(){
  if(!open)return;
- ({1:s1,2:s2,3:s3,4:s4}[st.step]||s1)();
- if(st.final&&st.step===3)sEnd();
+ ({1:s1,2:s2,3:s3}[st.step]||s1)();
+ if(st.final&&st.step===2)sEnd();
 }
 
 /* ---- timers ---- */
@@ -2343,7 +2428,8 @@ function tick(){
  clearInterval(tickT);
  const f=()=>{const el=document.getElementById("spCd");if(!el||!st.order)return;
   const left=Math.max(0,st.order.expires_at-(Date.now()+st.skew)),m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
-  el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")};
+  el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  const b=document.getElementById("spBar");if(b)b.style.width=Math.min(100,left/st.total*100)+"%"};
  f();tickT=setInterval(f,1000);
 }
 async function check(manual){
@@ -2352,40 +2438,37 @@ async function check(manual){
  if(!d.success){if(manual)showToast(d.message||X("Failed to check.","Gagal memeriksa."));return}
  st.skew=(d.now||Date.now())-Date.now();
  if(d.expires_at)st.order.expires_at=d.expires_at;
- if(d.status==="paid"&&d.key){stopTimers();st.key=d.key;st.step=4;st.final="";render();return}
+ if(d.status==="paid"&&d.key){stopTimers();st.key=d.key;st.step=3;st.final="";render();return}
  if(d.status==="expired"||d.status==="failed"){stopTimers();st.final=d.status;clear();render();return}
  if(manual)showToast(X("Payment not received yet.","Pembayaran belum diterima."));
 }
-function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(open&&st.step===3&&!st.final)check(false)},3000)}
+function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(open&&st.step===2&&!st.final)check(false)},3000)}
 
 /* ---- actions ---- */
-async function loadMethods(){
- if(st.methods)return;
- const d=await api("/api/shop/methods");
- st.methods=d.success&&d.methods&&d.methods.length?d.methods:[{method:"qris",bank_code:"",label:"QRIS"}];
- if(open&&st.step===2)render();
-}
 async function createOrder(){
  if(st.busy)return;
- st.busy=true;st.err="";render();
- const d=await api("/api/shop/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:st.plan,discord:st.discord,email:st.email,method:st.method,bank_code:st.bank})});
+ const dl=st.discord.toLowerCase();
+ if(!(DC.test(dl)||DCL.test(st.discord))){st.err=X("Invalid Discord username (no spaces).","Username Discord tidak valid (tanpa spasi).");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
+ if(!GM.test(st.email)){st.err=X("Use an active Gmail (@gmail.com).","Pakai Gmail aktif (@gmail.com).");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
+ st.err="";st.busy=true;
+ const bt=document.getElementById("spPay"),er=document.getElementById("spErr");if(er)er.textContent="";if(bt){bt.disabled=true;bt.innerHTML=payBtn()}
+ const d=await api("/api/shop/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:st.plan,discord:st.discord,email:st.email,method:"qris",bank_code:""})});
  st.busy=false;
  if(!d.success){st.err=d.message||X("Failed to create order.","Gagal membuat pesanan.");render();return}
- st.order={order_id:d.order_id,token:d.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:d.method,bank_code:d.bank_code,amount:d.amount,expires_at:d.expires_at,plan:st.plan,discord:st.discord,email:st.email};
- st.skew=0;st.final="";
- save({id:d.order_id,token:d.token,plan:st.plan,discord:st.discord,email:st.email,method:d.method,bank:d.bank_code});
- st.step=3;render();startPoll();
- if(d.pay_url&&!d.qr_url&&d.method==="qris"){/* halaman bayar dibuka manual lewat tombol, supaya tidak diblokir popup */}
+ st.order={order_id:d.order_id,token:d.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,expires_at:d.expires_at,plan:st.plan,discord:st.discord,email:st.email};
+ st.skew=0;st.final="";st.total=Math.max(60000,d.expires_at-Date.now());
+ save({id:d.order_id,token:d.token,plan:st.plan,discord:st.discord,email:st.email});
+ st.step=2;render();startPoll();root.scrollTo&&root.scrollTo({top:0,behavior:"smooth"});
 }
 async function resume(){
  const s=load();if(!s)return false;
  const d=await api("/api/shop/status?id="+encodeURIComponent(s.id)+"&t="+encodeURIComponent(s.token));
  if(!d.success){clear();return false}
  st.plan=PL[s.plan]?s.plan:st.plan;st.discord=s.discord||"";st.email=s.email||"";
- st.order={order_id:s.id,token:s.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:d.method,bank_code:d.bank_code,amount:d.amount,expires_at:d.expires_at,plan:s.plan,discord:s.discord,email:s.email};
- st.method=d.method;st.bank=d.bank_code||"";st.skew=(d.now||Date.now())-Date.now();
- if(d.status==="paid"&&d.key){st.key=d.key;st.step=4;st.final="";return true}
- if(d.status==="pending"){st.step=3;st.final="";startPoll();return true}
+ st.order={order_id:s.id,token:s.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,expires_at:d.expires_at,plan:s.plan,discord:s.discord,email:s.email};
+ st.skew=(d.now||Date.now())-Date.now();st.total=Math.max(60000,d.expires_at-Date.now());
+ if(d.status==="paid"&&d.key){st.key=d.key;st.step=3;st.final="";return true}
+ if(d.status==="pending"){st.step=2;st.final="";startPoll();return true}
  clear();return false
 }
 function copyText(t,msg){
@@ -2401,30 +2484,22 @@ main.addEventListener("input",e=>{
 main.addEventListener("click",async e=>{
  const b=e.target.closest("[data-act]");if(!b)return;
  const a=b.dataset.act;
- if(a==="plan"){st.plan=b.dataset.k;render()}
- else if(a==="next1"){
-  const d=st.discord.toLowerCase();
-  if(!(DC.test(d)||DCL.test(st.discord))){st.err=X("Invalid Discord username (no spaces). Example: vrilz_01","Username Discord tidak valid (tanpa spasi). Contoh: vrilz_01");render();return}
-  if(!GM.test(st.email)){st.err=X("Use an active Gmail (@gmail.com).","Pakai Gmail aktif (@gmail.com).");render();return}
-  st.err="";st.step=2;render();loadMethods();window.scrollTo&&root.scrollTo({top:0})}
- else if(a==="back1"){st.err="";st.step=1;render()}
- else if(a==="pm"){st.method=b.dataset.m;st.bank=b.dataset.b||"";render()}
+ if(a==="plan"){st.plan=b.dataset.k;const y=root.scrollTop;render();root.scrollTop=y}
  else if(a==="pay")createOrder();
  else if(a==="check")check(true);
- else if(a==="cancel"){stopTimers();clear();st.order=null;st.final="";st.step=2;render()}
+ else if(a==="cancel"){stopTimers();clear();st.order=null;st.final="";st.step=1;render()}
  else if(a==="again"){st.order=null;st.final="";st.step=1;render()}
  else if(a==="copykey")copyText(st.key,X("Key copied","Key disalin"));
- else if(a==="copyva")copyText(st.order.pay_info,X("Copied","Disalin"));
 });
 
 function openShop(plan){
  if(plan&&PL[plan])st.plan=plan;
  open=true;root.classList.add("on");document.documentElement.style.overflow="hidden";
- const have=st.order&&(st.step===3||st.step===4);
+ const have=st.order&&(st.step===2||st.step===3);
  if(!have){st.step=1;st.err="";st.final=""}
  render();
  if(!have)resume().then(ok=>{if(ok){render()}});
- else if(st.step===3)startPoll();
+ else if(st.step===2)startPoll();
 }
 function closeShop(){open=false;root.classList.remove("on");stopTimers();
  if(!document.getElementById("acct")?.classList.contains("on"))document.documentElement.style.overflow=""}
@@ -2436,7 +2511,7 @@ document.addEventListener("click",e=>{
 });
 document.getElementById("spX").addEventListener("click",closeShop);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&open)closeShop()});
-document.querySelectorAll("[data-setlang]").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{if(open){const a=document.activeElement;render()}},0)));
+document.querySelectorAll("[data-setlang]").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{if(open&&!st.busy){const y=root.scrollTop;render();root.scrollTop=y}},0)));
 
 /* tombol "Cek pesanan" kalau ada pesanan tersimpan; auto-buka saat balik dari halaman bayar (?order=) */
 const sv=load();
