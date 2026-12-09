@@ -188,7 +188,15 @@ const WEEKLY_CREATE_LIMIT = 3; // key baru per minggu per user; reset Senin 00:0
 const MISSION_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 const CLAIM_REDEEM_WINDOW_MS = 60 * 60 * 1000;
 const BAN_DURATION_MS = 12 * 60 * 60 * 1000; // ban bypass: 12 jam
-const MIN_CHECKPOINT_MS = 10 * 1000; // checkpoint LootLabs selesai < 10 detik dari klik = dianggap bypass
+const MIN_CHECKPOINT_MS = 30 * 1000; // checkpoint LootLabs selesai < 30 detik dari klik = dianggap bypass (langsung diban saat postback masuk)
+const MISSION_MAX_MS = 30 * 60 * 1000; // misi yang dimulai harus selesai dalam 30 menit, lewat itu hangus
+const CLAIM_VALID_MS = 60 * 60 * 1000; // misi selesai harus dipakai buat key dalam 60 menit, lewat itu hangus
+const START_FLOOD_WINDOW_MS = 10 * 60 * 1000;
+const START_FLOOD_MAX = 15;      // maksimal misi baru per IP per 10 menit
+const IP_WEEKLY_LIMIT = 12;      // maksimal key dibuat per IP per minggu (anti hapus cookie / incognito)
+const ACC_IP_DAILY_LIMIT = 5;    // maksimal klaim balance per IP per 24 jam
+const ACCOUNTS_PER_IP_DAY = 5;   // maksimal akun baru per IP per 24 jam
+const SIGNUP_CODES_PER_IP_HOUR = 6; // maksimal kirim kode verifikasi per IP per jam
 const BAN_BY_IP = true; // true = ban juga berdasarkan IP (anti hapus cookie). Set false kalau mau ban per-sesi saja.
 
 function randomToken(bytes = 24) {
@@ -246,6 +254,18 @@ async function ensureMissionTables(env) {
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_bypass_bans_session ON bypass_bans(session_id, banned_until)`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_bypass_bans_ip ON bypass_bans(ip, banned_until)`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ip_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ip TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+    )`).run();
+    await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_ip_events ON ip_events(ip, kind, created_at)`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS mission_meta (
+        click_id TEXT PRIMARY KEY,
+        ip TEXT,
+        created_at INTEGER NOT NULL
+    )`).run();
 }
 
 // Awal minggu berjalan: Senin 00:00 WIB (UTC+7).
@@ -333,6 +353,53 @@ function banResponse(bannedUntil) {
     }, 403);
 }
 
+/* =========================================
+   PENGETATAN ANTI-BYPASS
+========================================= */
+
+async function ipCount(env, ip, kind, since) {
+    if (!ip) return 0;
+    const row = await env.DB.prepare(`SELECT COUNT(*) AS c FROM ip_events WHERE ip = ? AND kind = ? AND created_at >= ?`).bind(ip, kind, since).first();
+    return Number(row?.c || 0);
+}
+
+async function ipRecord(env, ip, kind) {
+    if (!ip) return;
+    await env.DB.prepare(`INSERT INTO ip_events (ip, kind, created_at) VALUES (?, ?, ?)`).bind(ip, kind, Date.now()).run();
+}
+
+async function saveMissionMeta(env, clickId, ip) {
+    await env.DB.prepare(`INSERT OR IGNORE INTO mission_meta (click_id, ip, created_at) VALUES (?, ?, ?)`).bind(clickId, ip || null, Date.now()).run();
+}
+
+// Misi yang kelamaan dibiarkan = hangus. Mencegah menimbun misi lalu menyelesaikannya belakangan.
+async function sweepMissions(env, sessionId) {
+    const now = Date.now();
+    await env.DB.prepare(`UPDATE loot_missions SET status = 'expired' WHERE session_id = ? AND status = 'started' AND created_at < ?`).bind(sessionId, now - MISSION_MAX_MS).run();
+    // Misi balance akun diklaim otomatis saat user kembali, jadi yang 'completed' tidak dihanguskan.
+    if (!String(sessionId).startsWith("acc:")) {
+        await env.DB.prepare(`UPDATE loot_missions SET status = 'expired' WHERE session_id = ? AND status = 'completed' AND completed_at IS NOT NULL AND completed_at < ?`).bind(sessionId, now - CLAIM_VALID_MS).run();
+    }
+}
+
+// Pembersihan log lama (dipanggil dari Cron harian).
+async function purgeSecurityLogs(env) {
+    try {
+        await ensureMissionTables(env);
+        const cutoff = Date.now() - 8 * 24 * 60 * 60 * 1000;
+        await env.DB.prepare(`DELETE FROM ip_events WHERE created_at < ?`).bind(cutoff).run();
+        await env.DB.prepare(`DELETE FROM mission_meta WHERE created_at < ?`).bind(cutoff).run();
+    } catch {}
+}
+
+function canonicalGmail(email) {
+    const e = String(email || "").trim().toLowerCase();
+    const m = e.match(/^([^@]+)@gmail\.com$/);
+    if (!m) return e;
+    const local = m[1].split("+")[0].replace(/\./g, "");
+    return local ? `${local}@gmail.com` : e;
+}
+
 async function startLootMission(request, env) {
     try {
         await ensureMissionTables(env);
@@ -357,8 +424,20 @@ async function startLootMission(request, env) {
             return withSessionCookie(response, session.id, session.setCookie);
         }
 
-        const clickId = randomToken(20);
-        await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, session.id, now).run();
+        const ip = clientIp(request);
+        await sweepMissions(env, session.id);
+        if (await ipCount(env, ip, "start", now - START_FLOOD_WINDOW_MS) >= START_FLOOD_MAX) {
+            return withSessionCookie(json({ success: false, message: "Terlalu banyak percobaan dari jaringan kamu. Coba lagi beberapa menit lagi." }, 429), session.id, session.setCookie);
+        }
+        // Satu misi aktif per sesi: kalau masih ada yang berjalan, pakai ulang (tidak bisa menimbun click_id).
+        const open = await env.DB.prepare(`SELECT click_id FROM loot_missions WHERE session_id = ? AND status = 'started' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(session.id, STAGE2_PREFIX).first();
+        let clickId = open ? open.click_id : null;
+        if (!clickId) {
+            clickId = randomToken(20);
+            await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, session.id, now).run();
+            await saveMissionMeta(env, clickId, ip);
+            await ipRecord(env, ip, "start");
+        }
         const link = `${LOOTLABS_URL}${LOOTLABS_URL.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
         return withSessionCookie(
             json({ success: true, mission_url: link, message: "Misi dimulai. Selesaikan LootLabs, lalu kembali ke halaman ini." }),
@@ -390,6 +469,7 @@ async function lootMissionStatus(request, env) {
             return json({ success: true, verified: false, message: "Mulai misi terlebih dahulu." });
         }
 
+        await sweepMissions(env, sessionId);
         const fastUntil = await punishFastCompletion(env, sessionId, clientIp(request));
         if (fastUntil) {
             return json({
@@ -447,6 +527,7 @@ async function startLootCheckpoint2(request, env) {
             return banResponse(await banBypasser(env, null, ip, "checkpoint2 tanpa sesi"));
         }
 
+        await sweepMissions(env, sessionId);
         const fastUntil = await punishFastCompletion(env, sessionId, ip);
         if (fastUntil) return banResponse(fastUntil);
         const now = Date.now();
@@ -456,6 +537,7 @@ async function startLootCheckpoint2(request, env) {
 
         const clickId = STAGE2_PREFIX + randomToken(20);
         await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, sessionId, now).run();
+        await saveMissionMeta(env, clickId, ip);
         const link = `${LOOTLABS_URL_2}${LOOTLABS_URL_2.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
         return json({ success: true, mission_url: link, message: "Checkpoint 2 dimulai." });
     } catch (e) {
@@ -475,7 +557,7 @@ async function lootLabsPostback(request, env, url) {
         const uniqueId = String(url.searchParams.get("unique_id") || "").trim();
         if (!clickId || !uniqueId) return new Response("Missing click_id or unique_id", { status: 400 });
 
-        const mission = await env.DB.prepare(`SELECT id, status FROM loot_missions WHERE click_id = ? LIMIT 1`).bind(clickId).first();
+        const mission = await env.DB.prepare(`SELECT id, status, session_id, created_at FROM loot_missions WHERE click_id = ? LIMIT 1`).bind(clickId).first();
         if (!mission) return new Response("Unknown click_id", { status: 404 });
 
         try {
@@ -484,6 +566,22 @@ async function lootLabsPostback(request, env, url) {
             // Postback duplikat bersifat idempotent.
             const duplicate = await env.DB.prepare(`SELECT id FROM loot_postback_events WHERE unique_id = ?`).bind(uniqueId).first();
             if (!duplicate) throw e;
+        }
+
+        const okReply = () => new Response("OK", { status: 200, headers: { "Content-Type": "text/plain; charset=UTF-8", "Cache-Control": "no-store" } });
+        // Hanya misi 'started' yang boleh diselesaikan (used/expired/bypassed diabaikan).
+        if (mission.status !== "started") return okReply();
+        const age = Date.now() - Number(mission.created_at);
+        if (age > MISSION_MAX_MS) {
+            await env.DB.prepare(`UPDATE loot_missions SET status = 'expired' WHERE id = ? AND status = 'started'`).bind(mission.id).run();
+            return okReply();
+        }
+        // Selesai terlalu cepat = bot/bypass. Langsung ban di sini, tidak menunggu user membuka halaman.
+        if (age < MIN_CHECKPOINT_MS) {
+            await env.DB.prepare(`UPDATE loot_missions SET status = 'bypassed' WHERE id = ? AND status = 'started'`).bind(mission.id).run();
+            const meta = await env.DB.prepare(`SELECT ip FROM mission_meta WHERE click_id = ?`).bind(clickId).first();
+            await banBypasser(env, mission.session_id, meta?.ip || null, "misi selesai terlalu cepat (postback)");
+            return okReply();
         }
 
         // Jangan menimpa misi yang sudah 'used' kembali menjadi 'completed'.
@@ -529,6 +627,7 @@ async function listSessionKeys(request, env) {
 }
 
 async function createOrRenewSessionKey(request, env) {
+    let claimedId = null;
     try {
         await ensureMissionTables(env);
         const sessionId = cookieValue(request, SESSION_COOKIE);
@@ -543,6 +642,7 @@ async function createOrRenewSessionKey(request, env) {
             return banResponse(await banBypasser(env, null, ip, "claim tanpa sesi"));
         }
 
+        await sweepMissions(env, sessionId);
         const fastUntil = await punishFastCompletion(env, sessionId, ip);
         if (fastUntil) return banResponse(fastUntil);
 
@@ -562,10 +662,13 @@ async function createOrRenewSessionKey(request, env) {
             }, 429);
         }
 
-        // Pakai misi yang sudah completed dan belum dipakai.
+        // Key HANYA bisa dibuat dari misi yang dikonfirmasi postback LootLabs (status 'completed').
         const latest = await env.DB.prepare(`SELECT id, status, created_at FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         const latest2 = latest ? await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' AND substr(click_id,1,3) = ? AND created_at >= ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX, latest.created_at).first() : null;
         if (!latest) {
+            // Misi yang hangus (kelamaan) bukan bypass: kasih pesan biasa, tanpa ban.
+            const lapsed = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'expired' AND created_at >= ? LIMIT 1`).bind(sessionId, now - 2 * 60 * 60 * 1000).first();
+            if (lapsed) return json({ success: false, message: "Misi sudah kedaluwarsa. Mulai misi lagi." }, 409);
             // Minta key padahal misi belum selesai = bypass.
             return banResponse(await banBypasser(env, sessionId, ip, "claim tanpa misi selesai"));
         }
@@ -586,10 +689,25 @@ async function createOrRenewSessionKey(request, env) {
             }
         }
 
+        // Batas per IP: hapus cookie / incognito tidak mereset kuota.
+        if (await ipCount(env, ip, "key", weekStart()) >= IP_WEEKLY_LIMIT) {
+            return json({ success: false, message: "Batas pembuatan key dari jaringan ini minggu ini sudah habis. Coba lagi minggu depan." }, 429);
+        }
+
+        // KLAIM MISI SECARA ATOMIK: hanya satu request yang bisa memakai misi ini.
+        // Request paralel (spam / script) tidak bisa menghasilkan lebih dari satu key per misi.
+        const claim = await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id = ? AND status = 'completed'`).bind(latest.id).run();
+        if (Number(claim?.meta?.changes || 0) !== 1) {
+            return json({ success: false, message: "Misi ini sudah dipakai. Mulai misi baru." }, 409);
+        }
+        claimedId = latest.id;
+        if (latest2) await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id = ?`).bind(latest2.id).run();
+
         if (existing) {
             await env.DB.prepare(`UPDATE keys SET active = 1, type = 'FREE', duration_seconds = 86400, claimed_at = ?, claim_expires_at = ?, redeemed_at = NULL, expires_at = NULL WHERE id = ?`).bind(now, now + CLAIM_REDEEM_WINDOW_MS, existing.id).run();
-            await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id IN (?, ?)`).bind(latest.id, latest2 ? latest2.id : latest.id).run();
             await env.DB.prepare(`INSERT INTO mission_action_cooldowns (session_id, last_action_at) VALUES (?, ?) ON CONFLICT(session_id) DO UPDATE SET last_action_at = excluded.last_action_at`).bind(sessionId, now).run();
+            await ipRecord(env, ip, "key");
+            claimedId = null;
             return json({
                 success: true,
                 key: existing.key,
@@ -608,8 +726,9 @@ async function createOrRenewSessionKey(request, env) {
         await env.DB.prepare(`INSERT INTO keys (key, type, username, duration_seconds, claimed_at, claim_expires_at, redeemed_at, expires_at, active, created_at) VALUES (?, 'FREE', NULL, 86400, ?, ?, NULL, NULL, 1, ?)`).bind(newKey, now, now + CLAIM_REDEEM_WINDOW_MS, now).run();
         const row = await env.DB.prepare(`SELECT id FROM keys WHERE key = ? LIMIT 1`).bind(newKey).first();
         await env.DB.prepare(`INSERT INTO browser_key_history (session_id, key_id, created_at, month_key) VALUES (?, ?, ?, ?)`).bind(sessionId, row.id, now, month).run();
-        await env.DB.prepare(`UPDATE loot_missions SET status = 'used' WHERE id IN (?, ?)`).bind(latest.id, latest2 ? latest2.id : latest.id).run();
         await env.DB.prepare(`INSERT INTO mission_action_cooldowns (session_id, last_action_at) VALUES (?, ?) ON CONFLICT(session_id) DO UPDATE SET last_action_at = excluded.last_action_at`).bind(sessionId, now).run();
+        await ipRecord(env, ip, "key");
+        claimedId = null;
 
         return json({
             success: true,
@@ -619,6 +738,8 @@ async function createOrRenewSessionKey(request, env) {
             message: "Key berhasil dibuat. Redeem dalam 1 jam; masa aktif 24 jam dimulai saat redeem. Mission cooldown: 2 hours."
         });
     } catch (e) {
+        // Gagal di tengah jalan: kembalikan misi supaya user yang jujur tidak rugi.
+        if (claimedId) { try { await env.DB.prepare(`UPDATE loot_missions SET status = 'completed' WHERE id = ? AND status = 'used'`).bind(claimedId).run(); } catch {} }
         return json({ success: false, message: "Terjadi kesalahan server saat membuat key." }, 500);
     }
 }
@@ -1456,6 +1577,79 @@ async function adminDelete(request, env) {
 }
 
 /* =========================================
+   ADMIN: COOLDOWN MISI
+========================================= */
+const COOLDOWN_IP_KINDS = ["start", "key", "acc_claim"];
+
+async function adminCooldownList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureAccountTables(env);
+        const now = Date.now();
+        const r = await env.DB.prepare(`SELECT c.session_id, c.last_action_at, a.username,
+            (SELECT mm.ip FROM loot_missions m JOIN mission_meta mm ON mm.click_id = m.click_id WHERE m.session_id = c.session_id ORDER BY m.created_at DESC LIMIT 1) AS ip
+            FROM mission_action_cooldowns c LEFT JOIN accounts a ON c.session_id = 'acc:' || a.id
+            WHERE c.last_action_at > ? ORDER BY c.last_action_at DESC LIMIT 300`).bind(now - ACC_MISSION_COOLDOWN_MS).all();
+        const list = [];
+        for (const row of r.results || []) {
+            const acc = String(row.session_id).startsWith("acc:");
+            const until = Number(row.last_action_at) + (acc ? ACC_MISSION_COOLDOWN_MS : MISSION_COOLDOWN_MS);
+            if (until <= now) continue;
+            list.push({ session_id: row.session_id, kind: acc ? "balance" : "key", username: row.username || null, ip: row.ip || null, until });
+        }
+        return json({ success: true, now, cooldowns: list });
+    } catch {
+        return json({ success: false, message: "Gagal memuat cooldown." }, 500);
+    }
+}
+
+// mode: all | ip | session | account
+async function adminCooldownReset(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureAccountTables(env);
+        const b = await request.json();
+        const mode = String(b.mode || "");
+        const value = String(b.value ?? "").trim();
+        const kinds = COOLDOWN_IP_KINDS.map(() => "?").join(",");
+        let cleared = 0, message = "";
+
+        if (mode === "all") {
+            const r = await env.DB.prepare(`DELETE FROM mission_action_cooldowns`).run();
+            await env.DB.prepare(`DELETE FROM ip_events WHERE kind IN (${kinds})`).bind(...COOLDOWN_IP_KINDS).run();
+            cleared = Number(r?.meta?.changes || 0);
+            message = `Semua cooldown direset (${cleared} aktif dihapus) beserta kuota per IP.`;
+        } else if (mode === "ip") {
+            if (!/^[0-9a-fA-F:.]{3,45}$/.test(value)) return json({ success: false, message: "Format IP tidak valid." }, 400);
+            const r = await env.DB.prepare(`DELETE FROM mission_action_cooldowns WHERE session_id IN (
+                SELECT DISTINCT m.session_id FROM mission_meta mm JOIN loot_missions m ON m.click_id = mm.click_id WHERE mm.ip = ?)`).bind(value).run();
+            await env.DB.prepare(`DELETE FROM ip_events WHERE ip = ? AND kind IN (${kinds})`).bind(value, ...COOLDOWN_IP_KINDS).run();
+            cleared = Number(r?.meta?.changes || 0);
+            message = `Cooldown IP ${value} direset (${cleared} cooldown dihapus) beserta kuota IP-nya.`;
+        } else if (mode === "session") {
+            if (!/^([a-f0-9]{48}|acc:\d{1,9})$/.test(value)) return json({ success: false, message: "Session ID tidak valid." }, 400);
+            const r = await env.DB.prepare(`DELETE FROM mission_action_cooldowns WHERE session_id = ?`).bind(value).run();
+            cleared = Number(r?.meta?.changes || 0);
+            message = cleared ? "Cooldown session direset." : "Session ini tidak punya cooldown aktif.";
+        } else if (mode === "account") {
+            if (!value) return json({ success: false, message: "Isi username atau ID akun." }, 400);
+            const acc = /^\d{1,9}$/.test(value)
+                ? await env.DB.prepare(`SELECT id, username FROM accounts WHERE id = ?`).bind(Number(value)).first()
+                : await env.DB.prepare(`SELECT id, username FROM accounts WHERE username = ? OR email = ? LIMIT 1`).bind(value, canonicalGmail(value)).first();
+            if (!acc) return json({ success: false, message: "Akun tidak ditemukan." }, 404);
+            const r = await env.DB.prepare(`DELETE FROM mission_action_cooldowns WHERE session_id = ?`).bind("acc:" + acc.id).run();
+            cleared = Number(r?.meta?.changes || 0);
+            message = cleared ? `Cooldown akun ${acc.username} direset.` : `Akun ${acc.username} tidak punya cooldown aktif.`;
+        } else {
+            return json({ success: false, message: "Mode tidak dikenal." }, 400);
+        }
+        return json({ success: true, cleared, message });
+    } catch {
+        return json({ success: false, message: "Gagal mereset cooldown." }, 500);
+    }
+}
+
+/* =========================================
    GLOBAL CHAT (pakai CHAT_DB)
 ========================================= */
 
@@ -1773,7 +1967,7 @@ async function authRegister(request, env) {
         await ensureAccountTables(env);
         const b = await request.json();
         const username = String(b.username || "").trim();
-        const email = String(b.email || "").trim().toLowerCase();
+        const email = canonicalGmail(b.email); // a.b+x@gmail.com dan ab@gmail.com dianggap 1 akun
         const password = String(b.password || "");
         if (!USERNAME_RE.test(username)) return json({ success: false, message: "Username 3–20 karakter (huruf, angka, _)." }, 400);
         if (!EMAIL_RE.test(email)) return json({ success: false, message: "Gunakan email Gmail yang valid (@gmail.com)." }, 400);
@@ -1782,9 +1976,11 @@ async function authRegister(request, env) {
         const taken = await env.DB.prepare(`SELECT id FROM accounts WHERE username = ? OR email = ? LIMIT 1`).bind(username, email).first();
         if (taken) return json({ success: false, message: "Username atau email sudah terdaftar." }, 409);
 
-        const now = Date.now();
+        const now = Date.now(), ip = clientIp(request);
         const prev = await env.DB.prepare(`SELECT created_at FROM signup_codes WHERE email = ?`).bind(email).first();
         if (prev && now - Number(prev.created_at) < 60000) return json({ success: false, message: "Tunggu 60 detik sebelum kirim ulang kode." }, 429);
+        if (await ipCount(env, ip, "signup_code", now - HOUR_MS) >= SIGNUP_CODES_PER_IP_HOUR) return json({ success: false, message: "Terlalu banyak permintaan kode dari jaringan kamu. Coba lagi nanti." }, 429);
+        await ipRecord(env, ip, "signup_code");
 
         const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
         const salt = randomToken(12);
@@ -1802,7 +1998,7 @@ async function authVerify(request, env) {
     try {
         await ensureAccountTables(env);
         const b = await request.json();
-        const email = String(b.email || "").trim().toLowerCase();
+        const email = canonicalGmail(b.email);
         const code = String(b.code || "").trim();
         const row = await env.DB.prepare(`SELECT * FROM signup_codes WHERE email = ?`).bind(email).first();
         if (!row || Number(row.expires_at) < Date.now()) return json({ success: false, message: "Kode kadaluarsa. Daftar ulang untuk kode baru." }, 400);
@@ -1812,10 +2008,13 @@ async function authVerify(request, env) {
             await env.DB.prepare(`UPDATE signup_codes SET attempts = attempts + 1 WHERE email = ?`).bind(email).run();
             return json({ success: false, message: "Kode salah." }, 400);
         }
+        const ip = clientIp(request);
+        if (await ipCount(env, ip, "account", Date.now() - DAY_MS) >= ACCOUNTS_PER_IP_DAY) return json({ success: false, message: "Batas pembuatan akun dari jaringan ini hari ini sudah habis. Coba lagi besok." }, 429);
         try {
             await env.DB.prepare(`INSERT INTO accounts (username, email, salt, pass_hash, plan, expires_at, created_at) VALUES (?, ?, ?, ?, 'FREE', 0, ?)`)
                 .bind(row.username, email, row.salt, row.pass_hash, Date.now()).run();
         } catch { return json({ success: false, message: "Username atau email sudah terdaftar." }, 409); }
+        await ipRecord(env, ip, "account");
         await env.DB.prepare(`DELETE FROM signup_codes WHERE email = ?`).bind(email).run();
         return json({ success: true, message: "Akun berhasil dibuat. Silakan login." });
     } catch { return json({ success: false, message: "Verifikasi gagal." }, 500); }
@@ -1826,7 +2025,7 @@ async function authLogin(request, env) {
         await ensureAccountTables(env);
         const b = await request.json();
         const id = String(b.login || "").trim();
-        const acc = await env.DB.prepare(`SELECT * FROM accounts WHERE username = ? OR email = ? LIMIT 1`).bind(id, id.toLowerCase()).first();
+        const acc = await env.DB.prepare(`SELECT * FROM accounts WHERE username = ? OR email = ? OR email = ? LIMIT 1`).bind(id, id.toLowerCase(), canonicalGmail(id)).first();
         const ok = acc && safeEqual(await hashPassword(String(b.password || ""), acc.salt), acc.pass_hash);
         if (!ok) return json({ success: false, message: "Username/email atau password salah." }, 401);
         const token = await signAdminSession({ role: "user", sub: acc.id, exp: Date.now() + USER_SESSION_TTL }, env.ADMIN_SESSION_SECRET);
@@ -1898,7 +2097,7 @@ async function scriptAccountLogin(request, env) {
         await ensureAccountTables(env);
         const b = await request.json();
         const id = String(b.login || "").trim();
-        const acc = await env.DB.prepare(`SELECT * FROM accounts WHERE username = ? OR email = ? LIMIT 1`).bind(id, id.toLowerCase()).first();
+        const acc = await env.DB.prepare(`SELECT * FROM accounts WHERE username = ? OR email = ? OR email = ? LIMIT 1`).bind(id, id.toLowerCase(), canonicalGmail(id)).first();
         const ok = acc && safeEqual(await hashPassword(String(b.password || ""), acc.salt), acc.pass_hash);
         if (!ok) return json({ success: false, message: "Wrong username or password." }, 401);
         const token = await signAdminSession({ role: "script", sub: acc.id, exp: Date.now() + SCRIPT_SESSION_TTL }, env.ADMIN_SESSION_SECRET);
@@ -1935,13 +2134,20 @@ async function accountMissionStart(request, env) {
     if (ban) return banResponse(ban);
     const until = await accountCooldownUntil(env, sid);
     if (until) return accountCooldownResponse(until);
+    await sweepMissions(env, sid);
     const done = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'completed' LIMIT 1`).bind(sid).first();
     if (done) return json({ success: false, message: "Misi sudah selesai, saldo sedang diproses." }, 409);
+    if (await ipCount(env, ip, "acc_claim", Date.now() - DAY_MS) >= ACC_IP_DAILY_LIMIT) {
+        return json({ success: false, message: "Batas misi balance dari jaringan ini hari ini sudah habis. Coba lagi besok." }, 429);
+    }
     const now = Date.now();
     // Satu misi aktif per akun: kalau sudah ada yang berjalan, pakai ulang.
     const open = await env.DB.prepare(`SELECT click_id FROM loot_missions WHERE session_id = ? AND status = 'started' ORDER BY created_at DESC LIMIT 1`).bind(sid).first();
     const clickId = open ? open.click_id : ACC_MISSION_PREFIX + randomToken(20);
-    if (!open) await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, sid, now).run();
+    if (!open) {
+        await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, sid, now).run();
+        await saveMissionMeta(env, clickId, ip);
+    }
     const url = `${ACC_LOOTLABS_URL}${ACC_LOOTLABS_URL.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
     return json({ success: true, mission_url: url });
 }
@@ -1954,6 +2160,7 @@ async function accountClaim(request, env) {
     const sid = "acc:" + acc.id, ip = clientIp(request);
     const ban = await getActiveBan(env, sid, ip);
     if (ban) return banResponse(ban);
+    await sweepMissions(env, sid);
     const m = await env.DB.prepare(`SELECT id, created_at, completed_at FROM loot_missions WHERE session_id = ? AND status = 'completed' ORDER BY created_at DESC LIMIT 1`).bind(sid).first();
     if (!m) return json({ success: false, message: "Misi belum selesai." }, 409);
     if (Number(m.completed_at) - Number(m.created_at) < MIN_CHECKPOINT_MS) {
@@ -1962,6 +2169,9 @@ async function accountClaim(request, env) {
     }
     const until = await accountCooldownUntil(env, sid);
     if (until) return accountCooldownResponse(until);
+    if (await ipCount(env, ip, "acc_claim", Date.now() - DAY_MS) >= ACC_IP_DAILY_LIMIT) {
+        return json({ success: false, message: "Batas klaim balance dari jaringan ini hari ini sudah habis. Coba lagi besok." }, 429);
+    }
     // Satu transaksi: saldo, status misi, dan cooldown. Request ganda tidak bisa dapat saldo dua kali.
     const now = Date.now(), cutoff = now - ACC_MISSION_COOLDOWN_MS;
     const FREE = `NOT EXISTS (SELECT 1 FROM mission_action_cooldowns WHERE session_id = ?3 AND last_action_at > ?4)`;
@@ -1974,6 +2184,7 @@ async function accountClaim(request, env) {
             ON CONFLICT(session_id) DO UPDATE SET last_action_at = excluded.last_action_at WHERE last_action_at <= ?4`).bind(sid, now, m.id, cutoff)
     ]);
     if (Number(added?.meta?.changes || 0) === 0) return json({ success: false, message: "Misi sudah diklaim." }, 409);
+    await ipRecord(env, ip, "acc_claim");
     const fresh = await env.DB.prepare(`SELECT * FROM accounts WHERE id = ?`).bind(acc.id).first();
     return json({ ...(await accountView(env, fresh)), message: "+1 hari balance ditambahkan." });
 }
@@ -2496,6 +2707,8 @@ const ROUTES = {
     "/api/admin/account":   ["POST", (req, env) => adminAccountUpdate(req, env)],
     "/api/admin/accounts/bulk": ["POST", (req, env) => adminAccountsBulk(req, env)],
     "/api/admin/delete":    ["POST", (req, env) => adminDelete(req, env)],
+    "/api/admin/cooldowns": ["GET",  (req, env) => adminCooldownList(req, env)],
+    "/api/admin/cooldowns/reset": ["POST", (req, env) => adminCooldownReset(req, env)],
 };
 
 export default {
@@ -2503,6 +2716,7 @@ export default {
     // Cron Trigger: "0 17 * * *" (UTC) = 00:00 WIB
     async scheduled(event, env, ctx) {
         ctx.waitUntil(ensureRespawn(env));
+        ctx.waitUntil(purgeSecurityLogs(env));
     },
 
     async fetch(request, env) {
