@@ -1352,53 +1352,50 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 @media(max-width:560px){.pt{border-radius:28px}.pt-q{padding:34px 16px}.pt-d{padding:28px 20px}.pt-h .sp-ring{width:80px;height:80px}.pt-h b{font-size:19px}}
 
 
-/* ===== v16: Scan to pay = panggung simetris (viewfinder QR + kotak detail sama besar) ===== */
-.pay.zq{max-width:500px;gap:18px;margin:0 auto;text-align:center}
-.zq *{min-width:0}
-.zq-card{position:relative;overflow:hidden;isolation:isolate;border-radius:34px;padding:30px 26px 26px;border:1px solid rgba(255,255,255,.12);
- background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.012) 38%),#0b0406;
- box-shadow:0 70px 130px -60px rgba(255,42,61,.75),0 30px 60px -30px #000,inset 0 1px rgba(255,255,255,.16);animation:lxup .5s both cubic-bezier(.2,.8,.2,1)}
-.zq-card:before{content:"";position:absolute;z-index:-1;left:50%;top:150px;width:560px;height:560px;margin-left:-280px;border-radius:50%;background:radial-gradient(circle,rgba(255,42,61,.36),rgba(255,42,61,.1) 45%,transparent 68%);pointer-events:none}
-.zq-card:after{content:"";position:absolute;z-index:-1;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,#ff8f99,transparent)}
-.zq .sp-wait{margin:0 auto;padding:8px 16px;font-size:12.5px;color:#ffd9dc;background:rgba(255,42,61,.13);border-color:rgba(255,120,130,.4)}
-.zq-lbl{display:block;margin-top:22px;font-size:13.5px;color:var(--mu)}
-.zq .sp-amt{margin:8px auto 0;text-align:center;font:800 clamp(40px,11vw,60px)/1.05 var(--head);letter-spacing:-.035em;overflow-wrap:anywhere;background:linear-gradient(180deg,#fff 25%,#ffbcc3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(255,42,61,.45))}
-.zq-plan{margin-top:8px;font-size:14px;color:#e6cfd2;overflow-wrap:anywhere}
-.zq-plan b{color:#fff;font-weight:700}
-.zq .sp-qwrap{position:relative;width:min(280px,100%);aspect-ratio:1;margin:30px auto 0;padding:0;background:none;border:0;box-shadow:none}
-.zq .sp-qwrap>i{position:absolute;width:38px;height:38px;border:0 solid #ff2a3d;filter:drop-shadow(0 0 8px rgba(255,42,61,.8));pointer-events:none;z-index:2}
-.zq .sp-qwrap>i:nth-of-type(1){top:-14px;left:-14px;border-width:4px 0 0 4px;border-top-left-radius:18px}
-.zq .sp-qwrap>i:nth-of-type(2){top:-14px;right:-14px;border-width:4px 4px 0 0;border-top-right-radius:18px}
-.zq .sp-qwrap>i:nth-of-type(3){bottom:-14px;left:-14px;border-width:0 0 4px 4px;border-bottom-left-radius:18px}
-.zq .sp-qwrap>i:nth-of-type(4){bottom:-14px;right:-14px;border-width:0 4px 4px 0;border-bottom-right-radius:18px}
-.zq .sp-qimg{width:100%;height:100%;aspect-ratio:auto;padding:14px;border-radius:24px;background:#fff;box-shadow:0 0 0 8px rgba(255,255,255,.07),0 30px 70px -20px rgba(255,42,61,.7)}
-.zq .sp-qimg:after{height:2px;top:0;transform:none;background:linear-gradient(90deg,transparent,#e0213c,transparent);box-shadow:0 0 14px #e0213c;animation:zqscan 2.8s ease-in-out infinite}
-@keyframes zqscan{0%,100%{top:0}50%{top:calc(100% - 2px)}}
-.zq-via{margin-top:26px;font-size:13px;font-weight:600;color:#ecd5d8}
-.zq-via u{display:inline-block;margin-right:8px;padding:2px 9px;border-radius:7px;background:var(--metal);color:#fff;text-decoration:none;font-weight:800;font-size:12px;letter-spacing:.05em}
-.zq-time{margin:16px auto 0;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(280px,100%)}
-.zq-time div{display:flex;align-items:baseline;justify-content:center;gap:8px}
-.zq-time .sp-cdl{margin:0;font-size:13px;letter-spacing:0;color:var(--mu);font-weight:500}
-.zq .sp-cd{font:800 22px/1 var(--head);letter-spacing:.02em;color:#fff}
-.zq-bar{display:block;width:100%;height:6px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.1)}
-.zq-bar svg{display:block;width:100%;height:100%}
-.zq-bar .p{fill:none;stroke:url(#zqg);stroke-width:2;stroke-dasharray:289;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
-.zq-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
-.zq-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px 10px;min-height:68px;border-radius:18px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035)}
-.zq-t span{font-size:12px;color:var(--mu)}
-.zq-t b{max-width:100%;font-size:14px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.zq-t.tax b{color:var(--ac2)}
-.zq-t.wide{grid-column:1/-1}
-.zq-t.wide b{white-space:normal;overflow-wrap:anywhere}
-.zq .pt-act{display:grid;gap:10px;margin-top:22px}
-.zq .sp-btn{margin:0;min-height:60px;font-size:16px;font-weight:700;letter-spacing:.01em;text-transform:none}
-.zq .sp-btn.alt{min-height:50px;font-size:14px;font-weight:600;background:transparent;border:1px solid rgba(255,255,255,.15);color:#ead7da!important;box-shadow:none}
-.zq .sp-btn.alt:hover{background:rgba(255,42,61,.12);border-color:var(--ac);transform:none}
-.zq-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;animation:lxup .55s .1s both cubic-bezier(.2,.8,.2,1)}
-.zq-steps li{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:#ead7da;font-size:12.5px;line-height:1.5;overflow-wrap:anywhere}
-.zq-steps i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--metal);font-style:normal;font-size:13px;font-weight:800;color:#fff;box-shadow:0 0 16px rgba(255,42,61,.45)}
-.zq .lx-note{margin:0}
-@media(max-width:560px){.zq-card{border-radius:28px;padding:26px 16px 22px}.zq-steps{grid-template-columns:1fr}.zq-steps li{flex-direction:row;text-align:left;padding:14px 16px}}
+/* ===== v17: Scan to pay gaya e-wallet (header nominal merah + kartu QR putih + tombol nempel bawah) ===== */
+.ew-top{text-align:center}
+.ew-top .lx-title:after{margin-left:auto;margin-right:auto;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+.pay.ew{max-width:440px;gap:0;margin:0 auto;text-align:center}
+.ew *{min-width:0}
+.ew-hero{position:relative;overflow:hidden;isolation:isolate;border-radius:36px;padding:28px 20px 82px;color:#fff;border:1px solid rgba(255,255,255,.28);
+ background:radial-gradient(80% 70% at 50% 0%,rgba(255,255,255,.3),transparent 62%),linear-gradient(170deg,#ff4a5d 0%,#dc1430 40%,#8a0b1e 80%,#4a0712 100%);
+ box-shadow:0 60px 110px -45px rgba(255,42,61,.85),inset 0 1px rgba(255,255,255,.45);animation:lxup .5s both cubic-bezier(.2,.8,.2,1)}
+.ew-hero:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.4px);background-size:15px 15px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
+.ew-brand{display:inline-block;max-width:100%;padding:7px 15px;border-radius:99px;background:rgba(40,0,8,.34);border:1px solid rgba(255,255,255,.26);font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.ew-lbl{display:block;margin-top:22px;font-size:13.5px;color:rgba(255,255,255,.85)}
+.ew .sp-amt{margin:8px auto 0;text-align:center;font:800 clamp(40px,11.5vw,58px)/1.05 var(--head);letter-spacing:-.035em;overflow-wrap:anywhere;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;text-shadow:0 6px 34px rgba(50,0,10,.5)}
+.ew-q{position:relative;z-index:2;margin:-56px 16px 0;padding:22px 20px 20px;border-radius:30px;color:#2a0a10;background:linear-gradient(180deg,#fff,#fff3f4);box-shadow:0 44px 80px -30px rgba(255,42,61,.65),0 20px 50px -26px #000,inset 0 1px #fff;animation:lxup .55s .06s both cubic-bezier(.2,.8,.2,1)}
+.ew-via{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13.5px;font-weight:600;color:#5a2a32}
+.ew-via u{padding:3px 10px;border-radius:7px;background:var(--metal);color:#fff;text-decoration:none;font-weight:800;font-size:12px;letter-spacing:.05em}
+.ew .sp-qwrap{position:relative;width:min(264px,100%);aspect-ratio:1;margin:16px auto 0;padding:0;background:none;border:0;box-shadow:none}
+.ew .sp-qimg{width:100%;height:100%;aspect-ratio:auto;padding:10px;border-radius:22px;background:#fff;border:1.5px solid #f3dcdf;box-shadow:0 18px 40px -20px rgba(224,33,60,.45)}
+.ew .sp-qimg:after{height:2px;top:0;transform:none;background:linear-gradient(90deg,transparent,#e0213c,transparent);box-shadow:0 0 12px #e0213c;animation:ewscan 2.8s ease-in-out infinite}
+@keyframes ewscan{0%,100%{top:0}50%{top:calc(100% - 2px)}}
+.ew-time{margin:20px auto 0;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(264px,100%)}
+.ew-time div{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.ew-time .sp-cdl{margin:0;font-size:13px;letter-spacing:0;font-weight:500;color:#8a5a62}
+.ew .sp-cd{font:800 22px/1 var(--head);letter-spacing:.02em;color:#c3112b}
+.ew-bar{display:block;width:100%;height:6px;border-radius:99px;overflow:hidden;background:rgba(195,17,43,.13)}
+.ew-bar svg{display:block;width:100%;height:100%}
+.ew-bar .p{fill:none;stroke:url(#ewg);stroke-width:2;stroke-dasharray:289;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+.ew-q .sp-wait{margin:16px auto 0;padding:8px 16px;font-size:12.5px;color:#a50f25;background:rgba(224,33,60,.08);border-color:rgba(224,33,60,.25)}
+.ew-q .sp-wait:before{background:#e0213c}
+.ew-sheet{margin-top:18px;padding:6px 20px 18px;border-radius:28px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),#0d0507;text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.09);animation:lxup .55s .1s both cubic-bezier(.2,.8,.2,1)}
+.ew-sheet .lx-led>div{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.ew-sheet .lx-led span{flex:none;font-size:13.5px}
+.ew-sheet .lx-led i{flex:1;min-width:8px}
+.ew-sheet .lx-led b{font-size:14px;font-weight:600;color:#fff;max-width:64%;overflow-wrap:anywhere;word-break:normal}
+.ew-sheet .lx-led .tax b{color:var(--ac2)}
+.ew-sheet .lx-led>div:last-child{border-bottom:1px solid rgba(255,255,255,.07)}
+.ew-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.ew-steps li{display:flex;align-items:center;gap:12px;color:#ead7da;font-size:13.5px;line-height:1.5}
+.ew-steps i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--metal);font-style:normal;font-size:12.5px;font-weight:800;color:#fff;box-shadow:0 0 14px rgba(255,42,61,.45)}
+.ew .lx-note{margin:16px 0 0}
+.ew-bar2{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+.ew-bar2 .sp-btn{margin:0;min-height:58px;padding:0 16px;font-size:16px;font-weight:700;line-height:1.2;text-align:center;letter-spacing:.01em;text-transform:none}
+.ew-bar2 .sp-btn.alt{min-height:50px;font-size:14px;background:transparent;border:1px solid rgba(255,255,255,.16);color:#ead7da!important;box-shadow:none;font-weight:600}
+.ew-bar2 .sp-btn.alt:hover{background:rgba(255,42,61,.12);border-color:var(--ac);transform:none}
+@media(max-width:560px){.ew-hero{border-radius:30px;padding:24px 16px 78px}.ew-q{margin-left:10px;margin-right:10px;padding:20px 16px 18px}.ew-sheet{padding:4px 16px 16px}}
 
 /* ===== Tombol Buy now di kartu premium ===== */
 .pmq .plan .btn.buy{width:100%;min-height:50px;border-radius:14px;font-size:14px;font-weight:700;letter-spacing:.5px;color:#fff;flex:none}
@@ -4187,31 +4184,27 @@ function fallback(box){
 /* ---- step 2: bayar (QR tampil di sini) ---- */
 function s2(){
  const o=st.order,pk=o.plan||st.plan,p=PL[pk],base=p.a,total=Number(o.amount)||tot(base),fee=Math.max(0,total-base);
- const tile=(l,v,c)=>`<div class="zq-t ${c||""}"><span>${l}</span><b title="${v}">${v}</b></div>`;
- main.innerHTML=title(X("Scan to pay","Scan untuk bayar"),X("Open your banking or e-wallet app and scan the QR code.","Buka aplikasi bank atau e-wallet dan scan kode QR."))+`<div class="pay zq">
-  <section class="zq-card">
-   <div class="sp-wait" id="spWait">${X("Waiting for payment…","Menunggu pembayaran…")}</div>
-   <span class="zq-lbl">${X("Total payment","Total pembayaran")}</span>
+ main.innerHTML=title(X("Scan to pay","Scan untuk bayar"),X("Open your banking or e-wallet app and scan the QR code.","Buka aplikasi bank atau e-wallet dan scan kode QR.")).replace('class="lx-top"','class="lx-top ew-top"')+`<div class="pay ew">
+  <section class="ew-hero">
+   <span class="ew-brand">VRILZZHUB Premium · ${esc(pn(pk))}</span>
+   <span class="ew-lbl">${X("Total payment","Total pembayaran")}</span>
    <div class="sp-amt" data-cu="${total}">${rp(total)}</div>
-   <div class="zq-plan"><b>VRILZZHUB Premium</b> · ${esc(pn(pk))}</div>
-   <div class="sp-qwrap"><i></i><i></i><i></i><i></i>
-    <div class="sp-qimg" id="spQ"><span class="sp-spin" style="border-color:rgba(0,0,0,.15);border-top-color:#c3112b;width:30px;height:30px"></span></div>
-   </div>
-   <div class="zq-via"><u>QRIS</u>${X("Any bank or e-wallet","Semua bank & e-wallet")}</div>
-   <div class="zq-time"><div><span class="sp-cdl">${X("Time left","Sisa waktu")}</span><span class="sp-cd" id="spCd">--:--</span></div>
-    <span class="zq-bar"><svg viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="zqg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop offset="0" stop-color="#ff8f99"/><stop offset="1" stop-color="#ff2a3d"/></linearGradient></defs><path class="p" id="spRing" pathLength="289" d="M0 1H100"/></svg></span></div>
-   <div class="zq-grid">
-    ${tile(X("Plan","Paket"),esc(pn(pk)))}${tile(X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup"))}
-    ${tile("Discord",esc(o.discord||st.discord||"–"))}${tile("Gmail",esc(o.email||st.email||"–"))}
-    ${tile(X("Key price","Harga key"),rp(base))}${tile(X("Website tax","Pajak website"),"+ "+rp(fee),"tax")}
-    ${tile(X("Order","Pesanan"),esc(o.order_id),"wide")}
-   </div>
-   <div class="pt-act">
-    <button class="sp-btn" type="button" data-act="check">${I.chk}${X("I've paid, check status","Sudah bayar, cek status")}</button>
-    <button class="sp-btn alt" type="button" data-act="cancel">${X("Cancel order","Batalkan pesanan")}</button>
-   </div>
   </section>
-  <ol class="zq-steps"><li><i>1</i><span>${X("Open any banking or e-wallet app that supports QRIS.","Buka aplikasi bank atau e-wallet yang mendukung QRIS.")}</span></li><li><i>2</i><span>${X("Scan the QR code and confirm the exact amount.","Scan kode QR dan pastikan nominalnya sesuai.")}</span></li><li><i>3</i><span>${X("Stay here. Your key appears automatically.","Tetap di sini. Key muncul otomatis.")}</span></li></ol>
+  <section class="ew-q">
+   <div class="ew-via"><u>QRIS</u>${X("Any bank or e-wallet","Semua bank & e-wallet")}</div>
+   <div class="sp-qwrap"><div class="sp-qimg" id="spQ"><span class="sp-spin" style="border-color:rgba(0,0,0,.15);border-top-color:#c3112b;width:30px;height:30px"></span></div></div>
+   <div class="ew-time"><div><span class="sp-cdl">${X("Time left","Sisa waktu")}</span><span class="sp-cd" id="spCd">--:--</span></div>
+    <span class="ew-bar"><svg viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ewg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"><stop offset="0" stop-color="#ff6a77"/><stop offset="1" stop-color="#e0213c"/></linearGradient></defs><path class="p" id="spRing" pathLength="289" d="M0 1H100"/></svg></span></div>
+   <div class="sp-wait" id="spWait">${X("Waiting for payment…","Menunggu pembayaran…")}</div>
+  </section>
+  <div class="ew-bar2">
+   <button class="sp-btn" type="button" data-act="check">${I.chk}${X("I've paid, check status","Sudah bayar, cek status")}</button>
+   <button class="sp-btn alt" type="button" data-act="cancel">${X("Cancel order","Batalkan pesanan")}</button>
+  </div>
+  <section class="ew-sheet">
+   ${rows([[X("Order","Pesanan"),esc(o.order_id)],[X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")],["Discord",esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Key price","Harga key"),rp(base)],[X("Website tax","Pajak website"),"+ "+rp(fee),"tax"]])}
+   <ol class="ew-steps"><li><i>1</i><span>${X("Open any banking or e-wallet app that supports QRIS.","Buka aplikasi bank atau e-wallet yang mendukung QRIS.")}</span></li><li><i>2</i><span>${X("Scan the QR code and confirm the exact amount.","Scan kode QR dan pastikan nominalnya sesuai.")}</span></li><li><i>3</i><span>${X("Stay here. Your key appears automatically.","Tetap di sini. Key muncul otomatis.")}</span></li></ol>
+  </section>
   <p class="lx-note">${X("If you close this page, your order stays saved in this browser.","Kalau halaman tertutup, pesananmu tetap tersimpan di browser ini.")}</p>
  </div>`;
  fillQr();tick();
