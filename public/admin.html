@@ -29,6 +29,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .mini{min-height:32px;padding:5px 12px;font-size:10px;letter-spacing:.12em}
 .btn.dangerline{background:transparent;border-color:var(--ln2);color:var(--ac2)}
 .btn.dangerline:hover{background:rgba(232,32,58,.16);border-color:var(--ac);color:#fff}
+select{font:inherit;width:100%;height:46px;padding:0 14px;border-radius:3px;border:1px solid var(--ln);background:#050203;color:var(--tx);outline:0}
+select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,32,58,.16)}
 input{font:inherit;width:100%;min-width:0;max-width:100%;height:46px;padding:0 14px;border-radius:3px;border:1px solid var(--ln);background:#050203;color:var(--tx);outline:0;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
 input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,32,58,.16)}
 input::placeholder{color:var(--dim)}
@@ -83,7 +85,7 @@ input::placeholder{color:var(--dim)}
 /* satu halaman per menu */
 .main>.stats,.main>.panel{display:none}
 .main[data-view=top]>.stats{display:grid}
-.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts{display:block;animation:in .35s ease}
+.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;translate:0 8px}}
 
 .card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:6px}
@@ -273,6 +275,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    <button class="nav" data-go="generate">Generate Key</button>
    <button class="nav" data-go="database">Key Database</button>
    <button class="nav" data-go="accounts">Accounts</button>
+   <button class="nav" data-go="cooldown">Cooldown</button>
    <button class="nav" data-go="links">Link Settings</button>
   </nav>
   <div class="side-st"><span class="dot"></span>System online<span class="clock" id="wibClock">--:--:--<small>WIB</small></span></div>
@@ -456,6 +459,31 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    </table></div>
   </div>
 
+  <!-- COOLDOWN -->
+  <div class="panel card" id="cooldown">
+   <div class="ph"><h2>Cooldown</h2></div>
+   <p class="sub">Cooldown yang sedang aktif: 2 jam setelah user membuat key, dan 24 jam setelah klaim balance akun. Reset per IP, akun, atau session, atau reset semuanya sekaligus. User cukup muat ulang halaman setelah direset. Reset IP juga membersihkan kuota per IP (misi baru, key, klaim balance).</p>
+   <div class="agrid">
+    <div class="abox"><h3>Reset per target</h3>
+     <div class="arow" style="grid-template-columns:1fr">
+      <div><label class="lbl" for="cdMode">Target</label><select id="cdMode"><option value="ip">IP</option><option value="account">Akun (username / ID)</option><option value="session">Session ID</option></select></div>
+      <div><label class="lbl" for="cdValue">Nilai</label><input id="cdValue" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="contoh: 36.85.12.34"></div>
+     </div>
+     <div class="hint" id="cdInfo" role="status">Isi nilainya, atau klik Reset di tabel.</div>
+     <div class="arow"><button class="btn" type="button" id="cdResetOne" style="grid-column:1/-1">Reset cooldown target ini</button></div>
+    </div>
+    <div class="abox mass"><h3>Semua cooldown aktif</h3>
+     <div class="hint">Menghapus semua cooldown key dan balance yang sedang berjalan, plus kuota per IP. Ban bypass tidak ikut dihapus.</div>
+     <div class="arow"><button class="btn dangerline" type="button" id="cdResetAll" style="grid-column:1/-1">Reset semua cooldown aktif</button></div>
+    </div>
+   </div>
+   <div class="dbinfo"><span id="cdCount">Memuat…</span><button id="cdReload" class="btn ghost mini" type="button">Refresh</button></div>
+   <div class="tw"><table>
+    <thead><tr><th>Target</th><th>IP</th><th>Jenis</th><th>Sisa</th><th>Aksi</th></tr></thead>
+    <tbody id="cdBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+   </table></div>
+  </div>
+
   <!-- LINKS -->
   <div class="panel card" id="links">
    <div class="ph"><h2>Link Settings</h2></div>
@@ -490,7 +518,7 @@ function esc(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").
 function confirmBox(title,text){return new Promise(res=>{$("mTitle").textContent=title;$("mText").textContent=text;$("ov").classList.add("show");
  const done=v=>{$("ov").classList.remove("show");$("mYes").onclick=$("mNo").onclick=null;res(v)};$("mYes").onclick=()=>done(true);$("mNo").onclick=()=>done(false)})}
 function authHeaders(){return{"Content-Type":"application/json","Authorization":"Bearer "+adminToken}}
-function showAdmin(){$("loginView").classList.add("hidden");$("adminView").classList.remove("hidden");renderChips();loadAccounts();loadKeys();loadRespawn();loadBreaks();loadLinks()}
+function showAdmin(){$("loginView").classList.add("hidden");$("adminView").classList.remove("hidden");renderChips();loadAccounts();loadCooldowns();loadKeys();loadRespawn();loadBreaks();loadLinks()}
 function showLogin(msg=""){$("loginView").classList.remove("hidden");$("adminView").classList.add("hidden");$("loginError").textContent=msg}
 
 async function login(){
@@ -743,7 +771,7 @@ $("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 $("username").addEventListener("keydown",e=>{if(e.key==="Enter")$("password").focus()});
 $("generateBtn").addEventListener("click",createKey);
 $("copyBtn").addEventListener("click",()=>{const k=$("generatedKey").textContent.trim();if(k)copyText(k,"Key disalin!")});
-$("refreshBtn").addEventListener("click",()=>{loadKeys();loadRespawn();loadBreaks();loadLinks();toast("Data diperbarui")});
+$("refreshBtn").addEventListener("click",()=>{loadCooldowns();loadKeys();loadRespawn();loadBreaks();loadLinks();toast("Data diperbarui")});
 $("logoutBtn").addEventListener("click",logout);
 $("ov").addEventListener("click",e=>{if(e.target===$("ov"))$("mNo").click()});
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{
@@ -809,6 +837,30 @@ $("accBody").addEventListener("click",async e=>{const b=e.target.closest("[data-
  else if(act==="plan"){if(await confirmBox("Ubah plan","Ubah akun #"+id+" menjadi Free?"))accUpdate({id,plan:"FREE"})}
  else if(act==="add"||act==="sub"){const v=prompt((act==="add"?"Tambah":"Kurangi")+" berapa lama? Contoh: 1d 20h, 3d, atau 12h","1d");if(v===null)return;const t=parseDur(v);if(!t)return toast("Format salah. Contoh: 1d 20h, 3d, atau 12h.");const s=act==="add"?1:-1;accUpdate({id,add_days:s*t.d,add_hours:s*t.h})}
  else if(await confirmBox("Hapus akun","Akun #"+id+" akan dihapus permanen."))accUpdate({id,action:"delete"})});
+
+/* ---- Cooldown ---- */
+let cdOff=0;
+const cdPh={ip:"contoh: 36.85.12.34",account:"username atau ID akun",session:"session ID (48 karakter) atau acc:ID"};
+$("cdMode").addEventListener("change",()=>{$("cdValue").placeholder=cdPh[$("cdMode").value]});
+function renderCd(list){
+ $("cdCount").innerHTML="Cooldown aktif: <b>"+list.length+"</b>";
+ if(!list.length){$("cdBody").innerHTML='<tr><td colspan="5" class="empty">Tidak ada cooldown aktif.</td></tr>';return}
+ const now=Date.now()+cdOff;
+ $("cdBody").innerHTML=list.map(c=>{
+  const who=c.kind==="balance"?(c.username?"@"+esc(c.username):esc(c.session_id)):"Browser "+esc(String(c.session_id).slice(0,8));
+  const ip=c.ip?esc(c.ip):"—";
+  return `<tr><td>${who}</td><td>${ip}</td><td><span class="badge ${c.kind==="balance"?"b-prem":""}">${c.kind==="balance"?"Balance 24 jam":"Key 2 jam"}</span></td><td>${fmtDur(c.until-now)}</td><td><button class="btn mini" type="button" data-cd-ses="${esc(c.session_id)}">Reset</button>${c.ip?` <button class="btn ghost mini" type="button" data-cd-ip="${esc(c.ip)}">Reset IP</button>`:""}</td></tr>`}).join("")}
+async function loadCooldowns(){try{const{d}=await api("/api/admin/cooldowns");if(d.success){cdOff=d.now-Date.now();renderCd(d.cooldowns)}else $("cdCount").textContent=d.message||"Gagal memuat."}catch(e){}}
+async function cdReset(mode,value,title,text){
+ if(!(await confirmBox(title,text)))return;
+ try{const{d}=await api("/api/admin/cooldowns/reset",{method:"POST",body:JSON.stringify({mode,value})});toast(d.message||(d.success?"Selesai":"Gagal"));if(d.success){$("cdInfo").textContent=d.message||"";loadCooldowns()}}catch(e){toast("Gagal reset cooldown")}}
+$("cdResetOne").addEventListener("click",()=>{const mode=$("cdMode").value,v=$("cdValue").value.trim();if(!v)return toast("Isi nilai target dulu.");cdReset(mode,v,"Reset cooldown","Reset cooldown untuk "+v+"?")});
+$("cdResetAll").addEventListener("click",()=>cdReset("all","","Reset semua cooldown","Semua cooldown aktif dan kuota per IP akan dihapus. Lanjut?"));
+$("cdReload").addEventListener("click",loadCooldowns);
+$("cdBody").addEventListener("click",e=>{
+ const s=e.target.closest("[data-cd-ses]"),i=e.target.closest("[data-cd-ip]");
+ if(s)cdReset("session",s.dataset.cdSes,"Reset cooldown","Reset cooldown target ini?");
+ else if(i)cdReset("ip",i.dataset.cdIp,"Reset cooldown IP","Reset semua cooldown dan kuota untuk IP "+i.dataset.cdIp+"?")});
 </script>
 </body>
 </html>
