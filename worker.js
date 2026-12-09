@@ -2155,6 +2155,14 @@ const SHOP_PLANS = {
     "30d":  { name: "1 Month",   name_id: "1 Bulan",   amount: 30000,  days: 30 },
     "perm": { name: "Permanent", name_id: "Permanen",  amount: 100000, days: 0 }
 };
+
+/* Biaya yang ditanggung pembeli supaya kita menerima harga paket penuh:
+   biaya QRIS BorderPay (0,7% + Rp300) + biaya website Rp500. Dibulatkan ke atas per Rp100.
+   Di tampilan keduanya digabung jadi satu baris "Pajak website". Rumus HARUS sama dengan di index.html. */
+const SHOP_FEE_PCT = 0.007, SHOP_FEE_FLAT = 300, SHOP_SITE_FEE = 500;
+function shopTotal(base) {
+    return Math.ceil((base + SHOP_SITE_FEE + SHOP_FEE_FLAT) / (1 - SHOP_FEE_PCT) / 100) * 100;
+}
 const SHOP_FALLBACK_METHODS = [{ method: "qris", bank_code: "", label: "QRIS" }];
 const ORDER_RATE_PER_10MIN = 6;
 const DISCORD_RE = /^(?!.*\.\.)[a-z0-9_.]{2,32}$/;      // username Discord (baru, tanpa #tag)
@@ -2264,7 +2272,7 @@ async function shopCreateOrder(request, env) {
         const token = randomToken(24);
         const payload = {
             reference_id: orderId,
-            amount: p.amount,
+            amount: shopTotal(p.amount),
             method,
             description: `VRILZZHUB Premium ${p.name}`.slice(0, 60),
             customer: { name: discord, email },
@@ -2286,9 +2294,9 @@ async function shopCreateOrder(request, env) {
 
         await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?)`)
-            .bind(orderId, token, plan, p.amount, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now).run();
+            .bind(orderId, token, plan, shopTotal(p.amount), discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now).run();
 
-        return json({ success: true, order_id: orderId, token, pay_url: payUrl, qr_url: qrUrl, pay_info: payInfo, method, bank_code: bank, amount: p.amount, expires_at: expiresAt });
+        return json({ success: true, order_id: orderId, token, pay_url: payUrl, qr_url: qrUrl, pay_info: payInfo, method, bank_code: bank, amount: shopTotal(p.amount), base: p.amount, fee: shopTotal(p.amount) - p.amount, expires_at: expiresAt });
     } catch (e) {
         return json({ success: false, message: "Gagal membuat pesanan." }, 500);
     }
