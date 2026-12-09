@@ -173,6 +173,11 @@ h1,h2,h3,h4{font-family:var(--head);margin:0;letter-spacing:-.03em;line-height:1
 .genb{display:flex;gap:10px;flex-wrap:wrap}
 #missionStatus{margin-top:18px;font-size:13px;color:var(--ac2)}
 .fine{font-size:12px!important;color:var(--mu)!important}
+.bypw{margin:0 0 22px;padding:16px 18px;border:1px solid rgba(255,70,88,.55);border-left:4px solid #ff2a3d;border-radius:14px;background:linear-gradient(135deg,rgba(229,17,43,.16),rgba(40,4,10,.55));box-shadow:0 0 24px rgba(229,17,43,.12)}
+.bypw b.bt{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#ff6a77}
+.bypw b.bt:before{content:"!";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e5112b;color:#fff;font-size:13px;letter-spacing:0}
+.bypw p{margin:0!important;font-size:13.5px!important;line-height:1.6;color:#f3d3d7!important}
+.bypw p strong{color:#fff}
 .rl{font-size:13px;font-weight:700;color:var(--ac2)}
 .keyout{min-height:66px;padding:16px;display:flex;align-items:center;border:1px dashed var(--ln2);border-radius:14px;background:#050203;color:var(--mu);font:13px/1.5 var(--mono);word-break:break-all}
 .keyout.ready{color:#ffd9dc;border-style:solid;border-color:var(--ac);box-shadow:0 0 40px rgba(255,42,61,.16);text-shadow:0 0 16px rgba(255,42,61,.35)}
@@ -1580,6 +1585,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
  <div class="gen">
   <div class="gm"><h3>Free key generator</h3>
    <p>No username is required. Complete the LootLabs mission first to unlock key creation.</p>
+   <div class="bypw" id="bypassWarn" role="alert"></div>
    <div class="genb"><button class="btn primary" id="startMissionBtn">Start mission</button><a class="btn" href="#premium">View premium</a></div>
    <p id="missionStatus" role="status">Status: mission has not started.</p>
    <p class="fine">Free key creation is limited to 3 new keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit: each renewal needs one completed mission, and each mission has a 2-hour cooldown.</p></div>
@@ -1737,8 +1743,21 @@ function translateStatic(){
   if(tr)n.data=o.replace(key,tr);
  }
 }
+function paintBypassWarn(){
+ const el=document.getElementById("bypassWarn");if(!el)return;
+ el.textContent="";
+ const t=document.createElement("b");t.className="bt";t.textContent=X("Bypass protect","Bypass protect");
+ const p=document.createElement("p");
+ const a=document.createElement("strong");a.textContent=X("Using a bypass is strictly prohibited!","Dilarang keras menggunakan bypass!");
+ p.appendChild(a);
+ p.appendChild(document.createTextNode(" "+X(
+  "We warn you strongly: getting a key instantly with a bypass is impossible because of our security. If you use a bypass, your IP / device will be banned for 12 hours, and for 24 hours if you do it again.",
+  "Kami memperingatkan keras: mendapatkan key secara instan dengan bypass itu mustahil karena sistem keamanan kami. Jika kamu menggunakan bypass, IP / perangkat kamu akan dibanned selama 12 jam, dan jika diulangi selama 24 jam.")));
+ el.appendChild(t);el.appendChild(p);
+}
 function applyLang(){
  document.documentElement.lang=lang;
+ paintBypassWarn();
  document.title=TITLE[lang];
  document.querySelector('meta[name="description"]')?.setAttribute("content",META_DESC[lang]);
  $("#hamb")?.setAttribute("aria-label",X("Menu","Menu"));
