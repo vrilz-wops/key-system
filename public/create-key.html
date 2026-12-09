@@ -218,7 +218,6 @@ function draw(){
   case"loading":title=t("loading");html=`<div style="padding:6px 0 4px"><span class="spin" style="border-color:rgba(255,255,255,.2);border-top-color:#ff4658;margin:0"></span></div>`;break;
   case"redirect":ico=S.why==="expired"?"⏳":"!";cls="bad";title=S.why==="expired"?t("ex_t"):t("nm_t");desc=S.why==="expired"?t("ex_d"):t("nm_d");
    html=`<div class="bar"><i id="rbar"></i></div><p class="rdn" id="rtx"></p><a class="btn" href="${GO}">${esc(t("rdr_b"))}</a>`;break;
-  case"cooldown":stp=2;ico="⏳";cls="bad";title=t("cd_t");desc=t("cd_d");html=`<div class="time"><small>${esc(t("cd_l"))}</small><b id="cdv"></b></div>${home}`;break;
   case"banned":ico="✕";cls="bad";title=t("bn_t");desc=t("bn_d");html=`<div class="time"><small>${esc(t("bn_l"))}</small><b id="cdv"></b></div>${home}`;break;
   case"ready":{stp=2;
    const d=S.d||{};
@@ -245,7 +244,6 @@ async function init(){
    if(d.state==="pending"){await new Promise(z=>setTimeout(z,2500));continue}
    if(d.banned)S={name:"banned",until:Date.now()+Number(d.remaining_ms||0)};
    else if(!d.success)S={name:"error",msg:d.message};
-   else if(d.state==="cooldown")S={name:"cooldown",until:Date.now()+Number(d.remaining_ms||0)};
    else if(d.state==="ready")S={name:"ready",d};
    else{location.replace(GO);return}
    break;
