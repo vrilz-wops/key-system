@@ -47,12 +47,114 @@ h1{margin:0 0 10px;font:700 34px/1.05 var(--serif);background:linear-gradient(10
 .time b{display:block;margin-top:4px;font:700 34px/1 var(--serif);color:#fff;font-variant-numeric:tabular-nums}
 .spin{display:inline-block;width:18px;height:18px;margin-right:10px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+ background-image:linear-gradient(rgba(255,72,88,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,72,88,.05) 1px,transparent 1px);background-size:44px 44px;
+ -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 72%)}
+.top,main{position:relative;z-index:1}
+.ico{position:relative}
+.ico:after{content:"";position:absolute;inset:-9px;border-radius:28px;border:1px solid rgba(255,42,61,.35);animation:pl 2.2s ease-out infinite}
+.card.bad .ico:after{border-color:rgba(255,42,61,.2)}
+@keyframes pl{0%{opacity:.9;transform:scale(.92)}100%{opacity:0;transform:scale(1.28)}}
+.steps{display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto 24px;max-width:340px}
+.stp{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.stp i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:700 12px var(--body);font-style:normal;border:1px solid var(--ln2);background:var(--s1);color:var(--mu)}
+.stp.on{color:#fff}
+.stp.on i{background:var(--metal);border-color:rgba(255,179,186,.6);color:#fff;box-shadow:0 0 16px rgba(255,42,61,.55)}
+.stp.cur i{animation:cur 1.6s ease-in-out infinite}
+@keyframes cur{50%{box-shadow:0 0 0 6px rgba(255,42,61,.18),0 0 22px rgba(255,42,61,.7)}}
+.sln{flex:1;height:2px;margin:0 -4px 20px;background:var(--ln);border-radius:2px;min-width:26px}
+.sln.on{background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 16px}
+.chip{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid var(--ln);background:rgba(255,42,61,.06);font-size:12px;color:#ecd2d5}
+.chip b{color:var(--ac2);font-weight:700}
+.bar{height:6px;margin:4px 0 18px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));box-shadow:0 0 14px rgba(255,42,61,.7)}
+.rdn{margin:0 0 4px;color:var(--mu);font-size:13px}
+.rdn b{color:#fff;font-variant-numeric:tabular-nums}
+.key{animation:pop .5s cubic-bezier(.2,1.3,.4,1) both,glow 2.6s ease-in-out .5s infinite}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+@keyframes glow{50%{box-shadow:0 0 56px rgba(255,42,61,.32),inset 0 0 28px rgba(255,42,61,.16)}}
+.fine{margin:16px 0 0;color:var(--mu);font-size:11.5px;letter-spacing:.02em}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 22px;border-radius:999px;background:var(--s2);border:1px solid var(--ac);font-size:13px;font-weight:700;transition:.25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== v3: header iPhone-style (pill kaca transparan) + kartu kaca ===== */
+body{background-image:radial-gradient(600px 420px at 85% 8%,rgba(255,42,61,.30),transparent 70%),radial-gradient(520px 420px at 8% 70%,rgba(160,10,40,.26),transparent 70%),radial-gradient(420px 320px at 55% 105%,rgba(255,90,100,.14),transparent 70%)}
+.pill{position:fixed;z-index:20;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));height:58px;padding:0 10px 0 9px;
+ display:flex;align-items:center;justify-content:space-between;border-radius:999px;
+ background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+ -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
+ border:1px solid rgba(255,255,255,.16);
+ box-shadow:0 10px 40px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.06),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04);animation:drop .6s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-18px) scale(.94)}}
+.brand{-webkit-text-fill-color:initial;background:none;display:flex;align-items:center;gap:10px;font:700 20px var(--serif);letter-spacing:.14em}
+.bt{background:linear-gradient(180deg,#fff,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mark{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 30% 25%,#3a0f17,#0c0305 70%);border:1px solid rgba(255,179,186,.45);
+ box-shadow:0 0 0 3px rgba(255,42,61,.12),0 0 22px rgba(255,42,61,.5),inset 0 1px rgba(255,255,255,.35)}
+.mark svg{width:25px;height:23px;filter:drop-shadow(0 1px 3px rgba(40,0,6,.8))}
+.lsw{border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.28);padding:3px;gap:2px}
+.lsw button{border-radius:999px;padding:7px 13px}
+main{padding:96px 16px 32px}
+.wm{position:fixed;left:50%;top:52%;width:min(760px,150vw);transform:translate(-50%,-50%);opacity:.07;pointer-events:none;z-index:0;filter:blur(1px)}
+.wm svg{width:100%;height:auto;display:block}
+main{position:relative;z-index:1}
+.card{width:min(440px,100%);padding:30px 26px 26px;border-radius:34px;text-align:left;
+ background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(255,42,61,.05));
+ -webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);
+ border:1px solid rgba(255,255,255,.14);
+ box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 90px rgba(255,42,61,.12),inset 0 1px 0 rgba(255,255,255,.25)}
+.card:before{left:10%;right:10%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.ico{margin:0 0 16px;width:64px;height:64px;border-radius:50%;font:700 26px var(--body)}
+.ico:after{border-radius:50%;inset:-8px}
+.card.bad .ico{background:radial-gradient(circle at 30% 25%,#4a141c,#14060a);border-color:rgba(255,120,130,.35)}
+h1{font:700 30px/1.08 var(--serif);text-align:left}
+.desc{margin:0 0 20px;max-width:none;text-align:left}
+.steps{max-width:none;justify-content:flex-start;margin-bottom:22px;padding:10px 14px;border-radius:18px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08)}
+.stp{flex-direction:row;gap:7px;min-width:0;letter-spacing:.08em}
+.stp i{width:22px;height:22px;font-size:11px}
+.sln{margin:0 8px;min-width:12px}
+.chips{justify-content:flex-start}
+.key{text-align:center;border-radius:20px;background:rgba(0,0,0,.45);border-color:rgba(255,90,100,.7)}
+.time{border-radius:20px;border-style:solid;border-color:rgba(255,255,255,.1);background:rgba(0,0,0,.25);text-align:center}
+.btn{border-radius:18px;min-height:54px}
+.btn.ghost{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+.fine{text-align:center}
+.rdn{text-align:left}
+@media(max-width:380px){.stp span{display:none}}
+/* ===== v4: header full-width kaca ===== */
+.pill{position:fixed;top:0;left:0;right:0;transform:none;width:auto;height:74px;padding:0 max(18px,5vw);border-radius:0;justify-content:flex-start;
+ background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+ -webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);
+ border:0;border-bottom:1px solid rgba(255,255,255,.14);box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22);animation:none}
+main{padding-top:104px}
+.card{text-align:center}
+h1,.desc,.rdn{text-align:center}
+.ico{margin-left:auto;margin-right:auto}
+.steps{justify-content:center}
+h1{margin-bottom:20px}
+/* ===== logo kotak + animasi (sama seperti index) ===== */
+.mark{position:relative;overflow:hidden;perspective:140px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+ background:linear-gradient(160deg,#2a0a10,#0c0305);border:1px solid rgba(255,179,186,.5);
+ box-shadow:0 0 0 3px rgba(255,42,61,.14),0 0 24px rgba(255,42,61,.55),inset 0 1px rgba(255,255,255,.45)}
+.mark svg{position:relative;z-index:1;width:29px;height:27px;transform-origin:50% 60%;filter:drop-shadow(0 1px 3px rgba(40,0,6,.8));
+ animation:vlFloat 3.2s ease-in-out infinite,vlGlow 3.2s ease-in-out infinite,vlFlip 8s ease-in-out infinite}
+.mark:after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:45%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-20deg);animation:vlShine 4.2s ease-in-out infinite}
+@keyframes vlFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.07)}}
+@keyframes vlGlow{0%,100%{filter:drop-shadow(0 1px 3px rgba(40,0,6,.8)) drop-shadow(0 0 1px rgba(255,42,61,.3))}50%{filter:drop-shadow(0 1px 3px rgba(40,0,6,.8)) drop-shadow(0 0 7px rgba(255,72,88,.95))}}
+@keyframes vlFlip{0%,84%{rotate:y 0deg}100%{rotate:y 360deg}}
+@keyframes vlShine{0%,55%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
 </style>
 </head>
 <body>
-<div class="top"><a class="brand" href="/">VRILZZHUB</a><div class="lsw"><button type="button" data-l="en">EN</button><button type="button" data-l="id">ID</button></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient>
+<linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient>
+<linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
+<symbol id="vxcrest" viewBox="0 0 120 110" overflow="visible"><path d="M3 20H31L60 78V108Z" fill="url(#lgA)"/><path d="M31 20 43 20 60 55V78Z" fill="url(#lgB)"/><path d="M117 20H89L60 78V108Z" fill="url(#lgB)"/><path d="M89 20 77 20 60 55V78Z" fill="url(#lgA)"/><path d="M0 7H27L30.5 14H3.5ZM120 7H93L89.5 14H116.5Z" fill="url(#lgA)"/><path d="M60 1 74 23 60 47 46 23Z" fill="url(#lgC)"/><path d="M60 1V47L74 23Z" fill="#e5112b" opacity=".55"/><path d="M46 23H74L60 29Z" fill="#fff" opacity=".6"/><path d="M3 20 60 108 117 20M3 20H31L60 78 89 20H117" fill="none" stroke="#ffd9dc" stroke-width=".9" stroke-linejoin="round" opacity=".75"/></symbol>
+</defs></svg>
+<header class="pill"><a class="brand" href="/"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><span class="bt">VRILZZHUB</span></a></header>
+<div class="wm" aria-hidden="true"><svg viewBox="0 0 120 110"><use href="#vxcrest"/></svg></div>
 <main><div class="card" id="card"></div></main>
 <div class="toast" id="toast"></div>
 <script>
@@ -69,6 +171,10 @@ en:{loading:"Checking your mission…",
  rn_t:"Renew key",rn_d:"Renew your expired key {k}.",rn_b:"Renew key",
  lm_t:"Weekly limit reached",lm_d:"You already created {n} new keys this week (resets Monday 00:00 WIB). You can still renew an expired key from the website.",
  cr:"Creating…",
+ s1:"Mission",s2:"Verified",s3:"Key",
+ rdr_d:"Redirecting you to the mission page…",rdr_in:"Redirecting in {s}s",rdr_b:"Go now",
+ c1:"Redeem within <b>1 hour</b>",c2:"<b>24-hour</b> access",c3:"Saved in <b>Your keys</b>",
+ fine:"Never share your key. Each key is tied to your browser.",
  dn_t:"Key created",dn_r:"Key renewed",dn_d:"Redeem it in the script within 1 hour. The 24-hour access starts when you redeem it. This key is saved in Your keys.",
  cp:"Copy key",cpd:"✓ Copied",toast:"Key copied!",cpf:"Copy failed. Long-press the key to copy.",
  home:"Back to website",retry:"Try again",er_t:"Something went wrong",er_n:"Connection failed. Please try again.",er_g:"Unable to create key."},
@@ -81,6 +187,10 @@ id:{loading:"Mengecek misi kamu…",
  rn_t:"Perpanjang key",rn_d:"Perpanjang key kedaluwarsa {k}.",rn_b:"Perpanjang key",
  lm_t:"Batas mingguan habis",lm_d:"Kamu sudah membuat {n} key baru minggu ini (reset Senin 00:00 WIB). Key kedaluwarsa tetap bisa diperpanjang dari website.",
  cr:"Membuat…",
+ s1:"Misi",s2:"Verifikasi",s3:"Key",
+ rdr_d:"Mengarahkan kamu ke halaman misi…",rdr_in:"Mengalihkan dalam {s}d",rdr_b:"Pergi sekarang",
+ c1:"Tukarkan dalam <b>1 jam</b>",c2:"Akses <b>24 jam</b>",c3:"Tersimpan di <b>Your keys</b>",
+ fine:"Jangan bagikan key kamu. Tiap key terikat ke browser kamu.",
  dn_t:"Key berhasil dibuat",dn_r:"Key diperpanjang",dn_d:"Tukarkan di script dalam 1 jam. Masa aktif 24 jam dimulai saat key ditukarkan. Key ini tersimpan di daftar Your keys.",
  cp:"Salin key",cpd:"✓ Tersalin",toast:"Key disalin!",cpf:"Gagal menyalin. Tekan lama key untuk menyalin.",
  home:"Kembali ke website",retry:"Coba lagi",er_t:"Terjadi kesalahan",er_n:"Koneksi gagal. Coba lagi.",er_g:"Tidak bisa membuat key."}
@@ -91,6 +201,8 @@ const card=$("#card");
 let S={name:"loading"},timer=null,renewKey="";
 {const q=(new URLSearchParams(location.search).get("renew")||"").trim();if(/^VRILZ-[A-Z0-9-]{10,40}$/.test(q))renewKey=q}
 
+const GO="https://key-system.vrilzwops.workers.dev/#create";
+function steps(n){const L=[t("s1"),t("s2"),t("s3")];let o="";L.forEach((x,i)=>{const k=i+1;o+=(i?`<div class="sln${n>=k?" on":""}"></div>`:"")+`<div class="stp${n>=k?" on":""}${n===k&&n<3?" cur":""}"><i>${n>k||n===3&&k===3?"✓":k}</i>${esc(x)}</div>`});return`<div class="steps">${o}</div>`}
 function left(ms){const m=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(m/60);return lang==="id"?`${h}j ${m%60}m`:`${h}h ${m%60}m`}
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove("show"),2200)}
 async function copyText(v){
@@ -101,25 +213,26 @@ async function copyText(v){
 function draw(){
  clearInterval(timer);
  const home=`<a class="btn ghost" href="/#create">${esc(t("home"))}</a>`;
- let ico="…",cls="",title="",desc="",html="";
+ let ico="…",cls="",title="",desc="",html="",stp=0;
  switch(S.name){
   case"loading":title=t("loading");html=`<div style="padding:6px 0 4px"><span class="spin" style="border-color:rgba(255,255,255,.2);border-top-color:#ff4658;margin:0"></span></div>`;break;
-  case"no_mission":ico="!";cls="bad";title=t("nm_t");desc=t("nm_d");html=`<a class="btn" href="/#create">${esc(t("nm_b"))}</a>`;break;
-  case"expired":ico="⏳";cls="bad";title=t("ex_t");desc=t("ex_d");html=`<a class="btn" href="/#create">${esc(t("nm_b"))}</a>`;break;
-  case"cooldown":ico="⏳";cls="bad";title=t("cd_t");desc=t("cd_d");html=`<div class="time"><small>${esc(t("cd_l"))}</small><b id="cdv"></b></div>${home}`;break;
+  case"redirect":ico=S.why==="expired"?"⏳":"!";cls="bad";title=S.why==="expired"?t("ex_t"):t("nm_t");desc=S.why==="expired"?t("ex_d"):t("nm_d");
+   html=`<div class="bar"><i id="rbar"></i></div><p class="rdn" id="rtx"></p><a class="btn" href="${GO}">${esc(t("rdr_b"))}</a>`;break;
+  case"cooldown":stp=2;ico="⏳";cls="bad";title=t("cd_t");desc=t("cd_d");html=`<div class="time"><small>${esc(t("cd_l"))}</small><b id="cdv"></b></div>${home}`;break;
   case"banned":ico="✕";cls="bad";title=t("bn_t");desc=t("bn_d");html=`<div class="time"><small>${esc(t("bn_l"))}</small><b id="cdv"></b></div>${home}`;break;
-  case"ready":{
+  case"ready":{stp=2;
    const d=S.d||{};
    if(renewKey){ico="↻";title=t("rn_t");desc=t("rn_d",{k:renewKey});html=`<button class="btn" data-a="claim">${esc(t("rn_b"))}</button>${home}`}
    else if(d.can_create===false){ico="!";cls="bad";title=t("lm_t");desc=t("lm_d",{n:d.created_this_week??d.max_keys??3});html=home}
    else{ico="✓";title=t("rd_t");desc=t("rd_d");html=`<button class="btn" data-a="claim">${esc(t("rd_b"))}</button>${home}`}
    break}
-  case"creating":title=t("cr");html=`<button class="btn" disabled><span class="spin"></span>${esc(t("cr"))}</button>`;break;
-  case"done":ico="✓";title=S.renewed?t("dn_r"):t("dn_t");desc=t("dn_d");html=`<div class="key" id="kv">${esc(S.key)}</div><button class="btn" data-a="copy">${esc(t("cp"))}</button>${home}`;break;
+  case"creating":stp=2;title=t("cr");html=`<button class="btn" disabled><span class="spin"></span>${esc(t("cr"))}</button>`;break;
+  case"done":stp=3;ico="✓";title=S.renewed?t("dn_r"):t("dn_t");desc=t("dn_d");html=`<div class="key" id="kv">${esc(S.key)}</div><button class="btn" data-a="copy">${esc(t("cp"))}</button>${home}`;break;
   case"error":ico="!";cls="bad";title=t("er_t");desc=S.msg||t("er_g");html=`<button class="btn" data-a="retry">${esc(t("retry"))}</button>${home}`;break;
  }
  card.className="card "+cls;
- card.innerHTML=`<div class="ico">${ico}</div><h1>${esc(title)}</h1><p class="desc">${esc(desc)}</p>${html}`;
+ card.innerHTML=`${stp?steps(stp):""}<div class="ico">${ico}</div><h1>${esc(title)}</h1>${S.name==="error"?`<p class="desc">${esc(desc)}</p>`:""}${html}`;
+ if(S.name==="redirect"){const T=3000,t0=Date.now();const tk=()=>{const e=Date.now()-t0,l=Math.max(0,T-e),b=$("#rbar"),x=$("#rtx");if(b)b.style.width=Math.min(100,e/T*100)+"%";if(x)x.innerHTML=t("rdr_in",{s:"<b>"+Math.ceil(l/1000)+"</b>"});if(l<=0){clearInterval(timer);location.replace(GO)}};tk();timer=setInterval(tk,60)}
  if(S.until){const tick=()=>{const l=S.until-Date.now(),el=$("#cdv");if(el)el.textContent=left(l);if(l<=0){clearInterval(timer);init()}};tick();timer=setInterval(tick,1000)}
 }
 
@@ -134,7 +247,7 @@ async function init(){
    else if(!d.success)S={name:"error",msg:d.message};
    else if(d.state==="cooldown")S={name:"cooldown",until:Date.now()+Number(d.remaining_ms||0)};
    else if(d.state==="ready")S={name:"ready",d};
-   else{location.replace("https://key-system.vrilzwops.workers.dev/#create");return}
+   else{location.replace(GO);return}
    break;
   }
  }catch(e){S={name:"error",msg:t("er_n")}}
@@ -165,8 +278,7 @@ card.addEventListener("click",async e=>{
  }
 });
 
-function paintLang(){document.documentElement.lang=lang;document.querySelectorAll(".lsw button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang))}
-document.querySelectorAll(".lsw button").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.l;try{localStorage.setItem("vh_lang",lang)}catch(e){}paintLang();draw()}));
+function paintLang(){document.documentElement.lang=lang;0}
 paintLang();init();
 })();
 </script>
