@@ -1422,6 +1422,17 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .pmq .plan .btn.buy:hover:after{left:130%}
 .pmq .plan .btn.buy:not(.primary):hover,.pmq .plan:hover .btn.buy:not(.primary){background:var(--metal);border-color:rgba(255,179,186,.65);box-shadow:0 14px 34px rgba(255,42,61,.4),inset 0 1px rgba(255,255,255,.45)}
 .pmq .plan .btn.buy:active{transform:scale(.97)}
+
+/* ===== v19: bingkai berputar + glow, HANYA kartu Checkout, Scan to pay, Get key (di dalam #shop) ===== */
+#shop .lx-card,#shop .lx-pane,#shop .bb-card{border:1.5px solid transparent;animation:lxup .5s both cubic-bezier(.2,.8,.2,1),mspin 7s linear infinite}
+#shop .lx-card,#shop .lx-pane{background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 40%) padding-box,linear-gradient(#12070a,#12070a) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.12),var(--ac) 16%,#ffe3e6 26%,var(--ac) 36%,rgba(255,42,61,.12) 56%,rgba(255,42,61,.12) 100%) border-box;box-shadow:0 0 0 1px rgba(255,42,61,.08),0 0 38px -8px rgba(255,42,61,.45),0 30px 70px -36px #000}
+#shop .lx-card:before,#shop .lx-pane:before{display:none}
+#shop .lx-sum,#shop .lx-grid>.lx-pane.act{background:radial-gradient(120% 60% at 100% 0%,rgba(255,42,61,.22),transparent 60%) padding-box,linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 45%) padding-box,linear-gradient(#10060a,#10060a) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.18),var(--ac) 16%,#fff 26%,var(--ac) 36%,rgba(255,42,61,.18) 56%,rgba(255,42,61,.18) 100%) border-box;box-shadow:0 0 0 1px rgba(255,42,61,.12),0 0 55px -6px rgba(255,42,61,.55),0 50px 110px -50px rgba(255,42,61,.6)}
+#shop .lx-bad{background:radial-gradient(120% 70% at 100% 0%,rgba(255,42,61,.2),transparent 60%) padding-box,linear-gradient(#10060a,#10060a) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.15),var(--ac) 16%,#ffe3e6 26%,var(--ac) 36%,rgba(255,42,61,.15) 56%,rgba(255,42,61,.15) 100%) border-box}
+#shop .bb-card{background:radial-gradient(90% 60% at 50% 0%,rgba(255,42,61,.16),transparent 65%) padding-box,linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.012) 45%) padding-box,linear-gradient(#0b0406,#0b0406) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.15),var(--ac) 16%,#ffe3e6 26%,var(--ac) 36%,rgba(255,42,61,.15) 56%,rgba(255,42,61,.15) 100%) border-box;box-shadow:0 0 0 1px rgba(255,42,61,.1),0 0 50px -8px rgba(255,42,61,.5),0 60px 120px -60px rgba(255,42,61,.7)}
+#shop .bb-card.r{animation-delay:.07s,-3.5s}
+#shop .sp-key{border:1.5px solid transparent;background:linear-gradient(#0a0304,#0a0304) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.2),var(--ac) 16%,#fff 26%,var(--ac) 36%,rgba(255,42,61,.2) 56%,rgba(255,42,61,.2) 100%) border-box;animation:mspin 5s linear infinite;box-shadow:0 0 36px rgba(255,42,61,.28),inset 0 0 0 5px rgba(255,42,61,.06)}
+@media(prefers-reduced-motion:reduce){#shop .lx-card,#shop .lx-pane,#shop .bb-card,#shop .sp-key{animation:none!important}}
 </style>
 </head>
 <body>
