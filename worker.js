@@ -660,9 +660,10 @@ async function createKeyCheck(request, env) {
         }
 
         // Misi sudah dimulai tapi belum selesai -> tunggu postback sebentar (pending),
-        // kalau tetap belum selesai saat final=1 berarti bypass -> ban.
+        // kalau tetap belum selesai saat final=1 -> ban.
         const started = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'started' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         if (started) {
+            // Misi sudah dimulai tapi create-key dibuka sebelum selesai (setelah masa tunggu) = bypass -> ban.
             if (new URL(request.url).searchParams.get("final") === "1") {
                 return banResponse(await banBypasser(env, sessionId, ip, "buka create-key sebelum misi selesai"));
             }
