@@ -1441,6 +1441,18 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .ccode-b{border:0;cursor:pointer;padding:6px 14px;border-radius:9px;font:inherit;font-size:11.5px;letter-spacing:.4px;text-transform:none;color:#fff;background:linear-gradient(180deg,#ff4a5c,#c3101f);box-shadow:inset 0 1px rgba(255,255,255,.35)}
 .ccode-b:active{transform:scale(.96)}
 .ccode pre{margin:0;padding:12px;font-family:Consolas,Menlo,monospace;font-size:12px;line-height:1.55;color:#ffd9dd;white-space:pre-wrap;word-break:break-all}
+
+/* ===== logo V beranimasi (melayang, bercahaya, kilau lewat, berputar sesekali) ===== */
+@keyframes vlFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.07)}}
+@keyframes vlGlow{0%,100%{filter:drop-shadow(0 1px 3px rgba(40,0,6,.8)) drop-shadow(0 0 1px rgba(255,42,61,.3))}50%{filter:drop-shadow(0 1px 3px rgba(40,0,6,.8)) drop-shadow(0 0 7px rgba(255,72,88,.95))}}
+@keyframes vlFlip{0%,84%{rotate:y 0deg}100%{rotate:y 360deg}}
+@keyframes vlShine{0%,55%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+.mark{position:relative;overflow:hidden;perspective:140px}
+.mark svg{position:relative;z-index:1;transform-origin:50% 60%;animation:vlFloat 3.2s ease-in-out infinite,vlGlow 3.2s ease-in-out infinite,vlFlip 8s ease-in-out infinite}
+.mark:after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:45%;z-index:2;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-20deg);animation:vlShine 4.2s ease-in-out infinite}
+.vx-brand{perspective:160px}
+.vx-brand svg{transform-origin:50% 60%;animation:vlFloat 3.2s ease-in-out infinite,vlGlow 3.2s ease-in-out infinite,vlFlip 8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.mark svg,.mark:after,.vx-brand svg{animation:none!important}}
 </style>
 </head>
 <body>
