@@ -1,1 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#12070a">
+<title>Create key — VRILZZHUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060203;--s1:#12070a;--s2:#1c0a0e;--ln:rgba(255,72,88,.16);--ln2:rgba(255,72,88,.4);--ac:#ff2a3d;--ac2:#ff8f99;--tx:#fff1f2;--mu:#b89ca0;
+ --serif:"Cormorant Garamond",Georgia,serif;--body:"DM Sans",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --metal:linear-gradient(180deg,#ff6a77 0%,#e5112b 46%,#8f0817 100%)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.6 var(--body);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh;
+ background-image:radial-gradient(900px 520px at 80% -5%,rgba(255,42,61,.22),transparent 65%),radial-gradient(640px 420px at 0% 90%,rgba(190,10,35,.14),transparent 65%)}
+a{color:inherit;text-decoration:none}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px max(18px,4vw);border-bottom:1px solid var(--ln);background:rgba(6,2,3,.8);backdrop-filter:blur(14px)}
+.brand{font:700 24px var(--serif);letter-spacing:.14em;background:linear-gradient(180deg,#fff,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lsw{display:inline-flex;border:1px solid var(--ln2);border-radius:999px;overflow:hidden}
+.lsw button{background:none;border:0;color:var(--mu);padding:8px 13px;font:700 12px var(--body);cursor:pointer}
+.lsw button.on{background:var(--metal);color:#fff}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+.card{position:relative;width:min(460px,100%);padding:36px 28px 30px;text-align:center;border-radius:26px;border:1px solid var(--ln2);
+ background:linear-gradient(165deg,#221017,#0d0406);box-shadow:0 40px 100px rgba(0,0,0,.65),0 0 80px rgba(255,42,61,.14),inset 0 1px rgba(255,255,255,.07);animation:in .4s ease both}
+.card:before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.ico{width:68px;height:68px;margin:0 auto 18px;display:grid;place-items:center;border-radius:22px;font:700 30px var(--serif);color:#fff;
+ background:var(--metal);border:1px solid rgba(255,179,186,.55);box-shadow:0 0 0 6px rgba(255,42,61,.1),0 0 38px rgba(255,42,61,.5),inset 0 1px rgba(255,255,255,.5)}
+.card.bad .ico{background:linear-gradient(180deg,#3a1118,#1a070b);border-color:var(--ln2);color:var(--ac2);box-shadow:0 0 30px rgba(255,42,61,.25)}
+h1{margin:0 0 10px;font:700 34px/1.05 var(--serif);background:linear-gradient(100deg,#fff,#ffc9ce 55%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.desc{margin:0 auto 22px;max-width:360px;color:var(--mu);font-size:14px;line-height:1.6}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:10px;padding:0 20px;border-radius:999px;
+ border:1px solid rgba(255,179,186,.55);background:var(--metal);color:#fff;font:700 14px var(--body);letter-spacing:.4px;cursor:pointer;
+ text-shadow:0 1px 2px rgba(60,0,8,.55);box-shadow:0 12px 34px rgba(255,42,61,.36),inset 0 1px rgba(255,255,255,.5),inset 0 -2px rgba(70,0,10,.45);transition:transform .2s,box-shadow .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 44px rgba(255,42,61,.5),inset 0 1px rgba(255,255,255,.55)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;border-color:var(--ln2);box-shadow:none;text-shadow:none;color:#ead7da}
+.btn.ghost:hover{background:rgba(255,42,61,.1)}
+.key{margin:2px 0 6px;padding:20px 14px;border:1px solid var(--ac);border-radius:16px;background:#050203;color:#ffd9dc;font:700 17px/1.4 var(--mono);letter-spacing:.5px;word-break:break-all;user-select:all;
+ box-shadow:0 0 40px rgba(255,42,61,.18),inset 0 0 24px rgba(255,42,61,.1);text-shadow:0 0 16px rgba(255,42,61,.35)}
+.time{margin:0 0 6px;padding:14px;border-radius:16px;border:1px dashed var(--ln2);background:rgba(255,42,61,.05)}
+.time small{display:block;color:var(--mu);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.time b{display:block;margin-top:4px;font:700 34px/1 var(--serif);color:#fff;font-variant-numeric:tabular-nums}
+.spin{display:inline-block;width:18px;height:18px;margin-right:10px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:12px 22px;border-radius:999px;background:var(--s2);border:1px solid var(--ac);font-size:13px;font-weight:700;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="top"><a class="brand" href="/">VRILZZHUB</a><div class="lsw"><button type="button" data-l="en">EN</button><button type="button" data-l="id">ID</button></div></div>
+<main><div class="card" id="card"></div></main>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+let lang="en";try{const v=localStorage.getItem("vh_lang");if(v==="en"||v==="id")lang=v}catch(e){}
+const D={
+en:{loading:"Checking your mission…",
+ nm_t:"You haven't started the mission",nm_d:"You have not run the mission yet. Start the mission on the website first, then you will be sent here.",nm_b:"Go to Start mission",
+ ex_t:"Mission expired",ex_d:"Your mission took too long and expired. Start a new mission.",
+ cd_t:"Mission cooldown",cd_d:"You can create or renew another key after the cooldown ends.",cd_l:"Time left",
+ bn_t:"You are banned",bn_d:"You used a bypass. You have been banned for 30–60 minutes. Do not do it again.",bn_l:"Ban time left",
+ rd_t:"Mission verified",rd_d:"Everything is set. Press the button to create your key.",rd_b:"Create key",
+ rn_t:"Renew key",rn_d:"Renew your expired key {k}.",rn_b:"Renew key",
+ lm_t:"Weekly limit reached",lm_d:"You already created {n} new keys this week (resets Monday 00:00 WIB). You can still renew an expired key from the website.",
+ cr:"Creating…",
+ dn_t:"Key created",dn_r:"Key renewed",dn_d:"Redeem it in the script within 1 hour. The 24-hour access starts when you redeem it. This key is saved in Your keys.",
+ cp:"Copy key",cpd:"✓ Copied",toast:"Key copied!",cpf:"Copy failed. Long-press the key to copy.",
+ home:"Back to website",retry:"Try again",er_t:"Something went wrong",er_n:"Connection failed. Please try again.",er_g:"Unable to create key."},
+id:{loading:"Mengecek misi kamu…",
+ nm_t:"Anda belum menjalankan misi",nm_d:"Anda belum menjalankan misi. Mulai misi dulu di website, nanti otomatis diarahkan ke sini.",nm_b:"Ke halaman Start mission",
+ ex_t:"Misi kedaluwarsa",ex_d:"Misi kamu kelamaan dan sudah kedaluwarsa. Mulai misi baru.",
+ cd_t:"Cooldown misi",cd_d:"Kamu bisa membuat atau memperpanjang key lagi setelah cooldown selesai.",cd_l:"Sisa waktu",
+ bn_t:"Kamu dibanned",bn_d:"Anda menggunakan bypass, anda telah dibanned selama 30–60 menit. Jangan mengulanginya lagi.",bn_l:"Sisa waktu ban",
+ rd_t:"Misi terverifikasi",rd_d:"Semua siap. Tekan tombol untuk membuat key kamu.",rd_b:"Buat key",
+ rn_t:"Perpanjang key",rn_d:"Perpanjang key kedaluwarsa {k}.",rn_b:"Perpanjang key",
+ lm_t:"Batas mingguan habis",lm_d:"Kamu sudah membuat {n} key baru minggu ini (reset Senin 00:00 WIB). Key kedaluwarsa tetap bisa diperpanjang dari website.",
+ cr:"Membuat…",
+ dn_t:"Key berhasil dibuat",dn_r:"Key diperpanjang",dn_d:"Tukarkan di script dalam 1 jam. Masa aktif 24 jam dimulai saat key ditukarkan. Key ini tersimpan di daftar Your keys.",
+ cp:"Salin key",cpd:"✓ Tersalin",toast:"Key disalin!",cpf:"Gagal menyalin. Tekan lama key untuk menyalin.",
+ home:"Kembali ke website",retry:"Coba lagi",er_t:"Terjadi kesalahan",er_n:"Koneksi gagal. Coba lagi.",er_g:"Tidak bisa membuat key."}
+};
+const t=(k,v)=>{let s=(D[lang]&&D[lang][k])||D.en[k]||k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const card=$("#card");
+let S={name:"loading"},timer=null,renewKey="";
+{const q=(new URLSearchParams(location.search).get("renew")||"").trim();if(/^VRILZ-[A-Z0-9-]{10,40}$/.test(q))renewKey=q}
 
+function left(ms){const m=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(m/60);return lang==="id"?`${h}j ${m%60}m`:`${h}h ${m%60}m`}
+function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove("show"),2200)}
+async function copyText(v){
+ try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(v);else throw 0}
+ catch(e){const f=document.createElement("textarea");f.value=v;f.style.cssText="position:fixed;opacity:0";document.body.appendChild(f);f.select();const ok=document.execCommand("copy");f.remove();if(!ok)throw 0}
+}
+
+function draw(){
+ clearInterval(timer);
+ const home=`<a class="btn ghost" href="/#create">${esc(t("home"))}</a>`;
+ let ico="…",cls="",title="",desc="",html="";
+ switch(S.name){
+  case"loading":title=t("loading");html=`<div style="padding:6px 0 4px"><span class="spin" style="border-color:rgba(255,255,255,.2);border-top-color:#ff4658;margin:0"></span></div>`;break;
+  case"no_mission":ico="!";cls="bad";title=t("nm_t");desc=t("nm_d");html=`<a class="btn" href="/#create">${esc(t("nm_b"))}</a>`;break;
+  case"expired":ico="⏳";cls="bad";title=t("ex_t");desc=t("ex_d");html=`<a class="btn" href="/#create">${esc(t("nm_b"))}</a>`;break;
+  case"cooldown":ico="⏳";cls="bad";title=t("cd_t");desc=t("cd_d");html=`<div class="time"><small>${esc(t("cd_l"))}</small><b id="cdv"></b></div>${home}`;break;
+  case"banned":ico="✕";cls="bad";title=t("bn_t");desc=t("bn_d");html=`<div class="time"><small>${esc(t("bn_l"))}</small><b id="cdv"></b></div>${home}`;break;
+  case"ready":{
+   const d=S.d||{};
+   if(renewKey){ico="↻";title=t("rn_t");desc=t("rn_d",{k:renewKey});html=`<button class="btn" data-a="claim">${esc(t("rn_b"))}</button>${home}`}
+   else if(d.can_create===false){ico="!";cls="bad";title=t("lm_t");desc=t("lm_d",{n:d.created_this_week??d.max_keys??3});html=home}
+   else{ico="✓";title=t("rd_t");desc=t("rd_d");html=`<button class="btn" data-a="claim">${esc(t("rd_b"))}</button>${home}`}
+   break}
+  case"creating":title=t("cr");html=`<button class="btn" disabled><span class="spin"></span>${esc(t("cr"))}</button>`;break;
+  case"done":ico="✓";title=S.renewed?t("dn_r"):t("dn_t");desc=t("dn_d");html=`<div class="key" id="kv">${esc(S.key)}</div><button class="btn" data-a="copy">${esc(t("cp"))}</button>${home}`;break;
+  case"error":ico="!";cls="bad";title=t("er_t");desc=S.msg||t("er_g");html=`<button class="btn" data-a="retry">${esc(t("retry"))}</button>${home}`;break;
+ }
+ card.className="card "+cls;
+ card.innerHTML=`<div class="ico">${ico}</div><h1>${esc(title)}</h1><p class="desc">${esc(desc)}</p>${html}`;
+ if(S.until){const tick=()=>{const l=S.until-Date.now(),el=$("#cdv");if(el)el.textContent=left(l);if(l<=0){clearInterval(timer);init()}};tick();timer=setInterval(tick,1000)}
+}
+
+async function init(){
+ S={name:"loading"};draw();
+ try{
+  const r=await fetch("/api/create-key/check",{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}});
+  const d=await r.json();
+  if(d.banned)S={name:"banned",until:Date.now()+Number(d.remaining_ms||0)};
+  else if(!d.success)S={name:"error",msg:d.message};
+  else if(d.state==="cooldown")S={name:"cooldown",until:Date.now()+Number(d.remaining_ms||0)};
+  else if(d.state==="ready")S={name:"ready",d};
+  else if(d.state==="expired")S={name:"expired"};
+  else S={name:"no_mission"};
+ }catch(e){S={name:"error",msg:t("er_n")}}
+ draw();
+}
+
+async function claim(){
+ S={name:"creating"};draw();
+ try{
+  const r=await fetch("/api/claim",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(renewKey?{renew_key:renewKey}:{})});
+  const d=await r.json().catch(()=>({}));
+  if(d.banned){S={name:"banned",until:Date.now()+Number(d.remaining_ms||0)};return draw()}
+  if(!r.ok||!d.success||!d.key){S={name:"error",msg:d.message||t("er_g")};return draw()}
+  if(renewKey){renewKey="";history.replaceState(null,"",location.pathname)}
+  S={name:"done",key:d.key,renewed:!!d.renewed};
+ }catch(e){S={name:"error",msg:t("er_n")}}
+ draw();
+}
+
+card.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-a]");if(!b)return;
+ const a=b.dataset.a;
+ if(a==="claim")claim();
+ else if(a==="retry")init();
+ else if(a==="copy"){
+  try{await copyText(S.key);b.textContent=t("cpd");toast(t("toast"))}catch(x){toast(t("cpf"))}
+  setTimeout(()=>{if(b.isConnected)b.textContent=t("cp")},1800);
+ }
+});
+
+function paintLang(){document.documentElement.lang=lang;document.querySelectorAll(".lsw button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang))}
+document.querySelectorAll(".lsw button").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.l;try{localStorage.setItem("vh_lang",lang)}catch(e){}paintLang();draw()}));
+paintLang();init();
+})();
+</script>
+</body>
+</html>
