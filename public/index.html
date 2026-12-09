@@ -1352,51 +1352,59 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 @media(max-width:560px){.pt{border-radius:28px}.pt-q{padding:34px 16px}.pt-d{padding:28px 20px}.pt-h .sp-ring{width:80px;height:80px}.pt-h b{font-size:19px}}
 
 
-/* ===== v14: Scan to pay modern luxury (glass dark + crimson, sesuai theme web) ===== */
-.px{max-width:560px;gap:18px;margin:0 auto}
-.px-card{position:relative;overflow:hidden;isolation:isolate;border-radius:34px;padding:28px;border:1px solid rgba(255,255,255,.11);
- background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 42%),#0c0406;
- box-shadow:0 70px 130px -60px rgba(255,42,61,.7),0 30px 60px -30px #000,inset 0 1px rgba(255,255,255,.16);
- animation:lxup .5s both cubic-bezier(.2,.8,.2,1)}
-.px-card:before,.px-card:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;filter:blur(8px)}
-.px-card:before{width:440px;height:440px;right:-170px;top:-200px;background:radial-gradient(circle,rgba(255,42,61,.42),transparent 66%)}
-.px-card:after{width:360px;height:360px;left:-150px;bottom:-170px;background:radial-gradient(circle,rgba(190,10,35,.3),transparent 66%)}
-.px-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.px .sp-wait{margin:0;padding:8px 15px;font-size:12.5px;color:#ffd9dc;background:rgba(255,42,61,.13);border-color:rgba(255,120,130,.38)}
-.px-time{display:inline-flex;align-items:baseline;gap:8px;padding:7px 15px;border-radius:99px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05)}
-.px-time .sp-cdl{margin:0;font-size:12px;letter-spacing:0;color:var(--mu);font-weight:500}
-.px .sp-cd{font:800 17px/1 var(--head);letter-spacing:.02em;font-variant-numeric:tabular-nums;color:#fff}
-.px-amt{margin-top:26px}
-.px-amt small{display:block;font-size:13px;color:var(--mu);font-weight:500}
-.px .sp-amt{margin-top:8px;text-align:left;font:800 clamp(44px,11.5vw,62px)/1 var(--head);letter-spacing:-.035em;background:linear-gradient(180deg,#fff 20%,#ffc4ca 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.px-plan{margin-top:10px;font-size:14px;color:#e6cfd2}
-.px-plan b{color:#fff;font-weight:700}
-.px-stage{display:flex;flex-direction:column;align-items:center;margin-top:26px}
-.px .sp-qwrap{position:relative;width:min(292px,100%);aspect-ratio:1;margin:0;padding:18px;border-radius:12%;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:0;box-shadow:0 0 90px -12px rgba(255,42,61,.55),inset 0 1px rgba(255,255,255,.18)}
-.px-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.px-ring path{fill:none;stroke-width:2.2;stroke-linecap:round}
-.px-ring .t{stroke:rgba(255,255,255,.1)}
-.px-ring .p{stroke:url(#pxg);stroke-dasharray:289;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 5px rgba(255,42,61,.9))}
-.px .sp-qimg{width:100%;height:100%;aspect-ratio:auto;padding:8px;border-radius:20px;background:#fff}
-.px .sp-qimg:after{height:2px;top:0;transform:none;background:linear-gradient(90deg,transparent,#ff2a3d,transparent);box-shadow:0 0 14px #ff2a3d;animation:pxscan 2.8s ease-in-out infinite}
-@keyframes pxscan{0%,100%{top:0}50%{top:calc(100% - 2px)}}
-.px-via{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:13px;font-weight:600;color:#e9d3d6}
-.px-via u{padding:3px 9px;border-radius:7px;background:var(--metal);color:#fff;text-decoration:none;font-weight:800;font-size:12px;letter-spacing:.04em}
-.px-list{margin-top:24px;padding:4px 18px;border-radius:22px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
-.px .lx-led>div{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
-.px .lx-led>div:last-child{border-bottom:0}
-.px .lx-led span{color:var(--mu);font-size:13.5px}
-.px .lx-led b{color:#fff;font-weight:600;font-size:14px}
-.px .lx-led .tax b{color:var(--ac2)}
-.px .pt-act{display:grid;gap:10px;margin-top:20px}
-.px .sp-btn{margin:0;min-height:60px;font-size:16px;font-weight:700;letter-spacing:.01em;text-transform:none}
-.px .sp-btn.alt{min-height:50px;font-size:14px;font-weight:600;background:transparent;border:1px solid rgba(255,255,255,.14);color:#ead7da!important;box-shadow:none}
-.px .sp-btn.alt:hover{background:rgba(255,42,61,.12);border-color:var(--ac);transform:none}
-.px-steps{list-style:none;margin:0;padding:6px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);animation:lxup .55s .12s both cubic-bezier(.2,.8,.2,1)}
-.px-steps li{display:flex;align-items:center;gap:14px;padding:13px 0;color:#ead7da;font-size:13.5px;line-height:1.5}
-.px-steps li+li{border-top:1px solid rgba(255,255,255,.07)}
-.px-steps i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--metal);font-style:normal;font-size:13px;font-weight:800;color:#fff;box-shadow:0 0 16px rgba(255,42,61,.45)}
-@media(max-width:560px){.px-card{border-radius:28px;padding:22px 16px}.px-list{padding:2px 14px}}
+/* ===== v15: Scan to pay = layout checkout 2 panel (ringkasan | kartu QR merah) ===== */
+.pay.pz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:22px;max-width:1040px;align-items:start}
+.pz-sum{border-radius:30px;padding:28px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.012)),#0d0507;box-shadow:0 30px 70px -40px #000,inset 0 1px rgba(255,255,255,.1);animation:lxup .5s both cubic-bezier(.2,.8,.2,1)}
+.pz-prod{display:flex;align-items:center;gap:14px}
+.pz-prod i{flex:none;width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:var(--metal);color:#fff;box-shadow:0 0 26px rgba(255,42,61,.45),inset 0 1px rgba(255,255,255,.4)}
+.pz-prod i svg{width:23px;height:23px}
+.pz-prod b{display:block;font:800 20px/1.15 var(--head);letter-spacing:-.01em;color:#fff}
+.pz-prod small{display:block;margin-top:3px;font-size:13px;color:var(--mu)}
+.pz-h{margin:28px 0 2px;font:700 14px/1 var(--head);color:#fff}
+.pz-sum .lx-led>div{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.pz-sum .lx-led>div:last-child{border-bottom:0}
+.pz-sum .lx-led span{font-size:13.5px}
+.pz-sum .lx-led b{font-weight:600;font-size:14px;color:#fff}
+.pz-sum .lx-led .tax b{color:var(--ac2)}
+.pz-tl{list-style:none;margin:16px 0 0;padding:0}
+.pz-tl li{position:relative;display:flex;gap:14px;padding-bottom:20px;color:#ead7da;font-size:13.5px;line-height:1.55}
+.pz-tl li:last-child{padding-bottom:0}
+.pz-tl li:not(:last-child):before{content:"";position:absolute;left:13px;top:32px;bottom:4px;width:1px;background:linear-gradient(180deg,rgba(255,120,130,.55),rgba(255,120,130,.06))}
+.pz-tl i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,42,61,.14);border:1px solid rgba(255,120,130,.5);font-style:normal;font-size:12.5px;font-weight:800;color:#ffd0d5}
+.pz-tl li:last-child i{background:var(--metal);border-color:transparent;color:#fff;box-shadow:0 0 16px rgba(255,42,61,.5)}
+.pz-tl span{padding-top:4px}
+.pz-pay{position:sticky;top:20px;isolation:isolate;overflow:hidden;border-radius:34px;padding:22px 22px 24px;color:#fff;border:1px solid rgba(255,255,255,.3);
+ background:radial-gradient(90% 55% at 15% 0%,rgba(255,255,255,.3),transparent 62%),linear-gradient(165deg,#ff4a5d 0%,#dc1430 36%,#8a0b1e 76%,#3d0611 100%);
+ box-shadow:0 70px 120px -45px rgba(255,42,61,.85),0 30px 60px -30px #000,inset 0 1px rgba(255,255,255,.45);animation:lxup .55s .06s both cubic-bezier(.2,.8,.2,1)}
+.pz-pay:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.4px);background-size:15px 15px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 55%);mask-image:linear-gradient(180deg,#000,transparent 55%);pointer-events:none}
+.pz-pt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pz-badge,.pz-time{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:rgba(40,0,8,.34);border:1px solid rgba(255,255,255,.24);font-size:12.5px;font-weight:700;backdrop-filter:blur(6px)}
+.pz-badge svg{width:16px;height:16px}
+.pz-time{gap:8px}
+.pz-time .sp-cdl{margin:0;font-size:12px;letter-spacing:0;font-weight:500;color:rgba(255,255,255,.78)}
+.pz-pay .sp-cd{font:800 16px/1 var(--head);letter-spacing:.02em;color:#fff}
+.pz-lbl{display:block;margin-top:24px;font-size:13px;color:rgba(255,255,255,.82)}
+.pz-pay .sp-amt{margin-top:8px;text-align:left;font:800 clamp(44px,10vw,58px)/1 var(--head);letter-spacing:-.035em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;text-shadow:0 6px 34px rgba(50,0,10,.5)}
+.pz-pay .sp-qwrap{position:relative;width:min(300px,100%);aspect-ratio:1;margin:22px auto 0;padding:16px;border-radius:12%;border:0;background:rgba(255,255,255,.13);box-shadow:0 26px 50px -22px rgba(40,0,8,.85),inset 0 1px rgba(255,255,255,.4)}
+.pz-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pz-ring path{fill:none;stroke-width:2.2;stroke-linecap:round}
+.pz-ring .t{stroke:rgba(255,255,255,.25)}
+.pz-ring .p{stroke:url(#pzg);stroke-dasharray:289;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 5px rgba(255,255,255,.7))}
+.pz-pay .sp-qimg{width:100%;height:100%;aspect-ratio:auto;padding:8px;border-radius:18px;background:#fff}
+.pz-pay .sp-qimg:after{height:2px;top:0;transform:none;background:linear-gradient(90deg,transparent,#e0213c,transparent);box-shadow:0 0 14px #e0213c;animation:pzscan 2.8s ease-in-out infinite}
+@keyframes pzscan{0%,100%{top:0}50%{top:calc(100% - 2px)}}
+.pz-via{margin-top:14px;text-align:center;font-size:13px;font-weight:600;color:rgba(255,255,255,.9)}
+.pz-pay .sp-wait{margin:14px auto 0;padding:8px 16px;font-size:12.5px;color:#fff;background:rgba(40,0,8,.34);border-color:rgba(255,255,255,.24)}
+.pz-pay .sp-wait:before{background:#fff;box-shadow:0 0 10px #fff}
+.pz-pay .pt-act{display:grid;gap:10px;margin-top:18px}
+.pz-pay .sp-btn{margin:0;min-height:58px;font-size:16px;font-weight:800;letter-spacing:.01em;text-transform:none;border:0;background:#fff;color:#b10d24!important;text-shadow:none;box-shadow:0 18px 36px -14px rgba(40,0,8,.85)}
+.pz-pay .sp-btn:after{display:none}
+.pz-pay .sp-btn:hover{box-shadow:0 22px 44px -14px rgba(40,0,8,.95)}
+.pz-pay .sp-btn.alt{min-height:48px;font-size:14px;font-weight:600;background:rgba(40,0,8,.3);border:1px solid rgba(255,255,255,.26);color:#fff!important;box-shadow:none}
+.pz-pay .sp-btn.alt:hover{background:rgba(40,0,8,.5);transform:none}
+.pz .lx-note{grid-column:1/-1;margin-top:0}
+@media(max-width:900px){.pay.pz{grid-template-columns:1fr;max-width:560px}.pz-pay{order:-1;position:static}}
+@media(max-width:560px){.pz-sum{border-radius:26px;padding:22px 18px}.pz-pay{border-radius:28px;padding:18px 16px 20px}}
 
 /* ===== Tombol Buy now di kartu premium ===== */
 .pmq .plan .btn.buy{width:100%;min-height:50px;border-radius:14px;font-size:14px;font-weight:700;letter-spacing:.5px;color:#fff;flex:none}
@@ -4186,28 +4194,29 @@ function fallback(box){
 function s2(){
  const o=st.order,pk=o.plan||st.plan,p=PL[pk],base=p.a,total=Number(o.amount)||tot(base),fee=Math.max(0,total-base);
  const ring="M50 1.1H87.9A11 11 0 0 1 98.9 12.1V87.9A11 11 0 0 1 87.9 98.9H12.1A11 11 0 0 1 1.1 87.9V12.1A11 11 0 0 1 12.1 1.1Z";
- main.innerHTML=title(X("Scan to pay","Scan untuk bayar"),X("Open your banking or e-wallet app and scan the QR code.","Buka aplikasi bank atau e-wallet dan scan kode QR."))+`<div class="pay px">
-  <section class="px-card">
-   <div class="px-top">
-    <div class="sp-wait" id="spWait">${X("Waiting for payment…","Menunggu pembayaran…")}</div>
-    <div class="px-time"><span class="sp-cdl">${X("Time left","Sisa waktu")}</span><span class="sp-cd" id="spCd">--:--</span></div>
+ main.innerHTML=title(X("Scan to pay","Scan untuk bayar"),X("Open your banking or e-wallet app and scan the QR code.","Buka aplikasi bank atau e-wallet dan scan kode QR."))+`<div class="pay pz">
+  <section class="pz-sum">
+   <div class="pz-prod"><i>${I.key}</i><div><b>VRILZZHUB Premium</b><small>${X("Plan","Paket")} ${esc(pn(pk))}</small></div></div>
+   <h3 class="pz-h">${X("Order details","Detail pesanan")}</h3>
+   ${rows([[X("Order","Pesanan"),esc(o.order_id)],["Discord",esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Key price","Harga key"),rp(base)],[X("Website tax","Pajak website"),"+ "+rp(fee),"tax"]])}
+   <h3 class="pz-h">${X("What happens next","Langkah berikutnya")}</h3>
+   <ol class="pz-tl"><li><i>1</i><span>${X("Open any banking or e-wallet app that supports QRIS.","Buka aplikasi bank atau e-wallet yang mendukung QRIS.")}</span></li><li><i>2</i><span>${X("Scan the QR code and confirm the exact amount.","Scan kode QR dan pastikan nominalnya sesuai.")}</span></li><li><i>3</i><span>${X("Stay here. Your key appears automatically.","Tetap di sini. Key muncul otomatis.")}</span></li></ol>
+  </section>
+  <section class="pz-pay">
+   <div class="pz-pt"><span class="pz-badge">${I.qr}QRIS</span><span class="pz-time"><span class="sp-cdl">${X("Time left","Sisa waktu")}</span><span class="sp-cd" id="spCd">--:--</span></span></div>
+   <span class="pz-lbl">${X("Total payment","Total pembayaran")}</span>
+   <div class="sp-amt" data-cu="${total}">${rp(total)}</div>
+   <div class="sp-qwrap">
+    <svg class="pz-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="pzg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffc9cf"/></linearGradient></defs><path class="t" d="${ring}"/><path class="p" id="spRing" pathLength="289" d="${ring}"/></svg>
+    <div class="sp-qimg" id="spQ"><span class="sp-spin" style="border-color:rgba(0,0,0,.15);border-top-color:#c3112b;width:30px;height:30px"></span></div>
    </div>
-   <div class="px-amt"><small>${X("Total payment","Total pembayaran")}</small><div class="sp-amt" data-cu="${total}">${rp(total)}</div>
-    <div class="px-plan"><b>VRILZZHUB Premium</b> · ${esc(pn(pk))}</div></div>
-   <div class="px-stage">
-    <div class="sp-qwrap">
-     <svg class="px-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="pxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff2a3d"/></linearGradient></defs><path class="t" d="${ring}"/><path class="p" id="spRing" pathLength="289" d="${ring}"/></svg>
-     <div class="sp-qimg" id="spQ"><span class="sp-spin" style="border-color:rgba(0,0,0,.15);border-top-color:#c3112b;width:30px;height:30px"></span></div>
-    </div>
-    <div class="px-via"><u>QRIS</u>${X("Any bank or e-wallet","Semua bank & e-wallet")}</div>
-   </div>
-   <div class="px-list">${rows([[X("Order","Pesanan"),esc(o.order_id)],[X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")],["Discord",esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Key price","Harga key"),rp(base)],[X("Website tax","Pajak website"),"+ "+rp(fee),"tax"]])}</div>
+   <p class="pz-via">${X("Any bank or e-wallet","Semua bank & e-wallet")}</p>
+   <div class="sp-wait" id="spWait">${X("Waiting for payment…","Menunggu pembayaran…")}</div>
    <div class="pt-act">
     <button class="sp-btn" type="button" data-act="check">${I.chk}${X("I've paid, check status","Sudah bayar, cek status")}</button>
     <button class="sp-btn alt" type="button" data-act="cancel">${X("Cancel order","Batalkan pesanan")}</button>
    </div>
   </section>
-  <ol class="px-steps"><li><i>1</i><span>${X("Open any banking or e-wallet app that supports QRIS.","Buka aplikasi bank atau e-wallet yang mendukung QRIS.")}</span></li><li><i>2</i><span>${X("Scan the QR code and confirm the exact amount.","Scan kode QR dan pastikan nominalnya sesuai.")}</span></li><li><i>3</i><span>${X("Stay here. Your key appears automatically.","Tetap di sini. Key muncul otomatis.")}</span></li></ol>
   <p class="lx-note">${X("If you close this page, your order stays saved in this browser.","Kalau halaman tertutup, pesananmu tetap tersimpan di browser ini.")}</p>
  </div>`;
  fillQr();tick();
