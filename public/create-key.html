@@ -132,8 +132,7 @@ async function init(){
   else if(!d.success)S={name:"error",msg:d.message};
   else if(d.state==="cooldown")S={name:"cooldown",until:Date.now()+Number(d.remaining_ms||0)};
   else if(d.state==="ready")S={name:"ready",d};
-  else if(d.state==="expired")S={name:"expired"};
-  else S={name:"no_mission"};
+  else{location.replace("https://key-system.vrilzwops.workers.dev/#create");return}
  }catch(e){S={name:"error",msg:t("er_n")}}
  draw();
 }
