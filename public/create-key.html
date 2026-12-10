@@ -166,7 +166,7 @@ en:{loading:"Checking your mission…",
  nm_t:"You haven't started the mission",nm_d:"You have not run the mission yet. Start the mission on the website first, then you will be sent here.",nm_b:"Go to Start mission",
  ex_t:"Mission expired",ex_d:"Your mission took too long and expired. Start a new mission.",
  cd_t:"Mission cooldown",cd_d:"You can create or renew another key after the cooldown ends.",cd_l:"Time left",
- bn_t:"You are banned",bn_d:"You used a bypass. You have been banned for 30–60 minutes. Do not do it again.",bn_l:"Ban time left",
+ bn_t:"You are banned",bn_d:"You used a bypass. You have been banned. Do not do it again.",bn_l:"Ban time left",
  rd_t:"Mission verified",rd_d:"Everything is set. Press the button to create your key.",rd_b:"Create key",
  rn_t:"Renew key",rn_d:"Renew your expired key {k}.",rn_b:"Renew key",
  lm_t:"Weekly limit reached",lm_d:"You already created {n} new keys this week (resets Monday 00:00 WIB). You can still renew an expired key from the website.",
@@ -182,7 +182,7 @@ id:{loading:"Mengecek misi kamu…",
  nm_t:"Anda belum menjalankan misi",nm_d:"Anda belum menjalankan misi. Mulai misi dulu di website, nanti otomatis diarahkan ke sini.",nm_b:"Ke halaman Start mission",
  ex_t:"Misi kedaluwarsa",ex_d:"Misi kamu kelamaan dan sudah kedaluwarsa. Mulai misi baru.",
  cd_t:"Cooldown misi",cd_d:"Kamu bisa membuat atau memperpanjang key lagi setelah cooldown selesai.",cd_l:"Sisa waktu",
- bn_t:"Kamu dibanned",bn_d:"Anda menggunakan bypass, anda telah dibanned selama 30–60 menit. Jangan mengulanginya lagi.",bn_l:"Sisa waktu ban",
+ bn_t:"Kamu dibanned",bn_d:"Anda menggunakan bypass, anda telah dibanned. Jangan mengulanginya lagi.",bn_l:"Sisa waktu ban",
  rd_t:"Misi terverifikasi",rd_d:"Semua siap. Tekan tombol untuk membuat key kamu.",rd_b:"Buat key",
  rn_t:"Perpanjang key",rn_d:"Perpanjang key kedaluwarsa {k}.",rn_b:"Perpanjang key",
  lm_t:"Batas mingguan habis",lm_d:"Kamu sudah membuat {n} key baru minggu ini (reset Senin 00:00 WIB). Key kedaluwarsa tetap bisa diperpanjang dari website.",
@@ -203,7 +203,7 @@ let S={name:"loading"},timer=null,renewKey="";
 
 const GO="https://key-system.vrilzwops.workers.dev/#create";
 function steps(n){const L=[t("s1"),t("s2"),t("s3")];let o="";L.forEach((x,i)=>{const k=i+1;o+=(i?`<div class="sln${n>=k?" on":""}"></div>`:"")+`<div class="stp${n>=k?" on":""}${n===k&&n<3?" cur":""}"><i>${n>k||n===3&&k===3?"✓":k}</i>${esc(x)}</div>`});return`<div class="steps">${o}</div>`}
-function left(ms){const m=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(m/60);return lang==="id"?`${h}j ${m%60}m`:`${h}h ${m%60}m`}
+function left(ms){if(ms>3e11)return lang==="id"?"Permanen":"Permanent";const m=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(m/60);return lang==="id"?`${h}j ${m%60}m`:`${h}h ${m%60}m`}
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove("show"),2200)}
 async function copyText(v){
  try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(v);else throw 0}
