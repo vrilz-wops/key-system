@@ -85,7 +85,7 @@ input::placeholder{color:var(--dim)}
 /* satu halaman per menu */
 .main>.stats,.main>.panel{display:none}
 .main[data-view=top]>.stats{display:grid}
-.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers{display:block;animation:in .35s ease}
+.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;translate:0 8px}}
 
 .card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:6px}
@@ -207,6 +207,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
  td:nth-child(8){grid-column:1/-1;padding-bottom:14px}
  .ra{grid-template-columns:repeat(2,minmax(0,1fr))}
  #accBody td:nth-child(3):before{content:"Gmail"}#accBody td:nth-child(4):before{content:"Plan"}#accBody td:nth-child(5):before{content:"Balance"}#accBody td:nth-child(6):before{content:"Aksi"}#accBody td:nth-child(3),#accBody td:nth-child(6){grid-column:1/-1}
+ #ordBody td:nth-child(n){grid-column:auto;order:0;padding-top:8px;padding-bottom:8px;border-bottom:0!important}#ordBody td:before{content:attr(data-l)}#ordBody td.full{grid-column:1/-1}
  .empty{grid-column:1/-1}.empty:before{display:none}
 }
 @media(max-width:1040px){.rsw,.brkgrid,.genwrap{grid-template-columns:minmax(0,1fr)}}
@@ -291,6 +292,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    <button class="nav" data-go="weekly">Limit Mingguan</button>
    <button class="nav" data-go="bans">Banned</button>
    <button class="nav" data-go="vouchers">Voucher</button>
+   <button class="nav" data-go="orders">Pembeli</button>
    <button class="nav" data-go="links">Link Settings</button>
   </nav>
   <div class="side-st"><span class="dot"></span>System online<span class="clock" id="wibClock">--:--:--<small>WIB</small></span></div>
@@ -532,6 +534,17 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    <div class="tw"><table>
     <thead><tr><th>Target</th><th>IP</th><th>Tingkat</th><th>Alasan</th><th>Sisa</th><th>Aksi</th></tr></thead>
     <tbody id="bnBody"></tbody>
+   </table></div>
+  </div>
+
+  <!-- PEMBELI (Buy now premium) -->
+  <div class="panel card" id="orders">
+   <div class="ph"><h2>Pembeli</h2></div>
+   <p class="sub">Data orang yang klik Buy now di index: Discord, Gmail, paket, pembayaran, dan Premium key yang didapat. Hanya terlihat di admin.</p>
+   <div class="dbinfo"><span id="ordCount">Memuat…</span><button id="ordReload" class="btn ghost mini" type="button">Refresh</button></div>
+   <div class="tw"><table>
+    <thead><tr><th>Waktu</th><th>Order</th><th>Discord</th><th>Gmail</th><th>Paket</th><th>Bayar</th><th>Status</th><th>Premium key</th></tr></thead>
+    <tbody id="ordBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
    </table></div>
   </div>
 
@@ -970,6 +983,19 @@ $("bnBody").addEventListener("click",async e=>{
  try{const{d}=await api("/api/admin/bans/unban",{method:"POST",body:JSON.stringify({id:Number(reset?b.dataset.wipe:b.dataset.unban),reset})});toast(d.message||"Gagal");loadBans()}catch(e){toast("Gagal membuka blokir")}});
 $("bnReload").addEventListener("click",loadBans);
 document.querySelector('[data-go="bans"]').addEventListener("click",loadBans);
+/* ---- Pembeli (Buy now premium) ---- */
+function renderOrders(d){
+ const L=d.orders||[],paid=L.filter(o=>o.status==="paid"),sum=paid.reduce((a,o)=>a+Number(o.amount||0),0);
+ $("ordCount").innerHTML="Total order: <b>"+L.length+"</b> · Lunas: <b>"+paid.length+"</b> · Pemasukan: <b>Rp"+sum.toLocaleString("id-ID")+"</b>";
+ const fd=t=>t?new Date(Number(t)).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
+ const ST={paid:"Lunas",pending:"Menunggu",expired:"Kadaluarsa",failed:"Gagal",fulfilling:"Diproses"};
+ $("ordBody").innerHTML=L.map(o=>{
+  const how=o.method==="qris"?"QRIS":esc(String(o.method||"").toUpperCase())+(o.bank_code?" "+esc(o.bank_code):"");
+  const vc=o.voucher?`<br><span class="hint">Voucher ${esc(o.voucher)} (-Rp${Number(o.discount||0).toLocaleString("id-ID")})</span>`:"";
+  return `<tr><td data-l="Waktu">${esc(fd(o.created_at))}</td><td data-l="Order">${esc(o.order_id)}</td><td data-l="Discord">${esc(o.discord)}</td><td data-l="Gmail" class="full">${esc(o.email)}</td><td data-l="Paket">${esc(o.plan_name||o.plan)}</td><td data-l="Bayar">Rp${Number(o.amount||0).toLocaleString("id-ID")}<br><span class="hint">${how}</span>${vc}</td><td data-l="Status"><span class="badge ${o.status==="paid"?"b-prem":""}">${esc(ST[o.status]||o.status)}</span>${o.paid_at?`<br><span class="hint">${esc(fd(o.paid_at))}</span>`:""}</td><td data-l="Premium key" class="full">${o.premium_key?`<code>${esc(o.premium_key)}</code>`:"—"}</td></tr>`}).join("")||'<tr><td colspan="8" class="empty">Belum ada pembeli.</td></tr>'}
+async function loadOrders(){try{const{d}=await api("/api/admin/orders");if(d.success)renderOrders(d);else $("ordCount").textContent=d.message||"Gagal memuat."}catch(e){$("ordCount").textContent="Gagal memuat."}}
+$("ordReload").addEventListener("click",loadOrders);
+document.querySelector('[data-go="orders"]').addEventListener("click",loadOrders);
 /* ---- Limit Mingguan ---- */
 const wkPh={ip:"contoh: 36.85.12.34",session:"session ID (48 karakter)"};
 $("wkMode").addEventListener("change",()=>{$("wkValue").placeholder=wkPh[$("wkMode").value]});
