@@ -187,8 +187,11 @@ const SESSION_COOKIE = "vrilz_session";
 const WEEKLY_CREATE_LIMIT = 3; // key baru per minggu per user; reset Senin 00:00 WIB
 const MISSION_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 const CLAIM_REDEEM_WINDOW_MS = 60 * 60 * 1000;
-const BAN_MIN_MS = 30 * 60 * 1000; // ban bypass: acak 30-60 menit
+const BAN_MIN_MS = 30 * 60 * 1000; // ban pertama: acak 30-60 menit
 const BAN_MAX_MS = 60 * 60 * 1000;
+const BAN_REPEAT_MS = 12 * 60 * 60 * 1000;   // ban ke-2 (dalam 7 hari): 12 jam
+const BAN_REPEAT2_MS = 24 * 60 * 60 * 1000;  // ban ke-3 dan seterusnya: 24 jam
+const BAN_HISTORY_MS = 7 * 24 * 60 * 60 * 1000; // riwayat pelanggaran dihitung 7 hari ke belakang
 const MIN_CHECKPOINT_MS = 30 * 1000; // checkpoint LootLabs selesai < 30 detik dari klik = dianggap bypass (langsung diban saat postback masuk)
 const MISSION_MAX_MS = 30 * 60 * 1000; // misi yang dimulai harus selesai dalam 30 menit, lewat itu hangus
 const CLAIM_VALID_MS = 60 * 60 * 1000; // misi selesai harus dipakai buat key dalam 60 menit, lewat itu hangus
@@ -198,6 +201,7 @@ const IP_WEEKLY_LIMIT = 12;      // maksimal key dibuat per IP per minggu (anti 
 const ACC_IP_DAILY_LIMIT = 5;    // maksimal klaim balance per IP per 24 jam
 const ACCOUNTS_PER_IP_DAY = 5;   // maksimal akun baru per IP per 24 jam
 const SIGNUP_CODES_PER_IP_HOUR = 6; // maksimal kirim kode verifikasi per IP per jam
+const BAN_ON_IP_MISMATCH = true; // true = IP penyelesaian misi (dari LootLabs) mencurigakan -> misi dibatalkan + ban. false = misi dibatalkan saja, tanpa ban.
 const BAN_BY_IP = true; // true = ban juga berdasarkan IP (anti hapus cookie). Set false kalau mau ban per-sesi saja.
 
 function randomToken(bytes = 24) {
@@ -312,8 +316,63 @@ function withSessionCookie(response, sessionId, shouldSet) {
    ANTI-BYPASS BAN (30-60 menit)
 ========================================= */
 
+// IPv6 dipotong ke /64 (4 blok pertama): satu rumah/HP bisa ganti-ganti alamat dalam /64 yang sama,
+// jadi tanpa ini ban per IP gampang dihindari. IPv4 tidak berubah.
+function normalizeIp(raw) {
+    const ip = String(raw || "").trim();
+    if (!ip.includes(":")) return ip;
+    const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+    if (mapped) return mapped[1];
+    const parts = ip.split("::");
+    if (parts.length > 2) return ip;
+    const head = parts[0] ? parts[0].split(":") : [];
+    const tail = parts.length === 2 && parts[1] ? parts[1].split(":") : [];
+    const groups = parts.length === 2
+        ? [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail]
+        : head;
+    if (groups.length !== 8) return ip;
+    return groups.slice(0, 4).map(g => (parseInt(g || "0", 16) || 0).toString(16)).join(":") + "::";
+}
+
 function clientIp(request) {
-    return (request.headers.get("CF-Connecting-IP") || "").trim();
+    return normalizeIp(request.headers.get("CF-Connecting-IP") || "");
+}
+
+// Apakah dua IP berasal dari jaringan yang sama? IPv4 dibandingkan per /24, IPv6 per /64.
+// Beda keluarga (v4 vs v6) atau salah satu kosong = tidak bisa dinilai langsung, dianggap sama.
+function sameNetwork(a, b) {
+    a = normalizeIp(a); b = normalizeIp(b);
+    if (!a || !b) return true;
+    const v6a = a.includes(":"), v6b = b.includes(":");
+    if (v6a !== v6b) return true;
+    if (v6a) return a === b;
+    return a.split(".").slice(0, 3).join(".") === b.split(".").slice(0, 3).join(".");
+}
+
+function ipFamily(ip) { return !ip ? 0 : (ip.includes(":") ? 6 : 4); }
+
+// Cek apakah sebuah IP milik datacenter / hosting / Tor lewat ipapi.is (gratis 1000 request/hari tanpa key;
+// kalau mau limit lebih besar, isi secret IPAPI_KEY). Hasil di-cache 7 hari di D1.
+// Gagal / timeout = null (tidak ada yang diban karena data kosong).
+let ipIntelReady = false;
+async function ipIntel(env, ip) {
+    try {
+        if (!ipIntelReady) {
+            await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ip_intel (ip TEXT PRIMARY KEY, dc INTEGER NOT NULL, info TEXT, checked_at INTEGER NOT NULL)`).run();
+            ipIntelReady = true;
+        }
+        const now = Date.now();
+        const row = await env.DB.prepare(`SELECT dc, info, checked_at FROM ip_intel WHERE ip = ?`).bind(ip).first();
+        if (row && now - Number(row.checked_at) < 7 * 24 * 60 * 60 * 1000) return { dc: Number(row.dc) === 1, info: String(row.info || "") };
+        const res = await fetch(`https://api.ipapi.is/?q=${encodeURIComponent(ip)}${env.IPAPI_KEY ? "&key=" + encodeURIComponent(env.IPAPI_KEY) : ""}`, { signal: AbortSignal.timeout(4000) });
+        if (!res.ok) return null;
+        const d = await res.json();
+        if (typeof d?.is_datacenter !== "boolean") return null;
+        const dc = !!(d.is_datacenter || d.is_tor);
+        const info = String(d.datacenter?.datacenter || d.company?.name || d.asn?.org || "").slice(0, 80);
+        await env.DB.prepare(`INSERT INTO ip_intel (ip, dc, info, checked_at) VALUES (?, ?, ?, ?) ON CONFLICT(ip) DO UPDATE SET dc = excluded.dc, info = excluded.info, checked_at = excluded.checked_at`).bind(ip, dc ? 1 : 0, info, now).run();
+        return { dc, info };
+    } catch { return null; }
 }
 
 // Return banned_until (ms) kalau sesi/IP ini masih kena ban, selain itu null.
@@ -329,9 +388,21 @@ async function getActiveBan(env, sessionId, ip) {
     return row ? Number(row.banned_until) : null;
 }
 
+// Pelanggaran berulang = ban makin lama. Riwayat dihitung per sesi (kalau ada), bukan per IP,
+// supaya IP bersama (WiFi umum / data seluler) tidak membuat orang lain kena ban berat.
 async function banBypasser(env, sessionId, ip, reason) {
     const now = Date.now();
-    const until = now + BAN_MIN_MS + Math.floor(Math.random() * (BAN_MAX_MS - BAN_MIN_MS + 1));
+    let prior = 0;
+    if (sessionId || ip) {
+        const row = await env.DB.prepare(
+            `SELECT COUNT(*) AS c FROM bypass_bans WHERE created_at > ? AND ${sessionId ? "session_id = ?" : "ip = ?"}`
+        ).bind(now - BAN_HISTORY_MS, sessionId || ip).first();
+        prior = Number(row?.c || 0);
+    }
+    const length = prior === 0
+        ? BAN_MIN_MS + Math.floor(Math.random() * (BAN_MAX_MS - BAN_MIN_MS + 1))
+        : (prior === 1 ? BAN_REPEAT_MS : BAN_REPEAT2_MS);
+    const until = now + length;
     await env.DB.prepare(
         `INSERT INTO bypass_bans (session_id, ip, reason, banned_until, created_at) VALUES (?, ?, ?, ?, ?)`
     ).bind(sessionId || null, ip || null, reason, until, now).run();
@@ -352,7 +423,7 @@ async function punishFastCompletion(env, sessionId, ip) {
 
 function banMessage(bannedUntil) {
     const mins = Math.max(1, Math.ceil((bannedUntil - Date.now()) / 60000));
-    return `Anda menggunakan bypass, anda telah dibanned selama 30-60 menit. Jangan mengulanginya lagi. (Sisa: ${Math.floor(mins / 60)}j ${mins % 60}m)`;
+    return `Anda menggunakan bypass dan telah dibanned. Jangan mengulanginya lagi. (Sisa: ${Math.floor(mins / 60)}j ${mins % 60}m)`;
 }
 
 function banResponse(bannedUntil) {
@@ -400,6 +471,7 @@ async function purgeSecurityLogs(env) {
         const cutoff = Date.now() - 8 * 24 * 60 * 60 * 1000;
         await env.DB.prepare(`DELETE FROM ip_events WHERE created_at < ?`).bind(cutoff).run();
         await env.DB.prepare(`DELETE FROM mission_meta WHERE created_at < ?`).bind(cutoff).run();
+        await env.DB.prepare(`DELETE FROM bypass_bans WHERE created_at < ?`).bind(cutoff).run();
     } catch {}
 }
 
@@ -587,13 +659,42 @@ async function lootLabsPostback(request, env, url) {
             await env.DB.prepare(`UPDATE loot_missions SET status = 'expired' WHERE id = ? AND status = 'started'`).bind(mission.id).run();
             return okReply();
         }
+        const meta = await env.DB.prepare(`SELECT ip FROM mission_meta WHERE click_id = ?`).bind(clickId).first();
+        const startIp = meta?.ip || "";
+        const doneIp = normalizeIp(url.searchParams.get("ip") || "");
+        // Satu baris log per postback (lihat di Cloudflare: Workers > key-system > Logs, atau `wrangler tail`).
+        const log = (verdict, reason = "") => console.log(JSON.stringify({ evt: "lootlabs_postback", click_id: clickId, age_s: Math.round(age / 1000), start_ip: startIp || null, done_ip: doneIp || null, verdict, reason }));
+
         // Selesai terlalu cepat = bot/bypass. Langsung ban di sini, tidak menunggu user membuka halaman.
         if (age < MIN_CHECKPOINT_MS) {
             await env.DB.prepare(`UPDATE loot_missions SET status = 'bypassed' WHERE id = ? AND status = 'started'`).bind(mission.id).run();
-            const meta = await env.DB.prepare(`SELECT ip FROM mission_meta WHERE click_id = ?`).bind(clickId).first();
-            await banBypasser(env, mission.session_id, meta?.ip || null, "misi selesai terlalu cepat (postback)");
+            await banBypasser(env, mission.session_id, startIp || null, "misi selesai terlalu cepat (postback)");
+            log("BAN", "terlalu cepat");
             return okReply();
         }
+
+        // Bypass pihak ketiga: server layanan bypass yang menyelesaikan LootLabs, jadi IP di postback adalah IP
+        // server mereka, bukan IP pemain yang menekan Start mission di website ini.
+        //  - keluarga IP sama (v4/v4 atau v6/v6) tapi jaringan beda  -> bypass
+        //  - keluarga IP beda (mis. pemain IPv6, LootLabs melihat IPv4) -> tidak bisa dibandingkan langsung, jadi
+        //    cek apakah IP penyelesai milik datacenter/hosting. Pemain asli mengerjakan dari IP rumahan/seluler.
+        //  - parameter ip kosong -> tidak ada yang bisa dinilai (cek log: "no_ip")
+        let bad = "";
+        if (doneIp && startIp) {
+            if (ipFamily(doneIp) === ipFamily(startIp)) {
+                if (!sameNetwork(doneIp, startIp)) bad = "IP penyelesaian misi beda jaringan dengan IP pemain (bypass pihak ketiga)";
+            } else {
+                const intel = await ipIntel(env, doneIp);
+                if (intel?.dc) bad = "IP penyelesaian misi milik datacenter" + (intel.info ? " (" + intel.info + ")" : "");
+            }
+        }
+        if (bad) {
+            await env.DB.prepare(`UPDATE loot_missions SET status = 'bypassed' WHERE id = ? AND status = 'started'`).bind(mission.id).run();
+            if (BAN_ON_IP_MISMATCH) await banBypasser(env, mission.session_id, startIp, bad);
+            log(BAN_ON_IP_MISMATCH ? "BAN" : "VOID", bad);
+            return okReply();
+        }
+        log("OK", doneIp ? "" : "no_ip");
 
         // Jangan menimpa misi yang sudah 'used' kembali menjadi 'completed'.
         await env.DB.prepare(`UPDATE loot_missions SET status = 'completed', unique_id = ?, completed_at = ? WHERE click_id = ? AND status = 'started'`).bind(uniqueId, Date.now(), clickId).run();
@@ -602,7 +703,8 @@ async function lootLabsPostback(request, env, url) {
             status: 200,
             headers: { "Content-Type": "text/plain; charset=UTF-8", "Cache-Control": "no-store" }
         });
-    } catch {
+    } catch (e) {
+        console.error("lootlabs_postback_error", String(e && e.message || e));
         return new Response("Postback error", { status: 500 });
     }
 }
