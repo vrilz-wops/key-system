@@ -4367,7 +4367,7 @@ function s3(){
   <section class="lx-pane act"><div class="sp-ok"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div><h2 class="lx-h">${X("Payment received!","Pembayaran berhasil!")}</h2><p class="lx-sub">${X("Here is your Premium key. Save it now.","Ini key Premium kamu. Simpan sekarang.")}</p>
    <div class="sp-key" id="spKey">${esc(st.key)}</div>
    <div class="lx-grow"></div>
-   <button class="sp-btn" type="button" data-act="copykey" style="margin-top:18px">${X("Copy key","Salin key")}</button></section>
+   <button class="sp-btn" type="button" data-act="copykey" style="margin-top:18px">${X("Copy key","Salin key")}</button><button class="sp-btn alt" type="button" data-act="newbuy" style="margin-top:12px">${X("Buy another key","Beli key lagi")}</button></section>
  </div>`);
  confetti();
 }
@@ -4454,6 +4454,7 @@ main.addEventListener("click",async e=>{
  else if(a==="check")check(true);
  else if(a==="cancel"){stopTimers();clear();st.order=null;st.final="";st.step=1;render()}
  else if(a==="again"){st.order=null;st.final="";st.step=1;render()}
+ else if(a==="newbuy"){stopTimers();clear();st.order=null;st.key="";st.final="";st.err="";st.v=null;st.vin="";st.vmsg="";st.step=1;render();root.scrollTo({top:0})}
  else if(a==="copykey")copyText(st.key,X("Key copied","Key disalin"));
 });
 
@@ -4501,7 +4502,9 @@ document.getElementById("pmTitle").textContent=X("Redeem a voucher using this co
 document.getElementById("pmOff").textContent=X(v+" OFF","Diskon "+v);
 document.getElementById("pmBtn").textContent=X("Use it now","Pakai sekarang");
 document.getElementById("pmCode").textContent=p.code}
-fetch("/api/promo").then(r=>r.json()).then(d=>paintPromo(d.promo)).catch(()=>{});
+/* cek promo tiap 5 detik supaya berubah tanpa refresh */
+function loadPromo(){if(document.hidden)return;fetch("/api/promo",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(!d.success)return;window.promoData=d.promo;paintPromo(d.promo)}).catch(()=>{})}
+loadPromo();setInterval(loadPromo,5000);document.addEventListener("visibilitychange",loadPromo);
 document.querySelectorAll("[data-setlang]").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{if(window.promoData)paintPromo(window.promoData)},0)));
 </script>
 </body>
