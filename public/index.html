@@ -1772,8 +1772,8 @@ function paintBypassWarn(){
  const a=document.createElement("strong");a.textContent=X("Using a bypass is strictly prohibited!","Dilarang keras menggunakan bypass!");
  p.appendChild(a);
  p.appendChild(document.createTextNode(" "+X(
-  "We warn you strongly: getting a key instantly with a bypass is impossible because of our security. If you use a bypass, your IP / device will be banned for 12 hours, and for 24 hours if you do it again.",
-  "Kami memperingatkan keras: mendapatkan key secara instan dengan bypass itu mustahil karena sistem keamanan kami. Jika kamu menggunakan bypass, IP / perangkat kamu akan dibanned selama 12 jam, dan jika diulangi selama 24 jam.")));
+  "We warn you strongly: getting a key instantly with a bypass is impossible because of our security. If you use a bypass, your IP / device will be banned for 12 hours, then 24 hours, 7 days, 30 days, and permanently if you keep doing it.",
+  "Kami memperingatkan keras: mendapatkan key secara instan dengan bypass itu mustahil karena sistem keamanan kami. Jika kamu menggunakan bypass, IP / perangkat kamu akan dibanned selama 12 jam, dan jika diulangi 24 jam, 7 hari, 1 bulan, lalu permanen.")));
  el.appendChild(t);el.appendChild(p);
 }
 function applyLang(){
@@ -1873,7 +1873,7 @@ function openModal(){mback.classList.add("open")}
 function closeModal(){mback.classList.remove("open")}
 function showBanned(ms){
  window.__banShown=true;
- const left=Number(ms)>0?cooldownLabel(Number(ms)):"";
+ const left=Number(ms)>3e11?X("Permanent","Permanen"):Number(ms)>0?cooldownLabel(Number(ms)):"";
  mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">!</span><span class="mlab">${X("Security","Keamanan")}</span></div><h3>${X("You are banned","Kamu dibanned")}</h3><p class="mdesc">${X("You used a bypass. You have been banned. Do not do it again.","Anda menggunakan bypass dan telah dibanned. Jangan mengulanginya lagi.")}${left?`<br><br>${X("Time left","Sisa waktu")}: <b>${left}</b>`:""}</p><button class="mgo" id="mdone" type="button">${X("Close","Tutup")}</button>`;
  bindClose();
  const d=$("#mdone");if(d)d.onclick=closeModal;
