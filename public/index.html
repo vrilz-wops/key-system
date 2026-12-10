@@ -1493,6 +1493,18 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .vc-txt{background:linear-gradient(90deg,#fff,#ffb3ba,#ff5566,#ffb3ba,#fff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vcFlow 2.4s linear infinite}
 #spV::placeholder{color:#ff8f99;opacity:1;text-transform:none}
 </style>
+<style>
+.pm{position:relative;overflow:hidden;margin:24px auto;max-width:960px;padding:44px 18px;border-radius:26px;text-align:center;color:#fff;border:1px solid rgba(255,72,88,.5);background:radial-gradient(circle at 50% 120%,#a40d22,#2a050c 55%,#0b0203)}
+.pm[hidden]{display:none}
+.pm:before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,rgba(255,80,95,.14) 0 8deg,transparent 8deg 24deg);animation:pmSpin 24s linear infinite}
+.pm:after{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 60%,#ffb3ba,transparent),radial-gradient(3px 3px at 45% 80%,#ff5566,transparent);background-size:170px 190px;opacity:.7;animation:pmUp 7s linear infinite;pointer-events:none}
+.pm>*{position:relative;z-index:1}
+.pm strong{display:block;margin:8px 0;font-size:clamp(38px,10vw,76px);line-height:1.1;text-shadow:0 0 34px #ff2a3d;animation:pmZoom 2.4s ease-in-out infinite}
+.pm code{display:inline-block;margin:8px 0 18px;padding:12px 22px;border:2px dashed #ffb3ba;border-radius:14px;background:rgba(0,0,0,.45);font-size:clamp(18px,5vw,28px);font-weight:800;letter-spacing:2px}
+@keyframes pmSpin{to{transform:rotate(1turn)}}
+@keyframes pmUp{to{background-position:0 -190px}}
+@keyframes pmZoom{50%{transform:scale(1.07)}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
@@ -1530,6 +1542,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 </div></header>
 <div class="marq" aria-hidden="true"><div class="mt"><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span></div></div>
 
+<div class="pm" id="pm" hidden><div>Tukarkan voucher menggunakan kode</div><strong id="pmOff"></strong><code id="pmCode"></code><div><button class="btn primary" type="button" data-buy="30d">Pakai sekarang</button></div></div>
 <section class="section" id="daily"><div class="wrap">
  <div class="sh"><h2>Daily keys</h2><p class="lead" id="dkLead">Fresh keys respawn every day at 00:00 WIB. First come, first served: once someone claims a key, it is locked to them.</p></div>
  <div id="dkBreak" hidden></div>
@@ -4199,7 +4212,7 @@ function stopTimers(){clearInterval(poll);clearInterval(tickT);poll=tickT=null}
 
 /* ---- komponen ---- */
 const FEE_P=0.007,FEE_F=300,SITE=500;        /* harus sama dengan worker.js (shopTotal) */
-const tot=a=>Math.ceil((a+SITE+FEE_F)/(1-FEE_P)/100)*100;
+const tot=a=>a?Math.ceil((a+SITE+FEE_F)/(1-FEE_P)/100)*100:0;
 const hd=a=>{const w=String(a).split(" "),l=w.pop();return(w.length?w.join(" ")+" ":"")+`<em>${l}</em>`};
 const title=(a,b)=>`<div class="lx-top"><div class="lx-title"><h1>${hd(a)}</h1><p>${b}</p></div></div>`;
 function progress(){
@@ -4211,7 +4224,7 @@ function progress(){
 const trust=()=>`<div class="lx-trust"><span>${I.shield}${X("Secure QRIS payment","Pembayaran QRIS aman")}</span><span>${I.shield}${X("Key sent instantly","Key dikirim instan")}</span><span>${I.shield}${X("Discord support","Support Discord")}</span></div>`;
 const rows=a=>`<div class="lx-led">${a.map(r=>`<div class="${r[2]||""}"><span>${r[0]}</span><i></i><b>${r[1]}</b></div>`).join("")}</div>`;
 /* ---- voucher ---- */
-const vdisc=k=>{const v=st.v;if(!v||(v.plan&&v.plan!==k))return 0;const a=PL[k].a;return Math.max(0,Math.min(v.type==="percent"?Math.floor(a*v.value/100):v.value,a-1000))};
+const vdisc=k=>{const v=st.v;if(!v||(v.plan&&v.plan!==k))return 0;const a=PL[k].a;const d=v.type==="percent"?Math.floor(a*v.value/100):v.value;return d>=a?a:Math.max(0,Math.min(d,a-1000))};
 const vbox=()=>`<div style="margin:14px 0"><div class="vc-anim">${X("Have a voucher? Enter it here","Punya voucher? Masukin di sini")}</div>
  <div style="display:flex;gap:8px"><input id="spV" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${X("Voucher code","Kode voucher")}" data-t="${X("Voucher code","Kode voucher")}" value="${esc(st.vin||"")}" style="flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--ln2);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px;text-transform:uppercase">
  <button type="button" data-act="voucher" style="padding:0 18px;border-radius:12px;border:1px solid rgba(255,179,186,.55);background:rgba(255,42,61,.18);color:#fff;font:inherit;font-weight:700;cursor:pointer"><span class="vc-txt">${st.v?X("Remove","Hapus"):X("Apply","Pakai")}</span></button></div>
@@ -4232,7 +4245,7 @@ function ledger(base,total){
 }
 function orderRows(o){
  const pk=o.plan||st.plan,p=PL[pk];
- return rows([[X("Plan","Paket"),esc(pn(pk))],[X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")],["Discord",esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Payment","Pembayaran"),"QRIS"]])+ledger(p.a-(Number(o.discount)||0),Number(o.amount)||tot(p.a));
+ return rows([[X("Plan","Paket"),esc(pn(pk))],[X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")],["Discord",esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Payment","Pembayaran"),"QRIS"]])+ledger(p.a-(Number(o.discount)||0),o.amount!=null?Number(o.amount):tot(p.a));
 }
 const AR='<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const payBtn=()=>st.busy?'<span class="sp-spin"></span>':`${I.lock}${X("Pay ","Bayar ")}${rp(tot(PL[st.plan].a-vdisc(st.plan)))}${AR}`;
@@ -4406,6 +4419,7 @@ async function createOrder(){
  st.order={order_id:d.order_id,token:d.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,discount:d.discount,expires_at:d.expires_at,plan:st.plan,discord:st.discord,email:st.email};
  st.skew=0;st.final="";st.total=Math.max(60000,d.expires_at-Date.now());
  save({id:d.order_id,token:d.token,plan:st.plan,discord:st.discord,email:st.email});
+ if(d.amount===0){check(true);return}
  st.step=2;render();startPoll();root.scrollTo&&root.scrollTo({top:0,behavior:"smooth"});
 }
 async function resume(){
@@ -4477,6 +4491,12 @@ if(q&&sv&&sv.id===q){openShop();history.replaceState(null,"",location.pathname+l
 (()=>{let n=0;setInterval(()=>{n++;
 document.querySelectorAll("#spV").forEach(el=>{const t=el.dataset.t||"",c=t.slice(0,Math.min(t.length,n%(t.length+5)+1));
 if(el.tagName==="INPUT")el.placeholder=c;else el.textContent=c})},220)})();
+</script>
+<script>
+function paintPromo(p){const el=document.getElementById("pm");el.hidden=!p;if(!p)return;
+document.getElementById("pmOff").textContent="Diskon "+(p.type==="percent"?p.value+"%":"Rp"+Number(p.value).toLocaleString("id-ID"));
+document.getElementById("pmCode").textContent=p.code}
+fetch("/api/promo").then(r=>r.json()).then(d=>paintPromo(d.promo)).catch(()=>{});
 </script>
 </body>
 </html>
