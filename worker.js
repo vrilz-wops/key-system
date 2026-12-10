@@ -3061,7 +3061,7 @@ async function shopRecent(request, env) {
         await ensureShopTables(env);
         const now = Date.now();
         const r = await env.DB.prepare(`SELECT discord, plan, paid_at FROM orders
-            WHERE status = 'paid' AND amount > 0 AND paid_at > ? ORDER BY paid_at DESC LIMIT 10`).bind(now - 7 * 86400000).all();
+            WHERE status = 'paid' AND paid_at IS NOT NULL ORDER BY paid_at DESC LIMIT 50`).all();
         const mask = d => { const t = String(d || "").replace(/^@/, ""); return t.slice(0, t.length > 3 ? 2 : 1) + "***"; };
         const list = (r.results || []).filter(o => SHOP_PLANS[o.plan]).map(o => ({
             name: mask(o.discord),
