@@ -1496,6 +1496,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 <style>
 .pm{position:relative;overflow:hidden;margin:24px auto;max-width:960px;padding:44px 18px;border-radius:26px;text-align:center;color:#fff;border:1px solid rgba(255,72,88,.5);background:radial-gradient(circle at 50% 120%,#a40d22,#2a050c 55%,#0b0203)}
 .pm[hidden]{display:none}
+#pm{max-width:none;width:100%;margin:0;padding:64px 18px;border-radius:0;border-width:1px 0}
 .pm:before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,rgba(255,80,95,.14) 0 8deg,transparent 8deg 24deg);animation:pmSpin 24s linear infinite}
 .pm:after{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 60%,#ffb3ba,transparent),radial-gradient(3px 3px at 45% 80%,#ff5566,transparent);background-size:170px 190px;opacity:.7;animation:pmUp 7s linear infinite;pointer-events:none}
 .pm>*{position:relative;z-index:1}
@@ -1542,7 +1543,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 </div></header>
 <div class="marq" aria-hidden="true"><div class="mt"><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span></div></div>
 
-<div class="pm" id="pm" hidden><div>Tukarkan voucher menggunakan kode</div><strong id="pmOff"></strong><code id="pmCode"></code><div><button class="btn primary" type="button" data-buy="30d">Pakai sekarang</button></div></div>
+<div class="pm" id="pm" hidden><div id="pmTitle">Redeem a voucher using this code</div><strong id="pmOff"></strong><code id="pmCode"></code><div><button class="btn primary" type="button" data-buy="30d" id="pmBtn">Use it now</button></div></div>
 <section class="section" id="daily"><div class="wrap">
  <div class="sh"><h2>Daily keys</h2><p class="lead" id="dkLead">Fresh keys respawn every day at 00:00 WIB. First come, first served: once someone claims a key, it is locked to them.</p></div>
  <div id="dkBreak" hidden></div>
@@ -4494,9 +4495,14 @@ if(el.tagName==="INPUT")el.placeholder=c;else el.textContent=c})},220)})();
 </script>
 <script>
 function paintPromo(p){const el=document.getElementById("pm");el.hidden=!p;if(!p)return;
-document.getElementById("pmOff").textContent="Diskon "+(p.type==="percent"?p.value+"%":"Rp"+Number(p.value).toLocaleString("id-ID"));
+window.promoData=p;
+const v=p.type==="percent"?p.value+"%":"Rp"+Number(p.value).toLocaleString("id-ID");
+document.getElementById("pmTitle").textContent=X("Redeem a voucher using this code","Tukarkan voucher menggunakan kode");
+document.getElementById("pmOff").textContent=X(v+" OFF","Diskon "+v);
+document.getElementById("pmBtn").textContent=X("Use it now","Pakai sekarang");
 document.getElementById("pmCode").textContent=p.code}
 fetch("/api/promo").then(r=>r.json()).then(d=>paintPromo(d.promo)).catch(()=>{});
+document.querySelectorAll("[data-setlang]").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{if(window.promoData)paintPromo(window.promoData)},0)));
 </script>
 </body>
 </html>
