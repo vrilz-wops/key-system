@@ -2500,8 +2500,9 @@ const GMAIL_RE = /^[a-z0-9](?:[a-z0-9.+_-]{0,62})@gmail\.com$/i;
 /* ===== VOUCHER ===== */
 const VOUCHER_RE = /^[A-Z0-9_-]{3,24}$/;
 const VOUCHER_MIN_PRICE = 1000;   // harga key paling rendah setelah diskon
-// diskon pembelian pertama: IP yang sudah pernah beli, atau masih punya pesanan bervoucher, ditolak
-const VOUCHER_IP_TAKEN = "SELECT 1 FROM orders WHERE ip = ? AND (status IN ('paid','fulfilling') OR (voucher != '' AND status = 'pending' AND expires_at > ?))";
+// batas per voucher: IP yang sudah memakai (atau masih punya pesanan pending) voucher YANG SAMA ditolak.
+// Voucher lain tetap boleh dipakai dari IP yang sama. Bind: (ip, kode_voucher, now)
+const VOUCHER_IP_TAKEN = "SELECT 1 FROM orders WHERE ip = ? AND voucher = ? AND (status IN ('paid','fulfilling') OR (status = 'pending' AND expires_at > ?))";
 const VOUCHER_USED = "(status IN ('paid','fulfilling') OR (status = 'pending' AND expires_at > ?))";
 
 function voucherDiscount(v, base) {
@@ -2516,7 +2517,7 @@ async function findVoucher(env, code, plan, ip) {
     if (!v) return fail("Voucher tidak ditemukan.");
     if (Number(v.expires_at) && Date.now() > Number(v.expires_at)) return fail("Voucher sudah kedaluwarsa.");
     if (plan && v.plan && v.plan !== plan) return fail("Voucher ini hanya untuk paket " + (SHOP_PLANS[v.plan]?.name_id || v.plan) + ".");
-    if (await env.DB.prepare(VOUCHER_IP_TAKEN + " LIMIT 1").bind(ip, Date.now()).first()) return fail("Voucher hanya untuk pembelian pertama, 1 kali per IP.");
+    if (await env.DB.prepare(VOUCHER_IP_TAKEN + " LIMIT 1").bind(ip, code, Date.now()).first()) return fail("Kamu sudah memakai voucher ini. Voucher hanya bisa dipakai 1 kali per IP.");
     if (Number(v.max_uses)) {
         const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM orders WHERE voucher = ? AND ${VOUCHER_USED}`).bind(code, Date.now()).first();
         if (Number(c?.c || 0) >= Number(v.max_uses)) return fail("Voucher sudah habis dipakai.");
@@ -2758,7 +2759,7 @@ async function shopCreateOrder(request, env) {
         const saved = await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at, voucher, discount)
             SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?
             WHERE ? = '' OR (NOT EXISTS (${VOUCHER_IP_TAKEN}) AND (? = 0 OR (SELECT COUNT(*) FROM orders WHERE voucher = ? AND ${VOUCHER_USED}) < ?))`)
-            .bind(orderId, token, plan, total, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now, code, discount, code, ip, now, maxUses, code, now, maxUses).run();
+            .bind(orderId, token, plan, total, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now, code, discount, code, ip, code, now, maxUses, code, now, maxUses).run();
         if (!Number(saved?.meta?.changes || 0)) return json({ success: false, message: "Voucher sudah tidak bisa dipakai." }, 400);
 
         if (!price) await fulfillOrder(env, { order_id: orderId, email, discord, plan, amount: 0 });
