@@ -791,9 +791,14 @@ async function createKeyCheck(request, env) {
         }
 
         // Misi sudah dimulai tapi belum selesai -> tunggu postback sebentar, lalu diarahkan balik (tanpa ban).
-        const started = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'started' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
+        const started = await env.DB.prepare(`SELECT id, returned_at FROM loot_missions WHERE session_id = ? AND status = 'started' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         if (started) {
             const final = new URL(request.url).searchParams.get("final") === "1";
+            // returned_at terisi = Destination URL LootLabs dibuka, tapi LootLabs tidak pernah konfirmasi misinya = bypass.
+            // Ketik /create-key manual tidak mengisi returned_at, jadi tidak diban.
+            if (final && started.returned_at) {
+                return banResponse(await banBypasser(env, sessionId, ip, "buka link tujuan tanpa menyelesaikan misi"));
+            }
             return json({ success: true, state: final ? "no_mission" : "pending" });
         }
 
