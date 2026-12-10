@@ -2497,6 +2497,82 @@ const DISCORD_RE = /^(?!.*\.\.)[a-z0-9_.]{2,32}$/;      // username Discord (bar
 const DISCORD_LEGACY_RE = /^.{2,32}#\d{4}$/;            // format lama
 const GMAIL_RE = /^[a-z0-9](?:[a-z0-9.+_-]{0,62})@gmail\.com$/i;
 
+/* ===== VOUCHER ===== */
+const VOUCHER_RE = /^[A-Z0-9_-]{3,24}$/;
+const VOUCHER_MIN_PRICE = 1000;   // harga key paling rendah setelah diskon
+// diskon pembelian pertama: IP yang sudah pernah beli, atau masih punya pesanan bervoucher, ditolak
+const VOUCHER_IP_TAKEN = "SELECT 1 FROM orders WHERE ip = ? AND (status IN ('paid','fulfilling') OR (voucher != '' AND status = 'pending' AND expires_at > ?))";
+const VOUCHER_USED = "(status IN ('paid','fulfilling') OR (status = 'pending' AND expires_at > ?))";
+
+function voucherDiscount(v, base) {
+    const d = v.type === "percent" ? Math.floor(base * Number(v.value) / 100) : Number(v.value);
+    return Math.max(0, Math.min(d, base - VOUCHER_MIN_PRICE));
+}
+
+async function findVoucher(env, code, plan, ip) {
+    const fail = message => ({ error: message });
+    if (!VOUCHER_RE.test(code)) return fail("Kode voucher tidak valid.");
+    const v = await env.DB.prepare(`SELECT * FROM vouchers WHERE code = ?`).bind(code).first();
+    if (!v) return fail("Voucher tidak ditemukan.");
+    if (Number(v.expires_at) && Date.now() > Number(v.expires_at)) return fail("Voucher sudah kedaluwarsa.");
+    if (plan && v.plan && v.plan !== plan) return fail("Voucher ini hanya untuk paket " + (SHOP_PLANS[v.plan]?.name_id || v.plan) + ".");
+    if (await env.DB.prepare(VOUCHER_IP_TAKEN + " LIMIT 1").bind(ip, Date.now()).first()) return fail("Voucher hanya untuk pembelian pertama, 1 kali per IP.");
+    if (Number(v.max_uses)) {
+        const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM orders WHERE voucher = ? AND ${VOUCHER_USED}`).bind(code, Date.now()).first();
+        if (Number(c?.c || 0) >= Number(v.max_uses)) return fail("Voucher sudah habis dipakai.");
+    }
+    return { v };
+}
+
+async function shopCheckVoucher(request, env) {
+    try {
+        await ensureShopTables(env);
+        await ensureMissionTables(env);
+        const ip = clientIp(request) || "unknown";
+        if (await ipCount(env, ip, "voucher", Date.now() - 10 * 60 * 1000) >= 15) return json({ success: false, message: "Terlalu banyak percobaan. Coba lagi nanti." }, 429);
+        await ipRecord(env, ip, "voucher");
+        const b = await request.json().catch(() => ({}));
+        const r = await findVoucher(env, String(b.code || "").trim().toUpperCase(), String(b.plan || ""), ip);
+        if (r.error) return json({ success: false, message: r.error }, 400);
+        return json({ success: true, code: r.v.code, type: r.v.type, value: Number(r.v.value), plan: r.v.plan });
+    } catch {
+        return json({ success: false, message: "Gagal memeriksa voucher." }, 500);
+    }
+}
+
+async function adminVoucherList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    await ensureShopTables(env);
+    const r = await env.DB.prepare(`SELECT v.*, (SELECT COUNT(*) FROM orders o WHERE o.voucher = v.code AND o.status = 'paid') AS used FROM vouchers v ORDER BY v.created_at DESC`).all();
+    return json({ success: true, vouchers: r.results || [] });
+}
+
+async function adminVoucherAdd(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    await ensureShopTables(env);
+    const b = await request.json().catch(() => ({}));
+    const code = String(b.code || "").trim().toUpperCase();
+    const type = b.type === "amount" ? "amount" : "percent";
+    const value = Math.floor(Number(b.value));
+    const plan = SHOP_PLANS[b.plan] ? b.plan : "";
+    const maxUses = Math.max(0, Math.floor(Number(b.max_uses) || 0));
+    const days = Math.max(0, Number(b.days) || 0);
+    if (!VOUCHER_RE.test(code)) return json({ success: false, message: "Kode 3-24 karakter: huruf, angka, - atau _." }, 400);
+    if (!(value > 0) || (type === "percent" && value > 100)) return json({ success: false, message: "Nilai diskon tidak valid." }, 400);
+    const r = await env.DB.prepare(`INSERT OR IGNORE INTO vouchers (code, type, value, plan, max_uses, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+        .bind(code, type, value, plan, maxUses, days ? Date.now() + days * 86400000 : 0, Date.now()).run();
+    if (!Number(r?.meta?.changes || 0)) return json({ success: false, message: "Kode sudah ada." }, 409);
+    return json({ success: true });
+}
+
+async function adminVoucherDelete(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    await ensureShopTables(env);
+    const b = await request.json().catch(() => ({}));
+    await env.DB.prepare(`DELETE FROM vouchers WHERE code = ?`).bind(String(b.code || "")).run();
+    return json({ success: true });
+}
+
 let shopReady = false;
 async function ensureShopTables(env) {
     if (shopReady) return;
@@ -2522,6 +2598,13 @@ async function ensureShopTables(env) {
         fulfilling_at INTEGER
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_orders_ip ON orders(ip, created_at)`).run();
+    for (const col of ["voucher TEXT NOT NULL DEFAULT ''", "discount INTEGER NOT NULL DEFAULT 0"]) {
+        try { await env.DB.prepare(`ALTER TABLE orders ADD COLUMN ${col}`).run(); } catch {}
+    }
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS vouchers (
+        code TEXT PRIMARY KEY, type TEXT NOT NULL, value INTEGER NOT NULL, plan TEXT NOT NULL DEFAULT '',
+        max_uses INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
+    )`).run();
     shopReady = true;
 }
 
@@ -2596,11 +2679,21 @@ async function shopCreateOrder(request, env) {
         const rc = await env.DB.prepare(`SELECT COUNT(*) AS c FROM orders WHERE ip = ? AND created_at > ?`).bind(ip, now - 10 * 60 * 1000).first();
         if (Number(rc?.c || 0) >= ORDER_RATE_PER_10MIN) return json({ success: false, message: "Terlalu banyak pesanan. Coba lagi beberapa menit lagi." }, 429);
 
+        const code = String(b.voucher || "").trim().toUpperCase();
+        let discount = 0, maxUses = 0;
+        if (code) {
+            const r = await findVoucher(env, code, plan, ip);
+            if (r.error) return json({ success: false, message: r.error }, 400);
+            discount = voucherDiscount(r.v, p.amount);
+            maxUses = Number(r.v.max_uses);
+        }
+        const price = p.amount - discount;
+
         const orderId = "VH" + randomToken(8).toUpperCase();
         const token = randomToken(24);
         const payload = {
             reference_id: orderId,
-            amount: shopTotal(p.amount),
+            amount: shopTotal(price),
             method,
             description: `VRILZZHUB Premium ${p.name}`.slice(0, 60),
             customer: { name: discord, email },
@@ -2620,11 +2713,14 @@ async function shopCreateOrder(request, env) {
         const payInfo = String(d.va_number || d.account_number || d.pay_code || d.qr_string || "");
         const expiresAt = parseExpires(d.expires_at || d.expired_at) || now + 30 * 60 * 1000;
 
-        await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?)`)
-            .bind(orderId, token, plan, shopTotal(p.amount), discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now).run();
+        // syarat kuota dicek di dalam INSERT supaya voucher tidak bisa dipakai lebih dari batas
+        const saved = await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at, voucher, discount)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?
+            WHERE ? = '' OR (NOT EXISTS (${VOUCHER_IP_TAKEN}) AND (? = 0 OR (SELECT COUNT(*) FROM orders WHERE voucher = ? AND ${VOUCHER_USED}) < ?))`)
+            .bind(orderId, token, plan, shopTotal(price), discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now, code, discount, code, ip, now, maxUses, code, now, maxUses).run();
+        if (!Number(saved?.meta?.changes || 0)) return json({ success: false, message: "Voucher sudah tidak bisa dipakai." }, 400);
 
-        return json({ success: true, order_id: orderId, token, pay_url: payUrl, qr_url: qrUrl, pay_info: payInfo, method, bank_code: bank, amount: shopTotal(p.amount), base: p.amount, fee: shopTotal(p.amount) - p.amount, expires_at: expiresAt });
+        return json({ success: true, order_id: orderId, token, pay_url: payUrl, qr_url: qrUrl, pay_info: payInfo, method, bank_code: bank, amount: shopTotal(price), base: price, discount, fee: shopTotal(price) - price, expires_at: expiresAt });
     } catch (e) {
         return json({ success: false, message: "Gagal membuat pesanan." }, 500);
     }
@@ -2709,7 +2805,7 @@ async function shopStatus(request, env) {
 
         const out = {
             success: true, order_id: order.order_id, status: order.status, plan: order.plan,
-            amount: Number(order.amount), method: order.method, bank_code: order.bank_code,
+            amount: Number(order.amount), discount: Number(order.discount || 0), method: order.method, bank_code: order.bank_code,
             pay_url: order.pay_url || "", qr_url: order.qr_url || "", pay_info: order.pay_info || "",
             expires_at: Number(order.expires_at || 0), now: Date.now()
         };
@@ -2753,6 +2849,10 @@ const ROUTES = {
     // path: [method, handler]
     "/api/shop/methods":    ["GET",  (req, env) => shopMethods(req, env)],
     "/api/shop/order":      ["POST", (req, env) => shopCreateOrder(req, env)],
+    "/api/shop/voucher":    ["POST", (req, env) => shopCheckVoucher(req, env)],
+    "/api/admin/vouchers":  ["GET",  (req, env) => adminVoucherList(req, env)],
+    "/api/admin/vouchers/add": ["POST", (req, env) => adminVoucherAdd(req, env)],
+    "/api/admin/vouchers/delete": ["POST", (req, env) => adminVoucherDelete(req, env)],
     "/api/shop/status":     ["GET",  (req, env) => shopStatus(req, env)],
     "/api/borderpay/webhook": ["POST", (req, env) => borderPayWebhook(req, env)],
     "/api/settings":        ["GET",  (req, env) => publicSettings(req, env)],
