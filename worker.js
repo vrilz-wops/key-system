@@ -2556,11 +2556,12 @@ async function adminVoucherAdd(request, env) {
     const value = Math.floor(Number(b.value));
     const plan = SHOP_PLANS[b.plan] ? b.plan : "";
     const maxUses = Math.max(0, Math.floor(Number(b.max_uses) || 0));
-    const days = Math.max(0, Number(b.days) || 0);
+    const expiresAt = Math.max(0, Math.floor(Number(b.expires_at) || 0));
+    if (expiresAt && expiresAt <= Date.now()) return json({ success: false, message: "Waktu kedaluwarsa harus di masa depan." }, 400);
     if (!VOUCHER_RE.test(code)) return json({ success: false, message: "Kode 3-24 karakter: huruf, angka, - atau _." }, 400);
     if (!(value > 0) || (type === "percent" && value > 100)) return json({ success: false, message: "Nilai diskon tidak valid." }, 400);
     const r = await env.DB.prepare(`INSERT OR IGNORE INTO vouchers (code, type, value, plan, max_uses, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-        .bind(code, type, value, plan, maxUses, days ? Date.now() + days * 86400000 : 0, Date.now()).run();
+        .bind(code, type, value, plan, maxUses, expiresAt, Date.now()).run();
     if (!Number(r?.meta?.changes || 0)) return json({ success: false, message: "Kode sudah ada." }, 409);
     return json({ success: true });
 }
