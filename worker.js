@@ -279,6 +279,10 @@ async function ensureMissionTables(env) {
         created_at INTEGER NOT NULL
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_ip_events ON ip_events(ip, kind, created_at)`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS weekly_resets (
+        target TEXT PRIMARY KEY,
+        reset_at INTEGER NOT NULL
+    )`).run();
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS mission_meta (
         click_id TEXT PRIMARY KEY,
         ip TEXT,
@@ -293,8 +297,15 @@ function weekStart(now = Date.now()) {
     return (d - (d + 3) % 7) * day - offset;
 }
 
+// Hitungan mingguan mulai dari yang paling akhir: Senin 00:00 WIB, reset admin untuk target ini, atau reset admin "semua".
+// target: session id, atau "ip:<alamat>" untuk kuota per IP.
+async function weeklySince(env, target) {
+    const row = await env.DB.prepare(`SELECT MAX(reset_at) AS r FROM weekly_resets WHERE target IN (?, 'all')`).bind(target).first();
+    return Math.max(weekStart(), Number(row?.r || 0));
+}
+
 async function weeklyCreated(env, sessionId) {
-    const row = await env.DB.prepare(`SELECT COUNT(*) AS count FROM browser_key_history WHERE session_id = ? AND created_at >= ?`).bind(sessionId, weekStart()).first();
+    const row = await env.DB.prepare(`SELECT COUNT(*) AS count FROM browser_key_history WHERE session_id = ? AND created_at >= ?`).bind(sessionId, await weeklySince(env, sessionId)).first();
     return Number(row?.count || 0);
 }
 
@@ -876,7 +887,7 @@ async function createOrRenewSessionKey(request, env) {
         }
 
         // Batas per IP: hapus cookie / incognito tidak mereset kuota.
-        if (await ipCount(env, ip, "key", weekStart()) >= IP_WEEKLY_LIMIT) {
+        if (await ipCount(env, ip, "key", await weeklySince(env, "ip:" + ip)) >= IP_WEEKLY_LIMIT) {
             return json({ success: false, message: "Batas pembuatan key dari jaringan ini minggu ini sudah habis. Coba lagi minggu depan." }, 429);
         }
 
@@ -1869,6 +1880,69 @@ async function adminCooldownReset(request, env) {
         return json({ success: true, cleared, message });
     } catch {
         return json({ success: false, message: "Gagal mereset cooldown." }, 500);
+    }
+}
+
+/* =========================================
+   ADMIN: RESET LIMIT MINGGUAN (3 key / minggu)
+   Riwayat key tidak dihapus; yang dicatat hanya waktu reset,
+   jadi hitungan minggu ini mulai dari nol lagi sejak saat itu.
+========================================= */
+async function adminWeeklyList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureMissionTables(env);
+        const ws = weekStart();
+        const all = await env.DB.prepare(`SELECT reset_at FROM weekly_resets WHERE target = 'all'`).first();
+        const base = Math.max(ws, Number(all?.reset_at || 0));
+        const r = await env.DB.prepare(`SELECT h.session_id, COUNT(*) AS used, MAX(h.created_at) AS last_at,
+            (SELECT mm.ip FROM loot_missions m JOIN mission_meta mm ON mm.click_id = m.click_id WHERE m.session_id = h.session_id ORDER BY m.created_at DESC LIMIT 1) AS ip
+            FROM browser_key_history h LEFT JOIN weekly_resets w ON w.target = h.session_id
+            WHERE h.created_at >= MAX(?, COALESCE(w.reset_at, 0))
+            GROUP BY h.session_id ORDER BY used DESC, last_at DESC LIMIT 300`).bind(base).all();
+        return json({ success: true, now: Date.now(), limit: WEEKLY_CREATE_LIMIT, ip_limit: IP_WEEKLY_LIMIT,
+            reset_at: ws + 7 * 24 * 60 * 60 * 1000, users: r.results || [] });
+    } catch {
+        return json({ success: false, message: "Gagal memuat limit mingguan." }, 500);
+    }
+}
+
+// mode: all | session | ip
+async function adminWeeklyReset(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureMissionTables(env);
+        const b = await request.json();
+        const mode = String(b.mode || "");
+        const value = String(b.value ?? "").trim();
+        const now = Date.now();
+        const mark = (t) => env.DB.prepare(`INSERT INTO weekly_resets (target, reset_at) VALUES (?, ?) ON CONFLICT(target) DO UPDATE SET reset_at = excluded.reset_at`).bind(t, now).run();
+        let message = "";
+        if (mode === "all") {
+            await mark("all");
+            await env.DB.prepare(`DELETE FROM weekly_resets WHERE target != 'all'`).run();
+            message = `Limit mingguan semua user direset. Semua bisa buat ${WEEKLY_CREATE_LIMIT} key lagi minggu ini.`;
+        } else if (mode === "session") {
+            if (!/^[a-f0-9]{48}$/.test(value)) return json({ success: false, message: "Session ID tidak valid (48 karakter)." }, 400);
+            await mark(value);
+            // Ikut reset kuota IP terakhir yang dipakai sesi ini, supaya tidak tertahan limit per IP.
+            const ipRow = await env.DB.prepare(`SELECT mm.ip FROM loot_missions m JOIN mission_meta mm ON mm.click_id = m.click_id WHERE m.session_id = ? ORDER BY m.created_at DESC LIMIT 1`).bind(value).first();
+            if (ipRow?.ip) await mark("ip:" + ipRow.ip);
+            message = `Limit mingguan user ${value.slice(0, 8)} direset${ipRow?.ip ? " (beserta kuota IP " + ipRow.ip + ")" : ""}.`;
+        } else if (mode === "ip") {
+            if (!/^[0-9a-fA-F:.]{3,45}$/.test(value)) return json({ success: false, message: "Format IP tidak valid." }, 400);
+            const ip = normalizeIp(value);
+            await mark("ip:" + ip);
+            // Semua sesi yang pernah misi dari IP ini ikut direset.
+            const ses = await env.DB.prepare(`SELECT DISTINCT m.session_id FROM mission_meta mm JOIN loot_missions m ON m.click_id = mm.click_id WHERE mm.ip = ?`).bind(ip).all();
+            for (const row of ses.results || []) if (/^[a-f0-9]{48}$/.test(row.session_id)) await mark(row.session_id);
+            message = `Limit mingguan IP ${ip} direset (${(ses.results || []).length} sesi ikut direset).`;
+        } else {
+            return json({ success: false, message: "Mode tidak dikenal." }, 400);
+        }
+        return json({ success: true, message });
+    } catch {
+        return json({ success: false, message: "Gagal mereset limit mingguan." }, 500);
     }
 }
 
@@ -3083,6 +3157,8 @@ const ROUTES = {
     "/api/admin/bans/unban": ["POST", (req, env) => adminUnban(req, env)],
     "/api/admin/cooldowns": ["GET",  (req, env) => adminCooldownList(req, env)],
     "/api/admin/cooldowns/reset": ["POST", (req, env) => adminCooldownReset(req, env)],
+    "/api/admin/weekly":    ["GET",  (req, env) => adminWeeklyList(req, env)],
+    "/api/admin/weekly/reset": ["POST", (req, env) => adminWeeklyReset(req, env)],
 };
 
 export default {
