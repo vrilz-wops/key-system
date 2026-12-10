@@ -85,7 +85,7 @@ input::placeholder{color:var(--dim)}
 /* satu halaman per menu */
 .main>.stats,.main>.panel{display:none}
 .main[data-view=top]>.stats{display:grid}
-.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=vouchers]>#vouchers{display:block;animation:in .35s ease}
+.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=vouchers]>#vouchers{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;translate:0 8px}}
 
 .card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:6px}
@@ -288,6 +288,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    <button class="nav" data-go="database">Key Database</button>
    <button class="nav" data-go="accounts">Accounts</button>
    <button class="nav" data-go="cooldown">Cooldown</button>
+   <button class="nav" data-go="bans">Banned</button>
    <button class="nav" data-go="vouchers">Voucher</button>
    <button class="nav" data-go="links">Link Settings</button>
   </nav>
@@ -494,6 +495,17 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    <div class="tw"><table>
     <thead><tr><th>Target</th><th>IP</th><th>Jenis</th><th>Sisa</th><th>Aksi</th></tr></thead>
     <tbody id="cdBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+   </table></div>
+  </div>
+
+  <!-- BANS -->
+  <div class="panel card" id="bans">
+   <div class="ph"><h2>Banned</h2></div>
+   <p class="sub">Urutan ban: 12 jam, 24 jam, 7 hari, 30 hari, lalu permanen. “Buka blokir” menyimpan riwayat, jadi pelanggaran berikutnya naik tingkat. “Hapus riwayat” membuka blokir dan mulai dari nol.</p>
+   <div class="dbinfo"><span id="bnCount">Memuat…</span><button id="bnReload" class="btn ghost mini" type="button">Refresh</button></div>
+   <div class="tw"><table>
+    <thead><tr><th>Target</th><th>IP</th><th>Tingkat</th><th>Alasan</th><th>Sisa</th><th>Aksi</th></tr></thead>
+    <tbody id="bnBody"></tbody>
    </table></div>
   </div>
 
@@ -913,6 +925,25 @@ async function cdReset(mode,value,title,text){
 $("cdResetOne").addEventListener("click",()=>{const mode=$("cdMode").value,v=$("cdValue").value.trim();if(!v)return toast("Isi nilai target dulu.");cdReset(mode,v,"Reset cooldown","Reset cooldown untuk "+v+"?")});
 $("cdResetAll").addEventListener("click",()=>cdReset("all","","Reset semua cooldown","Semua cooldown aktif dan kuota per IP akan dihapus. Lanjut?"));
 $("cdReload").addEventListener("click",loadCooldowns);
+
+/* ---- Banned ---- */
+function renderBans(d){
+ const L=["12 jam","24 jam","7 hari","30 hari"],on=d.bans.filter(b=>b.until>d.now).length;
+ $("bnCount").innerHTML="Sedang diblokir: <b>"+on+"</b> dari "+d.bans.length+" tercatat";
+ $("bnBody").innerHTML=d.bans.map(b=>{
+  const who=b.username?"@"+esc(b.username):b.session_id?"Browser "+esc(String(b.session_id).slice(0,8)):"Tanpa sesi";
+  const lv=b.level?`Ke-${b.level} (${L[b.level-1]||"permanen"})`:"Peringatan";
+  const ms=b.until-d.now,h=Math.floor(ms/3600000);
+  const left=b.until>=d.permanent?"Permanen":ms<=0?"Selesai":h>=24?`${Math.floor(h/24)} hari ${h%24} jam`:fmtDur(ms);
+  return `<tr><td>${who}</td><td>${esc(b.ip||"—")}</td><td>${lv}</td><td>${esc(b.reason||"—")}</td><td>${left}</td><td>${ms>0?`<button class="btn mini" type="button" data-unban="${Number(b.id)}">Buka blokir</button> `:""}<button class="btn ghost mini" type="button" data-wipe="${Number(b.id)}">Hapus riwayat</button></td></tr>`}).join("")||'<tr><td colspan="6" class="empty">Belum ada yang kena ban.</td></tr>'}
+async function loadBans(){try{const{d}=await api("/api/admin/bans");if(d.success)renderBans(d);else $("bnCount").textContent=d.message||"Gagal memuat."}catch(e){$("bnCount").textContent="Gagal memuat."}}
+$("bnBody").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-unban],[data-wipe]");if(!b)return;
+ const reset=b.hasAttribute("data-wipe");
+ if(!(await confirmBox(reset?"Hapus riwayat?":"Buka blokir?",reset?"Blokir dibuka dan hitungan pelanggaran mulai dari nol.":"User bisa akses lagi. Riwayat pelanggaran tetap disimpan.")))return;
+ try{const{d}=await api("/api/admin/bans/unban",{method:"POST",body:JSON.stringify({id:Number(reset?b.dataset.wipe:b.dataset.unban),reset})});toast(d.message||"Gagal");loadBans()}catch(e){toast("Gagal membuka blokir")}});
+$("bnReload").addEventListener("click",loadBans);
+document.querySelector('[data-go="bans"]').addEventListener("click",loadBans);
 $("cdBody").addEventListener("click",e=>{
  const s=e.target.closest("[data-cd-ses]"),i=e.target.closest("[data-cd-ip]");
  if(s)cdReset("session",s.dataset.cdSes,"Reset cooldown","Reset cooldown target ini?");
