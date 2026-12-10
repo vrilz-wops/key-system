@@ -760,8 +760,7 @@ async function listSessionKeys(request, env) {
 }
 
 // Dipakai halaman create-key.html: cek status misi TANPA membuat key.
-// Masuk tanpa misi = hanya pesan "belum menjalankan misi" (tidak diban).
-// Misi selesai terlalu cepat (bypass) = langsung diban 30-60 menit.
+// Masuk tanpa misi = diarahkan balik (tidak diban). Misi selesai terlalu cepat (bypass) = diban.
 async function createKeyCheck(request, env) {
     try {
         await ensureMissionTables(env);
@@ -772,8 +771,8 @@ async function createKeyCheck(request, env) {
         const activeBan = await getActiveBan(env, valid ? sessionId : null, ip);
         if (activeBan) return banResponse(activeBan);
 
-        // Buka create-key tanpa sesi sama sekali = akses langsung (bypass) -> ban
-        if (!valid) return banResponse(await banBypasser(env, null, ip, "buka create-key tanpa sesi"));
+        // Cuma membuka halaman (ketik URL, bookmark) BUKAN bypass: tidak diban, halaman diarahkan balik.
+        if (!valid) return json({ success: true, state: "no_mission" });
 
         await sweepMissions(env, sessionId);
         const fastUntil = await punishFastCompletion(env, sessionId, ip);
@@ -791,15 +790,11 @@ async function createKeyCheck(request, env) {
             return json({ success: true, state: "ready", max_keys: WEEKLY_CREATE_LIMIT, created_this_week: used, can_create: used < WEEKLY_CREATE_LIMIT });
         }
 
-        // Misi sudah dimulai tapi belum selesai -> tunggu postback sebentar (pending),
-        // kalau tetap belum selesai saat final=1 -> ban.
+        // Misi sudah dimulai tapi belum selesai -> tunggu postback sebentar, lalu diarahkan balik (tanpa ban).
         const started = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'started' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         if (started) {
-            // Misi sudah dimulai tapi create-key dibuka sebelum selesai (setelah masa tunggu) = bypass -> ban.
-            if (new URL(request.url).searchParams.get("final") === "1") {
-                return banResponse(await banBypasser(env, sessionId, ip, "buka create-key sebelum misi selesai"));
-            }
-            return json({ success: true, state: "pending" });
+            const final = new URL(request.url).searchParams.get("final") === "1";
+            return json({ success: true, state: final ? "no_mission" : "pending" });
         }
 
         const lapsed = await env.DB.prepare(`SELECT id FROM loot_missions WHERE session_id = ? AND status = 'expired' AND created_at >= ? LIMIT 1`).bind(sessionId, now - 2 * 60 * 60 * 1000).first();
