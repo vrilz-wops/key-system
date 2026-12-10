@@ -1487,6 +1487,12 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .msec:hover{background:rgba(255,42,61,.1)}
 .bc-brand,.mlab,.pc-eye{text-transform:none}
 </style>
+<style>
+.vc-anim{width:fit-content;margin-bottom:8px;font-size:15px;font-weight:800;letter-spacing:.02em;background:linear-gradient(90deg,#fff,#ff2a3d,#ffb3ba,#ff2a3d,#fff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vcFlow 2.4s linear infinite}
+@keyframes vcFlow{to{background-position:200% center}}
+.vc-txt{background:linear-gradient(90deg,#fff,#ffb3ba,#ff5566,#ffb3ba,#fff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vcFlow 2.4s linear infinite}
+#spV::placeholder{color:#ff8f99;opacity:1;text-transform:none}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
@@ -4206,9 +4212,9 @@ const trust=()=>`<div class="lx-trust"><span>${I.shield}${X("Secure QRIS payment
 const rows=a=>`<div class="lx-led">${a.map(r=>`<div class="${r[2]||""}"><span>${r[0]}</span><i></i><b>${r[1]}</b></div>`).join("")}</div>`;
 /* ---- voucher ---- */
 const vdisc=k=>{const v=st.v;if(!v||(v.plan&&v.plan!==k))return 0;const a=PL[k].a;return Math.max(0,Math.min(v.type==="percent"?Math.floor(a*v.value/100):v.value,a-1000))};
-const vbox=()=>`<div style="margin:14px 0"><div style="margin-bottom:8px;font-size:13px;font-weight:700">${X("Have a voucher? Enter it here","Punya voucher? Masukin di sini")}</div>
- <div style="display:flex;gap:8px"><input id="spV" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${X("Voucher code","Kode voucher")}" value="${esc(st.vin||"")}" style="flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--ln2);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px;text-transform:uppercase">
- <button type="button" data-act="voucher" style="padding:0 18px;border-radius:12px;border:1px solid rgba(255,179,186,.55);background:rgba(255,42,61,.18);color:#fff;font:inherit;font-weight:700;cursor:pointer">${st.v?X("Remove","Hapus"):X("Apply","Pakai")}</button></div>
+const vbox=()=>`<div style="margin:14px 0"><div class="vc-anim">${X("Have a voucher? Enter it here","Punya voucher? Masukin di sini")}</div>
+ <div style="display:flex;gap:8px"><input id="spV" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${X("Voucher code","Kode voucher")}" data-t="${X("Voucher code","Kode voucher")}" value="${esc(st.vin||"")}" style="flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--ln2);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px;text-transform:uppercase">
+ <button type="button" data-act="voucher" style="padding:0 18px;border-radius:12px;border:1px solid rgba(255,179,186,.55);background:rgba(255,42,61,.18);color:#fff;font:inherit;font-weight:700;cursor:pointer"><span class="vc-txt">${st.v?X("Remove","Hapus"):X("Apply","Pakai")}</span></button></div>
  <div style="margin-top:8px;font-size:12.5px;color:#ffb3ba">${st.v?(vdisc(st.plan)?`✓ ${esc(st.v.code)}: − ${rp(vdisc(st.plan))}`:X("This voucher is not valid for this plan.","Voucher ini tidak berlaku untuk paket ini.")):esc(st.vmsg||"")}</div></div>`;
 async function applyVoucher(){
  if(st.v){st.v=null;st.vin="";st.vmsg=""}
@@ -4465,6 +4471,12 @@ if(sv){const l=document.querySelector("#premium .sh");if(l){const a=document.cre
 const q=new URLSearchParams(location.search).get("order");
 if(q&&sv&&sv.id===q){openShop();history.replaceState(null,"",location.pathname+location.hash)}
 })();
+</script>
+<script>
+/* teks voucher diketik huruf per huruf, diulang */
+(()=>{let n=0;setInterval(()=>{n++;
+document.querySelectorAll("#spV").forEach(el=>{const t=el.dataset.t||"",c=t.slice(0,Math.min(t.length,n%(t.length+5)+1));
+if(el.tagName==="INPUT")el.placeholder=c;else el.textContent=c})},220)})();
 </script>
 </body>
 </html>
