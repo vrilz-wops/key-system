@@ -4204,6 +4204,21 @@ function progress(){
 }
 const trust=()=>`<div class="lx-trust"><span>${I.shield}${X("Secure QRIS payment","Pembayaran QRIS aman")}</span><span>${I.shield}${X("Key sent instantly","Key dikirim instan")}</span><span>${I.shield}${X("Discord support","Support Discord")}</span></div>`;
 const rows=a=>`<div class="lx-led">${a.map(r=>`<div class="${r[2]||""}"><span>${r[0]}</span><i></i><b>${r[1]}</b></div>`).join("")}</div>`;
+/* ---- voucher ---- */
+const vdisc=k=>{const v=st.v;if(!v||(v.plan&&v.plan!==k))return 0;const a=PL[k].a;return Math.max(0,Math.min(v.type==="percent"?Math.floor(a*v.value/100):v.value,a-1000))};
+const vbox=()=>`<div style="margin:14px 0"><div style="margin-bottom:8px;font-size:13px;font-weight:700">${X("Have a voucher? Enter it here","Punya voucher? Masukin di sini")}</div>
+ <div style="display:flex;gap:8px"><input id="spV" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${X("Voucher code","Kode voucher")}" value="${esc(st.vin||"")}" style="flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--ln2);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px;text-transform:uppercase">
+ <button type="button" data-act="voucher" style="padding:0 18px;border-radius:12px;border:1px solid rgba(255,179,186,.55);background:rgba(255,42,61,.18);color:#fff;font:inherit;font-weight:700;cursor:pointer">${st.v?X("Remove","Hapus"):X("Apply","Pakai")}</button></div>
+ <div style="margin-top:8px;font-size:12.5px;color:#ffb3ba">${st.v?(vdisc(st.plan)?`✓ ${esc(st.v.code)}: − ${rp(vdisc(st.plan))}`:X("This voucher is not valid for this plan.","Voucher ini tidak berlaku untuk paket ini.")):esc(st.vmsg||"")}</div></div>`;
+async function applyVoucher(){
+ if(st.v){st.v=null;st.vin="";st.vmsg=""}
+ else{
+  const code=(st.vin||"").trim().toUpperCase();if(!code)return;
+  const d=await api("/api/shop/voucher",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,plan:st.plan})});
+  if(d.success){st.v=d;st.vmsg=""}else st.vmsg=d.message||X("Invalid voucher.","Voucher tidak valid.");
+ }
+ if(st.step===1){const y=root.scrollTop;render();root.scrollTop=y}
+}
 function ledger(base,total){
  const fee=Math.max(0,total-base);
  return rows([[X("Key price","Harga key"),rp(base)],[X("Website tax","Pajak website"),"+ "+rp(fee),"tax"]])+
@@ -4211,10 +4226,10 @@ function ledger(base,total){
 }
 function orderRows(o){
  const pk=o.plan||st.plan,p=PL[pk];
- return rows([[X("Plan","Paket"),esc(pn(pk))],[X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")],["Discord",esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Payment","Pembayaran"),"QRIS"]])+ledger(p.a,Number(o.amount)||tot(p.a));
+ return rows([[X("Plan","Paket"),esc(pn(pk))],[X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")],["Discord",esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Payment","Pembayaran"),"QRIS"]])+ledger(p.a-(Number(o.discount)||0),Number(o.amount)||tot(p.a));
 }
 const AR='<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-const payBtn=()=>st.busy?'<span class="sp-spin"></span>':`${I.lock}${X("Pay ","Bayar ")}${rp(tot(PL[st.plan].a))}${AR}`;
+const payBtn=()=>st.busy?'<span class="sp-spin"></span>':`${I.lock}${X("Pay ","Bayar ")}${rp(tot(PL[st.plan].a-vdisc(st.plan)))}${AR}`;
 function pass(){
  const p=PL[st.plan];
  return `<div class="lx-passw"><div class="sp-pass" id="spPass"><svg class="wm" viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg>
@@ -4226,7 +4241,7 @@ const frame=h=>h;
 
 /* ---- step 1 ---- */
 function s1(){
- const p=PL[st.plan],T=tot(p.a),acc=k=>PL[k].d?PL[k].d+" "+X("days","hari"):X("Lifetime","Seumur hidup");
+ const p=PL[st.plan],price=p.a-vdisc(st.plan),T=tot(price),acc=k=>PL[k].d?PL[k].d+" "+X("days","hari"):X("Lifetime","Seumur hidup");
  main.innerHTML=title(X("Checkout","Checkout"),X("Complete your order in under a minute.","Selesaikan pesananmu kurang dari semenit."))+`<div class="lx-grid">
   <div class="lx-col">
    <section class="lx-card"><div class="lx-sh"><i>${I.key}</i><div><h2>${X("Choose your plan","Pilih paketmu")}</h2><p>${X("Premium Lua access, one-time payment.","Akses Lua Premium, bayar sekali.")}</p></div></div>
@@ -4243,7 +4258,8 @@ function s1(){
   </div>
   <aside class="lx-card lx-sum"><div class="lx-sh"><i>${I.shield}</i><div><h2>${X("Order summary","Ringkasan pesanan")}</h2><p>${X("Review before you pay.","Cek lagi sebelum bayar.")}</p></div></div>
    ${rows([[X("Plan","Paket"),esc(pn(st.plan))],[X("Access","Akses"),esc(acc(st.plan))],[X("Payment","Pembayaran"),"QRIS"]])}
-   ${ledger(p.a,T)}
+   ${vbox()}
+   ${ledger(price,T)}
    <div class="sp-err" id="spErr">${esc(st.err)}</div>
    <button class="sp-btn" type="button" data-act="pay" id="spPay"${st.busy?" disabled":""}>${payBtn()}</button>${trust()}</aside>
  </div>`;
@@ -4282,7 +4298,7 @@ function fallback(box){
 
 /* ---- step 2: bayar (QR tampil di sini) ---- */
 function s2(){
- const o=st.order,pk=o.plan||st.plan,p=PL[pk],base=p.a,total=Number(o.amount)||tot(base),fee=Math.max(0,total-base);
+ const o=st.order,pk=o.plan||st.plan,p=PL[pk],base=p.a-(Number(o.discount)||0),total=Number(o.amount)||tot(base),fee=Math.max(0,total-base);
  const ring="M50 1.1H86.4A12.5 12.5 0 0 1 98.9 13.6V86.4A12.5 12.5 0 0 1 86.4 98.9H13.6A12.5 12.5 0 0 1 1.1 86.4V13.6A12.5 12.5 0 0 1 13.6 1.1Z";
  const tile=(l,v,c)=>`<div class="bb-t ${c||""}"><span>${l}</span><b title="${v}">${v}</b></div>`;
  main.innerHTML=title(X("Scan to pay","Scan untuk bayar"),X("Open your banking or e-wallet app and scan the QR code.","Buka aplikasi bank atau e-wallet dan scan kode QR.")).replace('class="lx-top"','class="lx-top bb-top"')+`<div class="pay bb">
@@ -4378,10 +4394,10 @@ async function createOrder(){
  if(!GM.test(st.email)){st.err=X("Use an active Gmail (@gmail.com).","Pakai Gmail aktif (@gmail.com).");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
  st.err="";st.busy=true;
  const bt=document.getElementById("spPay"),er=document.getElementById("spErr");if(er)er.textContent="";if(bt){bt.disabled=true;bt.innerHTML=payBtn()}
- const d=await api("/api/shop/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:st.plan,discord:st.discord,email:st.email,method:"qris",bank_code:""})});
+ const d=await api("/api/shop/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:st.plan,discord:st.discord,email:st.email,method:"qris",bank_code:"",voucher:vdisc(st.plan)?st.v.code:""})});
  st.busy=false;
  if(!d.success){st.err=d.message||X("Failed to create order.","Gagal membuat pesanan.");render();return}
- st.order={order_id:d.order_id,token:d.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,expires_at:d.expires_at,plan:st.plan,discord:st.discord,email:st.email};
+ st.order={order_id:d.order_id,token:d.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,discount:d.discount,expires_at:d.expires_at,plan:st.plan,discord:st.discord,email:st.email};
  st.skew=0;st.final="";st.total=Math.max(60000,d.expires_at-Date.now());
  save({id:d.order_id,token:d.token,plan:st.plan,discord:st.discord,email:st.email});
  st.step=2;render();startPoll();root.scrollTo&&root.scrollTo({top:0,behavior:"smooth"});
@@ -4391,7 +4407,7 @@ async function resume(){
  const d=await api("/api/shop/status?id="+encodeURIComponent(s.id)+"&t="+encodeURIComponent(s.token));
  if(!d.success){clear();return false}
  st.plan=PL[s.plan]?s.plan:st.plan;st.discord=s.discord||"";st.email=s.email||"";
- st.order={order_id:s.id,token:s.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,expires_at:d.expires_at,plan:s.plan,discord:s.discord,email:s.email};
+ st.order={order_id:s.id,token:s.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,discount:d.discount,expires_at:d.expires_at,plan:s.plan,discord:s.discord,email:s.email};
  st.skew=(d.now||Date.now())-Date.now();st.total=Math.max(60000,d.expires_at-Date.now());
  if(d.status==="paid"&&d.key){st.key=d.key;st.step=3;st.final="";return true}
  if(d.status==="pending"){st.step=2;st.final="";startPoll();return true}
@@ -4404,6 +4420,7 @@ function copyText(t,msg){
 }
 
 main.addEventListener("input",e=>{
+ if(e.target.id==="spV")st.vin=e.target.value;
  if(e.target.id==="spD"){st.discord=e.target.value.trim().replace(/^@/,"");const s=document.getElementById("spSd");if(s)s.textContent=st.discord||"–"}
  if(e.target.id==="spE"){st.email=e.target.value.trim();const s=document.getElementById("spSe");if(s)s.textContent=st.email||"–"}
 });
@@ -4412,6 +4429,7 @@ main.addEventListener("click",async e=>{
  const a=b.dataset.act;
  if(a==="plan"){st.plan=b.dataset.k;const y=root.scrollTop;render();root.scrollTop=y}
  else if(a==="pay")createOrder();
+ else if(a==="voucher")applyVoucher();
  else if(a==="check")check(true);
  else if(a==="cancel"){stopTimers();clear();st.order=null;st.final="";st.step=1;render()}
  else if(a==="again"){st.order=null;st.final="";st.step=1;render()}
