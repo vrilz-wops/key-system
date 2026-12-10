@@ -737,7 +737,11 @@ async function lootReturn(request, env) {
                 AND returned_at IS NULL`).bind(Date.now(), sid, STAGE2_PREFIX).run();
         }
     } catch (e) { /* tetap redirect */ }
-    return new Response(null, { status: 302, headers: { "Location": new URL("/create-key", request.url).toString(), "Cache-Control": "no-store" } });
+    return new Response(null, { status: 302, headers: {
+        "Location": new URL("/create-key", request.url).toString(),
+        "Cache-Control": "no-store",
+        "Set-Cookie": "vz_return=1; Path=/; Max-Age=180; HttpOnly; Secure; SameSite=Lax"
+    } });
 }
 
 async function listSessionKeys(request, env) {
@@ -805,9 +809,10 @@ async function createKeyCheck(request, env) {
         const started = await env.DB.prepare(`SELECT id, returned_at FROM loot_missions WHERE session_id = ? AND status = 'started' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         if (started) {
             const final = new URL(request.url).searchParams.get("final") === "1";
-            // returned_at terisi = Destination URL LootLabs dibuka, tapi LootLabs tidak pernah konfirmasi misinya = bypass.
-            // Ketik /create-key manual tidak mengisi returned_at, jadi tidak diban.
-            if (final && started.returned_at) {
+            // Ban hanya kalau BARU SAJA datang lewat link tujuan LootLabs (cookie vz_return)
+            // tapi LootLabs tidak pernah konfirmasi misinya = bypass.
+            // Ketik /create-key manual tidak punya cookie itu: cukup di-redirect.
+            if (final && started.returned_at && cookieValue(request, "vz_return") === "1") {
                 return banResponse(await banBypasser(env, sessionId, ip, "buka link tujuan tanpa menyelesaikan misi"));
             }
             return json({ success: true, state: final ? "no_mission" : "pending" });
