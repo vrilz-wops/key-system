@@ -1874,7 +1874,7 @@ function closeModal(){mback.classList.remove("open")}
 function showBanned(ms){
  window.__banShown=true;
  const left=Number(ms)>0?cooldownLabel(Number(ms)):"";
- mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">!</span><span class="mlab">${X("Security","Keamanan")}</span></div><h3>${X("You are banned","Kamu dibanned")}</h3><p class="mdesc">${X("You used a bypass. You have been banned for 30–60 minutes. Do not do it again.","Anda menggunakan bypass, anda telah dibanned selama 30–60 menit. Jangan mengulanginya lagi.")}${left?`<br><br>${X("Time left","Sisa waktu")}: <b>${left}</b>`:""}</p><button class="mgo" id="mdone" type="button">${X("Close","Tutup")}</button>`;
+ mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">!</span><span class="mlab">${X("Security","Keamanan")}</span></div><h3>${X("You are banned","Kamu dibanned")}</h3><p class="mdesc">${X("You used a bypass. You have been banned. Do not do it again.","Anda menggunakan bypass dan telah dibanned. Jangan mengulanginya lagi.")}${left?`<br><br>${X("Time left","Sisa waktu")}: <b>${left}</b>`:""}</p><button class="mgo" id="mdone" type="button">${X("Close","Tutup")}</button>`;
  bindClose();
  const d=$("#mdone");if(d)d.onclick=closeModal;
  openModal();
