@@ -246,6 +246,18 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
 @media(max-width:1100px){.agrid{grid-template-columns:1fr}}
 @media(max-width:480px){.abox{padding:16px}.abox .btn{padding-inline:10px;letter-spacing:.08em}}
 </style>
+<style>
+.pm{position:relative;overflow:hidden;margin:24px auto;max-width:960px;padding:44px 18px;border-radius:26px;text-align:center;color:#fff;border:1px solid rgba(255,72,88,.5);background:radial-gradient(circle at 50% 120%,#a40d22,#2a050c 55%,#0b0203)}
+.pm[hidden]{display:none}
+.pm:before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg,rgba(255,80,95,.14) 0 8deg,transparent 8deg 24deg);animation:pmSpin 24s linear infinite}
+.pm:after{content:"";position:absolute;inset:0;background:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(2px 2px at 70% 60%,#ffb3ba,transparent),radial-gradient(3px 3px at 45% 80%,#ff5566,transparent);background-size:170px 190px;opacity:.7;animation:pmUp 7s linear infinite;pointer-events:none}
+.pm>*{position:relative;z-index:1}
+.pm strong{display:block;margin:8px 0;font-size:clamp(38px,10vw,76px);line-height:1.1;text-shadow:0 0 34px #ff2a3d;animation:pmZoom 2.4s ease-in-out infinite}
+.pm code{display:inline-block;margin:8px 0 18px;padding:12px 22px;border:2px dashed #ffb3ba;border-radius:14px;background:rgba(0,0,0,.45);font-size:clamp(18px,5vw,28px);font-weight:800;letter-spacing:2px}
+@keyframes pmSpin{to{transform:rotate(1turn)}}
+@keyframes pmUp{to{background-position:0 -190px}}
+@keyframes pmZoom{50%{transform:scale(1.07)}}
+</style>
 </head>
 <body>
 
@@ -497,6 +509,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
     <div><label class="lbl" for="vcMax">Kuota: berapa orang bisa redeem (0 = tanpa batas)</label><input id="vcMax" type="number" min="0" value="0"></div>
     <div><label class="lbl" for="vcExp">Kedaluwarsa (WIB, kosong = tidak ada)</label><input id="vcExp" type="datetime-local"></div>
    </div>
+<div class="pm" id="pm" hidden><div>Tukarkan voucher menggunakan kode</div><strong id="pmOff"></strong><code id="pmCode"></code></div>
    <button id="vcAdd" class="btn gbtn" type="button">Buat Voucher</button>
    <div id="vcList" style="margin-top:18px;display:grid;gap:10px"></div>
   </div>
@@ -801,7 +814,8 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 /* ---- voucher ---- */
 async function loadVouchers(){
  try{const{d}=await api("/api/admin/vouchers");if(!d.success)return;
-  $("vcList").innerHTML=d.vouchers.map(v=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>${esc(v.code)}</b><br><small>${v.type==="percent"?v.value+"%":"Rp"+Number(v.value).toLocaleString("id-ID")} · ${esc(v.plan||"semua paket")} · sudah redeem ${v.used}/${v.max_uses||"∞"} orang · ${v.expires_at?(Date.now()>v.expires_at?"KEDALUWARSA ":"s/d ")+new Date(v.expires_at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB":"tanpa kedaluwarsa"}</small></div><button type="button" class="btn" data-vdel="${esc(v.code)}">Hapus</button></div>`).join("")||"<p class=\"sub\">Belum ada voucher.</p>";
+  $("vcList").innerHTML=d.vouchers.map(v=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>${esc(v.code)}</b><br><small>${v.type==="percent"?v.value+"%":"Rp"+Number(v.value).toLocaleString("id-ID")} · ${esc(v.plan||"semua paket")} · sudah redeem ${v.used}/${v.max_uses||"∞"} orang · ${v.expires_at?(Date.now()>v.expires_at?"KEDALUWARSA ":"s/d ")+new Date(v.expires_at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB":"tanpa kedaluwarsa"}</small></div><button type="button" class="btn" data-vdel="${esc(v.code)}">Hapus</button><button type="button" class="btn" data-vren="${esc(v.code)}">Ubah kode</button><button type="button" class="btn" data-vpm="${v.code===d.promo?"":esc(v.code)}">${v.code===d.promo?"Matikan promo":"Jadikan promo"}</button></div>`).join("")||"<p class=\"sub\">Belum ada voucher.</p>";
+  paintPromo(d.vouchers.find(v=>v.code===d.promo));
  }catch(e){}
 }
 $("vcCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"")});
@@ -811,7 +825,14 @@ $("vcAdd").addEventListener("click",async()=>{
   toast(d.success?"Voucher dibuat":d.message||"Gagal.");if(d.success){$("vcCode").value="";loadVouchers()}
  }catch(e){toast("Gagal membuat voucher.")}
 });
+function paintPromo(p){const el=document.getElementById("pm");el.hidden=!p;if(!p)return;
+document.getElementById("pmOff").textContent="Diskon "+(p.type==="percent"?p.value+"%":"Rp"+Number(p.value).toLocaleString("id-ID"));
+document.getElementById("pmCode").textContent=p.code}
 $("vcList").addEventListener("click",async e=>{
+ const r=e.target.closest("[data-vren]"),m=e.target.closest("[data-vpm]");
+ if(r||m){let path="promo",body={code:m&&m.dataset.vpm};
+  if(r){const to=prompt("Kode baru:",r.dataset.vren);if(!to)return;path="rename";body={from:r.dataset.vren,to}}
+  try{const{d}=await api("/api/admin/vouchers/"+path,{method:"POST",body:JSON.stringify(body)});toast(d.success?"Tersimpan":d.message||"Gagal.");loadVouchers()}catch(x){toast("Gagal.")}return}
  const b=e.target.closest("[data-vdel]");if(!b||!(await confirmBox("Hapus voucher?",b.dataset.vdel)))return;
  try{await api("/api/admin/vouchers/delete",{method:"POST",body:JSON.stringify({code:b.dataset.vdel})});loadVouchers()}catch(e){toast("Gagal menghapus.")}
 });
