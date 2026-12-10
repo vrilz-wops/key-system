@@ -3055,6 +3055,27 @@ async function syncOrderWithGateway(env, order) {
     return await env.DB.prepare(`SELECT * FROM orders WHERE order_id = ?`).bind(order.order_id).first();
 }
 
+/* ---- PUBLIK: pembelian terbaru untuk popup di index (nama disensor, tanpa Gmail/key) ---- */
+async function shopRecent(request, env) {
+    try {
+        await ensureShopTables(env);
+        const now = Date.now();
+        const r = await env.DB.prepare(`SELECT discord, plan, paid_at FROM orders
+            WHERE status = 'paid' AND amount > 0 AND paid_at > ? ORDER BY paid_at DESC LIMIT 10`).bind(now - 7 * 86400000).all();
+        const mask = d => { const t = String(d || "").replace(/^@/, ""); return t.slice(0, t.length > 3 ? 2 : 1) + "***"; };
+        const list = (r.results || []).filter(o => SHOP_PLANS[o.plan]).map(o => ({
+            name: mask(o.discord),
+            plan: SHOP_PLANS[o.plan].name,
+            plan_id: SHOP_PLANS[o.plan].name_id,
+            price: SHOP_PLANS[o.plan].amount,
+            ago: Math.max(0, now - Number(o.paid_at))
+        }));
+        return json({ success: true, recent: list });
+    } catch (e) {
+        return json({ success: true, recent: [] });
+    }
+}
+
 /* ---- ADMIN: daftar pembeli (detail order dari tombol Buy now di index) ---- */
 async function adminOrderList(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
@@ -3138,6 +3159,7 @@ const ROUTES = {
     "/api/admin/vouchers/delete": ["POST", (req, env) => adminVoucherDelete(req, env)],
     "/api/shop/status":     ["GET",  (req, env) => shopStatus(req, env)],
     "/api/admin/orders":    ["GET",  (req, env) => adminOrderList(req, env)],
+    "/api/shop/recent":     ["GET",  (req, env) => shopRecent(req, env)],
     "/api/borderpay/webhook": ["POST", (req, env) => borderPayWebhook(req, env)],
     "/api/settings":        ["GET",  (req, env) => publicSettings(req, env)],
     "/api/ai/ask":          ["POST", (req, env) => handleAiAsk(req, env)],
