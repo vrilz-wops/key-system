@@ -3055,6 +3055,22 @@ async function syncOrderWithGateway(env, order) {
     return await env.DB.prepare(`SELECT * FROM orders WHERE order_id = ?`).bind(order.order_id).first();
 }
 
+/* ---- ADMIN: daftar pembeli (detail order dari tombol Buy now di index) ---- */
+async function adminOrderList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureShopTables(env);
+        const r = await env.DB.prepare(`SELECT o.order_id, o.plan, o.amount, o.discord, o.email, o.method, o.bank_code,
+                o.status, o.voucher, o.discount, o.ip, o.created_at, o.paid_at, k.key AS premium_key
+            FROM orders o LEFT JOIN keys k ON k.id = o.key_id
+            ORDER BY o.created_at DESC LIMIT 500`).all();
+        const orders = (r.results || []).map(o => ({ ...o, plan_name: SHOP_PLANS[o.plan]?.name || o.plan }));
+        return json({ success: true, orders, now: Date.now() });
+    } catch (e) {
+        return json({ success: false, message: "Gagal memuat daftar pembeli." }, 500);
+    }
+}
+
 async function shopStatus(request, env) {
     try {
         await ensureShopTables(env);
@@ -3121,6 +3137,7 @@ const ROUTES = {
     "/api/admin/vouchers/add": ["POST", (req, env) => adminVoucherAdd(req, env)],
     "/api/admin/vouchers/delete": ["POST", (req, env) => adminVoucherDelete(req, env)],
     "/api/shop/status":     ["GET",  (req, env) => shopStatus(req, env)],
+    "/api/admin/orders":    ["GET",  (req, env) => adminOrderList(req, env)],
     "/api/borderpay/webhook": ["POST", (req, env) => borderPayWebhook(req, env)],
     "/api/settings":        ["GET",  (req, env) => publicSettings(req, env)],
     "/api/ai/ask":          ["POST", (req, env) => handleAiAsk(req, env)],
