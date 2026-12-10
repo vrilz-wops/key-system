@@ -1506,6 +1506,16 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 @keyframes pmUp{to{background-position:0 -190px}}
 @keyframes pmZoom{50%{transform:scale(1.07)}}
 </style>
+<style>
+/* popup pembelian terbaru (mengambang) */
+.rb{position:fixed;z-index:57;left:16px;bottom:18px;display:flex;align-items:center;gap:11px;max-width:min(330px,calc(100vw - 100px));padding:11px 16px 11px 12px;border-radius:16px;background:var(--s1);border:1px solid var(--ln2);box-shadow:0 14px 40px rgba(0,0,0,.55);color:var(--tx);font-size:12.5px;line-height:1.4;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .4s,transform .4s}
+.rb.on{opacity:1;transform:none}
+.rb i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:16px;background:linear-gradient(180deg,#ff6a77,#8f0817);color:#fff}
+.rb b{color:#fff}.rb small{display:block;margin-top:2px;color:var(--mu);font-size:11px}
+.rb em{font-style:normal;display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--ac);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;vertical-align:1px}
+@media(max-width:560px){.rb{left:10px;bottom:12px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){.rb{transition:none}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
@@ -4506,6 +4516,20 @@ document.getElementById("pmCode").textContent=p.code}
 function loadPromo(){if(document.hidden)return;fetch("/api/promo",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(!d.success)return;window.promoData=d.promo;paintPromo(d.promo)}).catch(()=>{})}
 loadPromo();setInterval(loadPromo,5000);document.addEventListener("visibilitychange",loadPromo);
 document.querySelectorAll("[data-setlang]").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>{if(window.promoData)paintPromo(window.promoData)},0)));
+</script>
+<script>
+/* popup mengambang: pembeli premium terbaru (nama disensor, status lunas) */
+(()=>{const el=document.createElement("div");el.className="rb";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el);
+let list=[],i=0,t=null;
+const rp=n=>"Rp"+Number(n).toLocaleString("id-ID");
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago=ms=>{const m=Math.floor(ms/60000);if(m<1)return X("just now","baru saja");if(m<60)return X(m+" min ago",m+" menit lalu");const h=Math.floor(m/60);if(h<24)return X(h+" hr ago",h+" jam lalu");const d=Math.floor(h/24);return X(d+" d ago",d+" hari lalu")};
+function show(){if(!list.length)return;const o=list[i%list.length];i++;
+ el.innerHTML=`<i>&#10003;</i><div><b>${esc(o.name)}</b> ${X("just bought Premium","baru beli Premium")} <b>${esc(X(o.plan,o.plan_id))}</b><em>${X("Paid","Lunas")}</em><small>${rp(o.price)} &middot; ${ago(o.ago)}</small></div>`;
+ el.classList.add("on");setTimeout(()=>el.classList.remove("on"),6000);t=setTimeout(show,15000)}
+function load(){if(document.hidden)return;fetch("/api/shop/recent",{cache:"no-store",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(d=>{if(!d||!d.success||!d.recent)return;const first=!list.length;list=d.recent;if(first&&list.length){i=0;t=setTimeout(show,4000)}}).catch(()=>{})}
+load();setInterval(load,120000);
+})();
 </script>
 </body>
 </html>
