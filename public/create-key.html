@@ -144,6 +144,30 @@ h1{margin-bottom:20px}
 @keyframes vlGlow{0%,100%{filter:drop-shadow(0 1px 3px rgba(40,0,6,.8)) drop-shadow(0 0 1px rgba(255,42,61,.3))}50%{filter:drop-shadow(0 1px 3px rgba(40,0,6,.8)) drop-shadow(0 0 7px rgba(255,72,88,.95))}}
 @keyframes vlFlip{0%,84%{rotate:y 0deg}100%{rotate:y 360deg}}
 @keyframes vlShine{0%,55%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+/* ===== Daftar key (sama seperti index) ===== */
+main{flex-direction:column;gap:22px}
+.kl{position:relative;z-index:1;width:min(760px,100%);padding:26px 26px 22px;border-radius:30px;
+ background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 45%,rgba(255,42,61,.05));
+ -webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);
+ border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 90px rgba(255,42,61,.12),inset 0 1px 0 rgba(255,255,255,.25);animation:in .5s ease .1s both}
+.kl:before{content:"";position:absolute;left:10%;right:10%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.klh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.kl h4{margin:0;font:700 26px var(--serif);background:linear-gradient(100deg,#fff 35%,#ff8d98 50%,#fff 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxtext 7s linear infinite}
+@keyframes fxtext{to{background-position:-250% 0}}
+.klc{font-size:12px;color:var(--mu)}.klc b{color:var(--ac2)}
+.ktw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kl table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.kl th{text-align:left;padding:10px;color:var(--mu);font-weight:500;border-bottom:1px solid var(--ln)}
+.kl td{padding:12px 10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.kl tbody tr{transition:background .25s}.kl tbody tr:hover{background:rgba(255,42,61,.08)}
+.kl code{display:inline-block;max-width:300px;overflow-wrap:anywhere;padding:6px 10px;border-radius:8px;background:#050203;border:1px solid var(--ln);color:#ffd9dc;font:12px var(--mono)}
+.keyAction{padding:7px 13px;border:1px solid var(--ln2);border-radius:999px;background:transparent;color:var(--tx);font:700 12px var(--body);cursor:pointer;transition:background .2s}
+.keyAction:hover{background:var(--s2)}
+.renewAction{margin-left:6px;color:var(--ac2);border-color:var(--ac)}
+.renewAction:disabled{opacity:.5;cursor:not-allowed}.renewAction.renew-ready{background:var(--ac);color:#fff}
+.keyStatus{font-weight:700;font-size:12px}.status-active{color:var(--ac2)}.status-expired{color:var(--mu);text-decoration:line-through}.status-ready{color:var(--ac)}
+.klf{margin:12px 0 0;color:var(--mu);font-size:11.5px}
+@media(max-width:560px){.kl{padding:20px 14px 16px;border-radius:24px}.kl h4{font-size:22px}}
 </style>
 </head>
 <body>
@@ -155,7 +179,10 @@ h1{margin-bottom:20px}
 </defs></svg>
 <header class="pill"><a class="brand" href="/"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><span class="bt">VRILZZHUB</span></a></header>
 <div class="wm" aria-hidden="true"><svg viewBox="0 0 120 110"><use href="#vxcrest"/></svg></div>
-<main><div class="card" id="card"></div></main>
+<main><div class="card" id="card"></div>
+<section class="kl" id="kl"><div class="klh"><h4 id="klT">Your keys</h4><span class="klc" id="klC"></span></div>
+<div class="ktw"><table><thead><tr><th id="khK">Key</th><th id="khT">Time left</th><th>Status</th><th id="khA">Actions</th></tr></thead><tbody id="klB"><tr><td colspan="4" style="color:var(--mu)">…</td></tr></tbody></table></div>
+<p class="klf" id="klF"></p></section></main>
 <div class="toast" id="toast"></div>
 <script>
 (()=>{
@@ -177,7 +204,9 @@ en:{loading:"Checking your mission…",
  fine:"Never share your key. Each key is tied to your browser.",
  dn_t:"Key created",dn_r:"Key renewed",dn_d:"Redeem it in the script within 1 hour. The 24-hour access starts when you redeem it. This key is saved in Your keys.",
  cp:"Copy key",cpd:"✓ Copied",toast:"Key copied!",cpf:"Copy failed. Long-press the key to copy.",
- home:"Back to website",retry:"Try again",er_t:"Something went wrong",er_n:"Connection failed. Please try again.",er_g:"Unable to create key."},
+ home:"Back to website",retry:"Try again",
+ kl_t:"Your keys",kl_k:"Key",kl_tl:"Time left",kl_a:"Actions",kl_c:"Copy",kl_r:"Renew",kl_e:"No keys yet. Complete a mission to create your first key.",kl_x:"Expired",
+ kl_n:"New keys this week: <b>{u}/{m}</b>",kl_f:"Expired keys can be renewed here while your mission is verified. Each renewal needs one completed mission.",kl_nr:"Complete a mission first. Each renewal needs one mission.",er_t:"Something went wrong",er_n:"Connection failed. Please try again.",er_g:"Unable to create key."},
 id:{loading:"Mengecek misi kamu…",
  nm_t:"Anda belum menjalankan misi",nm_d:"Anda belum menjalankan misi. Mulai misi dulu di website, nanti otomatis diarahkan ke sini.",nm_b:"Ke halaman Start mission",
  ex_t:"Misi kedaluwarsa",ex_d:"Misi kamu kelamaan dan sudah kedaluwarsa. Mulai misi baru.",
@@ -193,7 +222,9 @@ id:{loading:"Mengecek misi kamu…",
  fine:"Jangan bagikan key kamu. Tiap key terikat ke browser kamu.",
  dn_t:"Key berhasil dibuat",dn_r:"Key diperpanjang",dn_d:"Tukarkan di script dalam 1 jam. Masa aktif 24 jam dimulai saat key ditukarkan. Key ini tersimpan di daftar Your keys.",
  cp:"Salin key",cpd:"✓ Tersalin",toast:"Key disalin!",cpf:"Gagal menyalin. Tekan lama key untuk menyalin.",
- home:"Kembali ke website",retry:"Coba lagi",er_t:"Terjadi kesalahan",er_n:"Koneksi gagal. Coba lagi.",er_g:"Tidak bisa membuat key."}
+ home:"Kembali ke website",retry:"Coba lagi",
+ kl_t:"Daftar key kamu",kl_k:"Key",kl_tl:"Sisa waktu",kl_a:"Aksi",kl_c:"Salin",kl_r:"Perpanjang",kl_e:"Belum ada key. Selesaikan misi untuk membuat key pertamamu.",kl_x:"Kedaluwarsa",
+ kl_n:"Key baru minggu ini: <b>{u}/{m}</b>",kl_f:"Key kedaluwarsa bisa diperpanjang di sini selama misi kamu terverifikasi. Tiap perpanjangan butuh satu misi.",kl_nr:"Selesaikan misi dulu. Tiap perpanjangan butuh satu misi.",er_t:"Terjadi kesalahan",er_n:"Koneksi gagal. Coba lagi.",er_g:"Tidak bisa membuat key."}
 };
 const t=(k,v)=>{let s=(D[lang]&&D[lang][k])||D.en[k]||k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -212,6 +243,7 @@ async function copyText(v){
 
 function draw(){
  clearInterval(timer);
+ if(typeof drawKeys==="function"&&$("#klB"))setTimeout(drawKeys,0);
  const home=`<a class="btn ghost" href="/#create">${esc(t("home"))}</a>`;
  let ico="…",cls="",title="",desc="",html="",stp=0;
  switch(S.name){
@@ -262,8 +294,36 @@ async function claim(){
   if(renewKey){renewKey="";history.replaceState(null,"",location.pathname)}
   S={name:"done",key:d.key,renewed:!!d.renewed};
  }catch(e){S={name:"error",msg:t("er_n")}}
- draw();
+ draw();loadKeys();
 }
+
+/* ---- Daftar key ---- */
+let KEYS=[],KD={};
+const canRenew=()=>S.name==="ready";
+function fmtLeft(ms){if(!ms||ms<=0)return t("kl_x");let sec=Math.floor(ms/1000),d=Math.floor(sec/86400);sec%=86400;const h=Math.floor(sec/3600);sec%=3600;const m=Math.floor(sec/60);return lang==="id"?(d?`${d}hr ${h}j`:`${h}j ${m}m`):(d?`${d}d ${h}h`:`${h}h ${m}m`)}
+function drawKeys(){
+ $("#klT").textContent=t("kl_t");$("#khK").textContent=t("kl_k");$("#khT").textContent=t("kl_tl");$("#khA").textContent=t("kl_a");$("#klF").textContent=t("kl_f");
+ $("#klC").innerHTML=KD.max_keys?t("kl_n",{u:Number(KD.created_this_week||0),m:Number(KD.max_keys)}):"";
+ const body=$("#klB"),ok=canRenew();
+ if(!KEYS.length){body.innerHTML=`<tr><td colspan="4" style="color:var(--mu)">${esc(t("kl_e"))}</td></tr>`;return}
+ const STL={READY:"SIAP",ACTIVE:"AKTIF",EXPIRED:"KEDALUWARSA"};
+ body.innerHTML=KEYS.map(k=>{const st=String(k.status||"READY").toUpperCase(),lbl=lang==="id"?(STL[st]||st):st,safe=esc(k.key),exp=st==="EXPIRED";
+  return `<tr><td><code>${safe}</code></td><td>${fmtLeft(Number(k.time_left_ms||0))}</td><td><span class="keyStatus status-${st.toLowerCase()}">${lbl}</span></td><td><button class="keyAction" type="button" data-copy-key="${safe}">${esc(t("kl_c"))}</button>${exp?`<button class="keyAction renewAction${ok?" renew-ready":""}" type="button" data-renew-key="${safe}"${ok?"":" disabled"}>${esc(t("kl_r"))}</button>`:""}</td></tr>`}).join("");
+}
+async function loadKeys(){
+ try{const r=await fetch("/api/keys/list",{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}});const d=await r.json();if(d.success){KEYS=d.keys||[];KD=d}}catch(e){}
+ drawKeys();
+}
+$("#klB").addEventListener("click",async e=>{
+ const c=e.target.closest("[data-copy-key]"),r=e.target.closest("[data-renew-key]");
+ if(c){try{await copyText(c.dataset.copyKey);const o=c.textContent;c.textContent=t("cpd");toast(t("toast"));setTimeout(()=>{if(c.isConnected)c.textContent=o},1500)}catch(x){toast(t("cpf"))}}
+ else if(r){
+  if(!canRenew()){toast(t("kl_nr"));return}
+  renewKey=r.dataset.renewKey;history.replaceState(null,"","?renew="+encodeURIComponent(renewKey));
+  draw();window.scrollTo({top:0,behavior:"smooth"});
+ }
+});
+setInterval(()=>{KEYS.forEach(k=>{if(k.time_left_ms>0){k.time_left_ms=Math.max(0,k.time_left_ms-30000);if(!k.time_left_ms)k.status="EXPIRED"}});drawKeys()},30000);
 
 card.addEventListener("click",async e=>{
  const b=e.target.closest("[data-a]");if(!b)return;
@@ -277,7 +337,7 @@ card.addEventListener("click",async e=>{
 });
 
 function paintLang(){document.documentElement.lang=lang;0}
-paintLang();init();
+paintLang();init();loadKeys();
 })();
 </script>
 </body>
