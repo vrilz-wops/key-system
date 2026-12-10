@@ -488,14 +488,14 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
   <!-- LINKS -->
   <div class="panel card" id="vouchers">
    <div class="ph"><h2>Voucher</h2></div>
-   <p class="sub">Kode diskon pembelian pertama: semua orang bisa pakai, 1 kali per IP. Batas pakai adalah total semua orang; isi 0 kalau tanpa batas.</p>
+   <p class="sub">Kode diskon pembelian pertama: semua orang bisa pakai, 1 kali per IP.</p>
    <div class="lgrid">
     <div><label class="lbl" for="vcCode">Kode voucher (ketik angkanya)</label><div style="display:flex;align-items:center;gap:8px"><b>VRILZHUB</b><input id="vcCode" type="text" inputmode="numeric" maxlength="16" placeholder="10089" autocomplete="off" style="flex:1;min-width:0"></div></div>
     <div><label class="lbl" for="vcType">Jenis diskon</label><select id="vcType"><option value="percent">Persen (%)</option><option value="amount">Potongan rupiah</option></select></div>
     <div><label class="lbl" for="vcValue">Diskon (% atau rupiah)</label><input id="vcValue" type="number" min="1" placeholder="10"></div>
     <div><label class="lbl" for="vcPlan">Berlaku untuk</label><select id="vcPlan"><option value="">Semua paket</option><option value="3d">3 Hari</option><option value="10d">10 Hari</option><option value="15d">15 Hari</option><option value="30d">1 Bulan</option><option value="perm">Permanen</option></select></div>
-    <div><label class="lbl" for="vcMax">Batas pakai</label><input id="vcMax" type="number" min="0" value="0"></div>
-    <div><label class="lbl" for="vcDays">Berlaku (hari)</label><input id="vcDays" type="number" min="0" value="0"></div>
+    <div><label class="lbl" for="vcMax">Kuota: berapa orang bisa redeem (0 = tanpa batas)</label><input id="vcMax" type="number" min="0" value="0"></div>
+    <div><label class="lbl" for="vcExp">Kedaluwarsa (WIB, kosong = tidak ada)</label><input id="vcExp" type="datetime-local"></div>
    </div>
    <button id="vcAdd" class="btn gbtn" type="button">Buat Voucher</button>
    <div id="vcList" style="margin-top:18px;display:grid;gap:10px"></div>
@@ -801,13 +801,13 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 /* ---- voucher ---- */
 async function loadVouchers(){
  try{const{d}=await api("/api/admin/vouchers");if(!d.success)return;
-  $("vcList").innerHTML=d.vouchers.map(v=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>${esc(v.code)}</b><br><small>${v.type==="percent"?v.value+"%":"Rp"+Number(v.value).toLocaleString("id-ID")} · ${esc(v.plan||"semua paket")} · terpakai ${v.used}/${v.max_uses||"∞"} · ${v.expires_at?"s/d "+new Date(v.expires_at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB":"tanpa kedaluwarsa"}</small></div><button type="button" class="btn" data-vdel="${esc(v.code)}">Hapus</button></div>`).join("")||"<p class=\"sub\">Belum ada voucher.</p>";
+  $("vcList").innerHTML=d.vouchers.map(v=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>${esc(v.code)}</b><br><small>${v.type==="percent"?v.value+"%":"Rp"+Number(v.value).toLocaleString("id-ID")} · ${esc(v.plan||"semua paket")} · sudah redeem ${v.used}/${v.max_uses||"∞"} orang · ${v.expires_at?(Date.now()>v.expires_at?"KEDALUWARSA ":"s/d ")+new Date(v.expires_at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB":"tanpa kedaluwarsa"}</small></div><button type="button" class="btn" data-vdel="${esc(v.code)}">Hapus</button></div>`).join("")||"<p class=\"sub\">Belum ada voucher.</p>";
  }catch(e){}
 }
 $("vcCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"")});
 $("vcAdd").addEventListener("click",async()=>{
  if(!$("vcCode").value){toast("Ketik angka vouchernya dulu.");return}
- try{const{d}=await api("/api/admin/vouchers/add",{method:"POST",body:JSON.stringify({code:"VRILZHUB"+$("vcCode").value,type:$("vcType").value,value:$("vcValue").value,plan:$("vcPlan").value,max_uses:$("vcMax").value,days:$("vcDays").value})});
+ try{const{d}=await api("/api/admin/vouchers/add",{method:"POST",body:JSON.stringify({code:"VRILZHUB"+$("vcCode").value,type:$("vcType").value,value:$("vcValue").value,plan:$("vcPlan").value,max_uses:$("vcMax").value,expires_at:$("vcExp").value?Date.parse($("vcExp").value+":00+07:00"):0})});
   toast(d.success?"Voucher dibuat":d.message||"Gagal.");if(d.success){$("vcCode").value="";loadVouchers()}
  }catch(e){toast("Gagal membuat voucher.")}
 });
