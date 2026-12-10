@@ -189,8 +189,12 @@ const MISSION_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 const CLAIM_REDEEM_WINDOW_MS = 60 * 60 * 1000;
 const BAN_MIN_MS = 30 * 60 * 1000; // ban pertama: acak 30-60 menit
 const BAN_MAX_MS = 60 * 60 * 1000;
-const BAN_REPEAT_MS = 12 * 60 * 60 * 1000;   // ban ke-2 (dalam 7 hari): 12 jam
-const BAN_REPEAT2_MS = 24 * 60 * 60 * 1000;  // ban ke-3 dan seterusnya: 24 jam
+// Bukti KUAT bypass (IP penyelesai bukan IP pemain / datacenter, misi selesai < 30 detik):
+//   ban pertama 12 jam, pelanggaran lagi dalam 7 hari 24 jam  (sama dengan peringatan di halaman).
+// Pertanda LEMAH (mis. buka /create-key langsung tanpa misi, yang bisa terjadi pada orang biasa):
+//   ban pertama 30-60 menit, kedua 12 jam, ketiga dst 24 jam.
+const BAN_REPEAT_MS = 12 * 60 * 60 * 1000;
+const BAN_REPEAT2_MS = 24 * 60 * 60 * 1000;
 const BAN_HISTORY_MS = 7 * 24 * 60 * 60 * 1000; // riwayat pelanggaran dihitung 7 hari ke belakang
 const MIN_CHECKPOINT_MS = 30 * 1000; // checkpoint LootLabs selesai < 30 detik dari klik = dianggap bypass (langsung diban saat postback masuk)
 const MISSION_MAX_MS = 30 * 60 * 1000; // misi yang dimulai harus selesai dalam 30 menit, lewat itu hangus
@@ -390,7 +394,7 @@ async function getActiveBan(env, sessionId, ip) {
 
 // Pelanggaran berulang = ban makin lama. Riwayat dihitung per sesi (kalau ada), bukan per IP,
 // supaya IP bersama (WiFi umum / data seluler) tidak membuat orang lain kena ban berat.
-async function banBypasser(env, sessionId, ip, reason) {
+async function banBypasser(env, sessionId, ip, reason, strong = false) {
     const now = Date.now();
     let prior = 0;
     if (sessionId || ip) {
@@ -399,9 +403,11 @@ async function banBypasser(env, sessionId, ip, reason) {
         ).bind(now - BAN_HISTORY_MS, sessionId || ip).first();
         prior = Number(row?.c || 0);
     }
-    const length = prior === 0
-        ? BAN_MIN_MS + Math.floor(Math.random() * (BAN_MAX_MS - BAN_MIN_MS + 1))
-        : (prior === 1 ? BAN_REPEAT_MS : BAN_REPEAT2_MS);
+    const length = strong
+        ? (prior === 0 ? BAN_REPEAT_MS : BAN_REPEAT2_MS)
+        : (prior === 0
+            ? BAN_MIN_MS + Math.floor(Math.random() * (BAN_MAX_MS - BAN_MIN_MS + 1))
+            : (prior === 1 ? BAN_REPEAT_MS : BAN_REPEAT2_MS));
     const until = now + length;
     await env.DB.prepare(
         `INSERT INTO bypass_bans (session_id, ip, reason, banned_until, created_at) VALUES (?, ?, ?, ?, ?)`
@@ -418,7 +424,7 @@ async function punishFastCompletion(env, sessionId, ip) {
     await env.DB.prepare(
         `UPDATE loot_missions SET status = 'bypassed' WHERE session_id = ? AND status = 'completed' AND completed_at IS NOT NULL AND (completed_at - created_at) < ?`
     ).bind(sessionId, MIN_CHECKPOINT_MS).run();
-    return banBypasser(env, sessionId, ip, "misi selesai terlalu cepat");
+    return banBypasser(env, sessionId, ip, "misi selesai terlalu cepat", true);
 }
 
 function banMessage(bannedUntil) {
@@ -668,7 +674,7 @@ async function lootLabsPostback(request, env, url) {
         // Selesai terlalu cepat = bot/bypass. Langsung ban di sini, tidak menunggu user membuka halaman.
         if (age < MIN_CHECKPOINT_MS) {
             await env.DB.prepare(`UPDATE loot_missions SET status = 'bypassed' WHERE id = ? AND status = 'started'`).bind(mission.id).run();
-            await banBypasser(env, mission.session_id, startIp || null, "misi selesai terlalu cepat (postback)");
+            await banBypasser(env, mission.session_id, startIp || null, "misi selesai terlalu cepat (postback)", true);
             log("BAN", "terlalu cepat");
             return okReply();
         }
@@ -690,7 +696,7 @@ async function lootLabsPostback(request, env, url) {
         }
         if (bad) {
             await env.DB.prepare(`UPDATE loot_missions SET status = 'bypassed' WHERE id = ? AND status = 'started'`).bind(mission.id).run();
-            if (BAN_ON_IP_MISMATCH) await banBypasser(env, mission.session_id, startIp, bad);
+            if (BAN_ON_IP_MISMATCH) await banBypasser(env, mission.session_id, startIp, bad, true);
             log(BAN_ON_IP_MISMATCH ? "BAN" : "VOID", bad);
             return okReply();
         }
@@ -2349,7 +2355,7 @@ async function accountClaim(request, env) {
     if (!m) return json({ success: false, message: "Misi belum selesai." }, 409);
     if (Number(m.completed_at) - Number(m.created_at) < MIN_CHECKPOINT_MS) {
         await env.DB.prepare(`UPDATE loot_missions SET status = 'bypassed' WHERE id = ?`).bind(m.id).run();
-        return banResponse(await banBypasser(env, sid, ip, "misi akun selesai terlalu cepat"));
+        return banResponse(await banBypasser(env, sid, ip, "misi akun selesai terlalu cepat", true));
     }
     const until = await accountCooldownUntil(env, sid);
     if (until) return accountCooldownResponse(until);
