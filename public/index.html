@@ -1544,6 +1544,12 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .vxt-i[aria-checked="true"] .vxt-st{color:var(--ac2)}
 @media(max-width:480px){.vxt{gap:4px}.vxt-i{gap:7px;padding:5px 2px;font-size:10.5px}.vxt-ic{display:none}.vxt-sw{width:32px;height:18px}.vxt-sw:after{width:12px;height:12px}.vxt-i[aria-checked="true"] .vxt-sw:after{transform:translateX(14px)}.vxt-st{display:none}}
 
+/* ===== tabel Your keys: tombol Salin + Perpanjang sejajar satu baris (EN & ID) ===== */
+.keyTableWrap th,.keyTableWrap td{white-space:nowrap}
+.keyTableWrap td:first-child,.keyTableWrap td[colspan]{white-space:normal}
+.keyAction{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;vertical-align:middle}
+@media(max-width:560px){.keyTableWrap th,.keyTableWrap td{padding-left:7px;padding-right:7px}.keyAction{padding:7px 11px;font-size:11.5px}.renewAction{margin-left:5px}}
+
 /* ===== animasi loader OFF: terminal loader diam ===== */
 html.ld-off .termw:before,html.ld-off .term,html.ld-off .term *,html.ld-off .term:before,html.ld-off .term:after,html.ld-off .term *:before,html.ld-off .term *:after{animation:none!important}
 
