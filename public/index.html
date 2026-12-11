@@ -4209,7 +4209,7 @@ const I={
  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></svg>',
  chk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
 };
-let st={step:1,plan:"30d",discord:"",email:"",order:null,final:"",key:"",err:"",busy:false,skew:0,total:1800000};
+let st={step:1,plan:"30d",username:"",discord:"",email:"",order:null,final:"",key:"",err:"",busy:false,skew:0,total:1800000};
 let poll=null,tickT=null,open=false;
 
 const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
@@ -4256,7 +4256,7 @@ function ledger(base,total){
 }
 function orderRows(o){
  const pk=o.plan||st.plan,p=PL[pk];
- return rows([[X("Plan","Paket"),esc(pn(pk))],[X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")],["Discord",esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Payment","Pembayaran"),"QRIS"]])+ledger(p.a-(Number(o.discount)||0),o.amount!=null?Number(o.amount):tot(p.a));
+ return rows([[X("Plan","Paket"),esc(pn(pk))],[X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup")],[X("Discord top","Discord atas"),esc(o.username||st.username||"–")],[X("Discord below","Discord bawah"),esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Payment","Pembayaran"),"QRIS"]])+ledger(p.a-(Number(o.discount)||0),o.amount!=null?Number(o.amount):tot(p.a));
 }
 const AR='<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const payBtn=()=>st.busy?'<span class="sp-spin"></span>':`${I.lock}${X("Pay ","Bayar ")}${rp(tot(PL[st.plan].a-vdisc(st.plan)))}${AR}`;
@@ -4278,8 +4278,9 @@ function s1(){
     ${pass()}
     <div class="lx-plans">${Object.keys(PL).map(k=>`<button type="button" class="sp-pl${k===st.plan?" on":""}" data-act="plan" data-k="${k}">${PL[k].hot?`<i>${X("POPULAR","POPULER")}</i>`:""}<b>${esc(pn(k))}</b><em>${rp(PL[k].a)}</em></button>`).join("")}</div></section>
    <section class="lx-card"><div class="lx-sh"><i>${I.user}</i><div><h2>${X("Your details","Data kamu")}</h2><p>${X("Support runs on Discord, your key is also emailed.","Support lewat Discord, key juga dikirim ke email.")}</p></div></div>
-    <div class="lx-2">
-     <label class="lx-f"><span>Discord</span><div class="lx-ib">${I.user}<input id="spD" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="37" placeholder="${X("Active Discord username","Username Discord aktif")}" value="${esc(st.discord)}"></div></label>
+    <div>
+     <label class="lx-f"><span>${X("Top Discord username","Username Discord atas")}</span><div class="lx-ib">${I.user}<input id="spU" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="${X("Name shown on top in your profile","Nama yang di atas pada profil kamu")}" value="${esc(st.username)}"></div></label>
+     <label class="lx-f"><span>${X("Discord username below","Username Discord bawah")}</span><div class="lx-ib">${I.user}<input id="spD" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="37" placeholder="${X("Username shown below it","Username yang di bawahnya")}" value="${esc(st.discord)}"></div></label>
      <label class="lx-f"><span>Gmail</span><div class="lx-ib">${I.mail}<input id="spE" type="email" autocomplete="email" inputmode="email" maxlength="80" placeholder="${X("Active Gmail","Gmail aktif")}" value="${esc(st.email)}"></div></label>
     </div>
     <div class="lx-sep"></div>
@@ -4338,7 +4339,8 @@ function s2(){
    <div class="bb-amt"><small>${X("Total payment","Total pembayaran")}</small><div class="sp-amt" data-cu="${total}">${rp(total)}</div></div>
    <div class="bb-grid">
     ${tile(X("Access","Akses"),p.d?p.d+" "+X("days","hari"):X("Lifetime","Seumur hidup"))}${tile(X("Key price","Harga key"),rp(base))}
-    ${tile("Discord",esc(o.discord||st.discord||"–"))}${tile("Gmail",esc(o.email||st.email||"–"))}
+    ${tile(X("Discord top","Discord atas"),esc(o.username||st.username||"–"),"wide")}
+    ${tile(X("Discord below","Discord bawah"),esc(o.discord||st.discord||"–"))}${tile("Gmail",esc(o.email||st.email||"–"))}
     ${tile(X("Website tax","Pajak website"),"+ "+rp(fee),"tax")}${tile(X("Order","Pesanan"),esc(o.order_id))}
    </div>
   </section>
@@ -4420,16 +4422,17 @@ function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(open&&st.step=
 async function createOrder(){
  if(st.busy)return;
  const dl=st.discord.toLowerCase();
+ if(!st.username||st.username.length>32){st.err=X("Fill in the top Discord name.","Isi username Discord atas.");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
  if(!(DC.test(dl)||DCL.test(st.discord))){st.err=X("Invalid Discord username (no spaces).","Username Discord tidak valid (tanpa spasi).");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
  if(!GM.test(st.email)){st.err=X("Use an active Gmail (@gmail.com).","Pakai Gmail aktif (@gmail.com).");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
  st.err="";st.busy=true;
  const bt=document.getElementById("spPay"),er=document.getElementById("spErr");if(er)er.textContent="";if(bt){bt.disabled=true;bt.innerHTML=payBtn()}
- const d=await api("/api/shop/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:st.plan,discord:st.discord,email:st.email,method:"qris",bank_code:"",voucher:vdisc(st.plan)?st.v.code:""})});
+ const d=await api("/api/shop/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:st.plan,username:st.username,discord:st.discord,email:st.email,method:"qris",bank_code:"",voucher:vdisc(st.plan)?st.v.code:""})});
  st.busy=false;
  if(!d.success){st.err=d.message||X("Failed to create order.","Gagal membuat pesanan.");render();return}
- st.order={order_id:d.order_id,token:d.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,discount:d.discount,expires_at:d.expires_at,plan:st.plan,discord:st.discord,email:st.email};
+ st.order={order_id:d.order_id,token:d.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,discount:d.discount,expires_at:d.expires_at,plan:st.plan,username:st.username,discord:st.discord,email:st.email};
  st.skew=0;st.final="";st.total=Math.max(60000,d.expires_at-Date.now());
- save({id:d.order_id,token:d.token,plan:st.plan,discord:st.discord,email:st.email});
+ save({id:d.order_id,token:d.token,plan:st.plan,username:st.username,discord:st.discord,email:st.email});
  if(d.amount===0){check(true);return}
  st.step=2;render();startPoll();root.scrollTo&&root.scrollTo({top:0,behavior:"smooth"});
 }
@@ -4437,8 +4440,8 @@ async function resume(){
  const s=load();if(!s)return false;
  const d=await api("/api/shop/status?id="+encodeURIComponent(s.id)+"&t="+encodeURIComponent(s.token));
  if(!d.success){clear();return false}
- st.plan=PL[s.plan]?s.plan:st.plan;st.discord=s.discord||"";st.email=s.email||"";
- st.order={order_id:s.id,token:s.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,discount:d.discount,expires_at:d.expires_at,plan:s.plan,discord:s.discord,email:s.email};
+ st.plan=PL[s.plan]?s.plan:st.plan;st.username=s.username||"";st.discord=s.discord||"";st.email=s.email||"";
+ st.order={order_id:s.id,token:s.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,discount:d.discount,expires_at:d.expires_at,plan:s.plan,username:s.username,discord:s.discord,email:s.email};
  st.skew=(d.now||Date.now())-Date.now();st.total=Math.max(60000,d.expires_at-Date.now());
  if(d.status==="paid"&&d.key){st.key=d.key;st.step=3;st.final="";return true}
  if(d.status==="pending"){st.step=2;st.final="";startPoll();return true}
@@ -4452,6 +4455,7 @@ function copyText(t,msg){
 
 main.addEventListener("input",e=>{
  if(e.target.id==="spV")st.vin=e.target.value;
+ if(e.target.id==="spU")st.username=e.target.value.trim();
  if(e.target.id==="spD"){st.discord=e.target.value.trim().replace(/^@/,"");const s=document.getElementById("spSd");if(s)s.textContent=st.discord||"–"}
  if(e.target.id==="spE"){st.email=e.target.value.trim();const s=document.getElementById("spSe");if(s)s.textContent=st.email||"–"}
 });
