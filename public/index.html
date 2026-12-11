@@ -4643,5 +4643,19 @@ body.rb-hide .rb{opacity:0!important;transform:translateX(-130%)!important;point
  paint();
 })();
 </script>
+<style>
+/* asisten: header tidak boleh kegencet, hanya area pesan yang scroll */
+.cwin .chd,.cwin .cq,.cwin .cask{flex:none}
+.cwin .cbody{flex:1 1 0;min-height:0}
+@media(min-width:561px),(pointer:fine){
+ .cwin{top:auto!important;bottom:90px!important;height:min(640px,calc(100vh - 170px))!important;max-height:none!important}
+ .cwin .cq{gap:7px;padding:9px 12px 10px}
+ .cwin .cq button{min-height:44px;padding:6px 9px;gap:9px;border-radius:13px}
+ .cwin .cq .qi{width:30px;height:30px;border-radius:10px}
+ .cwin .cq .qi svg{width:16px;height:16px}
+ .cwin .cq .qt{font-size:12px}
+ .cwin .cq .qs{display:none}
+}
+</style>
 </body>
 </html>
