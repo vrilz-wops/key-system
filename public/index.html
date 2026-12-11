@@ -4532,29 +4532,36 @@ load();setInterval(load,120000);
 })();
 </script>
 <style>
-.rb{left:48px;max-width:min(330px,calc(100vw - 130px))}
-.rbt{position:fixed;z-index:57;left:8px;bottom:30px;width:32px;height:44px;display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid rgba(255,179,186,.55);background:var(--metal);color:#fff;box-shadow:0 8px 24px rgba(255,42,61,.4)}
-.rbt[hidden]{display:none}
-.rbt span{display:block;font:800 22px/1 var(--body);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.rb{left:12px;gap:9px;max-width:min(290px,calc(100vw - 122px));padding:8px 11px 8px 9px;border-radius:13px 0 0 13px;font-size:11.5px;line-height:1.35}
+.rb i{width:28px;height:28px;border-radius:8px;font-size:13px}
+.rb small{font-size:10px}.rb em{font-size:8.5px;padding:1px 6px}
+.rbt{position:fixed;z-index:57;left:0;bottom:18px;width:26px;height:44px;display:grid;place-items:center;padding:0;border-radius:0 13px 13px 0;border:1px solid var(--ln2);background:var(--metal);color:#fff;opacity:0;transform:translateY(16px);pointer-events:none;transition:left .4s,opacity .4s,transform .4s}
+.rbt.show{opacity:1;transform:none;pointer-events:auto}
+.rbt span{display:block;font:800 18px/1 var(--body);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 body.rb-hide .rbt span{transform:rotate(180deg)}
 body.rb-hide .rb{opacity:0!important;transform:translateX(-130%)!important;pointer-events:none!important}
-.rbt.pop{animation:rbpop .45s ease}
-@keyframes rbpop{40%{transform:scale(.82)}70%{transform:scale(1.12)}}
-@media(max-width:560px){.rb{left:44px;bottom:12px}.rbt{left:6px;bottom:20px}}
-@media(prefers-reduced-motion:reduce){.rbt,.rbt span{animation:none;transition:none}}
+@media(max-width:560px){.rb{left:10px;bottom:12px;font-size:11px}.rbt{bottom:12px}}
+@media(prefers-reduced-motion:reduce){.rbt,.rbt span{transition:none}}
 </style>
 <script>
 (()=>{
  const card=document.querySelector(".rb");if(!card)return;
  const btn=document.createElement("button");
- btn.type="button";btn.className="rbt";btn.hidden=true;btn.innerHTML="<span>&gt;</span>";
+ btn.type="button";btn.className="rbt";btn.innerHTML="<span>&gt;</span>";
  btn.setAttribute("aria-label","Hide / show purchases");
  document.body.appendChild(btn);
- new MutationObserver(()=>{btn.hidden=false}).observe(card,{childList:true});
+ /* tombol menempel di pinggir kanan card, tingginya sama */
+ const place=()=>{
+  const hide=document.body.classList.contains("rb-hide");
+  if(card.offsetHeight&&card.firstChild)btn.style.height=card.offsetHeight+"px";
+  btn.style.left=hide?"0px":(card.offsetLeft+card.offsetWidth-1)+"px";
+  btn.classList.toggle("show",!!card.firstChild&&(hide||card.classList.contains("on")));
+ };
+ new MutationObserver(place).observe(card,{childList:true,attributes:true,attributeFilter:["class"]});
+ addEventListener("resize",place);
  btn.addEventListener("click",()=>{
-  const hide=document.body.classList.toggle("rb-hide");
-  if(!hide)card.classList.add("on");
-  btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop");
+  if(!document.body.classList.toggle("rb-hide"))card.classList.add("on");
+  place();
  });
 })();
 </script>
