@@ -1553,6 +1553,11 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 /* ===== popup riwayat order (kiri bawah) otomatis sembunyi saat live chat AI dibuka; kalau user sudah hide sendiri, dibiarkan ===== */
 body.chat-open:not(.rb-hide) .rb,body.chat-open:not(.rb-hide) .rbt{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 
+/* ===== fix header goyang: tinggi nav mengecil tapi ruang di layout tetap 74px (tidak menggeser konten, tidak memicu loop scroll) ===== */
+html{overflow-anchor:none}
+#nav{margin-bottom:0;transition:height .3s,background .3s,margin-bottom .3s}
+#nav.sm{margin-bottom:12px}
+
 /* ===== animasi loader OFF: terminal loader diam ===== */
 html.ld-off .termw:before,html.ld-off .term,html.ld-off .term *,html.ld-off .term:before,html.ld-off .term:after,html.ld-off .term *:before,html.ld-off .term *:after{animation:none!important}
 
