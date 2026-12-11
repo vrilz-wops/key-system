@@ -4531,5 +4531,32 @@ function load(){if(document.hidden)return;fetch("/api/shop/recent",{cache:"no-st
 load();setInterval(load,120000);
 })();
 </script>
+<style>
+.rb{left:48px;max-width:min(330px,calc(100vw - 130px))}
+.rbt{position:fixed;z-index:57;left:8px;bottom:30px;width:32px;height:44px;display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid rgba(255,179,186,.55);background:var(--metal);color:#fff;box-shadow:0 8px 24px rgba(255,42,61,.4)}
+.rbt[hidden]{display:none}
+.rbt span{display:block;font:800 22px/1 var(--body);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+body.rb-hide .rbt span{transform:rotate(180deg)}
+body.rb-hide .rb{opacity:0!important;transform:translateX(-130%)!important;pointer-events:none!important}
+.rbt.pop{animation:rbpop .45s ease}
+@keyframes rbpop{40%{transform:scale(.82)}70%{transform:scale(1.12)}}
+@media(max-width:560px){.rb{left:44px;bottom:12px}.rbt{left:6px;bottom:20px}}
+@media(prefers-reduced-motion:reduce){.rbt,.rbt span{animation:none;transition:none}}
+</style>
+<script>
+(()=>{
+ const card=document.querySelector(".rb");if(!card)return;
+ const btn=document.createElement("button");
+ btn.type="button";btn.className="rbt";btn.hidden=true;btn.innerHTML="<span>&gt;</span>";
+ btn.setAttribute("aria-label","Hide / show purchases");
+ document.body.appendChild(btn);
+ new MutationObserver(()=>{btn.hidden=false}).observe(card,{childList:true});
+ btn.addEventListener("click",()=>{
+  const hide=document.body.classList.toggle("rb-hide");
+  if(!hide)card.classList.add("on");
+  btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop");
+ });
+})();
+</script>
 </body>
 </html>
