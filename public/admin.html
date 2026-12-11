@@ -543,7 +543,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    <p class="sub">Data orang yang klik Buy now di index: Discord, Gmail, paket, pembayaran, dan Premium key yang didapat. Hanya terlihat di admin.</p>
    <div class="dbinfo"><span id="ordCount">Memuat…</span><button id="ordReload" class="btn ghost mini" type="button">Refresh</button></div>
    <div class="tw"><table>
-    <thead><tr><th>Waktu</th><th>Order</th><th>Discord</th><th>Gmail</th><th>Paket</th><th>Bayar</th><th>Status</th><th>Premium key</th></tr></thead>
+    <thead><tr><th>Waktu</th><th>Order</th><th>Username Discord</th><th>Gmail</th><th>Paket</th><th>Bayar</th><th>Status</th><th>Premium key</th></tr></thead>
     <tbody id="ordBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
    </table></div>
   </div>
@@ -992,7 +992,7 @@ function renderOrders(d){
  $("ordBody").innerHTML=L.map(o=>{
   const how=o.method==="qris"?"QRIS":esc(String(o.method||"").toUpperCase())+(o.bank_code?" "+esc(o.bank_code):"");
   const vc=o.voucher?`<br><span class="hint">Voucher ${esc(o.voucher)} (-Rp${Number(o.discount||0).toLocaleString("id-ID")})</span>`:"";
-  return `<tr><td data-l="Waktu">${esc(fd(o.created_at))}</td><td data-l="Order">${esc(o.order_id)}</td><td data-l="Discord">${esc(o.discord)}</td><td data-l="Gmail" class="full">${esc(o.email)}</td><td data-l="Paket">${esc(o.plan_name||o.plan)}</td><td data-l="Bayar">Rp${Number(o.amount||0).toLocaleString("id-ID")}<br><span class="hint">${how}</span>${vc}</td><td data-l="Status"><span class="badge ${o.status==="paid"?"b-prem":""}">${esc(ST[o.status]||o.status)}</span>${o.paid_at?`<br><span class="hint">${esc(fd(o.paid_at))}</span>`:""}</td><td data-l="Premium key" class="full">${o.premium_key?`<code>${esc(o.premium_key)}</code>`:"—"}</td></tr>`}).join("")||'<tr><td colspan="8" class="empty">Belum ada pembeli.</td></tr>'}
+  return `<tr><td data-l="Waktu">${esc(fd(o.created_at))}</td><td data-l="Order">${esc(o.order_id)}</td><td data-l="Username Discord">${esc(o.username||"—")}<br><span class="hint">Bawah: ${esc(o.discord)}</span></td><td data-l="Gmail" class="full">${esc(o.email)}</td><td data-l="Paket">${esc(o.plan_name||o.plan)}</td><td data-l="Bayar">Rp${Number(o.amount||0).toLocaleString("id-ID")}<br><span class="hint">${how}</span>${vc}</td><td data-l="Status"><span class="badge ${o.status==="paid"?"b-prem":""}">${esc(ST[o.status]||o.status)}</span>${o.paid_at?`<br><span class="hint">${esc(fd(o.paid_at))}</span>`:""}</td><td data-l="Premium key" class="full">${o.premium_key?`<code>${esc(o.premium_key)}</code>`:"—"}</td></tr>`}).join("")||'<tr><td colspan="8" class="empty">Belum ada pembeli.</td></tr>'}
 async function loadOrders(){try{const{d}=await api("/api/admin/orders");if(d.success)renderOrders(d);else $("ordCount").textContent=d.message||"Gagal memuat."}catch(e){$("ordCount").textContent="Gagal memuat."}}
 $("ordReload").addEventListener("click",loadOrders);
 document.querySelector('[data-go="orders"]').addEventListener("click",loadOrders);
