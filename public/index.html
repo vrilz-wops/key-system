@@ -1550,6 +1550,9 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .keyAction{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;vertical-align:middle}
 @media(max-width:560px){.keyTableWrap th,.keyTableWrap td{padding-left:7px;padding-right:7px}.keyAction{padding:7px 11px;font-size:11.5px}.renewAction{margin-left:5px}}
 
+/* ===== popup riwayat order (kiri bawah) otomatis sembunyi saat live chat AI dibuka; kalau user sudah hide sendiri, dibiarkan ===== */
+body.chat-open:not(.rb-hide) .rb,body.chat-open:not(.rb-hide) .rbt{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+
 /* ===== animasi loader OFF: terminal loader diam ===== */
 html.ld-off .termw:before,html.ld-off .term,html.ld-off .term *,html.ld-off .term:before,html.ld-off .term:after,html.ld-off .term *:before,html.ld-off .term *:after{animation:none!important}
 
