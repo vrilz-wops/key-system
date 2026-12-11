@@ -4588,7 +4588,7 @@ const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const ago=ms=>{const m=Math.floor(ms/60000);if(m<1)return X("just now","baru saja");if(m<60)return X(m+" min ago",m+" menit lalu");const h=Math.floor(m/60);if(h<24)return X(h+" hr ago",h+" jam lalu");const d=Math.floor(h/24);return X(d+" d ago",d+" hari lalu")};
 function show(){if(!list.length)return;const o=list[i%list.length];i++;
  el.innerHTML=`<i>&#10003;</i><div><b>${esc(o.name)}</b> ${X("just bought Premium","baru beli Premium")} <b>${esc(X(o.plan,o.plan_id))}</b><em>${X("Paid","Lunas")}</em><small>${rp(o.price)} &middot; ${ago(o.ago)}</small></div>`;
- el.classList.add("on");setTimeout(()=>el.classList.remove("on"),6000);t=setTimeout(show,10000)}
+ el.classList.add("on");setTimeout(()=>el.classList.remove("on"),6000);t=setTimeout(show,8000)}
 function load(){if(document.hidden)return;fetch("/api/shop/recent",{cache:"no-store",headers:{"Accept":"application/json"}}).then(r=>r.json()).then(d=>{if(!d||!d.success||!d.recent)return;const first=!list.length;list=d.recent;if(first&&list.length){i=0;t=setTimeout(show,4000)}}).catch(()=>{})}
 load();setInterval(load,120000);
 })();
