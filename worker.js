@@ -2859,7 +2859,7 @@ async function ensureShopTables(env) {
         fulfilling_at INTEGER
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_orders_ip ON orders(ip, created_at)`).run();
-    for (const col of ["voucher TEXT NOT NULL DEFAULT ''", "discount INTEGER NOT NULL DEFAULT 0"]) {
+    for (const col of ["voucher TEXT NOT NULL DEFAULT ''", "discount INTEGER NOT NULL DEFAULT 0", "username TEXT NOT NULL DEFAULT ''"]) {
         try { await env.DB.prepare(`ALTER TABLE orders ADD COLUMN ${col}`).run(); } catch {}
     }
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS vouchers (
@@ -2921,6 +2921,8 @@ async function shopCreateOrder(request, env) {
         const p = SHOP_PLANS[plan];
         if (!p) return json({ success: false, message: "Paket tidak valid." }, 400);
 
+        const username = String(b.username || "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+        if (!username || username.length > 32) return json({ success: false, message: "Isi username Discord atas (maks. 32 karakter)." }, 400);
         let discord = String(b.discord || "").trim().replace(/^@/, "");
         const email = String(b.email || "").trim().toLowerCase();
         if (!(DISCORD_RE.test(discord.toLowerCase()) || DISCORD_LEGACY_RE.test(discord))) {
@@ -2976,13 +2978,13 @@ async function shopCreateOrder(request, env) {
         const expiresAt = parseExpires(d.expires_at || d.expired_at) || now + 30 * 60 * 1000;
 
         // syarat kuota dicek di dalam INSERT supaya voucher tidak bisa dipakai lebih dari batas
-        const saved = await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at, voucher, discount)
-            SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?
+        const saved = await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at, voucher, discount, username)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?
             WHERE ? = '' OR (NOT EXISTS (${VOUCHER_IP_TAKEN}) AND (? = 0 OR (SELECT COUNT(*) FROM orders WHERE voucher = ? AND ${VOUCHER_USED}) < ?))`)
-            .bind(orderId, token, plan, total, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now, code, discount, code, ip, code, now, maxUses, code, now, maxUses).run();
+            .bind(orderId, token, plan, total, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now, code, discount, username, code, ip, code, now, maxUses, code, now, maxUses).run();
         if (!Number(saved?.meta?.changes || 0)) return json({ success: false, message: "Voucher sudah tidak bisa dipakai." }, 400);
 
-        if (!price) await fulfillOrder(env, { order_id: orderId, email, discord, plan, amount: 0 });
+        if (!price) await fulfillOrder(env, { order_id: orderId, email, username, discord, plan, amount: 0 });
 
         return json({ success: true, order_id: orderId, token, pay_url: payUrl, qr_url: qrUrl, pay_info: payInfo, method, bank_code: bank, amount: total, base: price, discount, fee: total - price, expires_at: expiresAt });
     } catch (e) {
@@ -3024,7 +3026,7 @@ function keyEmailTemplate(order, plan, key) {
 <tr><td align="center" style="padding:32px 28px 8px;font-size:24px;font-weight:700;letter-spacing:4px">VRILZZHUB</td></tr>
 <tr><td align="center" style="padding:6px 28px;font-size:15px;color:#d9bfc3">Payment received. Here is your Premium key.</td></tr>
 <tr><td align="center" style="padding:18px 20px"><div style="padding:18px;background:#0b0406;border:1px solid #ff2a3d;border-radius:14px;font-family:Consolas,monospace;font-size:19px;font-weight:700;letter-spacing:1px;color:#fff">${esc(key)}</div></td></tr>
-<tr><td style="padding:6px 32px 0;font-size:13px;line-height:1.7;color:#b89ca0">Order <b style="color:#fff">${esc(order.order_id)}</b> &middot; ${esc(plan.name)} &middot; Rp${Number(order.amount).toLocaleString("id-ID")}<br>Discord: ${esc(order.discord)}<br>The key binds to the first Roblox username that activates it. Keep it private.</td></tr>
+<tr><td style="padding:6px 32px 0;font-size:13px;line-height:1.7;color:#b89ca0">Order <b style="color:#fff">${esc(order.order_id)}</b> &middot; ${esc(plan.name)} &middot; Rp${Number(order.amount).toLocaleString("id-ID")}<br>Discord top: ${esc(order.username || "-")}<br>Discord below: ${esc(order.discord)}<br>The key binds to the first Roblox username that activates it. Keep it private.</td></tr>
 <tr><td align="center" style="padding:24px;font-size:11.5px;color:#7d5f64">VRILZZHUB &middot; automated message</td></tr></table></td></tr></table></body></html>`;
 }
 
@@ -3081,7 +3083,7 @@ async function adminOrderList(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
     try {
         await ensureShopTables(env);
-        const r = await env.DB.prepare(`SELECT o.order_id, o.plan, o.amount, o.discord, o.email, o.method, o.bank_code,
+        const r = await env.DB.prepare(`SELECT o.order_id, o.plan, o.amount, o.username, o.discord, o.email, o.method, o.bank_code,
                 o.status, o.voucher, o.discount, o.ip, o.created_at, o.paid_at, k.key AS premium_key
             FROM orders o LEFT JOIN keys k ON k.id = o.key_id
             ORDER BY o.created_at DESC LIMIT 500`).all();
