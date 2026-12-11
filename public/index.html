@@ -1522,13 +1522,15 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .rb em{font-style:normal;display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--ac);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;vertical-align:1px}
 @media(max-width:560px){.rb{left:10px;bottom:12px;font-size:12px}}
 @media (prefers-reduced-motion:reduce){.rb{transition:none}}
+</style>
 <style>
 /* ===== kartu toggle: animasi loader + efek website ===== */
-.vxt{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:6px 8px;border-radius:16px;background:linear-gradient(90deg,rgba(46,9,18,.92),rgba(18,7,10,.96) 50%,rgba(46,9,18,.92));border:1px solid var(--ln2);box-shadow:0 12px 34px rgba(0,0,0,.5),0 0 28px rgba(255,42,61,.1),inset 0 1px rgba(255,255,255,.07);line-height:1.2}
+.vxt{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;margin:0 0 12px;padding-top:12px;line-height:1.2}
 .vxt:before{content:"";position:absolute;left:12%;right:12%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);pointer-events:none}
-.vxt-dv{flex:none;width:1px;align-self:stretch;margin:3px 0;background:linear-gradient(180deg,transparent,var(--ln2),transparent)}
+.vxt-dv{display:none}
 .vxt-i{display:inline-flex;align-items:center;gap:9px;min-width:0;padding:5px 8px;border-radius:11px;background:none;border:0;color:var(--tx);font:700 12px var(--body);letter-spacing:.2px;text-align:left;transition:background .2s}
 .vxt-i:hover{background:rgba(255,72,88,.08)}
+.vxt-i{justify-self:center;max-width:100%}
 .vxt-ic{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(255,72,88,.1);border:1px solid var(--ln);color:var(--mu);transition:background .25s,color .25s,box-shadow .25s}
 .vxt-ic svg{width:14px;height:14px}
 .vxt-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu);transition:color .25s}
@@ -1540,7 +1542,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .vxt-i[aria-checked="true"] .vxt-sw{background:var(--metal);border-color:rgba(255,179,186,.55);box-shadow:0 0 14px rgba(255,42,61,.4),inset 0 1px rgba(255,255,255,.35)}
 .vxt-i[aria-checked="true"] .vxt-sw:after{transform:translateX(16px);background:#fff}
 .vxt-i[aria-checked="true"] .vxt-st{color:var(--ac2)}
-@media(max-width:480px){.vxt{padding:5px 6px;gap:4px}.vxt-i{gap:6px;padding:5px 4px;font-size:11px}.vxt-ic{width:22px;height:22px;border-radius:7px}.vxt-ic svg{width:12px;height:12px}.vxt-sw{width:32px;height:18px}.vxt-sw:after{width:12px;height:12px}.vxt-i[aria-checked="true"] .vxt-sw:after{transform:translateX(14px)}.vxt-st{display:none}}
+@media(max-width:480px){.vxt{gap:4px}.vxt-i{gap:7px;padding:5px 2px;font-size:10.5px}.vxt-ic{display:none}.vxt-sw{width:32px;height:18px}.vxt-sw:after{width:12px;height:12px}.vxt-i[aria-checked="true"] .vxt-sw:after{transform:translateX(14px)}.vxt-st{display:none}}
 
 /* ===== animasi loader OFF: terminal loader diam ===== */
 html.ld-off .termw:before,html.ld-off .term,html.ld-off .term *,html.ld-off .term:before,html.ld-off .term:after,html.ld-off .term *:before,html.ld-off .term *:after{animation:none!important}
