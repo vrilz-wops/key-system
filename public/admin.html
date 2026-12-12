@@ -532,7 +532,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    <p class="sub">Urutan ban: 12 jam, 24 jam, 7 hari, 30 hari, lalu permanen. “Buka blokir” menyimpan riwayat, jadi pelanggaran berikutnya naik tingkat. “Hapus riwayat” membuka blokir dan mulai dari nol.</p>
    <div class="dbinfo"><span id="bnCount">Memuat…</span><button id="bnReload" class="btn ghost mini" type="button">Refresh</button></div>
    <div class="tw"><table>
-    <thead><tr><th>Target</th><th>IP</th><th>Tingkat</th><th>Alasan</th><th>Sisa</th><th>Aksi</th></tr></thead>
+    <thead><tr><th>Target</th><th>IP</th><th>Tingkat</th><th>Alasan</th><th>Sisa</th><th>Banding</th><th>Aksi</th></tr></thead>
     <tbody id="bnBody"></tbody>
    </table></div>
   </div>
@@ -966,6 +966,15 @@ $("cdResetAll").addEventListener("click",()=>cdReset("all","","Reset semua coold
 $("cdReload").addEventListener("click",loadCooldowns);
 
 /* ---- Banned ---- */
+function appealCell(L){
+ if(!L.length)return"—";
+ const S={pending:"Menunggu",accepted:"Diterima",rejected:"Ditolak"};
+ return L.map(a=>`<div style="margin:4px 0 10px"><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.message)}</div><small>${S[a.status]||""} · ${fmtWib(a.created_at)} WIB</small>${a.status==="pending"?`<div><button class="btn mini" type="button" data-ap="${Number(a.id)}" data-act="accept">Terima</button> <button class="btn ghost mini" type="button" data-ap="${Number(a.id)}" data-act="reject">Tolak</button></div>`:""}</div>`).join("")}
+$("bnBody").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-ap]");if(!b)return;
+ const ok=b.dataset.act==="accept";
+ if(!(await confirmBox(ok?"Terima banding?":"Tolak banding?",ok?"Blokir dibuka. Riwayat pelanggaran tetap disimpan.":"Blokir tetap berjalan dan user tidak bisa banding lagi untuk ban ini.")))return;
+ try{const{d}=await api("/api/admin/appeals/decide",{method:"POST",body:JSON.stringify({id:Number(b.dataset.ap),action:b.dataset.act})});toast(d.message||"Gagal");loadBans()}catch(e){toast("Gagal memproses banding")}});
 function renderBans(d){
  const L=["12 jam","24 jam","7 hari","30 hari"],on=d.bans.filter(b=>b.until>d.now).length;
  $("bnCount").innerHTML="Sedang diblokir: <b>"+on+"</b> dari "+d.bans.length+" tercatat";
@@ -974,7 +983,7 @@ function renderBans(d){
   const lv=b.level?`Ke-${b.level} (${L[b.level-1]||"permanen"})`:"Peringatan";
   const ms=b.until-d.now,h=Math.floor(ms/3600000);
   const left=b.until>=d.permanent?"Permanen":ms<=0?"Selesai":h>=24?`${Math.floor(h/24)} hari ${h%24} jam`:fmtDur(ms);
-  return `<tr><td>${who}</td><td>${esc(b.ip||"—")}</td><td>${lv}</td><td>${esc(b.reason||"—")}</td><td>${left}</td><td>${ms>0?`<button class="btn mini" type="button" data-unban="${Number(b.id)}">Buka blokir</button> `:""}<button class="btn ghost mini" type="button" data-wipe="${Number(b.id)}">Hapus riwayat</button></td></tr>`}).join("")||'<tr><td colspan="6" class="empty">Belum ada yang kena ban.</td></tr>'}
+  return `<tr><td>${who}</td><td>${esc(b.ip||"—")}</td><td>${lv}</td><td>${esc(b.reason||"—")}</td><td>${left}</td><td style="min-width:240px;max-width:340px;white-space:normal">${appealCell(b.appeals||[])}</td><td>${ms>0?`<button class="btn mini" type="button" data-unban="${Number(b.id)}">Buka blokir</button> `:""}<button class="btn ghost mini" type="button" data-wipe="${Number(b.id)}">Hapus riwayat</button></td></tr>`}).join("")||'<tr><td colspan="7" class="empty">Belum ada yang kena ban.</td></tr>'}
 async function loadBans(){try{const{d}=await api("/api/admin/bans");if(d.success)renderBans(d);else $("bnCount").textContent=d.message||"Gagal memuat."}catch(e){$("bnCount").textContent="Gagal memuat."}}
 $("bnBody").addEventListener("click",async e=>{
  const b=e.target.closest("[data-unban],[data-wipe]");if(!b)return;
