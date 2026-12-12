@@ -34,6 +34,8 @@ select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,32,58,.16)}
 input{font:inherit;width:100%;min-width:0;max-width:100%;height:46px;padding:0 14px;border-radius:3px;border:1px solid var(--ln);background:#050203;color:var(--tx);outline:0;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
 input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,32,58,.16)}
 input::placeholder{color:var(--dim)}
+textarea{font:inherit;width:100%;min-height:120px;padding:12px 14px;border-radius:3px;border:1px solid var(--ln);background:#050203;color:var(--tx);outline:0;resize:vertical}
+textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,32,58,.16)}
 .lbl,.flbl{display:block;margin-bottom:8px;font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
 
 /* ===== LOGIN: satu panggung penuh ===== */
@@ -85,7 +87,7 @@ input::placeholder{color:var(--dim)}
 /* satu halaman per menu */
 .main>.stats,.main>.panel{display:none}
 .main[data-view=top]>.stats{display:grid}
-.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders{display:block;animation:in .35s ease}
+.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders,.main[data-view=announce]>#announce{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;translate:0 8px}}
 
 .card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:6px}
@@ -283,6 +285,7 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
   <div class="brand">VRILZ<small>KEY SYSTEM</small></div>
   <nav class="navs">
    <button class="nav on" data-go="top">Dashboard</button>
+   <button class="nav" data-go="announce">Announcement</button>
    <button class="nav" data-go="respawn">Respawn Keys</button>
    <button class="nav" data-go="breaks">Jadwal Libur</button>
    <button class="nav" data-go="generate">Generate Key</button>
@@ -337,6 +340,29 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
    </div>
 
    <div class="rnext"><span id="rNextLbl">Respawn otomatis berikutnya (00:00 WIB) dalam</span><b id="rNext">--:--:--</b></div>
+  </div>
+
+  <!-- ANNOUNCEMENT -->
+  <div class="panel card" id="announce">
+   <div class="ph"><h2>Announcement</h2></div>
+   <p class="sub">Pesan muncul di layar semua user yang sedang menjalankan script, kurang lebih 20 detik setelah dikirim, lalu hilang sendiri sesuai lama tayang. Mengirim pesan baru otomatis mengganti yang lama.</p>
+   <div class="brkgrid">
+    <div class="box">
+     <h3>Tulis pesan</h3>
+     <div class="brkform">
+      <div><label class="lbl" for="anType">Jenis</label><select id="anType"><option value="info">Info</option><option value="update">Update</option><option value="warning">Peringatan</option></select></div>
+      <div><label class="lbl" for="anDur">Lama tayang di layar</label><div style="display:flex;gap:8px"><input id="anDur" type="number" min="1" max="3600" step="1" value="30" inputmode="numeric" style="min-width:0;flex:1"><select id="anUnit" aria-label="Satuan" style="width:auto"><option value="1">Detik</option><option value="60">Menit</option></select></div></div>
+      <div class="full"><label class="lbl" for="anTitle">Judul</label><input id="anTitle" maxlength="60" placeholder="ANNOUNCEMENT" autocomplete="off"></div>
+      <div class="full"><label class="lbl" for="anMsg">Pesan (maks. 400 karakter)</label><textarea id="anMsg" maxlength="400" placeholder="Contoh: Script Mount Soreya sudah diupdate, silakan execute ulang."></textarea></div>
+     </div>
+     <div class="brkacts"><button id="anSend" class="btn" type="button">Kirim ke semua user</button></div>
+     <div id="anStatus" class="cstat" role="status"></div>
+    </div>
+    <div class="box">
+     <h3>Riwayat</h3>
+     <div class="brklist" id="anList"><div class="note">Memuat…</div></div>
+    </div>
+   </div>
   </div>
 
   <!-- JADWAL LIBUR -->
@@ -861,6 +887,36 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 (()=>{let p="";for(let j=0;j<18;j++){let d="";for(let i=0;i<=240;i++){const t=i/240*2*Math.PI,r=76+20*Math.sin(12*t+j*Math.PI/9)+j*1.4;d+=(i?"L":"M")+(r*Math.cos(t)).toFixed(1)+" "+(r*Math.sin(t)).toFixed(1)}p+=`<path d="${d}Z"/>`}$("rose").innerHTML=p;
  let w="";for(let j=0;j<20;j++){let d="";for(let x=0;x<=1200;x+=20){const a=x/1200*Math.PI*2;d+=(x?"L":"M")+x+" "+(120+Math.sin(a*2+j*.16)*(48-j*1.3)+Math.sin(a+j*.3)*22+j*3-24).toFixed(1)}w+=`<path d="${d}"/>`}
  const sv=`<svg viewBox="0 0 1200 220" preserveAspectRatio="none">${w}</svg>`;$("silk").innerHTML=sv+sv})();
+
+/* ---- announcement ---- */
+async function loadAnn(){
+ try{const{d}=await api("/api/admin/announcements");
+  if(!d.success){$("anList").innerHTML=`<div class="note">${esc(d.message||"Gagal memuat.")}</div>`;return}
+  $("anList").innerHTML=d.list.map(a=>{const on=Number(a.active)===1&&Number(a.expires_at)>d.now;
+   return `<div class="brk ${on?"on":"done"}"><div class="brk-main"><span class="badge ${on?"b-on":"b-done"}">${on?"Tayang":"Selesai"}</span> <b>${esc(a.title)}</b>
+    <div style="margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.message)}</div><small>${esc(a.type)} · dikirim ${fmtWib(Number(a.created_at))} WIB · di layar ${a.duration%60?a.duration+" detik":a.duration/60+" menit"}</small></div>
+    ${on?'<button class="btn ghost mini dangerline" type="button" data-an-stop>Tarik</button>':""}</div>`}).join("")||'<div class="note">Belum ada announcement.</div>';
+ }catch(e){$("anList").innerHTML='<div class="note">Gagal memuat.</div>'}
+}
+$("anSend").addEventListener("click",async()=>{
+ const message=$("anMsg").value.trim(),st=$("anStatus");st.textContent="";
+ if(!message){st.textContent="Isi pesannya dulu.";return}
+ const seconds=Number($("anDur").value)*Number($("anUnit").value);
+ if(!Number.isInteger(seconds)||seconds<5||seconds>3600){st.textContent="Lama tayang harus 5 detik sampai 60 menit.";return}
+ if(!await confirmBox("Kirim announcement?","Pesan akan muncul di layar semua user yang memakai script."))return;
+ const btn=$("anSend");btn.disabled=true;
+ try{const{d}=await api("/api/admin/announcements/send",{method:"POST",body:JSON.stringify({type:$("anType").value,title:$("anTitle").value,message,seconds})});
+  st.textContent=d.message||"Gagal mengirim.";if(d.success){$("anMsg").value="";loadAnn()}
+ }catch(e){st.textContent="Server tidak dapat dihubungi."}
+ finally{btn.disabled=false}
+});
+$("anList").addEventListener("click",async e=>{
+ if(!e.target.closest("[data-an-stop]"))return;
+ if(!await confirmBox("Tarik announcement?","Popup di layar user akan hilang."))return;
+ try{const{d}=await api("/api/admin/announcements/stop",{method:"POST",body:"{}"});toast(d.message||"Gagal.");loadAnn()}catch(x){toast("Gagal.")}
+});
+document.querySelector('[data-go="announce"]').addEventListener("click",loadAnn);
+$("refreshBtn").addEventListener("click",loadAnn);
 
 /* ---- voucher ---- */
 async function loadVouchers(){
