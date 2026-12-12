@@ -1940,10 +1940,34 @@ function closeModal(){mback.classList.remove("open")}
 function showBanned(ms){
  window.__banShown=true;
  const left=Number(ms)>3e11?X("Permanent","Permanen"):Number(ms)>0?cooldownLabel(Number(ms)):"";
- mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">!</span><span class="mlab">${X("Security","Keamanan")}</span></div><h3>${X("You are banned","Kamu dibanned")}</h3><p class="mdesc">${X("You used a bypass. You have been banned. Do not do it again.","Anda menggunakan bypass dan telah dibanned. Jangan mengulanginya lagi.")}${left?`<br><br>${X("Time left","Sisa waktu")}: <b>${left}</b>`:""}</p><button class="mgo" id="mdone" type="button">${X("Close","Tutup")}</button>`;
+ mbox.innerHTML=closeBtn()+`<div class="mhead"><span class="mbadge">!</span><span class="mlab">${X("Security","Keamanan")}</span></div><h3>${X("You are banned","Kamu dibanned")}</h3><p class="mdesc">${X("You used a bypass. You have been banned. Do not do it again.","Anda menggunakan bypass dan telah dibanned. Jangan mengulanginya lagi.")}${left?`<br><br>${X("Time left","Sisa waktu")}: <b>${left}</b>`:""}</p><div id="apBox"></div>`;
  bindClose();
- const d=$("#mdone");if(d)d.onclick=closeModal;
  openModal();
+ loadAppeal();
+}
+window.showBanned=showBanned;
+/* ===== banding ban ===== */
+let apDraft="";
+function apHeaders(){const h={"Content-Type":"application/json","Accept":"application/json"};try{const t=localStorage.getItem("vrilz_user_token");if(t)h.Authorization="Bearer "+t}catch(e){}return h}
+function apNote(status){
+ const box=$("#apBox");if(!box)return;
+ box.innerHTML=`<p class="mdesc">${status==="rejected"?X("Your appeal was rejected.","Banding kamu ditolak."):status==="accepted"?X("Your appeal was accepted.","Banding kamu diterima."):X("Appeal sent. Waiting for admin review.","Banding terkirim. Menunggu diperiksa admin.")}</p>`;
+}
+async function loadAppeal(){
+ let s=null;try{s=await(await fetch("/api/appeal/status",{headers:apHeaders(),credentials:"same-origin"})).json()}catch(e){}
+ if(s&&s.status)return apNote(s.status);
+ const box=$("#apBox");if(!box)return;
+ box.innerHTML=`<label for="apText" class="mdesc" style="display:block;margin-bottom:8px">${X("Think this is a mistake? Write your appeal.","Merasa ini salah? Tulis bandingmu.")}</label><textarea id="apText" rows="4" maxlength="1000" placeholder="${X("Tell us what happened (at least 10 characters)","Ceritakan yang terjadi (minimal 10 karakter)")}" style="width:100%;box-sizing:border-box;margin-bottom:8px;padding:12px;border-radius:14px;border:1px solid var(--ln2);background:rgba(28,10,14,.6);color:var(--tx);font:14px var(--body);resize:vertical"></textarea><p class="mdesc" id="apErr" role="alert" style="margin:0 0 8px"></p><button class="mgo" id="apSend" type="button">${X("Send appeal","Kirim banding")}</button>`;
+ const t=$("#apText"),b=$("#apSend"),err=$("#apErr");
+ t.value=apDraft;t.oninput=()=>{apDraft=t.value};
+ b.onclick=async()=>{
+  const message=t.value.trim();
+  if(message.length<10){err.textContent=X("Write at least 10 characters.","Tulis minimal 10 karakter.");return}
+  b.disabled=true;err.textContent="";
+  try{const d=await(await fetch("/api/appeal",{method:"POST",headers:apHeaders(),credentials:"same-origin",body:JSON.stringify({message})})).json();
+   if(d.success||d.status){apDraft="";apNote(d.status)}else{err.textContent=d.message||X("Could not send.","Gagal mengirim.");b.disabled=false}
+  }catch(e){err.textContent=X("Connection failed.","Koneksi gagal.");b.disabled=false}
+ };
 }
 function closeBtn(){return `<button class="mclose" id="mx" type="button">✕</button>`}
 function bindClose(){const x=$("#mx");if(x)x.onclick=closeModal}
@@ -2586,7 +2610,7 @@ async function addBalance(){if(adding)return;adding=true;claimErr="";gen++;const
  try{const{d}=await api("/api/account/claim",{});if(who!==tok())return;
   if(d.success){gen++;steps=fresh();launched=false;t0=performance.now();render(d);countUp();
    if(AX.classList.contains("on")){if(!pop)openPop();won=true;sig="";drawPop()}else showToast(X("Mission complete! +1 day added to your balance.","Misi selesai! +1 hari masuk ke saldo kamu."),5000)}
-  else claimErr=d.message||X("Could not add your balance.","Saldo belum bisa ditambahkan.")}
+  else{claimErr=d.message||X("Could not add your balance.","Saldo belum bisa ditambahkan.");if(d.banned&&window.showBanned)window.showBanned(d.remaining_ms)}}
  catch(x){claimErr=X("Connection failed. Your balance is not added yet.","Koneksi gagal. Saldo belum masuk.")}
  finally{adding=false;if(who===tok()&&claimErr){sig="";paint()}}}
 /* mission popup: markup & efek sama persis dengan popup Create Key */
@@ -2617,7 +2641,7 @@ g("axpop").addEventListener("click",async e=>{if(e.target===g("axpop"))return cl
  if(act==="close")return closePop();
  if(act==="go"&&t){t.opened=false;beginAway(t);window.open(LINKS[t.k],"_blank","noopener")}
  else if(act==="confirm"&&t){if(t.busy)return;t.busy=true;setTimeout(()=>{t.busy=false;t.done=true;drawPop()},3000)}
- else if(act==="cp"){const w=window.open("about:blank","_blank");pbusy=true;drawPop();try{const{d}=await api("/api/account/mission",{});if(d.success){launched=true;if(w)w.location=d.mission_url;else location.href=d.mission_url;await load()}else{if(w)w.close();perr=d.message||X("Unable to start.","Tidak bisa memulai.");await load()}}catch(x){if(w)w.close();perr=X("Connection failed.","Koneksi gagal.")}pbusy=false}
+ else if(act==="cp"){const w=window.open("about:blank","_blank");pbusy=true;drawPop();try{const{d}=await api("/api/account/mission",{});if(d.success){launched=true;if(w)w.location=d.mission_url;else location.href=d.mission_url;await load()}else{if(w)w.close();perr=d.message||X("Unable to start.","Tidak bisa memulai.");if(d.banned&&window.showBanned)window.showBanned(d.remaining_ms);await load()}}catch(x){if(w)w.close();perr=X("Connection failed.","Koneksi gagal.")}pbusy=false}
  else if(act==="retry")addBalance();
  sig="";drawPop()});
 async function load(){const at=gen,who=tok();if(!who)return;try{const{status,d}=await api("/api/account/me");if(who!==tok()||at!==gen||adding)return;if(status===401)return logout();if(d.success){if(d.mission!=="completed")claimErr="";render(d)}}catch(x){}}
