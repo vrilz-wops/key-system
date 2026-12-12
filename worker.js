@@ -3242,11 +3242,104 @@ async function borderPayWebhook(request, env) {
 }
 
 /* =========================================
+   ANNOUNCEMENT (dikirim dari admin, tampil di script user)
+========================================= */
+
+const ANN_TYPES = ["info", "update", "warning"];
+let annReady = false;
+let annCache = { at: 0, row: null }; // hemat query D1: script user sering polling
+
+async function ensureAnnTable(env) {
+    if (annReady) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS announcements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        type TEXT NOT NULL DEFAULT 'info',
+        title TEXT NOT NULL,
+        message TEXT NOT NULL,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL,
+        duration INTEGER NOT NULL DEFAULT 30
+    )`).run();
+    try { await env.DB.prepare(`ALTER TABLE announcements ADD COLUMN duration INTEGER NOT NULL DEFAULT 30`).run(); } catch {}
+    annReady = true;
+}
+
+// PUBLIK: announcement terbaru yang masih aktif (atau null).
+async function publicAnnouncement(request, env) {
+    try {
+        await ensureAnnTable(env);
+        const now = Date.now();
+        if (now - annCache.at > 5000) {
+            const row = await env.DB.prepare(`SELECT id, type, title, message, created_at, expires_at, duration FROM announcements
+                WHERE active = 1 AND expires_at > ? ORDER BY id DESC LIMIT 1`).bind(now).first();
+            annCache = { at: now, row: row || null };
+        }
+        const a = annCache.row && Number(annCache.row.expires_at) > now ? annCache.row : null;
+        return json({ success: true, announcement: a });
+    } catch {
+        return json({ success: false, message: "Gagal memuat announcement." }, 500);
+    }
+}
+
+async function adminAnnList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureAnnTable(env);
+        const r = await env.DB.prepare(`SELECT id, type, title, message, active, created_at, expires_at, duration FROM announcements ORDER BY id DESC LIMIT 20`).all();
+        return json({ success: true, list: r.results || [], now: Date.now() });
+    } catch {
+        return json({ success: false, message: "Gagal memuat announcement." }, 500);
+    }
+}
+
+async function adminAnnSend(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const b = await request.json();
+        const type = ANN_TYPES.includes(b.type) ? b.type : "info";
+        const title = String(b.title || "").replace(/\s+/g, " ").trim().slice(0, 60) || "ANNOUNCEMENT";
+        const message = String(b.message || "").replace(/\r/g, "").trim();
+        const seconds = Number(b.seconds); // lama popup di layar user
+        if (!message || message.length > 400) return json({ success: false, message: "Isi pesan 1-400 karakter." }, 400);
+        if (!Number.isInteger(seconds) || seconds < 5 || seconds > 3600) return json({ success: false, message: "Lama tayang harus 5 detik sampai 60 menit." }, 400);
+        await ensureAnnTable(env);
+        const now = Date.now();
+        // Hanya satu announcement yang tayang: yang lama otomatis ditarik.
+        await env.DB.batch([
+            env.DB.prepare(`UPDATE announcements SET active = 0 WHERE active = 1`),
+            env.DB.prepare(`INSERT INTO announcements (type, title, message, active, created_at, expires_at, duration) VALUES (?, ?, ?, 1, ?, ?, ?)`)
+                .bind(type, title, message, now, now + (seconds + 60) * 1000, seconds)
+        ]);
+        annCache.at = 0;
+        return json({ success: true, message: "Announcement terkirim. Muncul di user dalam kurang lebih 20 detik." });
+    } catch {
+        return json({ success: false, message: "Gagal mengirim announcement." }, 500);
+    }
+}
+
+async function adminAnnStop(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureAnnTable(env);
+        await env.DB.prepare(`UPDATE announcements SET active = 0 WHERE active = 1`).run();
+        annCache.at = 0;
+        return json({ success: true, message: "Announcement ditarik." });
+    } catch {
+        return json({ success: false, message: "Gagal menarik announcement." }, 500);
+    }
+}
+
+/* =========================================
    MAIN WORKER
 ========================================= */
 
 const ROUTES = {
     // path: [method, handler]
+    "/api/announcement":    ["GET",  (req, env) => publicAnnouncement(req, env)],
+    "/api/admin/announcements": ["GET", (req, env) => adminAnnList(req, env)],
+    "/api/admin/announcements/send": ["POST", (req, env) => adminAnnSend(req, env)],
+    "/api/admin/announcements/stop": ["POST", (req, env) => adminAnnStop(req, env)],
     "/api/shop/methods":    ["GET",  (req, env) => shopMethods(req, env)],
     "/api/shop/order":      ["POST", (req, env) => shopCreateOrder(req, env)],
     "/api/promo":           ["GET",  (req, env) => publicPromo(req, env)],
