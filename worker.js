@@ -272,6 +272,17 @@ async function ensureMissionTables(env) {
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_bypass_bans_session ON bypass_bans(session_id, banned_until)`).run();
     try { await env.DB.prepare(`ALTER TABLE bypass_bans ADD COLUMN level INTEGER NOT NULL DEFAULT 1`).run(); } catch {}
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_bypass_bans_ip ON bypass_bans(ip, banned_until)`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ban_appeals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ban_id INTEGER NOT NULL,
+        session_id TEXT NOT NULL,
+        ip TEXT,
+        message TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        created_at INTEGER NOT NULL,
+        decided_at INTEGER,
+        UNIQUE(ban_id, session_id)
+    )`).run();
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ip_events (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         ip TEXT NOT NULL,
@@ -447,6 +458,60 @@ function banResponse(bannedUntil) {
         remaining_ms: Math.max(0, bannedUntil - Date.now()),
         message: banMessage(bannedUntil)
     }, 403);
+}
+
+/* =========================================
+   BANDING BAN
+   Satu banding per ban per orang. Yang boleh kirim hanya yang sedang kena ban.
+========================================= */
+const APPEAL_MIN = 10, APPEAL_MAX = 1000, APPEAL_PER_BAN = 3;
+
+// Ban aktif milik peminta: cookie browser, akun member (kalau login), atau IP.
+async function appealContext(request, env) {
+    await ensureMissionTables(env);
+    const session = await getOrSetSession(request);
+    const acc = await currentUser(request, env);
+    const ids = [session.id];
+    if (acc) ids.unshift("acc:" + acc.id);
+    const conds = ids.map(() => "session_id = ?");
+    const binds = [...ids];
+    const ip = clientIp(request);
+    if (BAN_BY_IP && ip) { conds.push("ip = ?"); binds.push(ip); }
+    const ban = await env.DB.prepare(`SELECT id FROM bypass_bans WHERE banned_until > ? AND (${conds.join(" OR ")}) ORDER BY banned_until DESC LIMIT 1`)
+        .bind(Date.now(), ...binds).first();
+    const sid = ids[0];
+    const appeal = ban ? await env.DB.prepare(`SELECT status FROM ban_appeals WHERE ban_id = ? AND session_id = ?`).bind(ban.id, sid).first() : null;
+    return { session, sid, ip, ban, appeal };
+}
+
+async function appealStatus(request, env) {
+    try {
+        const c = await appealContext(request, env);
+        return withSessionCookie(json({ success: true, banned: !!c.ban, status: c.appeal?.status || null }), c.session.id, c.session.setCookie);
+    } catch {
+        return json({ success: false, message: "Gagal mengecek banding." }, 500);
+    }
+}
+
+async function appealSubmit(request, env) {
+    try {
+        const body = await request.json();
+        const message = String(body.message || "").trim();
+        if (message.length < APPEAL_MIN || message.length > APPEAL_MAX) {
+            return json({ success: false, message: `Isi banding ${APPEAL_MIN}-${APPEAL_MAX} karakter.` }, 400);
+        }
+        const c = await appealContext(request, env);
+        const reply = (data, status) => withSessionCookie(json(data, status), c.session.id, c.session.setCookie);
+        if (!c.ban) return reply({ success: false, message: "Kamu tidak sedang dibanned." }, 400);
+        if (c.appeal) return reply({ success: false, status: c.appeal.status, message: "Banding untuk ban ini sudah pernah dikirim." }, 409);
+        const r = await env.DB.prepare(`INSERT OR IGNORE INTO ban_appeals (ban_id, session_id, ip, message, created_at)
+            SELECT ?1, ?2, ?3, ?4, ?5 WHERE (SELECT COUNT(*) FROM ban_appeals WHERE ban_id = ?1) < ?6`)
+            .bind(c.ban.id, c.sid, c.ip || null, message, Date.now(), APPEAL_PER_BAN).run();
+        if (!Number(r?.meta?.changes || 0)) return reply({ success: false, message: "Batas banding untuk ban ini sudah habis." }, 429);
+        return reply({ success: true, status: "pending", message: "Banding terkirim." });
+    } catch {
+        return json({ success: false, message: "Gagal mengirim banding." }, 500);
+    }
 }
 
 /* =========================================
@@ -1814,7 +1879,14 @@ async function adminBanList(request, env) {
         const r = await env.DB.prepare(`SELECT b.id, b.session_id, b.ip, b.reason, b.level, MAX(b.banned_until) AS until, b.created_at, a.username
             FROM bypass_bans b LEFT JOIN accounts a ON b.session_id = 'acc:' || a.id
             GROUP BY COALESCE(b.session_id, 'ip:' || b.ip) ORDER BY until DESC LIMIT 500`).all();
-        return json({ success: true, now: Date.now(), permanent: BAN_PERMANENT_UNTIL, bans: r.results || [] });
+        const ap = await env.DB.prepare(`SELECT p.id, p.message, p.status, p.created_at, COALESCE(b.session_id, 'ip:' || b.ip) AS target
+            FROM ban_appeals p JOIN bypass_bans b ON b.id = p.ban_id ORDER BY (p.status = 'pending') DESC, p.created_at DESC LIMIT 500`).all();
+        const byTarget = {};
+        for (const a of ap.results || []) (byTarget[a.target] ||= []).push(a);
+        const bans = (r.results || []).map(b => ({ ...b, appeals: byTarget[b.session_id || "ip:" + b.ip] || [] }));
+        const waiting = b => b.appeals.some(a => a.status === "pending") ? 1 : 0;
+        bans.sort((x, y) => waiting(y) - waiting(x));
+        return json({ success: true, now: Date.now(), permanent: BAN_PERMANENT_UNTIL, bans });
     } catch {
         return json({ success: false, message: "Gagal memuat daftar ban." }, 500);
     }
@@ -1832,13 +1904,38 @@ async function adminUnban(request, env) {
         // Semua ban aktif milik sesi DAN IP ini harus diakhiri, kalau tidak user masih terblokir.
         await env.DB.prepare(`UPDATE bypass_bans SET banned_until = ? WHERE banned_until > ? AND (session_id = ? OR ip = ?)`)
             .bind(now, now, row.session_id, row.ip).run();
+        // Banding yang masih menunggu untuk ban ini dianggap diterima.
+        await env.DB.prepare(`UPDATE ban_appeals SET status = 'accepted', decided_at = ? WHERE status = 'pending' AND ban_id IN (SELECT id FROM bypass_bans WHERE session_id = ? OR ip = ?)`)
+            .bind(now, row.session_id, row.ip).run();
         if (b.reset === true) {
+            await env.DB.prepare(`DELETE FROM ban_appeals WHERE ban_id IN (SELECT id FROM bypass_bans WHERE session_id = ?1 OR (?1 IS NULL AND ip = ?2 AND session_id IS NULL))`).bind(row.session_id, row.ip).run();
             if (row.session_id) await env.DB.prepare(`DELETE FROM bypass_bans WHERE session_id = ?`).bind(row.session_id).run();
             else await env.DB.prepare(`DELETE FROM bypass_bans WHERE ip = ? AND session_id IS NULL`).bind(row.ip).run();
         }
         return json({ success: true, message: b.reset === true ? "Blokir dibuka dan riwayat dihapus." : "Blokir dibuka." });
     } catch {
         return json({ success: false, message: "Gagal membuka blokir." }, 500);
+    }
+}
+
+// Terima = buka blokir (riwayat tetap). Tolak = blokir tetap jalan.
+async function adminAppealDecide(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureMissionTables(env);
+        const b = await request.json();
+        if (b.action !== "accept" && b.action !== "reject") return json({ success: false, message: "Aksi tidak dikenal." }, 400);
+        const row = await env.DB.prepare(`SELECT p.id, p.status, b.session_id, b.ip FROM ban_appeals p JOIN bypass_bans b ON b.id = p.ban_id WHERE p.id = ?`).bind(Number(b.id)).first();
+        if (!row || row.status !== "pending") return json({ success: false, message: "Banding tidak ada atau sudah diputuskan." }, 404);
+        const now = Date.now();
+        await env.DB.prepare(`UPDATE ban_appeals SET status = ?, decided_at = ? WHERE id = ?`).bind(b.action === "accept" ? "accepted" : "rejected", now, row.id).run();
+        if (b.action === "accept") {
+            await env.DB.prepare(`UPDATE bypass_bans SET banned_until = ? WHERE banned_until > ? AND (session_id = ? OR ip = ?)`)
+                .bind(now, now, row.session_id, row.ip).run();
+        }
+        return json({ success: true, message: b.action === "accept" ? "Banding diterima, blokir dibuka." : "Banding ditolak." });
+    } catch {
+        return json({ success: false, message: "Gagal memproses banding." }, 500);
     }
 }
 
@@ -3201,6 +3298,9 @@ const ROUTES = {
     "/api/admin/delete":    ["POST", (req, env) => adminDelete(req, env)],
     "/api/admin/bans":      ["GET",  (req, env) => adminBanList(req, env)],
     "/api/admin/bans/unban": ["POST", (req, env) => adminUnban(req, env)],
+    "/api/admin/appeals/decide": ["POST", (req, env) => adminAppealDecide(req, env)],
+    "/api/appeal":          ["POST", (req, env) => appealSubmit(req, env)],
+    "/api/appeal/status":   ["GET",  (req, env) => appealStatus(req, env)],
     "/api/admin/cooldowns": ["GET",  (req, env) => adminCooldownList(req, env)],
     "/api/admin/cooldowns/reset": ["POST", (req, env) => adminCooldownReset(req, env)],
     "/api/admin/weekly":    ["GET",  (req, env) => adminWeeklyList(req, env)],
