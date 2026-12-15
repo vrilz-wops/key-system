@@ -1172,18 +1172,17 @@ $("cdBody").addEventListener("click",e=>{
   var L=targets();if(!L.length)return toast("Tidak ada key tidak aktif.");
   var ina=L.filter(function(k){return keyState(k)==="INACTIVE"}).length,exp=L.length-ina;
   if(!await confirmBox("Hapus semua key tidak aktif?",L.length+" key akan dihapus permanen ("+ina+" Inactive, "+exp+" Expired). Key Active tidak ikut dihapus dan aksi ini tidak bisa dikembalikan."))return;
-  btn.disabled=true;var ok=0,fail=0,i=0;
-  async function worker(){
-   while(i<L.length){
-    var k=L[i++];
-    try{var x=await api("/api/admin/delete",{method:"POST",body:JSON.stringify({id:Number(k.id)})});
-     if(x.r.ok&&x.d.success!==false)ok++;else fail++}catch(e){fail++}
-    btn.textContent="Menghapus… "+(ok+fail)+"/"+L.length;
-   }
+  btn.disabled=true;var ok=0,fail=0;
+  for(var i=0;i<L.length;i++){
+   try{var x=await api("/api/admin/delete",{method:"POST",body:JSON.stringify({id:Number(L[i].id)})});
+    if(x.r.ok&&x.d.success!==false)ok++;else fail++}catch(e){fail++}
+   btn.textContent="Menghapus… "+(i+1)+"/"+L.length;
   }
-  await Promise.all([worker(),worker(),worker(),worker()]);
-  toast(ok+" key dihapus"+(fail?", "+fail+" gagal":""));
-  await loadKeys();loadRespawn();refreshBtn();
+  await loadKeys();loadRespawn();
+  var ids=new Set(L.map(function(k){return String(k.id)}));
+  var left=allKeys.filter(function(k){return ids.has(String(k.id))}).length;
+  toast(left?(left+" key masih ada di database, klik tombol lagi untuk ulangi"):(ok+" key berhasil dihapus"+(fail?", "+fail+" gagal":"")));
+  refreshBtn();
  });
 })();
 </script>
