@@ -2708,7 +2708,7 @@ WEBSITE STRUCTURE (sections of the main page):
 - Daily Keys: one FREE daily key and one PREMIUM daily key, respawn every day at 00:00 WIB (server time). First come, first served: once someone claims it, it is locked to that person. Free daily lasts 1 day, premium daily lasts 12 hours. On holidays/breaks the daily keys are hidden with a reason and a countdown until the next respawn.
 - Support Games: Mount Lonely (auto summit, instant fish, anti-AFK), Ride A Pet (pet riding, fast egg runs), Mount Soreya (auto summit, fast fishing, anti-AFK), Throw Food For Animals (auto upgrade stand, auto best buy food, auto throw instant).
 - Create Key (free key): press Start mission, finish the 3 tasks in the popup (subscribe to the YouTube channel, comment on the video, join the Discord, each verified after about 3 seconds), then complete the single LootLabs checkpoint (1 checkpoint on both PC and mobile), then press Create key and copy it. Limits: 3 new free keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit, each renewal needs one finished mission, and each mission has a 2-hour cooldown. Redeem the key in the script within 1 hour of creating it. The 24-hour access starts when it is redeemed in the script.
-- Premium: 3 Days Rp5.000, 10 Days Rp10.000, 15 Days Rp15.000, 1 Month Rp30.000 (most popular), Permanent Rp100.000. Press Buy now on a plan, fill in Discord username and Gmail, pick a payment method (QRIS/VA/e-wallet), pay, and the key appears automatically on the website and is emailed. No login needed.
+- Premium: 3 Days Rp5.000, 6 Days Rp10.000, 10 Days Rp15.000, 25 Days Rp30.000 (most popular), Permanent Rp110.000. Press Buy now on a plan, fill in Discord username and Gmail, pick a payment method (QRIS/VA/e-wallet), pay, and the key appears automatically on the website and is emailed. No login needed.
 - Guide and FAQ: step by step usage.
 - Account: members can register with a Gmail address (a 6-digit code is emailed to verify) and log in to a dashboard with balance, a daily mission (+1 day, once per 24 hours) and premium plans.
 - Official Discord for staff help, premium questions, updates and bug reports: https://discord.gg/sWGKFdPdR
@@ -2795,10 +2795,10 @@ const BP_BASE_DEFAULT = "https://borderpay.id/api/v1";
 // Harga & durasi dipegang SERVER (client tidak bisa mengubah nominal).
 const SHOP_PLANS = {
     "3d":   { name: "3 Days",    name_id: "3 Hari",    amount: 5000,   days: 3 },
-    "10d":  { name: "10 Days",   name_id: "10 Hari",   amount: 10000,  days: 10 },
-    "15d":  { name: "15 Days",   name_id: "15 Hari",   amount: 15000,  days: 15 },
-    "30d":  { name: "1 Month",   name_id: "1 Bulan",   amount: 30000,  days: 30 },
-    "perm": { name: "Permanent", name_id: "Permanen",  amount: 100000, days: 0 }
+    "10d":  { name: "6 Days",    name_id: "6 Hari",    amount: 10000,  days: 6 },
+    "15d":  { name: "10 Days",   name_id: "10 Hari",   amount: 15000,  days: 10 },
+    "30d":  { name: "25 Days",   name_id: "25 Hari",   amount: 30000,  days: 25 },
+    "perm": { name: "Permanent", name_id: "Permanen",  amount: 110000, days: 0 }
 };
 
 /* Biaya yang ditanggung pembeli supaya kita menerima harga paket penuh:
