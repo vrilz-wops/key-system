@@ -318,6 +318,8 @@ th,td{padding:13px 12px}
  .stat .l{font-size:9.5px;letter-spacing:.16em}
  .stat .v{font-size:36px}
 }
+.dbacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:520px){.dbacts{width:100%}.dbacts .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -523,7 +525,7 @@ th,td{padding:13px 12px}
      </div>
     </div>
    </div>
-   <div class="dbinfo"><span id="dbCount">Memuat…</span><button id="resetF" class="btn ghost mini hidden" type="button">Reset filter</button></div>
+   <div class="dbinfo"><span id="dbCount">Memuat…</span><div class="dbacts"><button id="resetF" class="btn ghost mini hidden" type="button">Reset filter</button><button id="delInactive" class="btn dangerline mini" type="button" disabled>Hapus semua tidak aktif</button></div></div>
 
    <div class="tw"><table>
     <thead><tr><th>ID</th><th>Key</th><th>Jenis</th><th>Durasi</th><th>User</th><th>Status</th><th>Expired</th><th>Aksi</th></tr></thead>
@@ -1157,6 +1159,32 @@ $("cdBody").addEventListener("click",e=>{
  document.addEventListener("click",function(e){if(!n.contains(e.target)&&!b.contains(e.target))set(false)});
  document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false)});
  window.matchMedia("(min-width:861px)").addEventListener("change",function(){set(false)});
+})();
+</script>
+<script>
+/* ---- Hapus semua key tidak aktif (Inactive + Expired) ---- */
+(function(){
+ var btn=document.getElementById("delInactive");if(!btn)return;
+ function targets(){return allKeys.filter(function(k){return keyState(k)!=="ACTIVE"&&!rswIds.has(String(k.id))})}
+ function refreshBtn(){var n=targets().length;btn.disabled=!n;btn.textContent=n?"Hapus semua tidak aktif ("+n+")":"Hapus semua tidak aktif"}
+ new MutationObserver(refreshBtn).observe(document.getElementById("dbCount"),{childList:true,characterData:true,subtree:true});
+ btn.addEventListener("click",async function(){
+  var L=targets();if(!L.length)return toast("Tidak ada key tidak aktif.");
+  var ina=L.filter(function(k){return keyState(k)==="INACTIVE"}).length,exp=L.length-ina;
+  if(!await confirmBox("Hapus semua key tidak aktif?",L.length+" key akan dihapus permanen ("+ina+" Inactive, "+exp+" Expired). Key Active tidak ikut dihapus dan aksi ini tidak bisa dikembalikan."))return;
+  btn.disabled=true;var ok=0,fail=0,i=0;
+  async function worker(){
+   while(i<L.length){
+    var k=L[i++];
+    try{var x=await api("/api/admin/delete",{method:"POST",body:JSON.stringify({id:Number(k.id)})});
+     if(x.r.ok&&x.d.success!==false)ok++;else fail++}catch(e){fail++}
+    btn.textContent="Menghapus… "+(ok+fail)+"/"+L.length;
+   }
+  }
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  toast(ok+" key dihapus"+(fail?", "+fail+" gagal":""));
+  await loadKeys();loadRespawn();refreshBtn();
+ });
 })();
 </script>
 </body>
