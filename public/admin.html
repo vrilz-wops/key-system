@@ -713,7 +713,8 @@ th,td{padding:13px 12px}
   <div class="panel card" id="aiban">
    <div class="ph"><h2>🤖 AI Banding</h2></div>
    <p class="sub">AI memeriksa banding di server, walau admin ditutup. Ban “terlalu cepat” yang diterima AI dibuka dan riwayatnya dihapus otomatis.</p>
-   <select id="aiMode" aria-label="Mode AI Banding"><option value="off">Mati (manual)</option><option value="cepat">Aktif: ban “terlalu cepat” saja</option><option value="semua">Aktif: termasuk bypass pihak ketiga</option></select>
+   <label style="display:flex;align-items:center;gap:10px;margin:10px 0;cursor:pointer"><input type="checkbox" id="aiFast" style="width:20px;height:20px;flex:none;margin:0"><span>AI periksa ban “terlalu cepat”</span></label>
+   <label style="display:flex;align-items:center;gap:10px;margin:10px 0;cursor:pointer"><input type="checkbox" id="aiThird" style="width:20px;height:20px;flex:none;margin:0"><span>AI periksa ban bypass pihak ketiga</span></label>
    <p class="sub" id="aiStat">Memeriksa status AI…</p>
    <div class="tw"><table>
     <thead><tr><th>Waktu</th><th>Target</th><th>Banding</th><th>Keputusan AI</th></tr></thead>
@@ -1224,14 +1225,21 @@ $("acForm").addEventListener("submit",e=>{e.preventDefault();const t=$("acIn").v
 let aiSaved="off";
 function paintAiLog(L){$("aiLog").innerHTML=(L||[]).map(a=>`<tr><td>${fmtWib(a.created_at)}</td><td>${esc(String(a.session_id).slice(0,8))}</td><td style="max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.message)}</td><td style="white-space:normal">${esc(a.ai_note)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Belum ada banding yang diperiksa AI.</td></tr>'}
 function paintAi(d){if(d)paintAiLog(d.log);$("aiStat").textContent=!d?"Gagal terhubung ke server AI. Pastikan worker.js yang baru sudah di-deploy.":!d.ready?"GROQ_API_KEY belum diisi di worker.":d.mode==="off"?"AI mati. Semua banding kamu periksa sendiri.":"AI aktif. Banding diperiksa otomatis walau web admin ditutup."}
-async function loadAiMode(){try{const{d}=await api("/api/admin/ai-appeal");if(d.success){$("aiMode").value=aiSaved=d.mode;paintAi(d)}else paintAi()}catch(e){paintAi()}}
-$("aiMode").addEventListener("change",async()=>{
- const mode=$("aiMode").value;
- if(mode==="semua"&&!(await confirmBox("Izinkan buka bypass pihak ketiga?","Risiko tinggi: AI tidak bisa membuktikan pemain jujur, hanya menilai isi bandingnya."))){$("aiMode").value=aiSaved;return}
+async function loadAiMode(){try{const{d}=await api("/api/admin/ai-appeal");if(d.success){setAiBox(aiSaved=d.mode);paintAi(d)}else paintAi()}catch(e){paintAi()}}
+const aiModeFromBox=()=>{const c=$("aiFast").checked,p=$("aiThird").checked;return c&&p?"semua":c?"cepat":p?"pihak3":"off"};
+function setAiBox(m){$("aiFast").checked=m==="cepat"||m==="semua";$("aiThird").checked=m==="pihak3"||m==="semua"}
+async function saveAiMode(e){
+ const mode=aiModeFromBox();
+ if(e.target.id==="aiThird"&&e.target.checked&&!(await confirmBox("Izinkan buka bypass pihak ketiga?","Risiko tinggi: AI tidak bisa membuktikan pemain jujur, hanya menilai isi bandingnya."))){setAiBox(aiSaved);return}
+ $("aiFast").disabled=$("aiThird").disabled=true;
  try{const{d}=await api("/api/admin/ai-appeal/set",{method:"POST",body:JSON.stringify({mode})});
-  if(!d.success){$("aiMode").value=aiSaved;return toast(d.message||"Gagal")}
-  aiSaved=d.mode;paintAi(d);toast(d.ready?"Mode AI disimpan":"Disimpan, tapi GROQ_API_KEY belum diisi")
- }catch(e){$("aiMode").value=aiSaved;toast("Gagal menyimpan mode AI")}});
+  if(!d.success){setAiBox(aiSaved);toast(d.message||"Gagal")}
+  else{aiSaved=d.mode;setAiBox(aiSaved);paintAi(d);toast(d.ready?"Mode AI disimpan":"Disimpan, tapi GROQ_API_KEY belum diisi")}
+ }catch(err){setAiBox(aiSaved);toast("Gagal menyimpan mode AI")}
+ $("aiFast").disabled=$("aiThird").disabled=false;
+}
+$("aiFast").addEventListener("change",saveAiMode);
+$("aiThird").addEventListener("change",saveAiMode);
 document.querySelector('[data-go="aiban"]').addEventListener("click",loadAiMode);
 document.querySelector('[data-go="bans"]').addEventListener("click",loadBans);
 /* ---- HWID Reset ---- */
