@@ -558,34 +558,44 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .rh-msg.rh-wait{color:var(--mu)}
 .rh-grid+.rh-msg{margin-top:8px}
 .rh-note{font-size:11.5px;line-height:1.5;color:var(--mu);white-space:normal}
-/* ===== kartu model 1.0 (Fast): glass tile, beda dari kartu 1.5 ===== */
-.q10{position:relative;overflow:hidden;min-width:0;padding:13px;border-radius:20px;border:1px solid var(--ln2);white-space:normal;background:radial-gradient(220px 120px at 100% 0,rgba(255,42,61,.2),transparent 70%),linear-gradient(160deg,rgba(40,12,19,.9),rgba(10,4,6,.96));box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.06)}
-.q10:before{content:"";position:absolute;left:14%;right:14%;top:0;height:1.5px;background:linear-gradient(90deg,transparent,var(--ac2),transparent)}
+/* ===== kartu model 1.0 (Fast): daftar bersih, logo V ===== */
+.q10{min-width:0;margin-top:12px;padding:12px;border-radius:18px;border:1px solid var(--ln2);white-space:normal;background:linear-gradient(180deg,#1d0a0f,#0d0507);box-shadow:0 16px 36px rgba(0,0,0,.45)}
 .cm.wide .q10{margin-top:0}
-.q10-top{display:flex;align-items:center;gap:8px;margin-bottom:11px;font:800 10px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--ac2)}
-.q10-top i{display:grid;place-items:center;width:20px;height:20px;border-radius:7px;background:var(--metal);color:#fff;box-shadow:0 4px 12px rgba(255,42,61,.4)}
-.q10-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.q10-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;min-height:84px;padding:12px;border-radius:16px;border:1px solid var(--ln);background:rgba(255,255,255,.035);color:var(--tx);text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
-.q10-tile:hover{transform:translateY(-2px);border-color:var(--ac);box-shadow:0 12px 26px rgba(255,42,61,.22);background:rgba(255,42,61,.08)}
-.q10-tile:active{transform:scale(.98)}
-.q10-tile.hot{border-color:var(--ac);background:linear-gradient(150deg,rgba(255,42,61,.32),rgba(255,42,61,.06))}
-.q10-tile.long{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0}
+.q10-head{display:flex;align-items:center;gap:11px;padding:2px 2px 12px;margin-bottom:10px;border-bottom:1px solid var(--ln)}
+.q10-logo svg{display:block;width:34px;height:32px}
+.q10-head b{display:block;font:800 16px/1.2 var(--body);color:#fff}
+.q10-head small{display:block;font-size:11.5px;color:var(--mu)}
+.q10-grid,.q10-steps,.q10-rail{display:grid;gap:7px}
+.q10-tile{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:11px;width:100%;padding:12px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.03);color:var(--tx);text-align:left;transition:border-color .2s,background .2s}
+.q10-tile:before{content:"";box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid var(--ln2)}
+.q10-tile:hover{border-color:var(--ln2)}
+.q10-tile.sel{border-color:var(--ac);background:rgba(255,42,61,.13)}
+.q10-tile.sel:before{border:5px solid var(--ac);background:#fff}
 .q10-l{display:flex;flex-direction:column;gap:3px;min-width:0}
-.q10-name{font:800 13.5px/1.1 var(--body)}
-.q10-sub{font-size:10.5px;color:var(--mu);line-height:1.2}
-.q10-price{font:800 19px/1 var(--head);letter-spacing:-.01em;background:linear-gradient(180deg,#fff,var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
-.q10-tag{position:absolute;top:-1px;right:10px;padding:3px 8px;border-radius:0 0 9px 9px;background:var(--metal);font:800 8.5px/1.3 var(--body);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#fff}
-.q10-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.q10-st{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border-radius:14px;border:1px solid var(--ln);background:rgba(255,255,255,.035);font-size:12.5px;font-weight:600;line-height:1.2}
-.q10-no{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:9px;background:var(--metal);font:800 12px/1 var(--body);color:#fff;box-shadow:0 4px 10px rgba(255,42,61,.35)}
-.q10-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,179,186,.45);background:var(--metal);color:#fff;font:800 13px/1 var(--body);letter-spacing:.3px;box-shadow:0 10px 24px rgba(255,42,61,.3),inset 0 1px rgba(255,255,255,.28);transition:transform .2s,filter .2s}
-.q10-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.q10-name{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:700 14px/1.2 var(--body)}
+.q10-sub{font-size:11px;color:var(--mu)}
+.q10-price{font:800 15px/1 var(--body);color:#fff;white-space:nowrap}
+.q10-tag{padding:2px 7px;border-radius:999px;background:rgba(255,42,61,.22);color:#ffc9ce;font:700 10px/1.4 var(--body);font-style:normal}
+.q10-steps,.q10-rail{margin-bottom:10px}
+.q10-st,.q10-chip{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.03);font:600 13px/1.3 var(--body);color:var(--tx)}
+.q10-no,.q10-chip b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,42,61,.2);color:#ffc9ce;font:800 11px/1 var(--body)}
+.q10-ar{display:none}
+.q10-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:0 16px;border-radius:13px;border:0;background:var(--metal);color:#fff;font:800 13.5px/1 var(--body)}
+.q10-btn:hover{filter:brightness(1.1)}
 .q10-btn i{font-style:normal;font-size:16px}
-.q10-rail{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:10px}
-.q10-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;border-radius:999px;border:1px solid var(--ln2);background:rgba(255,42,61,.1);font-size:11.5px;font-weight:700;color:var(--tx);white-space:nowrap}
-.q10-chip b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--metal);font:800 10px/1 var(--body);color:#fff}
-.q10-ar{font-style:normal;color:var(--ac2);font-size:14px}
+.q10-cta{margin-top:10px}
 .q10 .ccode{margin-top:0}
+/* ===== polesan 1.5: lebih mewah dari 1.0 ===== */
+.cm.wide .pcard,.cm.wide .gcard{box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 70px rgba(255,42,61,.28),inset 0 1px rgba(255,255,255,.1)}
+.pcard .pc-head,.gcard>:first-child{background:radial-gradient(180px 100px at 15% 0,rgba(255,42,61,.45),transparent 70%),radial-gradient(180px 100px at 85% 0,rgba(255,140,90,.22),transparent 70%)}
+.pc-logo{display:block;animation:vzfloat 3s ease-in-out infinite}
+.pc-logo svg{display:block;width:62px;height:58px;margin:0 auto 10px;filter:drop-shadow(0 8px 18px rgba(255,42,61,.6))}
+.pc-title{background:linear-gradient(100deg,#fff 20%,#ffb3bb 40%,#fff 50%,#ffd7a8 65%,#fff 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;animation:vzshine 5s linear infinite}
+.pc-save{align-self:flex-start;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,205,140,.45);background:rgba(255,190,110,.12);color:#ffd7a8;font:800 10px/1.5 var(--body)}
+.gc-step{transition:transform .2s}.gc-step:hover{transform:translateX(3px)}
+@keyframes vzfloat{50%{transform:translateY(-4px)}}
+@keyframes vzshine{to{background-position:-220% 0}}
+@media(prefers-reduced-motion:reduce){.pc-title,.pc-logo{animation:none!important}}
 /* ===== Loader premium terminal ===== */
 .term{background:linear-gradient(180deg,rgba(32,9,15,.94),rgba(11,4,7,.97));border-color:rgba(255,100,115,.55)}
 .tprog{height:2px;background:rgba(255,72,88,.12)}
@@ -2288,10 +2298,10 @@ function mkPlanCard(){
  const ttl=document.createElement("div");ttl.className="pc-title";ttl.textContent=X("Choose your plan","Pilih paketmu");
  const perks=document.createElement("div");perks.className="pc-perks";
  [X("Premium Lua access","Akses Lua Premium"),X("Discord support","Dukungan Discord"),X("From Rp5.000","Mulai Rp5.000")].forEach(t=>{const s=document.createElement("span");s.textContent=t;perks.appendChild(s)});
- head.append(eye,ttl,perks);
+ head.append(vLogo("pc-logo"),eye,ttl,perks);
  const list=document.createElement("div");list.className="pc-list";
  const cta=document.createElement("button");cta.type="button";cta.className="btn primary pc-cta";cta.onclick=()=>window.openShop&&openShop(["3d","10d","15d","30d","perm"][selPlan]);
- const setCta=()=>{const p=PLANS[selPlan];cta.textContent=X(`Buy ${p[0]} now`,`Beli ${p[1]} sekarang`)};
+ const setCta=()=>{const p=PLANS[selPlan];cta.textContent=X(`Buy ${p[0]} · ${p[3]}`,`Beli ${p[1]} · ${p[3]}`)};
  const rows=PLANS.map((p,i)=>{
   const r=document.createElement("button");r.type="button";r.className="pc-row"+(i===selPlan?" sel":"");
   const l=document.createElement("div");l.className="pc-l";
@@ -2300,6 +2310,8 @@ function mkPlanCard(){
   else if(!p[4]){const t=document.createElement("span");t.className="pc-tag";t.textContent=X("Lifetime","Seumur hidup");n.appendChild(t)}
   const sub=document.createElement("div");sub.className="pc-sub";sub.textContent=planSub(p);
   l.append(n,sub);
+  const off=p[4]?Math.round((1-(p[5]/p[4])/(PLANS[0][5]/PLANS[0][4]))*100):0;
+  if(off>0){const sv=document.createElement("span");sv.className="pc-save";sv.textContent=X(`Save ${off}%`,`Hemat ${off}%`);l.appendChild(sv)}
   const rt=document.createElement("div");rt.className="pc-r";
   const u=document.createElement("span");u.className="pc-usd";u.textContent=p[2];
   const idr=document.createElement("span");idr.className="pc-idr";idr.textContent=p[3];
@@ -2465,7 +2477,7 @@ function mkHwidCard(){
 
 /* ===== template model 1.0 (Fast): singkat & langsung, beda dari 1.5 ===== */
 const CHAT10={
- premium:{q:["Premium key","Key premium"],a:["Premium plans. Tap one to buy.","Paket premium. Ketuk salah satu untuk beli."],lite:true},
+ premium:{q:["Premium key","Key premium"],a:["Premium plans. Pick one, then tap Buy Premium.","Paket premium. Pilih satu, lalu tekan Beli Premium."],lite:true},
  hwid:{hwid:false,q:["Reset HWID","Reset HWID"],a:["Reset HWID is only available in model 1.5, so you need to switch first.\n\nWhat is Reset HWID? Your key is linked to one Roblox username. To use the same key on another account, that link has to be released first.\n\nWhat you can do in model 1.5:\n• Check if your key is still active and how many days are left\n• See which account it is linked to and how many resets you have left today\n• Reset the HWID so the key can be used on another account\n\nDaily reset limit: Free keys 1x, Premium keys 3x. Your quota refills at 00:00 WIB. The key's remaining time does not change after a reset.\n\nHow to switch: tap the Switch button below, or open the model picker next to the chat box and choose 1.5. Once switched, the Reset HWID card appears right away.","Fitur Reset HWID hanya tersedia di model 1.5, jadi kamu perlu switch dulu.\n\nApa itu Reset HWID? Key kamu terikat ke satu username Roblox. Kalau mau pakai key yang sama di akun lain, ikatan itu harus dilepas dulu lewat reset.\n\nYang bisa kamu lakukan di model 1.5:\n• Cek apakah key masih aktif dan berapa sisa harinya\n• Lihat key terikat ke akun mana dan sisa reset hari ini\n• Reset HWID supaya key bisa dipakai di akun lain\n\nBatas reset per hari: key Free 1x, key Premium 3x. Jatah kembali penuh jam 00.00 WIB. Sisa masa aktif key tidak berubah setelah reset.\n\nCara pindah: tekan tombol Switch di bawah, atau buka pilihan model di samping kolom chat lalu pilih 1.5. Setelah pindah, kartu Reset HWID langsung muncul."],act:["model",["Switch to model 1.5","Switch ke model 1.5"]]},
  key:{q:["Create key","Buat key"],a:["Start mission → 3 tasks → 1 checkpoint → Create key.","Start mission → 3 tugas → 1 checkpoint → Create key."],q10:"key"},
  use:{q:["Use script","Pakai script"],a:["Copy the loader, join a supported game, run it, then redeem your key.","Salin loader, masuk game yang didukung, jalankan, lalu redeem key."],q10:"use"}
@@ -2480,30 +2492,34 @@ const HI10=["Hi! ⚡ Fast mode","Halo! ⚡ Mode Cepat"],HI10D=["Short answers, s
 const cdef=(k,mo)=>{mo=mo||aiModel;const b=CHAT[k];return mo==="1.0"&&CHAT10[k]?Object.assign({},b,CHAT10[k]):b};
 const cavail=(k,mo)=>(mo||aiModel)==="1.5"||CHAT[k].only!=="1.5";
 const Q10_BOLT='<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>';
-function q10Shell(label){
+function vLogo(cls){const e=document.createElement("span");e.className=cls;e.innerHTML='<svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg>';return e}
+function q10Shell(label,title){
  const c=document.createElement("div");c.className="q10";
- const t=document.createElement("div");t.className="q10-top";
- t.innerHTML='<i>'+Q10_BOLT+'</i>';const sp=document.createElement("span");sp.textContent=label;t.appendChild(sp);
- c.appendChild(t);return c;
+ const h=document.createElement("div");h.className="q10-head";
+ const t=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small");
+ b.textContent=title;sm.textContent=label;t.append(b,sm);h.append(vLogo("q10-logo"),t);c.appendChild(h);return c;
 }
 function mkPlanLite(){
- const c=q10Shell(X("Quick buy","Beli cepat"));
+ const c=q10Shell(X("Quick buy","Beli cepat"),"VrilzHub Premium");
  const g=document.createElement("div");g.className="q10-grid";
  PLANS.forEach((p,i)=>{
-  const b=document.createElement("button");b.type="button";b.className="q10-tile"+(p[6]?" hot":"")+(!p[4]?" long":"");
+  const b=document.createElement("button");b.type="button";b.className="q10-tile"+(i===selPlan?" sel":"")+(!p[4]?" long":"");
   const l=document.createElement("span");l.className="q10-l";
   const n=document.createElement("b");n.className="q10-name";n.textContent=X(p[0],p[1]);
   const sb=document.createElement("small");sb.className="q10-sub";sb.textContent=planSub(p);
   l.append(n,sb);
   const r=document.createElement("span");r.className="q10-price";r.textContent=p[3];
   b.append(l,r);
-  if(p[6]){const t=document.createElement("em");t.className="q10-tag";t.textContent=X("Popular","Populer");b.appendChild(t)}
-  b.addEventListener("click",()=>window.openShop&&openShop(["3d","10d","15d","30d","perm"][i]));
+  if(p[6]){const t=document.createElement("em");t.className="q10-tag";t.textContent=X("Popular","Populer");n.appendChild(t)}
+  b.addEventListener("click",()=>{selPlan=i;[...g.children].forEach((x,j)=>x.classList.toggle("sel",j===i));setCta()});
   g.appendChild(b)});
- c.appendChild(g);return c;
+ const cta=document.createElement("button");cta.type="button";cta.className="q10-btn q10-cta";cta.innerHTML="<span></span><i>↗</i>";
+ const setCta=()=>{const p=PLANS[selPlan];cta.firstChild.textContent=X(`Buy Premium · ${p[0]}`,`Beli Premium · ${p[1]}`)};
+ cta.addEventListener("click",()=>window.openShop&&openShop(["3d","10d","15d","30d","perm"][selPlan]));
+ setCta();c.append(g,cta);return c;
 }
 function mkQ10Key(){
- const c=q10Shell(X("Quick steps","Langkah cepat"));
+ const c=q10Shell(X("Quick steps","Langkah cepat"),X("Free key","Key gratis"));
  const g=document.createElement("div");g.className="q10-steps";
  [X("Start mission","Mulai misi"),X("3 tasks","3 tugas"),X("1 checkpoint","1 checkpoint"),X("Create key","Buat key")].forEach((t,i)=>{
   const d=document.createElement("div");d.className="q10-st";
@@ -2515,7 +2531,7 @@ function mkQ10Key(){
  c.append(g,b);return c;
 }
 function mkQ10Use(){
- const c=q10Shell(X("Quick run","Jalan cepat"));
+ const c=q10Shell(X("Quick run","Jalan cepat"),X("Run the script","Pakai script"));
  const r=document.createElement("div");r.className="q10-rail";
  [X("Copy loader","Salin loader"),X("Join game","Masuk game"),X("Run","Jalankan"),X("Redeem","Redeem")].forEach((t,i,a)=>{
   const s=document.createElement("span");s.className="q10-chip";
