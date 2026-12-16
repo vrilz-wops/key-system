@@ -552,6 +552,15 @@ async function aiReviewAppeal(env, appealId) {
         // riwayat tetap disimpan, pelanggaran berikutnya naik tingkat
         await env.DB.prepare(`UPDATE bypass_bans SET banned_until = ? WHERE banned_until > ? AND (session_id = ? OR ip = ?)`)
             .bind(Date.now(), Date.now(), a.session_id, a.ip).run();
+        // Murni "terlalu cepat" dan diterima AI: riwayat dihapus, mulai dari nol
+        if (active.every(x => banAllowedForAi(x.reason, "cepat"))) {
+            // catatan AI tetap disimpan (untuk log dan batas 30 hari), dilepas dulu dari ban yang dihapus
+            await env.DB.prepare(`UPDATE ban_appeals SET ban_id = -id, ai_note = substr(ai_note || ' (riwayat dihapus)', 1, 220)
+                WHERE ban_id IN (SELECT id FROM bypass_bans WHERE session_id = ?1 OR (?1 IS NULL AND ip = ?2 AND session_id IS NULL))`)
+                .bind(a.session_id, a.ip).run();
+            if (a.session_id) await env.DB.prepare(`DELETE FROM bypass_bans WHERE session_id = ?`).bind(a.session_id).run();
+            else await env.DB.prepare(`DELETE FROM bypass_bans WHERE ip = ? AND session_id IS NULL`).bind(a.ip).run();
+        }
         return true;
     } catch { return false; }
 }
@@ -577,7 +586,10 @@ async function adminAiAppeal(request, env) {
                 ON CONFLICT(name) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`).bind(b.mode, Date.now()).run();
             await aiReviewPending(env);
         }
-        return json({ success: true, mode: await aiAppealMode(env), ready: !!env.GROQ_API_KEY });
+        await ensureMissionTables(env);
+        const log = (await env.DB.prepare(`SELECT session_id, message, status, ai_note, created_at FROM ban_appeals
+            WHERE ai_note IS NOT NULL ORDER BY created_at DESC LIMIT 50`).all()).results || [];
+        return json({ success: true, mode: await aiAppealMode(env), ready: !!env.GROQ_API_KEY, log });
     } catch {
         return json({ success: false, message: "Gagal memproses mode AI." }, 500);
     }
