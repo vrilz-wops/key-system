@@ -520,14 +520,16 @@ async function aiJudge(env, system, input) {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${env.GROQ_API_KEY}` },
             body: JSON.stringify({
-                model: env.GROQ_MODEL || AI_MODEL_DEFAULT, temperature: 0.2, max_tokens: 1500, reasoning_effort: "medium",
+                model: env.GROQ_MODEL || AI_MODEL_DEFAULT, temperature: 0.2, max_tokens: 3000, reasoning_effort: "medium",
                 response_format: { type: "json_object" },
                 messages: [{ role: "system", content: system }, { role: "user", content: JSON.stringify(input) }]
             }),
             signal: AbortSignal.timeout(20000)
         });
         if (!res.ok) return null;
-        const out = JSON.parse((await res.json())?.choices?.[0]?.message?.content || "{}");
+        const raw = (await res.json())?.choices?.[0]?.message?.content || "{}";
+        const out = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1) || "{}");
+        out.verdict = String(out.verdict || "").trim().toLowerCase();
         return ["accept", "reject"].includes(out.verdict) ? out : null;
     } catch { return null; }
 }
@@ -556,7 +558,14 @@ async function aiReviewAppeal(env, appealId) {
         const fast = active.every(x => isFastBan(x.reason));
         const times = fast ? 1 : 3;
         const input = { ban_reasons: active.map(x => x.reason), offence_level: level, accepted_appeals_last_30_days: opened, appeal: a.message };
-        const votes = (await Promise.all(Array.from({ length: times }, () => aiJudge(env, fast ? AI_FAST_PROMPT : AI_BYPASS_PROMPT, input)))).filter(Boolean);
+        const system = fast ? AI_FAST_PROMPT : AI_BYPASS_PROMPT;
+        const votes = (await Promise.all(Array.from({ length: times }, () => aiJudge(env, system, input)))).filter(Boolean);
+        // Ada suara yang gagal (limit/timeout/jawaban kosong): ulangi satu per satu sampai suaranya lengkap, jangan berhenti di 2.
+        for (let tries = 0; votes.length < times && tries < 4; tries++) {
+            await new Promise(r => setTimeout(r, 700 * (tries + 1)));
+            const v = await aiJudge(env, system, input);
+            if (v) votes.push(v);
+        }
         // Butuh 1 suara (terlalu cepat) atau 2 dari 3 yang sama. Gagal = tetap menunggu, dicoba lagi nanti.
         const need = fast ? 1 : 2;
         const verdict = ["accept", "reject"].find(v => votes.filter(x => x.verdict === v).length >= need);
