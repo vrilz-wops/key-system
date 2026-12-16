@@ -1196,7 +1196,7 @@ $("cdReload").addEventListener("click",loadCooldowns);
 function appealCell(L){
  if(!L.length)return"—";
  const S={pending:"Menunggu",accepted:"Diterima",rejected:"Ditolak"};
- return L.map(a=>`<div style="margin:4px 0 10px"><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.message)}</div><small>${S[a.status]||""} · ${fmtWib(a.created_at)} WIB</small>${a.ai_note?`<div><small>🤖 ${esc(a.ai_note)}</small></div>`:""}${a.status==="pending"?`<div><button class="btn mini" type="button" data-ap="${Number(a.id)}" data-act="accept">Terima</button> <button class="btn ghost mini" type="button" data-ap="${Number(a.id)}" data-act="reject">Tolak</button></div>`:""}</div>`).join("")}
+ return L.map(a=>`<div style="margin:4px 0 10px"><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.message)}</div><small>${S[a.status]||""} · ${fmtWib(a.created_at)} WIB</small>${a.ai_note?`<div><small style="white-space:pre-wrap;overflow-wrap:anywhere;display:block;line-height:1.5">🤖 ${esc(a.ai_note)}</small></div>`:""}${a.status==="pending"?`<div><button class="btn mini" type="button" data-ap="${Number(a.id)}" data-act="accept">Terima</button> <button class="btn ghost mini" type="button" data-ap="${Number(a.id)}" data-act="reject">Tolak</button></div>`:""}</div>`).join("")}
 $("bnBody").addEventListener("click",async e=>{
  const b=e.target.closest("[data-ap]");if(!b)return;
  const ok=b.dataset.act==="accept";
@@ -1227,7 +1227,7 @@ async function acSend(body){
  }catch(e){acSay("Gagal terhubung ke server.")}}
 $("acForm").addEventListener("submit",e=>{e.preventDefault();const t=$("acIn").value.trim();if(!t)return;$("acIn").value="";acSay(t,true);acSend({message:t})});
 let aiSaved="off";
-function paintAiLog(L){$("aiLog").innerHTML=(L||[]).map(a=>`<tr><td>${fmtWib(a.created_at)}</td><td>${esc(String(a.session_id).slice(0,8))}</td><td style="max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.message)}</td><td style="white-space:normal">${esc(a.ai_note)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Belum ada banding yang diperiksa AI.</td></tr>'}
+function paintAiLog(L){$("aiLog").innerHTML=(L||[]).map(a=>`<tr><td>${fmtWib(a.created_at)}</td><td>${esc(String(a.session_id).slice(0,8))}</td><td style="max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.message)}</td><td style="white-space:pre-wrap;overflow-wrap:anywhere;min-width:240px;line-height:1.5">${esc(a.ai_note)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Belum ada banding yang diperiksa AI.</td></tr>'}
 function paintAi(d){if(d)paintAiLog(d.log);$("aiStat").textContent=!d?"Gagal terhubung ke server AI. Pastikan worker.js yang baru sudah di-deploy.":!d.ready?"GROQ_API_KEY belum diisi di worker.":d.mode==="off"?"AI mati. Semua banding kamu periksa sendiri.":"AI aktif. Banding diperiksa otomatis walau web admin ditutup."}
 async function loadAiMode(){try{const{d}=await api("/api/admin/ai-appeal");if(d.success){setAiBox(aiSaved=d.mode);paintAi(d)}else paintAi()}catch(e){paintAi()}}
 const aiModeFromBox=()=>{const c=$("aiFast").checked,p=$("aiThird").checked;return c&&p?"semua":c?"cepat":p?"pihak3":"off"};
