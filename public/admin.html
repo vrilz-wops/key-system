@@ -87,7 +87,7 @@ textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,32,58,.16)}
 /* satu halaman per menu */
 .main>.stats,.main>.panel{display:none}
 .main[data-view=top]>.stats{display:grid}
-.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders,.main[data-view=hwid]>#hwid,.main[data-view=announce]>#announce{display:block;animation:in .35s ease}
+.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=aiban]>#aiban,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders,.main[data-view=hwid]>#hwid,.main[data-view=announce]>#announce{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;translate:0 8px}}
 
 .card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:6px}
@@ -395,6 +395,7 @@ th,td{padding:13px 12px}
    <button class="nav" data-go="cooldown">Cooldown</button>
    <button class="nav" data-go="weekly">Limit Mingguan</button>
    <button class="nav" data-go="bans">Banned</button>
+   <button class="nav" data-go="aiban">AI Banding</button>
    <div class="nav-h">Toko</div>
    <button class="nav" data-go="vouchers">Voucher</button>
    <button class="nav" data-go="orders">Pembeli</button>
@@ -700,15 +701,22 @@ th,td{padding:13px 12px}
   <div class="panel card" id="bans">
    <div class="ph"><h2>Banned</h2></div>
    <p class="sub">Urutan ban: 12 jam, 24 jam, 7 hari, 30 hari, lalu permanen. “Buka blokir” menyimpan riwayat, jadi pelanggaran berikutnya naik tingkat. “Hapus riwayat” membuka blokir dan mulai dari nol.</p>
-   <div style="margin:16px 0;padding:16px;border:2px solid var(--ac);border-radius:12px;background:rgba(232,32,58,.08)">
-    <h3 style="margin:0 0 10px">🤖 AI Auto Banding</h3>
-    <select id="aiMode" aria-label="Mode AI Auto Banding"><option value="off">Mati (manual)</option><option value="cepat">Aktif: ban “terlalu cepat” saja</option><option value="semua">Aktif: termasuk bypass pihak ketiga</option></select>
-    <p class="sub" id="aiStat" style="margin:10px 0 0">Memeriksa status AI…</p>
-   </div>
    <div class="dbinfo"><span id="bnCount">Memuat…</span><button id="bnReload" class="btn ghost mini" type="button">Refresh</button></div>
    <div class="tw"><table>
     <thead><tr><th>Target</th><th>IP</th><th>Tingkat</th><th>Alasan</th><th>Sisa</th><th>Banding</th><th>Aksi</th></tr></thead>
     <tbody id="bnBody"></tbody>
+   </table></div>
+  </div>
+
+  <!-- AI BANDING -->
+  <div class="panel card" id="aiban">
+   <div class="ph"><h2>🤖 AI Banding</h2></div>
+   <p class="sub">AI memeriksa banding di server, walau admin ditutup. Ban “terlalu cepat” yang diterima AI dibuka dan riwayatnya dihapus otomatis.</p>
+   <select id="aiMode" aria-label="Mode AI Banding"><option value="off">Mati (manual)</option><option value="cepat">Aktif: ban “terlalu cepat” saja</option><option value="semua">Aktif: termasuk bypass pihak ketiga</option></select>
+   <p class="sub" id="aiStat">Memeriksa status AI…</p>
+   <div class="tw"><table>
+    <thead><tr><th>Waktu</th><th>Target</th><th>Banding</th><th>Keputusan AI</th></tr></thead>
+    <tbody id="aiLog"></tbody>
    </table></div>
   </div>
 
@@ -1197,16 +1205,17 @@ $("bnBody").addEventListener("click",async e=>{
  try{const{d}=await api("/api/admin/bans/unban",{method:"POST",body:JSON.stringify({id:Number(reset?b.dataset.wipe:b.dataset.unban),reset})});toast(d.message||"Gagal");loadBans()}catch(e){toast("Gagal membuka blokir")}});
 $("bnReload").addEventListener("click",loadBans);
 let aiSaved="off";
-function paintAi(d){$("aiStat").textContent=!d?"Gagal terhubung ke server AI. Pastikan worker.js yang baru sudah di-deploy.":!d.ready?"GROQ_API_KEY belum diisi di worker.":d.mode==="off"?"AI mati. Semua banding kamu periksa sendiri.":"AI aktif. Banding diperiksa otomatis walau web admin ditutup."}
+function paintAiLog(L){$("aiLog").innerHTML=(L||[]).map(a=>`<tr><td>${fmtWib(a.created_at)}</td><td>${esc(String(a.session_id).slice(0,8))}</td><td style="max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.message)}</td><td style="white-space:normal">${esc(a.ai_note)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Belum ada banding yang diperiksa AI.</td></tr>'}
+function paintAi(d){if(d)paintAiLog(d.log);$("aiStat").textContent=!d?"Gagal terhubung ke server AI. Pastikan worker.js yang baru sudah di-deploy.":!d.ready?"GROQ_API_KEY belum diisi di worker.":d.mode==="off"?"AI mati. Semua banding kamu periksa sendiri.":"AI aktif. Banding diperiksa otomatis walau web admin ditutup."}
 async function loadAiMode(){try{const{d}=await api("/api/admin/ai-appeal");if(d.success){$("aiMode").value=aiSaved=d.mode;paintAi(d)}else paintAi()}catch(e){paintAi()}}
 $("aiMode").addEventListener("change",async()=>{
  const mode=$("aiMode").value;
  if(mode==="semua"&&!(await confirmBox("Izinkan buka bypass pihak ketiga?","Risiko tinggi: AI tidak bisa membuktikan pemain jujur, hanya menilai isi bandingnya."))){$("aiMode").value=aiSaved;return}
  try{const{d}=await api("/api/admin/ai-appeal/set",{method:"POST",body:JSON.stringify({mode})});
   if(!d.success){$("aiMode").value=aiSaved;return toast(d.message||"Gagal")}
-  aiSaved=d.mode;paintAi(d);toast(d.ready?"Mode AI disimpan":"Disimpan, tapi GROQ_API_KEY belum diisi");loadBans()
+  aiSaved=d.mode;paintAi(d);toast(d.ready?"Mode AI disimpan":"Disimpan, tapi GROQ_API_KEY belum diisi")
  }catch(e){$("aiMode").value=aiSaved;toast("Gagal menyimpan mode AI")}});
-document.querySelector('[data-go="bans"]').addEventListener("click",loadAiMode);
+document.querySelector('[data-go="aiban"]').addEventListener("click",loadAiMode);
 document.querySelector('[data-go="bans"]').addEventListener("click",loadBans);
 /* ---- HWID Reset ---- */
 let hwData=null,hwView="keys",hwF="ALL",hwKey=null;
