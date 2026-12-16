@@ -554,12 +554,7 @@ async function aiReviewAppeal(env, appealId) {
             .bind(Date.now(), Date.now(), a.session_id, a.ip).run();
         // Murni "terlalu cepat" dan diterima AI: riwayat dihapus, mulai dari nol
         if (active.every(x => banAllowedForAi(x.reason, "cepat"))) {
-            // catatan AI tetap disimpan (untuk log dan batas 30 hari), dilepas dulu dari ban yang dihapus
-            await env.DB.prepare(`UPDATE ban_appeals SET ban_id = -id, ai_note = substr(ai_note || ' (riwayat dihapus)', 1, 220)
-                WHERE ban_id IN (SELECT id FROM bypass_bans WHERE session_id = ?1 OR (?1 IS NULL AND ip = ?2 AND session_id IS NULL))`)
-                .bind(a.session_id, a.ip).run();
-            if (a.session_id) await env.DB.prepare(`DELETE FROM bypass_bans WHERE session_id = ?`).bind(a.session_id).run();
-            else await env.DB.prepare(`DELETE FROM bypass_bans WHERE ip = ? AND session_id IS NULL`).bind(a.ip).run();
+            await wipeBanHistory(env, a.session_id, a.ip);
         }
         return true;
     } catch { return false; }
@@ -573,6 +568,85 @@ async function aiReviewPending(env) {
         const r = await env.DB.prepare(`SELECT id FROM ban_appeals WHERE status = 'pending' AND ai_note IS NULL ORDER BY created_at LIMIT 10`).all();
         for (const x of r.results || []) await aiReviewAppeal(env, x.id);
     } catch {}
+}
+
+/* ----- AI Asisten admin: AI hanya menerjemahkan perintah. Teks banding (dari user) tidak diberikan ke AI,
+   dan aksi baru jalan setelah admin menekan tombol konfirmasi. ----- */
+async function pendingByType(env, scope) {
+    const rows = (await env.DB.prepare(`SELECT p.id, p.session_id AS sid, b.session_id, b.ip FROM ban_appeals p JOIN bypass_bans b ON b.id = p.ban_id
+        WHERE p.status = 'pending' ORDER BY p.created_at LIMIT 50`).all()).results || [];
+    const out = [];
+    for (const a of rows) {
+        const bans = (await env.DB.prepare(`SELECT reason FROM bypass_bans WHERE banned_until > ? AND (session_id = ? OR ip = ?)`)
+            .bind(Date.now(), a.session_id, a.ip).all()).results || [];
+        if (!bans.length) continue;
+        const type = bans.every(x => banAllowedForAi(x.reason, "cepat")) ? "cepat"
+            : bans.every(x => banAllowedForAi(x.reason, "semua")) ? "pihak3" : "lain";
+        if (type !== "lain" && (scope === "semua" || scope === type)) out.push({ ...a, type });
+    }
+    return out;
+}
+
+async function adminAiChat(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureMissionTables(env);
+        const b = await request.json();
+
+        if (b.run) { // sudah dikonfirmasi admin
+            const action = b.run.action === "reject" ? "rejected" : "accepted";
+            const ids = (Array.isArray(b.run.ids) ? b.run.ids : []).map(Number);
+            let n = 0;
+            for (const a of (await pendingByType(env, "semua")).filter(x => ids.includes(x.id))) {
+                const now = Date.now();
+                const done = await env.DB.prepare(`UPDATE ban_appeals SET status = ?, decided_at = ?, ai_note = ? WHERE id = ? AND status = 'pending'`)
+                    .bind(action, now, (action === "accepted" ? "Diterima" : "Ditolak") + " admin lewat AI Asisten", a.id).run();
+                if (!Number(done?.meta?.changes || 0)) continue;
+                n++;
+                if (action !== "accepted") continue;
+                await env.DB.prepare(`UPDATE bypass_bans SET banned_until = ? WHERE banned_until > ? AND (session_id = ? OR ip = ?)`)
+                    .bind(now, now, a.session_id, a.ip).run();
+                if (a.type === "cepat") await wipeBanHistory(env, a.session_id, a.ip);
+            }
+            return json({ success: true, reply: `${n} banding ${action === "accepted" ? "diterima, blokir dibuka" : "ditolak"}.` });
+        }
+
+        if (!env.GROQ_API_KEY) return json({ success: false, message: "GROQ_API_KEY belum diisi." }, 503);
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${env.GROQ_API_KEY}` },
+            body: JSON.stringify({
+                model: env.GROQ_MODEL || AI_MODEL_DEFAULT, temperature: 0, max_tokens: 1500, reasoning_effort: "low",
+                response_format: { type: "json_object" },
+                messages: [
+                    { role: "system", content: `You are the admin assistant for ban appeals. Turn the admin's message (Indonesian, casual) into JSON only: {"action":"list"|"accept"|"reject"|"chat","scope":"cepat"|"pihak3"|"semua","reply":"Indonesian"}. cepat = ban for finishing too fast. pihak3 = third-party bypass ban. "dua-duanya" or no type named = semua. Use accept/reject only when the admin clearly orders it. For chat, answer briefly in reply.` },
+                    { role: "user", content: String(b.message || "").slice(0, 500) }
+                ]
+            }),
+            signal: AbortSignal.timeout(20000)
+        });
+        if (!res.ok) return json({ success: false, message: "AI sedang bermasalah, coba lagi." }, 502);
+        const cmd = JSON.parse((await res.json())?.choices?.[0]?.message?.content || "{}");
+        if (!["list", "accept", "reject"].includes(cmd.action)) return json({ success: true, reply: String(cmd.reply || "Coba: terima banding dua-duanya.") });
+        const list = await pendingByType(env, ["cepat", "pihak3"].includes(cmd.scope) ? cmd.scope : "semua");
+        if (!list.length) return json({ success: true, reply: "Tidak ada banding yang menunggu untuk jenis itu." });
+        const fast = list.filter(x => x.type === "cepat").length;
+        const summary = `${list.length} banding menunggu: ${fast} terlalu cepat, ${list.length - fast} bypass pihak ketiga.`;
+        if (cmd.action === "list") return json({ success: true, reply: summary });
+        const note = cmd.action === "accept" && fast ? " Riwayat ban terlalu cepat akan dihapus." : "";
+        return json({ success: true, reply: summary + note, confirm: { action: cmd.action, ids: list.map(x => x.id) } });
+    } catch {
+        return json({ success: false, message: "Gagal memproses perintah." }, 500);
+    }
+}
+
+async function wipeBanHistory(env, sessionId, ip) {
+    // catatan banding tetap disimpan (untuk log dan batas 30 hari), dilepas dulu dari ban yang dihapus
+    await env.DB.prepare(`UPDATE ban_appeals SET ban_id = -id, ai_note = substr(ai_note || ' (riwayat dihapus)', 1, 220)
+        WHERE ban_id IN (SELECT id FROM bypass_bans WHERE session_id = ?1 OR (?1 IS NULL AND ip = ?2 AND session_id IS NULL))`)
+        .bind(sessionId, ip).run();
+    if (sessionId) await env.DB.prepare(`DELETE FROM bypass_bans WHERE session_id = ?`).bind(sessionId).run();
+    else await env.DB.prepare(`DELETE FROM bypass_bans WHERE ip = ? AND session_id IS NULL`).bind(ip).run();
 }
 
 async function adminAiAppeal(request, env) {
@@ -3980,6 +4054,7 @@ const ROUTES = {
     "/api/admin/delete":    ["POST", (req, env) => adminDelete(req, env)],
     "/api/admin/bans":      ["GET",  (req, env) => adminBanList(req, env)],
     "/api/admin/bans/unban": ["POST", (req, env) => adminUnban(req, env)],
+    "/api/admin/ai-chat": ["POST", (req, env) => adminAiChat(req, env)],
     "/api/admin/ai-appeal": ["GET", (req, env) => adminAiAppeal(req, env)],
     "/api/admin/ai-appeal/set": ["POST", (req, env) => adminAiAppeal(req, env)],
     "/api/admin/appeals/decide": ["POST", (req, env) => adminAppealDecide(req, env)],
