@@ -2671,7 +2671,7 @@ async function askAI(text){
  mkThink(text);
  const hist=chatLog.filter(m=>m.t!==undefined&&!m.err).slice(-16).map(m=>({role:m.w==="me"?"user":"assistant",content:m.t}));
  let out;
- try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist,model:aiModel})});const d=await r.json().catch(()=>({}));
+ try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json",...apHeaders()},body:JSON.stringify({messages:hist,model:aiModel})});const d=await r.json().catch(()=>({}));
   out=d.success?{w:"bot",t:d.reply}:{w:"bot",t:d.message||X("The assistant is unavailable right now.","Asisten lagi tidak bisa dipakai."),err:1}}
  catch(e){out={w:"bot",t:X("Connection failed. Please try again.","Koneksi gagal. Coba lagi."),err:1}}
  chatBusy=false;chatLog.push(out);renderChat();$("#cin").focus()}
