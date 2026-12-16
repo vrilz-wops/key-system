@@ -528,33 +528,36 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .cm.wide .pc-cta{margin:0 10px 10px;width:calc(100% - 20px);padding:13px 16px;font-size:13px}
 
 /* ===== kartu cek key + reset HWID ===== */
+.hcard{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .hcard .pc-head{text-align:left}
-.rh-body{padding:12px 12px 14px;display:grid;gap:9px}
+.rh-body{padding:12px 12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0}
 .rh-lab{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ac2)}
-.rh-in{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid var(--ln2);background:rgba(255,255,255,.035);color:var(--tx);font:600 16px/1.2 var(--mono);letter-spacing:.04em;outline:none;transition:.2s}
+.rh-in{width:100%;min-width:0;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid var(--ln2);background:rgba(255,255,255,.035);color:var(--tx);font:600 16px/1.2 var(--mono);letter-spacing:.04em;outline:none;transition:.2s}
 .rh-in::placeholder{color:var(--mu);font-weight:500;letter-spacing:0}
 .rh-in:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,42,61,.18)}
-.rh-row{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
-.rh-btn{height:46px;border-radius:13px;font:800 13px/1 var(--body);letter-spacing:.3px;cursor:pointer;transition:.2s;border:1px solid var(--ln2);color:var(--tx)}
-.rh-btn.ghost{background:rgba(255,42,61,.08)}
-.rh-btn.ghost:hover{background:rgba(255,42,61,.18);border-color:var(--ac)}
-.rh-btn.main{background:var(--metal);border-color:rgba(255,179,186,.5);color:#fff;box-shadow:0 10px 26px rgba(255,42,61,.3),inset 0 1px rgba(255,255,255,.25)}
-.rh-btn.main.armed{animation:rhpulse 1s ease-in-out infinite}
-.rh-btn:disabled,.hcard.busy .rh-in{opacity:.55;pointer-events:none}
+.rh-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}
+.rh-btn{min-width:0;height:46px;padding:0 8px;border-radius:13px;font:800 13px/1.15 var(--body);letter-spacing:.2px;cursor:pointer;transition:.2s;border:1px solid var(--ln2);color:var(--tx)}
+.rh-btn.rh-g{background:rgba(255,42,61,.08)}
+.rh-btn.rh-g:hover{background:rgba(255,42,61,.18);border-color:var(--ac)}
+.rh-btn.rh-m{background:var(--metal);border-color:rgba(255,179,186,.5);color:#fff;box-shadow:0 10px 26px rgba(255,42,61,.3),inset 0 1px rgba(255,255,255,.25)}
+.rh-btn.rh-armed{animation:rhpulse 1s ease-in-out infinite}
+.rh-btn:disabled,.hcard.rh-busy .rh-in{opacity:.55;pointer-events:none}
 @keyframes rhpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,42,61,.55)}50%{box-shadow:0 0 0 7px rgba(255,42,61,0)}}
+.rh-out{min-width:0}
 .rh-out:empty{display:none}
-.rh-grid{display:grid;border:1px solid var(--ln);border-radius:13px;overflow:hidden;background:rgba(255,255,255,.02)}
-.rh-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;font-size:12.5px}
+.rh-grid{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--ln);border-radius:13px;overflow:hidden;background:rgba(255,255,255,.02)}
+.rh-r{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;padding:10px 12px;font-size:12.5px;line-height:1.4}
 .rh-r+.rh-r{border-top:1px solid var(--ln)}
-.rh-k{color:var(--mu)}
-.rh-v{text-align:right;color:var(--tx)}
-.rh-v.ok{color:#7dffb0}.rh-v.bad{color:#ff6b78}.rh-v.gold{color:#ffd37a}
-.rh-msg{margin-top:8px;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;border:1px solid var(--ln)}
+.rh-k{color:var(--mu);white-space:nowrap}
+.rh-v{min-width:0;text-align:right;font-weight:700;color:var(--tx);white-space:normal;overflow-wrap:anywhere}
+.rh-v.rh-good{color:#7dffb0}.rh-v.rh-bad{color:#ff6b78}.rh-v.rh-gold{color:#ffd37a}
+.rh-msg{margin-top:8px;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;font-weight:500;white-space:normal;overflow-wrap:anywhere;border:1px solid var(--ln)}
 .rh-msg:first-child{margin-top:0}
-.rh-msg.ok{border-color:rgba(125,255,176,.35);background:rgba(125,255,176,.07);color:#b9ffd4}
-.rh-msg.bad{border-color:rgba(255,72,88,.5);background:rgba(255,42,61,.1);color:#ffb3ba}
-.rh-msg.wait{color:var(--mu)}
-.rh-note{font-size:11.5px;line-height:1.5;color:var(--mu)}
+.rh-msg.rh-good{border-color:rgba(125,255,176,.35);background:rgba(125,255,176,.07);color:#b9ffd4}
+.rh-msg.rh-bad{border-color:rgba(255,72,88,.5);background:rgba(255,42,61,.1);color:#ffb3ba}
+.rh-msg.rh-wait{color:var(--mu)}
+.rh-grid+.rh-msg{margin-top:8px}
+.rh-note{font-size:11.5px;line-height:1.5;color:var(--mu);white-space:normal}
 /* ===== Loader premium terminal ===== */
 .term{background:linear-gradient(180deg,rgba(32,9,15,.94),rgba(11,4,7,.97));border-color:rgba(255,100,115,.55)}
 .tprog{height:2px;background:rgba(255,72,88,.12)}
@@ -2362,8 +2365,8 @@ function mkHwidCard(){
  inp.placeholder=X("Paste your key here","Tempel key kamu di sini");
  lab.htmlFor="rh-key";inp.id="rh-key";
  const row=h("div","rh-row");
- const bCheck=h("button","rh-btn ghost",X("Check key","Cek key"));bCheck.type="button";
- const bReset=h("button","rh-btn main",X("Reset HWID","Reset HWID"));bReset.type="button";
+ const bCheck=h("button","rh-btn rh-g",X("Check key","Cek key"));bCheck.type="button";
+ const bReset=h("button","rh-btn rh-m",X("Reset HWID","Reset HWID"));bReset.type="button";
  row.append(bCheck,bReset);
  const out=h("div","rh-out");out.setAttribute("aria-live","polite");
  const note=h("div","rh-note",X("Resetting releases the key from your current Roblox username. Its remaining time stays the same.","Reset akan melepas key dari username Roblox yang sekarang. Sisa masa aktif key tidak berubah."));
@@ -2371,8 +2374,8 @@ function mkHwidCard(){
  card.append(head,body);
 
  let busy=false,armed=0;
- const disarm=()=>{clearTimeout(armed);armed=0;bReset.classList.remove("armed");bReset.textContent=X("Reset HWID","Reset HWID")};
- const setBusy=v=>{busy=v;bCheck.disabled=v;bReset.disabled=v;inp.disabled=v;card.classList.toggle("busy",v)};
+ const disarm=()=>{clearTimeout(armed);armed=0;bReset.classList.remove("rh-armed");bReset.textContent=X("Reset HWID","Reset HWID")};
+ const setBusy=v=>{busy=v;bCheck.disabled=v;bReset.disabled=v;inp.disabled=v;card.classList.toggle("rh-busy",v)};
  const fmtLeft=ms=>{
   const d=Math.floor(ms/86400000),hh=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);
   if(d>0)return X(`${d} day${d>1?"s":""} ${hh} h`,`${d} hari ${hh} jam`);
@@ -2384,48 +2387,48 @@ function mkHwidCard(){
   out.innerHTML="";
   const g=h("div","rh-grid");
   const add=(k,v,cls)=>{const r=h("div","rh-r");r.append(h("span","rh-k",k),h("b","rh-v"+(cls?" "+cls:""),v));g.appendChild(r)};
-  add(X("Type","Tipe"),d.type==="PREMIUM"?"PREMIUM":"FREE",d.type==="PREMIUM"?"gold":"");
-  add(X("Status","Status"),d.state==="ACTIVE"?X("Active","Aktif"):X("Valid, not activated yet","Valid, belum diaktifkan"),"ok");
-  if(d.permanent)add(X("Time left","Sisa masa aktif"),X("Permanent","Permanen"),"ok");
+  add(X("Type","Tipe"),d.type==="PREMIUM"?"PREMIUM":"FREE",d.type==="PREMIUM"?"rh-gold":"");
+  add(X("Status","Status"),d.state==="ACTIVE"?X("Active","Aktif"):X("Valid, not activated yet","Valid, belum diaktifkan"),"rh-good");
+  if(d.permanent)add(X("Time left","Sisa masa aktif"),X("Permanent","Permanen"),"rh-good");
   else if(d.state==="ACTIVE")add(X("Time left","Sisa masa aktif"),fmtLeft(d.remaining_ms)+" ("+X(`≈ ${d.days_left} day${d.days_left>1?"s":""}`,`≈ ${d.days_left} hari`)+")");
   else add(X("Duration","Durasi"),X(`${d.duration_days} day(s), starts when activated`,`${d.duration_days} hari, mulai saat diaktifkan`));
   add(X("Linked to","Terikat ke"),d.bound?d.username_masked:X("Not linked","Belum terikat"));
-  add(X("Resets left today","Sisa reset hari ini"),`${d.resets_left} / ${d.resets_limit}`,d.resets_left===0?"bad":"");
+  add(X("Resets left today","Sisa reset hari ini"),`${d.resets_left} / ${d.resets_limit}`,d.resets_left===0?"rh-bad":"");
   out.appendChild(g);
-  if(d.resets_left===0&&d.bound)out.appendChild(h("div","rh-msg bad",X("Your daily limit has been used. Come back at 00:00 WIB.","Limit harian anda telah dipakai, kembali lagi jam 00.00 WIB.")));
+  if(d.resets_left===0&&d.bound)out.appendChild(h("div","rh-msg rh-bad",X("Your daily limit has been used. Come back at 00:00 WIB.","Limit harian anda telah dipakai, kembali lagi jam 00.00 WIB.")));
  };
  const call=async path=>{
   const key=inp.value.trim();
-  if(!key){say("bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return null}
-  setBusy(true);out.innerHTML="";out.appendChild(h("div","rh-msg wait",X("Checking…","Memeriksa…")));
+  if(!key){say("rh-bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return null}
+  setBusy(true);out.innerHTML="";out.appendChild(h("div","rh-msg rh-wait",X("Checking…","Memeriksa…")));
   try{
    const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({key})});
    const d=await r.json().catch(()=>({}));
    return d;
-  }catch(e){say("bad",X("Connection failed. Please try again.","Koneksi gagal. Coba lagi."));return null}
+  }catch(e){say("rh-bad",X("Connection failed. Please try again.","Koneksi gagal. Coba lagi."));return null}
   finally{setBusy(false)}
  };
  bCheck.addEventListener("click",async()=>{
   disarm();
   const d=await call("/api/key/status");if(!d)return;
-  if(d.success)showStatus(d);else say("bad",d.message||X("Could not check the key.","Gagal mengecek key."));
+  if(d.success)showStatus(d);else say("rh-bad",d.message||X("Could not check the key.","Gagal mengecek key."));
  });
  bReset.addEventListener("click",async()=>{
   if(busy)return;
   if(!armed){
-   if(!inp.value.trim()){say("bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return}
-   bReset.classList.add("armed");bReset.textContent=X("Tap again to confirm","Tekan lagi untuk konfirmasi");
+   if(!inp.value.trim()){say("rh-bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return}
+   bReset.classList.add("rh-armed");bReset.textContent=X("Tap again to confirm","Tekan lagi untuk konfirmasi");
    armed=setTimeout(disarm,6000);return;
   }
   disarm();
   const d=await call("/api/key/reset-hwid");if(!d)return;
   if(d.success){
    showStatus(d);
-   out.insertBefore(h("div","rh-msg ok",X("HWID reset! You can now use this key on another Roblox account.","HWID berhasil direset! Sekarang key bisa dipakai di akun Roblox lain.")),out.firstChild);
+   out.insertBefore(h("div","rh-msg rh-good",X("HWID reset! You can now use this key on another Roblox account.","HWID berhasil direset! Sekarang key bisa dipakai di akun Roblox lain.")),out.firstChild);
    showToast(X("HWID reset","HWID direset"));
   }else if(d.limit_reached){
-   say("bad",X("Your daily limit has been used. Come back at 00:00 WIB.","Limit harian anda telah dipakai, kembali lagi jam 00.00 WIB."));
-  }else say("bad",d.message||X("Reset failed.","Reset gagal."));
+   say("rh-bad",X("Your daily limit has been used. Come back at 00:00 WIB.","Limit harian anda telah dipakai, kembali lagi jam 00.00 WIB."));
+  }else say("rh-bad",d.message||X("Reset failed.","Reset gagal."));
  });
  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bCheck.click()}});
  inp.addEventListener("input",disarm);
