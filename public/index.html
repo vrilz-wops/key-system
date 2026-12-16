@@ -2401,9 +2401,24 @@ function askChat(k){
  const t=document.createElement("div");t.className="ctyp";t.innerHTML="<i></i><i></i><i></i>";cbody.appendChild(t);cbody.scrollTop=cbody.scrollHeight;
  setTimeout(()=>{chatBusy=false;chatLog.push({w:"bot",k});renderChat()},calm?0:650);
 }
+/* indikator berpikir: teks status bergelombang */
+function mkThink(q){
+ const s=q.toLowerCase(),pro=aiModel==="1.5";
+ const set=/script|kode|code|lua|bug|error|eror/.test(s)?[["Reading your code","Membaca kodenya"],["Tracing the problem","Melacak masalah"],["Writing the fix","Meracik solusi"]]
+  :/\d\s*[-+*\/x^=]\s*\d|hitung|rumus|soal|math/.test(s)?[["Reading the problem","Memahami soal"],["Working it out","Menghitung langkahnya"],["Double-checking","Memeriksa ulang hasil"]]
+  :/key|loader|premium|bayar|ban|voucher|executor/.test(s)?[["Checking your issue","Mengecek kendalamu"],["Looking up the info","Mencocokkan info"],["Preparing the steps","Menyiapkan langkah"]]
+  :[["Analyzing the question","Menganalisa pertanyaan"],["Connecting the ideas","Merangkai pemikiran"],["Composing the answer","Menyusun jawaban"]];
+ const el=document.createElement("div");el.className="cthink"+(pro?" pro":"");el.setAttribute("role","status");cbody.appendChild(el);
+ let i=0;
+ const paint=()=>{const t=X(...set[i]);el.textContent="";el.setAttribute("aria-label",t);
+  [...t].forEach((c,j)=>{const sp=document.createElement("span");sp.textContent=c;sp.style.animationDelay=(j*(pro?35:55))+"ms";el.appendChild(sp)});
+  cbody.scrollTop=cbody.scrollHeight};
+ paint();
+ const timer=setInterval(()=>{if(!el.isConnected){clearInterval(timer);return}if(i<set.length-1){i++;paint()}},pro?1300:900);
+}
 async function askAI(text){
  if(chatBusy)return;chatBusy=true;chatLog.push({w:"me",t:text});renderChat();
- const ty=document.createElement("div");ty.className="ctyp";ty.innerHTML="<i></i><i></i><i></i>";cbody.appendChild(ty);cbody.scrollTop=cbody.scrollHeight;
+ mkThink(text);
  const hist=chatLog.filter(m=>m.t!==undefined&&!m.err).slice(-16).map(m=>({role:m.w==="me"?"user":"assistant",content:m.t}));
  let out;
  try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist,model:aiModel})});const d=await r.json().catch(()=>({}));
@@ -4718,6 +4733,14 @@ body.rb-hide .rb{opacity:0!important;transform:translateX(-130%)!important;point
 .cmodel b{font-size:13.5px}
 @keyframes vzpop{from{opacity:0;transform:scale(.85) translateY(6px)}}
 @media(prefers-reduced-motion:reduce){.cwin .cmodel{animation:none}}
+</style>
+<style>
+/* teks "sedang berpikir" bergelombang */
+.cthink{align-self:flex-start;flex:none;padding:8px 4px;font-size:13.5px;font-weight:600;white-space:pre;animation:cin .2s ease-out}
+.cthink span{display:inline-block;color:var(--mu);animation:vzwave 1.1s ease-in-out infinite}
+.cthink.pro span{animation-duration:.95s}
+@keyframes vzwave{0%,60%,100%{transform:none;color:var(--mu);text-shadow:none}30%{transform:translateY(-4px);color:#fff;text-shadow:0 0 10px rgba(255,72,88,.9)}}
+@media(prefers-reduced-motion:reduce){.cthink span{animation:none}}
 </style>
 </body>
 </html>
