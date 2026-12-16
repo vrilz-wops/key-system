@@ -1055,6 +1055,19 @@ async function redeemKey(request, env) {
                 return json({ success: false, message: "Premium key ini sudah terikat dengan username Roblox lain." }, 403);
             }
 
+            // Key sudah pernah aktif lalu di-reset HWID: ikat ke username baru, masa aktif TIDAK diulang.
+            if (!row.username && row.redeemed_at) {
+                await env.DB.prepare(`UPDATE keys SET username = ? WHERE id = ? AND username IS NULL AND redeemed_at IS NOT NULL`).bind(username, row.id).run();
+                const rb = await env.DB.prepare(`
+                    SELECT id, key, type, username, duration_seconds, redeemed_at, expires_at, active
+                    FROM keys WHERE id = ? LIMIT 1
+                `).bind(row.id).first();
+                if (!rb || !rb.username || String(rb.username).toLowerCase() !== username.toLowerCase()) {
+                    return json({ success: false, message: "Premium key sedang diaktifkan oleh username lain. Coba lagi." }, 409);
+                }
+                row = rb;
+            }
+
             // Aktivasi pertama: ikat key ke username ini.
             if (!row.username || !row.redeemed_at) {
                 const duration = Number(row.duration_seconds);
@@ -1113,6 +1126,26 @@ async function redeemKey(request, env) {
         */
         if (row.type === "FREE" && row.username && row.username !== username) {
             return json({ success: false, message: "Key ini terikat dengan username lain." }, 403);
+        }
+
+        // Free key yang sudah aktif lalu di-reset HWID: pindahkan ke username baru, masa aktif TIDAK diulang.
+        if (row.redeemed_at !== null && !row.username) {
+            if (row.expires_at && now >= Number(row.expires_at)) {
+                await env.DB.prepare(`UPDATE keys SET active = 0 WHERE id = ?`).bind(row.id).run();
+                return json({ success: false, message: "Key sudah expired." });
+            }
+            const mv = await env.DB.prepare(`UPDATE keys SET username = ? WHERE id = ? AND username IS NULL AND active = 1`).bind(username, row.id).run();
+            if (Number(mv?.meta?.changes || 0) === 0) {
+                return json({ success: false, message: "Key sudah di-claim oleh pengguna lain." }, 409);
+            }
+            return json({
+                success: true,
+                message: "Key berhasil dipasang ke username baru.",
+                key: row.key,
+                type: row.type,
+                redeemed_at: Number(row.redeemed_at),
+                expires_at: Number(row.expires_at)
+            });
         }
 
         // Sudah pernah di-redeem
@@ -1197,12 +1230,34 @@ async function verifyKey(request, env) {
             if (!row.redeemed_at) {
                 return json({ success: false, message: "Free key belum diredeem." }, 409);
             }
+            // Sudah di-reset HWID: ikat ke username baru (masa aktif tetap).
+            if (!row.username) {
+                await env.DB.prepare(`UPDATE keys SET username = ? WHERE id = ? AND username IS NULL`).bind(username, row.id).run();
+                row = await env.DB.prepare(`
+                    SELECT id, key, type, username, duration_seconds, claimed_at, redeemed_at, expires_at, active
+                    FROM keys WHERE id = ? LIMIT 1
+                `).bind(row.id).first();
+                if (!row || row.username !== username) {
+                    return json({ success: false, message: "Key ini terikat dengan username Roblox lain." }, 403);
+                }
+            }
         }
 
         // PREMIUM: terikat permanen ke username pertama. Tanpa limit device.
         if (row.type === "PREMIUM") {
             if (row.username && row.username.toLowerCase() !== username.toLowerCase()) {
                 return json({ success: false, message: "Premium key ini sudah terikat dengan username Roblox lain." }, 403);
+            }
+            // Sudah di-reset HWID: ikat ke username baru, masa aktif tidak diulang.
+            if (!row.username && row.redeemed_at) {
+                await env.DB.prepare(`UPDATE keys SET username = ? WHERE id = ? AND username IS NULL AND redeemed_at IS NOT NULL`).bind(username, row.id).run();
+                row = await env.DB.prepare(`
+                    SELECT id, key, type, username, duration_seconds, redeemed_at, expires_at, active
+                    FROM keys WHERE id = ? LIMIT 1
+                `).bind(row.id).first();
+                if (!row || !row.username || String(row.username).toLowerCase() !== username.toLowerCase()) {
+                    return json({ success: false, message: "Premium key sedang diaktifkan oleh username lain. Coba lagi." }, 409);
+                }
             }
             if (!row.username || !row.redeemed_at) {
                 const duration = Number(row.duration_seconds);
@@ -1533,7 +1588,7 @@ async function publicRespawn(request, env) {
                 status: s.status,
                 ended: s.ended,
                 key: s.status === "AVAILABLE" ? s.key : null,
-                claimed_by: s.status === "CLAIMED" ? maskName(s.username) : null,
+                claimed_by: s.status === "CLAIMED" ? (maskName(s.username) || "****") : null,
                 redeemed_at: s.redeemed_at,
                 spawned_at: s.spawned_at,
                 expires_at: s.expires_at,
@@ -3402,6 +3457,157 @@ async function adminAnnStop(request, env) {
    MAIN WORKER
 ========================================= */
 
+
+/* =========================================
+   CEK KEY + RESET HWID (live chat di index)
+   - Key terikat ke username Roblox (itulah "HWID"-nya).
+   - Reset = lepas ikatan username, masa aktif key TIDAK berubah.
+   - Limit per key per hari (WIB): FREE 1x, PREMIUM 3x. Reset limit 00:00 WIB.
+========================================= */
+
+const HWID_LIMIT = { FREE: 1, PREMIUM: 3 };
+const HWID_TRY_WINDOW_MS = 10 * 60 * 1000;
+const HWID_TRY_MAX = 40; // cek/reset per IP per 10 menit (anti tebak key)
+let hwidReady = false;
+
+async function ensureHwidTable(env) {
+    if (hwidReady) return;
+    await ensureMissionTables(env); // sekalian memastikan tabel ip_events ada
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS hwid_resets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        key_id INTEGER NOT NULL,
+        day_key TEXT NOT NULL,
+        old_username TEXT,
+        ip TEXT,
+        created_at INTEGER NOT NULL
+    )`).run();
+    await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_hwid_resets ON hwid_resets(key_id, day_key)`).run();
+    hwidReady = true;
+}
+
+async function hwidReadKey(request, env) {
+    const body = await request.json().catch(() => ({}));
+    const key = String(body.key || "").trim().toUpperCase();
+    if (!key || key.length > 120) return { error: json({ success: false, message: "Tempel key kamu dulu." }, 400) };
+
+    await ensureHwidTable(env);
+    const ip = clientIp(request);
+    if (ip) {
+        if (await ipCount(env, ip, "hwid_try", Date.now() - HWID_TRY_WINDOW_MS) >= HWID_TRY_MAX) {
+            return { error: json({ success: false, message: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi." }, 429) };
+        }
+        await ipRecord(env, ip, "hwid_try");
+    }
+    await cleanupExpired(env);
+
+    const row = await env.DB.prepare(`
+        SELECT id, key, type, username, duration_seconds, redeemed_at, expires_at, claim_expires_at, active
+        FROM keys WHERE key = ? LIMIT 1
+    `).bind(key).first();
+    if (!row) return { error: json({ success: false, state: "INVALID", message: "Key tidak ditemukan." }, 404) };
+    return { row, ip, now: Date.now() };
+}
+
+async function hwidUsedToday(env, keyId, now) {
+    const r = await env.DB.prepare(`SELECT COUNT(*) AS c FROM hwid_resets WHERE key_id = ? AND day_key = ?`).bind(keyId, wibDayKey(now)).first();
+    return Number(r?.c || 0);
+}
+
+function hwidKeyView(row, now, used) {
+    const type = row.type === "PREMIUM" ? "PREMIUM" : "FREE";
+    const limit = HWID_LIMIT[type];
+    const permanent = type === "PREMIUM" && Number(row.duration_seconds) === 0;
+    const redeemed = !!row.redeemed_at;
+    const exp = Number(row.expires_at || 0);
+    const remaining = redeemed && !permanent ? Math.max(0, exp - now) : null;
+    return {
+        key: row.key,
+        type,
+        state: redeemed ? "ACTIVE" : "READY",
+        permanent,
+        bound: !!row.username,
+        username_masked: row.username ? maskName(row.username) : null,
+        redeemed_at: redeemed ? Number(row.redeemed_at) : null,
+        expires_at: redeemed && !permanent ? exp : null,
+        remaining_ms: remaining,
+        days_left: remaining === null ? null : Math.ceil(remaining / 86400000),
+        duration_days: permanent ? null : Math.round((Number(row.duration_seconds) || 86400) / 86400 * 10) / 10,
+        resets_used: used,
+        resets_limit: limit,
+        resets_left: Math.max(0, limit - used),
+        next_reset_at: nextWibMidnight(now)
+    };
+}
+
+// POST { key } -> status key: aktif/tidak, sisa hari, terikat ke siapa, sisa reset hari ini
+async function keyStatus(request, env) {
+    try {
+        const r = await hwidReadKey(request, env);
+        if (r.error) return r.error;
+        const { row, now } = r;
+        if (Number(row.active) !== 1) {
+            return json({ success: false, state: "EXPIRED", type: row.type, message: "Key sudah expired atau tidak aktif." });
+        }
+        const view = hwidKeyView(row, now, await hwidUsedToday(env, row.id, now));
+        return json({ success: true, ...view, message: view.state === "READY" ? "Key valid, belum diaktifkan." : "Key masih aktif." });
+    } catch (e) {
+        return json({ success: false, message: "Gagal mengecek key." }, 500);
+    }
+}
+
+// POST { key } -> lepas ikatan username Roblox agar key bisa dipakai di akun lain
+async function resetHwid(request, env) {
+    try {
+        const r = await hwidReadKey(request, env);
+        if (r.error) return r.error;
+        const { row, now, ip } = r;
+
+        if (Number(row.active) !== 1) {
+            return json({ success: false, state: "EXPIRED", type: row.type, message: "Key sudah expired atau tidak aktif." });
+        }
+        if (!row.redeemed_at) {
+            return json({ success: false, message: "Key ini belum diaktifkan, jadi belum terikat ke akun mana pun." }, 409);
+        }
+        if (!row.username) {
+            return json({ success: false, message: "Key ini sudah tidak terikat ke akun mana pun. Langsung pakai saja di akun barumu." }, 409);
+        }
+
+        const type = row.type === "PREMIUM" ? "PREMIUM" : "FREE";
+        const limit = HWID_LIMIT[type];
+        const day = wibDayKey(now);
+
+        // Catat jatah dulu secara atomik; kalau sudah penuh, tidak ada baris yang masuk.
+        const ins = await env.DB.prepare(`
+            INSERT INTO hwid_resets (key_id, day_key, old_username, ip, created_at)
+            SELECT ?1, ?2, ?3, ?4, ?5
+            WHERE (SELECT COUNT(*) FROM hwid_resets WHERE key_id = ?1 AND day_key = ?2) < ?6
+        `).bind(row.id, day, row.username, ip || null, now, limit).run();
+
+        if (Number(ins?.meta?.changes || 0) === 0) {
+            const view = hwidKeyView(row, now, limit);
+            return json({
+                success: false,
+                limit_reached: true,
+                message: "Limit harian anda telah dipakai, kembali lagi jam 00.00 WIB.",
+                ...view
+            }, 429);
+        }
+
+        const up = await env.DB.prepare(`UPDATE keys SET username = NULL WHERE id = ? AND username IS NOT NULL AND active = 1`).bind(row.id).run();
+        if (Number(up?.meta?.changes || 0) === 0) {
+            // Gagal melepas: kembalikan jatah yang tadi dicatat.
+            await env.DB.prepare(`DELETE FROM hwid_resets WHERE id = (SELECT MAX(id) FROM hwid_resets WHERE key_id = ? AND day_key = ?)`).bind(row.id, day).run();
+            return json({ success: false, message: "Reset gagal, coba lagi." }, 409);
+        }
+
+        const used = await hwidUsedToday(env, row.id, now);
+        const view = hwidKeyView({ ...row, username: null }, now, used);
+        return json({ success: true, message: "HWID berhasil direset. Key bisa dipakai di akun Roblox lain.", ...view });
+    } catch (e) {
+        return json({ success: false, message: "Terjadi kesalahan saat reset HWID." }, 500);
+    }
+}
+
 const ROUTES = {
     // path: [method, handler]
     "/api/announcement":    ["GET",  (req, env) => publicAnnouncement(req, env)],
@@ -3437,6 +3643,8 @@ const ROUTES = {
     "/api/redeem":          ["POST", (req, env) => redeemKey(req, env)],
     "/api/admin/login":     ["POST", (req, env) => adminLogin(req, env)],
     "/api/admin/create":    ["POST", (req, env) => adminCreateKey(req, env)],
+    "/api/key/status":      ["POST", (req, env) => keyStatus(req, env)],
+    "/api/key/reset-hwid":  ["POST", (req, env) => resetHwid(req, env)],
     "/api/respawn":         ["GET",  (req, env) => publicRespawn(req, env)],
     "/api/admin/respawn":   ["GET",  (req, env) => adminRespawnList(req, env)],
     "/api/admin/respawn/now": ["POST", (req, env) => adminRespawnNow(req, env)],
