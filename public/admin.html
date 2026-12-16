@@ -87,7 +87,7 @@ textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,32,58,.16)}
 /* satu halaman per menu */
 .main>.stats,.main>.panel{display:none}
 .main[data-view=top]>.stats{display:grid}
-.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=aiban]>#aiban,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders,.main[data-view=hwid]>#hwid,.main[data-view=announce]>#announce{display:block;animation:in .35s ease}
+.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=aiban]>#aiban,.main[data-view=aichat]>#aichat,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders,.main[data-view=hwid]>#hwid,.main[data-view=announce]>#announce{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;translate:0 8px}}
 
 .card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:6px}
@@ -396,6 +396,7 @@ th,td{padding:13px 12px}
    <button class="nav" data-go="weekly">Limit Mingguan</button>
    <button class="nav" data-go="bans">Banned</button>
    <button class="nav" data-go="aiban">AI Banding</button>
+   <button class="nav" data-go="aichat">AI Asisten</button>
    <div class="nav-h">Toko</div>
    <button class="nav" data-go="vouchers">Voucher</button>
    <button class="nav" data-go="orders">Pembeli</button>
@@ -718,6 +719,14 @@ th,td{padding:13px 12px}
     <thead><tr><th>Waktu</th><th>Target</th><th>Banding</th><th>Keputusan AI</th></tr></thead>
     <tbody id="aiLog"></tbody>
    </table></div>
+  </div>
+
+  <!-- AI ASISTEN -->
+  <div class="panel card" id="aichat">
+   <div class="ph"><h2>🤖 AI Asisten</h2></div>
+   <p class="sub">Contoh: “terima banding dua-duanya”, “cek banding”, “tolak banding pihak ketiga”. Aksi jalan setelah kamu konfirmasi.</p>
+   <div id="acLog" aria-live="polite" style="max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0"></div>
+   <form id="acForm" style="display:flex;gap:8px"><input id="acIn" type="text" maxlength="500" placeholder="Tulis perintah…" aria-label="Perintah untuk AI" style="flex:1;min-width:0"><button class="btn" type="submit">Kirim</button></form>
   </div>
 
   <!-- PEMBELI (Buy now premium) -->
@@ -1204,6 +1213,14 @@ $("bnBody").addEventListener("click",async e=>{
  if(!(await confirmBox(reset?"Hapus riwayat?":"Buka blokir?",reset?"Blokir dibuka dan hitungan pelanggaran mulai dari nol.":"User bisa akses lagi. Riwayat pelanggaran tetap disimpan.")))return;
  try{const{d}=await api("/api/admin/bans/unban",{method:"POST",body:JSON.stringify({id:Number(reset?b.dataset.wipe:b.dataset.unban),reset})});toast(d.message||"Gagal");loadBans()}catch(e){toast("Gagal membuka blokir")}});
 $("bnReload").addEventListener("click",loadBans);
+function acSay(text,me){const e=document.createElement("div");e.textContent=text;e.style.cssText="padding:10px 12px;border-radius:10px;border:1px solid var(--ln);white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%;align-self:"+(me?"flex-end;background:rgba(232,32,58,.16)":"flex-start");$("acLog").appendChild(e);$("acLog").scrollTop=1e9;return e}
+async function acSend(body){
+ try{const{d}=await api("/api/admin/ai-chat",{method:"POST",body:JSON.stringify(body)});
+  const e=acSay(d.reply||d.message||"Gagal");
+  if(d.confirm){const b=document.createElement("button");b.type="button";b.className="btn mini";b.style.cssText="display:block;margin-top:8px";b.textContent=d.confirm.action==="accept"?"Ya, terima":"Ya, tolak";
+   b.onclick=()=>{b.remove();acSend({run:d.confirm})};e.appendChild(b)}
+ }catch(e){acSay("Gagal terhubung ke server.")}}
+$("acForm").addEventListener("submit",e=>{e.preventDefault();const t=$("acIn").value.trim();if(!t)return;$("acIn").value="";acSay(t,true);acSend({message:t})});
 let aiSaved="off";
 function paintAiLog(L){$("aiLog").innerHTML=(L||[]).map(a=>`<tr><td>${fmtWib(a.created_at)}</td><td>${esc(String(a.session_id).slice(0,8))}</td><td style="max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(a.message)}</td><td style="white-space:normal">${esc(a.ai_note)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Belum ada banding yang diperiksa AI.</td></tr>'}
 function paintAi(d){if(d)paintAiLog(d.log);$("aiStat").textContent=!d?"Gagal terhubung ke server AI. Pastikan worker.js yang baru sudah di-deploy.":!d.ready?"GROQ_API_KEY belum diisi di worker.":d.mode==="off"?"AI mati. Semua banding kamu periksa sendiri.":"AI aktif. Banding diperiksa otomatis walau web admin ditutup."}
