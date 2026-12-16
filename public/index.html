@@ -527,6 +527,34 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .pc-foot{padding:2px 14px 12px;font-size:11.5px;color:var(--mu);text-align:center}
 .cm.wide .pc-cta{margin:0 10px 10px;width:calc(100% - 20px);padding:13px 16px;font-size:13px}
 
+/* ===== kartu cek key + reset HWID ===== */
+.hcard .pc-head{text-align:left}
+.rh-body{padding:12px 12px 14px;display:grid;gap:9px}
+.rh-lab{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ac2)}
+.rh-in{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid var(--ln2);background:rgba(255,255,255,.035);color:var(--tx);font:600 16px/1.2 var(--mono);letter-spacing:.04em;outline:none;transition:.2s}
+.rh-in::placeholder{color:var(--mu);font-weight:500;letter-spacing:0}
+.rh-in:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,42,61,.18)}
+.rh-row{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.rh-btn{height:46px;border-radius:13px;font:800 13px/1 var(--body);letter-spacing:.3px;cursor:pointer;transition:.2s;border:1px solid var(--ln2);color:var(--tx)}
+.rh-btn.ghost{background:rgba(255,42,61,.08)}
+.rh-btn.ghost:hover{background:rgba(255,42,61,.18);border-color:var(--ac)}
+.rh-btn.main{background:var(--metal);border-color:rgba(255,179,186,.5);color:#fff;box-shadow:0 10px 26px rgba(255,42,61,.3),inset 0 1px rgba(255,255,255,.25)}
+.rh-btn.main.armed{animation:rhpulse 1s ease-in-out infinite}
+.rh-btn:disabled,.hcard.busy .rh-in{opacity:.55;pointer-events:none}
+@keyframes rhpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,42,61,.55)}50%{box-shadow:0 0 0 7px rgba(255,42,61,0)}}
+.rh-out:empty{display:none}
+.rh-grid{display:grid;border:1px solid var(--ln);border-radius:13px;overflow:hidden;background:rgba(255,255,255,.02)}
+.rh-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;font-size:12.5px}
+.rh-r+.rh-r{border-top:1px solid var(--ln)}
+.rh-k{color:var(--mu)}
+.rh-v{text-align:right;color:var(--tx)}
+.rh-v.ok{color:#7dffb0}.rh-v.bad{color:#ff6b78}.rh-v.gold{color:#ffd37a}
+.rh-msg{margin-top:8px;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;border:1px solid var(--ln)}
+.rh-msg:first-child{margin-top:0}
+.rh-msg.ok{border-color:rgba(125,255,176,.35);background:rgba(125,255,176,.07);color:#b9ffd4}
+.rh-msg.bad{border-color:rgba(255,72,88,.5);background:rgba(255,42,61,.1);color:#ffb3ba}
+.rh-msg.wait{color:var(--mu)}
+.rh-note{font-size:11.5px;line-height:1.5;color:var(--mu)}
 /* ===== Loader premium terminal ===== */
 .term{background:linear-gradient(180deg,rgba(32,9,15,.94),rgba(11,4,7,.97));border-color:rgba(255,100,115,.55)}
 .tprog{height:2px;background:rgba(255,72,88,.12)}
@@ -2204,7 +2232,7 @@ loadDaily();setInterval(loadDaily,15000);setInterval(paintDaily,1000);
 let DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
  premium:{q:["Need a premium key?","Butuh key premium?"],a:["Level up with Premium! Pick a plan below, pay, and your key appears automatically.","Naik level dengan Premium! Pilih paket di bawah, bayar, lalu key muncul otomatis."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]],plans:true},
- help:{q:["Need help?","Butuh bantuan?"],a:["Need a hand? Our team is ready to help on Discord with keys, scripts, or supported games.","Butuh bantuan? Tim VrilzHub siap bantu di Discord soal key, script, atau game yang didukung."],act:["discord",["Join Discord ↗","Gabung Discord ↗"]]},
+ hwid:{q:["Reset HWID","Reset HWID"],a:["Paste your key to check it, or release it from your Roblox account so you can use it on another one. Free keys: 1 reset/day. Premium: 3 resets/day.","Tempel key kamu untuk dicek, atau lepaskan dari akun Roblox-mu supaya bisa dipakai di akun lain. Key free: 1x reset/hari. Premium: 3x reset/hari."],hwid:true},
  key:{q:["How to create a key?","Cara buat key?"],a:["Quick steps:\n1. Press Start mission.\n2. Finish the 3 tasks in the popup.\n3. Complete the LootLabs checkpoint (just 1).\n4. Press Create key and copy it.","Langkah singkat:\n1. Klik Start mission.\n2. Selesaikan 3 tugas di popup.\n3. Selesaikan 1 checkpoint LootLabs.\n4. Klik Create key lalu salin."],act:["create",["Go to Create Key","Ke Buat Key"]]},
  use:{q:["How to use the script?","Cara pakai script?"],a:["Here is the quick guide, from copying the loader to your first run.","Ini panduan singkatnya, dari salin loader sampai pertama jalan."],guide:true}
 };
@@ -2318,15 +2346,100 @@ function mkGuideCard(){
  card.append(head,box,ol,tip,cta);
  return card;
 }
+
+/* ===== kartu cek key + reset HWID di asisten ===== */
+function mkHwidCard(){
+ const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+ const card=h("div","pcard hcard");
+ const head=h("div","pc-head");
+ head.append(h("div","pc-eye","VrilzHub HWID"),h("div","pc-title",X("Reset HWID","Reset HWID")));
+ const perks=h("div","pc-perks");
+ [X("Free: 1 reset/day","Free: 1x/hari"),X("Premium: 3 resets/day","Premium: 3x/hari"),X("Resets at 00:00 WIB","Reset jam 00.00 WIB")].forEach(t=>perks.appendChild(h("span","",t)));
+ head.appendChild(perks);
+ const body=h("div","rh-body");
+ const lab=h("label","rh-lab",X("Your key","Key kamu"));
+ const inp=h("input","rh-in");inp.type="text";inp.autocomplete="off";inp.spellcheck=false;inp.autocapitalize="characters";inp.maxLength=120;
+ inp.placeholder=X("Paste your key here","Tempel key kamu di sini");
+ lab.htmlFor="rh-key";inp.id="rh-key";
+ const row=h("div","rh-row");
+ const bCheck=h("button","rh-btn ghost",X("Check key","Cek key"));bCheck.type="button";
+ const bReset=h("button","rh-btn main",X("Reset HWID","Reset HWID"));bReset.type="button";
+ row.append(bCheck,bReset);
+ const out=h("div","rh-out");out.setAttribute("aria-live","polite");
+ const note=h("div","rh-note",X("Resetting releases the key from your current Roblox username. Its remaining time stays the same.","Reset akan melepas key dari username Roblox yang sekarang. Sisa masa aktif key tidak berubah."));
+ body.append(lab,inp,row,out,note);
+ card.append(head,body);
+
+ let busy=false,armed=0;
+ const disarm=()=>{clearTimeout(armed);armed=0;bReset.classList.remove("armed");bReset.textContent=X("Reset HWID","Reset HWID")};
+ const setBusy=v=>{busy=v;bCheck.disabled=v;bReset.disabled=v;inp.disabled=v;card.classList.toggle("busy",v)};
+ const fmtLeft=ms=>{
+  const d=Math.floor(ms/86400000),hh=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);
+  if(d>0)return X(`${d} day${d>1?"s":""} ${hh} h`,`${d} hari ${hh} jam`);
+  if(hh>0)return X(`${hh} h ${m} min`,`${hh} jam ${m} mnt`);
+  return X(`${Math.max(1,m)} min`,`${Math.max(1,m)} menit`);
+ };
+ const say=(cls,txt)=>{out.innerHTML="";out.appendChild(h("div","rh-msg "+cls,txt))};
+ const showStatus=d=>{
+  out.innerHTML="";
+  const g=h("div","rh-grid");
+  const add=(k,v,cls)=>{const r=h("div","rh-r");r.append(h("span","rh-k",k),h("b","rh-v"+(cls?" "+cls:""),v));g.appendChild(r)};
+  add(X("Type","Tipe"),d.type==="PREMIUM"?"PREMIUM":"FREE",d.type==="PREMIUM"?"gold":"");
+  add(X("Status","Status"),d.state==="ACTIVE"?X("Active","Aktif"):X("Valid, not activated yet","Valid, belum diaktifkan"),"ok");
+  if(d.permanent)add(X("Time left","Sisa masa aktif"),X("Permanent","Permanen"),"ok");
+  else if(d.state==="ACTIVE")add(X("Time left","Sisa masa aktif"),fmtLeft(d.remaining_ms)+" ("+X(`≈ ${d.days_left} day${d.days_left>1?"s":""}`,`≈ ${d.days_left} hari`)+")");
+  else add(X("Duration","Durasi"),X(`${d.duration_days} day(s), starts when activated`,`${d.duration_days} hari, mulai saat diaktifkan`));
+  add(X("Linked to","Terikat ke"),d.bound?d.username_masked:X("Not linked","Belum terikat"));
+  add(X("Resets left today","Sisa reset hari ini"),`${d.resets_left} / ${d.resets_limit}`,d.resets_left===0?"bad":"");
+  out.appendChild(g);
+  if(d.resets_left===0&&d.bound)out.appendChild(h("div","rh-msg bad",X("Your daily limit has been used. Come back at 00:00 WIB.","Limit harian anda telah dipakai, kembali lagi jam 00.00 WIB.")));
+ };
+ const call=async path=>{
+  const key=inp.value.trim();
+  if(!key){say("bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return null}
+  setBusy(true);out.innerHTML="";out.appendChild(h("div","rh-msg wait",X("Checking…","Memeriksa…")));
+  try{
+   const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({key})});
+   const d=await r.json().catch(()=>({}));
+   return d;
+  }catch(e){say("bad",X("Connection failed. Please try again.","Koneksi gagal. Coba lagi."));return null}
+  finally{setBusy(false)}
+ };
+ bCheck.addEventListener("click",async()=>{
+  disarm();
+  const d=await call("/api/key/status");if(!d)return;
+  if(d.success)showStatus(d);else say("bad",d.message||X("Could not check the key.","Gagal mengecek key."));
+ });
+ bReset.addEventListener("click",async()=>{
+  if(busy)return;
+  if(!armed){
+   if(!inp.value.trim()){say("bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return}
+   bReset.classList.add("armed");bReset.textContent=X("Tap again to confirm","Tekan lagi untuk konfirmasi");
+   armed=setTimeout(disarm,6000);return;
+  }
+  disarm();
+  const d=await call("/api/key/reset-hwid");if(!d)return;
+  if(d.success){
+   showStatus(d);
+   out.insertBefore(h("div","rh-msg ok",X("HWID reset! You can now use this key on another Roblox account.","HWID berhasil direset! Sekarang key bisa dipakai di akun Roblox lain.")),out.firstChild);
+   showToast(X("HWID reset","HWID direset"));
+  }else if(d.limit_reached){
+   say("bad",X("Your daily limit has been used. Come back at 00:00 WIB.","Limit harian anda telah dipakai, kembali lagi jam 00.00 WIB."));
+  }else say("bad",d.message||X("Reset failed.","Reset gagal."));
+ });
+ inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bCheck.click()}});
+ inp.addEventListener("input",disarm);
+ return card;
+}
 const QI={
  premium:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 11H4.8L3 8z"/><path d="M5 22h14"/></svg>',
- help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="13" width="4.5" height="6.5" rx="2"/><rect x="17" y="13" width="4.5" height="6.5" rx="2"/><path d="M19.5 19.5c0 1.4-1.6 2.5-4 2.5h-2"/></svg>',
+ hwid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/><path d="M12 8.5v3.8l2.4 1.4"/></svg>',
  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6L20 3M16.5 6.5l3 3M14 9l2.2 2.2"/></svg>',
  use:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.3l5.8 3.7-5.8 3.7z"/></svg>'
 };
 const QD={
  premium:["See plans & prices","Lihat paket & harga"],
- help:["Talk to our staff","Chat dengan staf"],
+ hwid:["Move key to another account","Pindah key ke akun lain"],
  key:["Free key in minutes","Key gratis cepat"],
  use:["5-step setup guide","Panduan 5 langkah"]
 };
@@ -2371,10 +2484,10 @@ function mkMsg(m){
  else if(m.w==="me")d.textContent=X(...CHAT[m.k].q);
  else{
   const c=CHAT[m.k];
-  if(c.plans||c.guide){
+  if(c.plans||c.guide||c.hwid){
    d.classList.add("wide");
    const tx=document.createElement("div");tx.className="ctext";tx.textContent=X(...c.a);
-   d.append(tx,c.guide?mkGuideCard():mkPlanCard());
+   d.append(tx,c.guide?mkGuideCard():c.hwid?mkHwidCard():mkPlanCard());
   }else{
    d.textContent=X(...c.a);
    const b=document.createElement("a");b.className="btn primary";b.textContent=X(...c.act[1]);
@@ -2388,7 +2501,7 @@ function mkMsg(m){
 function renderChat(){
  cbody.innerHTML="";chatLog.forEach(m=>cbody.appendChild(mkMsg(m)));
  {const last=cbody.lastElementChild,lm=chatLog[chatLog.length-1];
-  if(last&&lm&&lm.w==="bot"&&lm.k&&lm.k!=="hi"&&(CHAT[lm.k].plans||CHAT[lm.k].guide))cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
+  if(last&&lm&&lm.w==="bot"&&lm.k&&lm.k!=="hi"&&(CHAT[lm.k].plans||CHAT[lm.k].guide||CHAT[lm.k].hwid))cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
   else cbody.scrollTop=cbody.scrollHeight}
  cq.innerHTML="";Object.keys(CHAT).forEach(k=>{const b=document.createElement("button");b.type="button";const ic=document.createElement("span");ic.className="qi";ic.innerHTML=QI[k]||"";const tw=document.createElement("span");tw.className="qw";const qt=document.createElement("span");qt.className="qt";qt.textContent=X(...CHAT[k].q);const qs=document.createElement("span");qs.className="qs";qs.textContent=X(...(QD[k]||["",""]));tw.append(qt,qs);b.append(ic,tw);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
  $("#cstat").textContent=!chatBusy?"Online":aiModel==="1.5"?X("Thinking deeply…","Sedang berpikir keras…"):X("Typing…","Mengetik…");paintModel();
