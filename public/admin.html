@@ -87,7 +87,7 @@ textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,32,58,.16)}
 /* satu halaman per menu */
 .main>.stats,.main>.panel{display:none}
 .main[data-view=top]>.stats{display:grid}
-.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders,.main[data-view=announce]>#announce{display:block;animation:in .35s ease}
+.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders,.main[data-view=hwid]>#hwid,.main[data-view=announce]>#announce{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;translate:0 8px}}
 
 .card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:6px}
@@ -324,6 +324,38 @@ th,td{padding:13px 12px}
 #delInactive:disabled:hover{filter:none}
 .dbacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 @media(max-width:520px){.dbacts{width:100%}.dbacts .btn{flex:1}}
+
+/* ===== menu sidebar berkelompok ===== */
+.navs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4a141c transparent;padding-bottom:10px}
+.nav-h{padding:16px 24px 6px;font-size:9.5px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--dim)}
+.nav-h:first-child{padding-top:4px}
+@media(min-width:861px){.nav{height:40px}.brand{padding-bottom:20px;margin-bottom:8px}.side-st{padding-top:16px}}
+@media(max-width:860px){.sidebar .nav-h{padding:12px 14px 4px;text-align:left}.sidebar .nav-h:first-child{padding-top:6px}.sidebar .navs{padding-bottom:6px}}
+
+/* ===== HWID Reset ===== */
+.hw-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:22px;border:1px solid var(--ln);border-radius:6px;background:rgba(0,0,0,.2);overflow:hidden}
+.hw-st{padding:16px 20px;min-width:0}
+.hw-st+.hw-st{border-left:1px solid var(--ln)}
+.hw-st span{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
+.hw-st b{display:block;margin-top:6px;font:600 34px/1 var(--serif);color:#fff;font-variant-numeric:lining-nums tabular-nums}
+#hwid .dbtools{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+#hwid .dbtools .sw{grid-column:1/-1}
+#hwid th{width:auto}
+#hwKeysWrap th:nth-child(1){width:21%}#hwKeysWrap th:nth-child(2){width:8%}#hwKeysWrap th:nth-child(3){width:14%}#hwKeysWrap th:nth-child(4){width:15%}#hwKeysWrap th:nth-child(5){width:10%}#hwKeysWrap th:nth-child(6){width:13%}#hwKeysWrap th:nth-child(7){width:10%}#hwKeysWrap th:nth-child(8){width:9%}
+#hwLogWrap th:nth-child(1){width:16%}#hwLogWrap th:nth-child(2){width:32%}#hwLogWrap th:nth-child(3){width:12%}#hwLogWrap th:nth-child(4){width:22%}#hwLogWrap th:nth-child(5){width:18%}
+.hw-none{color:var(--dim)}
+.hw-sub{display:block;margin-top:2px;font-size:11px;color:var(--dim)}
+.hw-own{font-weight:700;color:#fff}
+.hw-free{display:inline-block;padding:2px 7px;border:1px dashed var(--ln2);border-radius:2px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac2)}
+.hw-cnt b{font-size:15px;color:#fff}.hw-cnt .hot{color:var(--ac2)}
+#hwBody .btn.mini{width:100%;padding-inline:4px}
+@media(max-width:1240px){
+ #hwBody td:nth-child(n),#hwLog td:nth-child(n){grid-column:auto;order:0;padding-top:8px;padding-bottom:8px;border-bottom:0!important}
+ #hwBody td:before,#hwLog td:before{content:attr(data-l)}
+ #hwBody td:nth-child(1),#hwLog td:nth-child(2){grid-column:1/-1;order:-1;padding-top:14px;border-bottom:1px solid var(--ln)!important}
+ #hwBody td:nth-child(8){grid-column:1/-1;padding-bottom:14px}
+}
+@media(max-width:860px){.hw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-st:nth-child(3){border-left:0}.hw-st:nth-child(n+3){border-top:1px solid var(--ln)}.hw-st b{font-size:30px}#hwid .dbtools{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -349,18 +381,24 @@ th,td{padding:13px 12px}
   <div class="brand">VRILZ<small>KEY SYSTEM</small></div>
   <button id="menuBtn" class="menu-btn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button>
   <nav class="navs">
+   <div class="nav-h">Utama</div>
    <button class="nav on" data-go="top">Dashboard</button>
    <button class="nav" data-go="announce">Announcement</button>
+   <div class="nav-h">Key</div>
    <button class="nav" data-go="respawn">Respawn Keys</button>
    <button class="nav" data-go="breaks">Jadwal Libur</button>
    <button class="nav" data-go="generate">Generate Key</button>
    <button class="nav" data-go="database">Key Database</button>
+   <button class="nav" data-go="hwid">HWID Reset</button>
+   <div class="nav-h">Pengguna</div>
    <button class="nav" data-go="accounts">Accounts</button>
    <button class="nav" data-go="cooldown">Cooldown</button>
    <button class="nav" data-go="weekly">Limit Mingguan</button>
    <button class="nav" data-go="bans">Banned</button>
+   <div class="nav-h">Toko</div>
    <button class="nav" data-go="vouchers">Voucher</button>
    <button class="nav" data-go="orders">Pembeli</button>
+   <div class="nav-h">Sistem</div>
    <button class="nav" data-go="links">Link Settings</button>
   </nav>
   <div class="side-st"><span class="dot"></span>System online<span class="clock" id="wibClock">--:--:--<small>WIB</small></span></div>
@@ -534,6 +572,47 @@ th,td{padding:13px 12px}
    <div class="tw"><table>
     <thead><tr><th>ID</th><th>Key</th><th>Jenis</th><th>Durasi</th><th>User</th><th>Status</th><th>Expired</th><th>Aksi</th></tr></thead>
     <tbody id="keys"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+   </table></div>
+  </div>
+
+  <!-- HWID RESET -->
+  <div class="panel card" id="hwid">
+   <div class="ph"><h2>HWID Reset</h2><button id="hwReload" class="btn ghost mini" type="button">Refresh</button></div>
+   <p class="sub">Pantau key yang pernah direset HWID-nya: siapa pemilik pertama, siapa pemilik sekarang, berapa kali direset, dan kapan terakhir. Limit user: Free 1x per hari, Premium 3x per hari, kembali penuh jam 00.00 WIB.</p>
+
+   <div class="hw-stats">
+    <div class="hw-st"><span>Total reset</span><b id="hwTotal">0</b></div>
+    <div class="hw-st"><span>Reset hari ini</span><b id="hwToday">0</b></div>
+    <div class="hw-st"><span>Key pernah direset</span><b id="hwKeys">0</b></div>
+    <div class="hw-st"><span>Menunggu dipasang</span><b id="hwFree">0</b></div>
+   </div>
+
+   <div class="dbtools">
+    <div class="fgroup sw"><span class="flbl">Cari</span><input id="hwSearch" type="search" placeholder="Cari key, username, atau IP…" aria-label="Cari key, username, atau IP"></div>
+    <div class="fgroup"><span class="flbl">Tampilan</span>
+     <div class="seg" id="hwView">
+      <button type="button" data-hv="keys" aria-pressed="true">Per key <em id="hwCKeys">0</em></button>
+      <button type="button" data-hv="log" aria-pressed="false">Riwayat <em id="hwCLog">0</em></button>
+     </div>
+    </div>
+    <div class="fgroup"><span class="flbl">Filter</span>
+     <div class="seg" id="hwFilter">
+      <button type="button" data-hf="ALL" aria-pressed="true">Semua</button>
+      <button type="button" data-hf="TODAY" aria-pressed="false">Hari ini</button>
+      <button type="button" data-hf="FREE" aria-pressed="false">Free</button>
+      <button type="button" data-hf="PREMIUM" aria-pressed="false">Premium</button>
+     </div>
+    </div>
+   </div>
+   <div class="dbinfo"><span id="hwInfo">Memuat…</span><button id="hwClearKey" class="btn ghost mini hidden" type="button">Tampilkan semua key</button></div>
+
+   <div class="tw" id="hwKeysWrap"><table>
+    <thead><tr><th>Key</th><th>Jenis</th><th>Pemilik pertama</th><th>Pemilik sekarang</th><th>Reset</th><th>Terakhir</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody id="hwBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+   </table></div>
+   <div class="tw hidden" id="hwLogWrap"><table>
+    <thead><tr><th>Waktu</th><th>Key</th><th>Jenis</th><th>Dilepas dari</th><th>IP</th></tr></thead>
+    <tbody id="hwLog"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
    </table></div>
   </div>
 
@@ -1113,6 +1192,52 @@ $("bnBody").addEventListener("click",async e=>{
  try{const{d}=await api("/api/admin/bans/unban",{method:"POST",body:JSON.stringify({id:Number(reset?b.dataset.wipe:b.dataset.unban),reset})});toast(d.message||"Gagal");loadBans()}catch(e){toast("Gagal membuka blokir")}});
 $("bnReload").addEventListener("click",loadBans);
 document.querySelector('[data-go="bans"]').addEventListener("click",loadBans);
+/* ---- HWID Reset ---- */
+let hwData=null,hwView="keys",hwF="ALL",hwKey=null;
+const hwWho=n=>n?`<span class="hw-own">${esc(n)}</span>`:'<span class="hw-none">—</span>';
+const hwDaysLeft=k=>{if(!k.exists)return"Key dihapus";if(k.permanent)return"Permanen";if(!k.expires_at)return"Belum aktif";const ms=k.expires_at-hwData.now;if(ms<=0||!k.active)return"Expired";const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000);return d>0?d+" hari "+h+" jam":h+" jam"};
+function hwMatch(q,vals){return!q||vals.some(v=>v&&String(v).toLowerCase().includes(q))}
+function renderHwid(){
+ if(!hwData)return;
+ const q=$("hwSearch").value.trim().toLowerCase(),D=hwData;
+ const keys=D.keys.filter(k=>hwMatch(q,[k.key,k.first_owner,k.current_username,k.last_ip])&&(hwF==="ALL"||(hwF==="TODAY"?k.today>0:k.type===hwF))&&(!hwKey||k.key_id===hwKey));
+ const log=D.history.filter(h=>hwMatch(q,[h.key,h.old_username,h.ip])&&(hwF==="ALL"||(hwF==="TODAY"?h.created_at>=D.today_start:h.type===hwF))&&(!hwKey||h.key_id===hwKey));
+ $("hwTotal").textContent=D.stats.total_resets;$("hwToday").textContent=D.stats.today_resets;$("hwKeys").textContent=D.stats.keys_reset;$("hwFree").textContent=D.stats.unbound;
+ $("hwCKeys").textContent=keys.length;$("hwCLog").textContent=log.length;
+ $("hwKeysWrap").classList.toggle("hidden",hwView!=="keys");$("hwLogWrap").classList.toggle("hidden",hwView!=="log");
+ $("hwClearKey").classList.toggle("hidden",!hwKey);
+ $("hwInfo").innerHTML=hwView==="keys"?"Key pernah direset: <b>"+keys.length+"</b> dari "+D.keys.length:"Riwayat reset: <b>"+log.length+"</b> dari "+D.history.length+" terbaru";
+ const dash='<span class="hw-none">—</span>';
+ $("hwBody").innerHTML=keys.length?keys.map(k=>{
+  const prem=k.type==="PREMIUM";
+  const st=!k.exists?'<span class="st st-off">DIHAPUS</span>':(k.active&&(k.permanent||(k.expires_at&&k.expires_at>D.now)))?'<span class="st st-on">AKTIF</span>':'<span class="st st-exp">EXPIRED</span>';
+  const now=k.current_username?hwWho(k.current_username)+`<span class="hw-sub">pemilik ke-${k.owner_count}</span>`:(k.exists&&k.active?'<span class="hw-free">Terbebas</span>':dash);
+  return `<tr><td data-l="Key">${k.key?`<div class="kc"><code>${esc(k.key)}</code><button class="cp" data-copy="${esc(k.key)}" title="Copy key" aria-label="Copy key">Copy</button></div>`:'<span class="hw-none">Key sudah dihapus</span>'}</td>
+  <td data-l="Jenis">${k.type?`<span class="badge ${prem?"b-prem":"b-free"}">${prem?"Premium":"Free"}</span>`:dash}</td>
+  <td data-l="Pemilik pertama">${hwWho(k.first_owner)}</td>
+  <td data-l="Pemilik sekarang">${now}</td>
+  <td data-l="Reset" class="hw-cnt"><b>${k.total}x</b><span class="hw-sub ${k.today?"hot":""}">${k.today} hari ini</span></td>
+  <td data-l="Terakhir reset">${fmtWib(k.last_at)} WIB<span class="hw-sub">${esc(k.last_ip||"—")}</span></td>
+  <td data-l="Status">${st}<span class="hw-sub">${esc(hwDaysLeft(k))}</span></td>
+  <td data-l="Aksi"><button class="btn ghost mini" type="button" data-hwlog="${Number(k.key_id)}">Riwayat</button></td></tr>`}).join(""):`<tr><td colspan="8" class="empty">${D.keys.length?"Tidak ada yang cocok dengan filter.":"Belum ada key yang direset."}</td></tr>`;
+ $("hwLog").innerHTML=log.length?log.map(h=>{const prem=h.type==="PREMIUM";
+  return `<tr><td data-l="Waktu">${fmtWib(h.created_at)} WIB</td>
+  <td data-l="Key">${h.key?`<div class="kc"><code>${esc(h.key)}</code><button class="cp" data-copy="${esc(h.key)}" title="Copy key" aria-label="Copy key">Copy</button></div>`:'<span class="hw-none">Key sudah dihapus</span>'}</td>
+  <td data-l="Jenis">${h.type?`<span class="badge ${prem?"b-prem":"b-free"}">${prem?"Premium":"Free"}</span>`:dash}</td>
+  <td data-l="Dilepas dari">${hwWho(h.old_username)}</td>
+  <td data-l="IP">${esc(h.ip||"—")}</td></tr>`}).join(""):`<tr><td colspan="5" class="empty">${D.history.length?"Tidak ada yang cocok dengan filter.":"Belum ada riwayat reset."}</td></tr>`;
+}
+async function loadHwid(){try{const{d}=await api("/api/admin/hwid");if(d.success){hwData=d;renderHwid()}else $("hwInfo").textContent=d.message||"Gagal memuat."}catch(e){$("hwInfo").textContent="Gagal memuat."}}
+$("hwSearch").addEventListener("input",renderHwid);
+$("hwView").addEventListener("click",e=>{const b=e.target.closest("[data-hv]");if(!b)return;hwView=b.dataset.hv;$("hwView").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderHwid()});
+$("hwFilter").addEventListener("click",e=>{const b=e.target.closest("[data-hf]");if(!b)return;hwF=b.dataset.hf;$("hwFilter").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderHwid()});
+$("hwClearKey").addEventListener("click",()=>{hwKey=null;renderHwid()});
+$("hwReload").addEventListener("click",()=>{loadHwid();toast("Data HWID diperbarui")});
+$("hwid").addEventListener("click",e=>{
+ const c=e.target.closest("[data-copy]");if(c){copyText(c.dataset.copy,"Key disalin!");return}
+ const b=e.target.closest("[data-hwlog]");if(!b)return;
+ hwKey=Number(b.dataset.hwlog);hwView="log";$("hwView").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.hv==="log"));renderHwid();$("hwInfo").scrollIntoView({behavior:"smooth",block:"center"})});
+document.querySelector('[data-go="hwid"]').addEventListener("click",loadHwid);
 /* ---- Pembeli (Buy now premium) ---- */
 function renderOrders(d){
  const L=d.orders||[],paid=L.filter(o=>o.status==="paid"),sum=paid.reduce((a,o)=>a+Number(o.amount||0),0);
