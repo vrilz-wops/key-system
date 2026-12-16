@@ -2887,7 +2887,7 @@ CUSTOMER SUPPORT:
 - Answer buyer and customer questions completely from the facts here and the LIVE DATA. For problems: give the likely cause, then the steps; ask one specific question only if needed (game, executor, device, error text). Never repeat a fix the user says already failed.
 - Checkout: the total is the plan price plus a "Pajak website" fee (totals are in LIVE DATA). A voucher code can be entered at checkout: first purchase only, once per user, and it can expire or run out. The key appears on the website after payment and is emailed to the Gmail given.
 - Paid but no key: keep the payment page open a moment, check Gmail inbox and Spam, then contact Discord staff with the order ID and proof of payment. Never promise a refund.
-- Banned: it comes from bypassing the key mission; wait until it ends, or send one appeal per ban from the website (the ban appeal box); admin or the automatic AI reviews it.
+- Banned: it comes from bypassing the key mission; wait until it ends, or send one appeal per ban from the website (the ban appeal box); admin or the automatic AI reviews it. They can also appeal right here in chat by typing "banding: " followed by what happened (at least 10 characters). You cannot accept appeals yourself, so never claim a ban was lifted.
 - Troubleshooting: key invalid/expired (free key must be redeemed within 1 hour and lasts 24 hours; check for typos and spaces), loader error (executor may not support HttpGet/loadstring, try updating or switching executor, check the game is supported), script not showing (execute again inside the game, wait a few seconds), anything else: send to Discord staff.
 - About VrilzHub only: never invent facts, features, prices, executors, update dates or game support that are not written above. If you are not sure, say so and send the user to the Discord staff.
 - You do not have any real key. Never generate, guess or invent a key, and never claim to know the current daily keys: tell the user to take them from the Daily Keys section.
@@ -3028,6 +3028,24 @@ function redactSecrets(text, env) {
     return text.replace(/\b(gsk_|sk-|bp_live_|bp_test_|ghp_)[A-Za-z0-9_-]{12,}/g, "[disembunyikan]");
 }
 
+// Banding lewat chat: "banding: cerita". Diputuskan oleh alur banding yang sama (mode diatur di admin),
+// bukan oleh AI obrolan, supaya tidak bisa dibujuk lewat chat.
+async function chatAppeal(request, env, text) {
+    const m = text.match(/^\s*(banding|appeal)\s*[:,-]\s*([\s\S]*)$/i);
+    if (!m) return null;
+    const id = m[1].toLowerCase() === "banding";
+    const res = await appealSubmit(new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ message: m[2] }) }), env);
+    const d = await res.json().catch(() => ({}));
+    const reply = d.status === "accepted" ? (id ? "Banding kamu diterima, blokir sudah dibuka. Muat ulang halaman ini ya." : "Your appeal was accepted and the ban is lifted. Please reload the page.")
+        : d.status === "pending" ? (id ? "Banding kamu sudah terkirim dan menunggu diperiksa admin." : "Your appeal was sent and is waiting for admin review.")
+        : d.status === "rejected" ? (id ? "Banding untuk ban ini sudah ditolak." : "The appeal for this ban was rejected.")
+        : d.message || (id ? "Banding gagal dikirim, coba lagi." : "Could not send the appeal, please try again.");
+    const out = json({ success: true, reply });
+    const cookie = res.headers.get("Set-Cookie");
+    if (cookie) out.headers.append("Set-Cookie", cookie);
+    return out;
+}
+
 async function handleAiAsk(request, env) {
     try {
         if (!env.GROQ_API_KEY) return json({ success: false, message: "Asisten AI belum dikonfigurasi." }, 503);
@@ -3056,6 +3074,9 @@ async function handleAiAsk(request, env) {
             }
             if (Math.random() < 0.02) await env.DB.prepare(`DELETE FROM ai_rate WHERE win < ?`).bind(win - 60).run();
         } catch {}
+
+        const appealed = await chatAppeal(request, env, msgs[msgs.length - 1].content);
+        if (appealed) return appealed;
 
         const live = await aiContext(env, request, ip);
         const pro = b.model !== "1.0";
