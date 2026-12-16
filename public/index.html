@@ -1727,7 +1727,7 @@ html.fx-off #acct.menu .vx-drawer nav button{opacity:1;transform:none}
  <div class="chd"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><div><b>VrilzHub Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
  <div class="cbody" id="cbody"></div>
  <div class="cq" id="cq"></div>
- <form class="cask" id="cask" autocomplete="off"><input id="cin" type="text" maxlength="400" enterkeyhint="send"><button class="cgo" id="csend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4Z"/></svg></button></form>
+ <form class="cask" id="cask" autocomplete="off"><input id="cin" type="text" maxlength="400" enterkeyhint="send"><div class="cmodel" id="cmodel" role="group" aria-label="Model AI" hidden><button type="button" data-m="1.0"><b>Model 1.0</b><small></small></button><button type="button" data-m="1.5"><b>Model 1.5</b><small></small></button></div><button class="cmt" id="cmt" type="button" aria-label="Pilih model AI" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3.5 7l5 5-5 5"/></svg></button><button class="cgo" id="csend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4Z"/></svg></button></form>
 </div>
 <button class="totop" id="totop" aria-label="Back to top">↑</button>
 <div id="shop" role="dialog" aria-modal="true" aria-label="Checkout"><nav class="nav" id="spBar"><div class="brand"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span>VrilzHub</div><div class="nr"><button class="sp-x" id="spX" type="button" aria-label="Close">✕</button></div></nav><div class="sp-main" id="spMain"></div></div>
@@ -2331,6 +2331,15 @@ const QD={
  use:["5-step setup guide","Panduan 5 langkah"]
 };
 const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
+let aiModel="1.5";try{if(localStorage.getItem("vz_model")==="1.0")aiModel="1.0"}catch(e){}
+function paintModel(){
+ document.querySelectorAll("#cmodel button").forEach(b=>{const on=b.dataset.m===aiModel;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=chatBusy;
+  b.querySelector("small").textContent=b.dataset.m==="1.0"?X("Fast","Cepat"):X("Smartest + web","Paling pintar + web")});
+}
+document.querySelectorAll("#cmodel button").forEach(b=>b.addEventListener("click",()=>{aiModel=b.dataset.m;try{localStorage.setItem("vz_model",aiModel)}catch(e){}paintModel();showModels(false)}));
+function showModels(o){document.querySelector("#cmodel").hidden=!o;document.querySelector("#cmt").setAttribute("aria-expanded",o)}
+document.querySelector("#cmt").addEventListener("click",()=>showModels(document.querySelector("#cmodel").hidden));
+addEventListener("click",e=>{if(!e.target.closest("#cmodel,#cmt"))showModels(false)});
 let chatLog=[],chatBusy=false;/* items: {w:"bot"|"me",k:key|"hi"} */
 function mkCodeCard(code){
  const c=document.createElement("div");c.className="ccode";
@@ -2382,7 +2391,7 @@ function renderChat(){
   if(last&&lm&&lm.w==="bot"&&lm.k&&lm.k!=="hi"&&(CHAT[lm.k].plans||CHAT[lm.k].guide))cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
   else cbody.scrollTop=cbody.scrollHeight}
  cq.innerHTML="";Object.keys(CHAT).forEach(k=>{const b=document.createElement("button");b.type="button";const ic=document.createElement("span");ic.className="qi";ic.innerHTML=QI[k]||"";const tw=document.createElement("span");tw.className="qw";const qt=document.createElement("span");qt.className="qt";qt.textContent=X(...CHAT[k].q);const qs=document.createElement("span");qs.className="qs";qs.textContent=X(...(QD[k]||["",""]));tw.append(qt,qs);b.append(ic,tw);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
- $("#cstat").textContent=X("Online","Online");
+ $("#cstat").textContent=!chatBusy?"Online":aiModel==="1.5"?X("Thinking deeply…","Sedang berpikir keras…"):X("Typing…","Mengetik…");paintModel();
  $("#cin").placeholder=X("Ask me anything…","Tanya apa saja…");$("#csend").setAttribute("aria-label",X("Send","Kirim"));$("#cin").setAttribute("aria-label",X("Ask a question","Tulis pertanyaan"));$("#csend").disabled=chatBusy;
  cfab.setAttribute("aria-label",X("Chat assistant","Asisten chat"));$("#cx").setAttribute("aria-label",X("Close","Tutup"));
 }
@@ -2395,9 +2404,9 @@ function askChat(k){
 async function askAI(text){
  if(chatBusy)return;chatBusy=true;chatLog.push({w:"me",t:text});renderChat();
  const ty=document.createElement("div");ty.className="ctyp";ty.innerHTML="<i></i><i></i><i></i>";cbody.appendChild(ty);cbody.scrollTop=cbody.scrollHeight;
- const hist=chatLog.filter(m=>m.t!==undefined&&!m.err).slice(-8).map(m=>({role:m.w==="me"?"user":"assistant",content:m.t}));
+ const hist=chatLog.filter(m=>m.t!==undefined&&!m.err).slice(-16).map(m=>({role:m.w==="me"?"user":"assistant",content:m.t}));
  let out;
- try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist})});const d=await r.json().catch(()=>({}));
+ try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:hist,model:aiModel})});const d=await r.json().catch(()=>({}));
   out=d.success?{w:"bot",t:d.reply}:{w:"bot",t:d.message||X("The assistant is unavailable right now.","Asisten lagi tidak bisa dipakai."),err:1}}
  catch(e){out={w:"bot",t:X("Connection failed. Please try again.","Koneksi gagal. Coba lagi."),err:1}}
  chatBusy=false;chatLog.push(out);renderChat();$("#cin").focus()}
@@ -4680,6 +4689,35 @@ body.rb-hide .rb{opacity:0!important;transform:translateX(-130%)!important;point
  .cwin .cq .qt{font-size:12px}
  .cwin .cq .qs{display:none}
 }
+</style>
+<style>
+/* pilihan model asisten: > menyatu di dalam kolom ketik */
+.cwin .cask{position:relative}
+.cwin .cask input{padding-right:42px}
+.cwin .cmt{flex:none;position:relative;width:36px;height:36px;margin-left:-48px;margin-right:4px;padding:0;background:transparent;border:0;box-shadow:none;border-radius:50%;color:var(--mu);cursor:pointer;display:grid;place-items:center}
+.cmt svg{width:9px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.cmt:hover,.cmt[aria-expanded="true"]{color:#fff}
+.cmt[aria-expanded="true"] svg{transform:rotate(-90deg)}
+.cmodel{position:absolute;right:62px;bottom:calc(100% - 4px);width:160px;display:flex;flex-direction:column;gap:2px;padding:5px;background:rgba(18,7,10,.74);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);border-radius:16px;z-index:3}
+.cmodel[hidden]{display:none}
+.cmodel button{font:inherit;text-align:left;color:var(--mu);background:transparent;border:0;border-radius:11px;padding:7px 11px;cursor:pointer;line-height:1.25}
+.cmodel b{display:block;font-size:12.5px;font-weight:600}
+.cmodel small{display:block;font-size:10.5px;opacity:.7}
+.cmodel button.on{color:#fff;background:rgba(255,255,255,.09)}
+.cmodel button:disabled{cursor:default;opacity:.7}
+</style>
+<style>
+/* menu model: kaca merah ala iPhone */
+.cwin .cmodel{width:196px;gap:0;padding:0;overflow:hidden;border-radius:20px;background:linear-gradient(160deg,rgba(255,72,88,.28),rgba(120,10,28,.34) 45%,rgba(30,6,11,.55));backdrop-filter:blur(26px) saturate(190%);-webkit-backdrop-filter:blur(26px) saturate(190%);border:1px solid rgba(255,179,186,.22);box-shadow:0 18px 44px rgba(0,0,0,.5),0 0 28px rgba(255,42,61,.18),inset 0 1px 0 rgba(255,255,255,.2);transform-origin:bottom right;animation:vzpop .24s cubic-bezier(.2,1.3,.4,1)}
+.cwin .cmodel[hidden]{display:none}
+.cwin .cmodel button{position:relative;border-radius:0;padding:11px 40px 11px 16px;color:#fff1f2;background:transparent}
+.cwin .cmodel button+button{border-top:1px solid rgba(255,190,196,.16)}
+.cwin .cmodel button:active{background:rgba(255,255,255,.14)}
+.cwin .cmodel button.on{background:rgba(255,255,255,.08)}
+.cwin .cmodel button.on:after{content:"";position:absolute;right:18px;top:50%;width:6px;height:11px;margin-top:-8px;border:solid #ff8a96;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cmodel b{font-size:13.5px}
+@keyframes vzpop{from{opacity:0;transform:scale(.85) translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.cwin .cmodel{animation:none}}
 </style>
 </body>
 </html>
