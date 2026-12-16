@@ -558,6 +558,13 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .rh-msg.rh-wait{color:var(--mu)}
 .rh-grid+.rh-msg{margin-top:8px}
 .rh-note{font-size:11.5px;line-height:1.5;color:var(--mu);white-space:normal}
+/* ===== daftar harga ringkas (model 1.0) ===== */
+.plite{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:8px;white-space:normal}
+.pl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--ln);background:rgba(255,255,255,.02);color:var(--tx);font-size:13px;text-align:left;transition:.2s}
+.pl-row:hover{border-color:var(--ac);background:rgba(255,42,61,.1)}
+.pl-n{min-width:0;font-weight:700}
+.pl-p{flex:none;font-weight:800;color:var(--ac2)}
+.cm.wide .plite{margin-top:0}
 /* ===== Loader premium terminal ===== */
 .term{background:linear-gradient(180deg,rgba(32,9,15,.94),rgba(11,4,7,.97));border-color:rgba(255,100,115,.55)}
 .tprog{height:2px;background:rgba(255,72,88,.12)}
@@ -2235,8 +2242,8 @@ loadDaily();setInterval(loadDaily,15000);setInterval(paintDaily,1000);
 let DISCORD="https://discord.gg/sWGKFdPdR";
 const CHAT={
  premium:{q:["Need a premium key?","Butuh key premium?"],a:["Level up with Premium! Pick a plan below, pay, and your key appears automatically.","Naik level dengan Premium! Pilih paket di bawah, bayar, lalu key muncul otomatis."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]],plans:true},
- hwid:{q:["Reset HWID","Reset HWID"],a:["Paste your key to check it, or release it from your Roblox account so you can use it on another one. Free keys: 1 reset/day. Premium: 3 resets/day.","Tempel key kamu untuk dicek, atau lepaskan dari akun Roblox-mu supaya bisa dipakai di akun lain. Key free: 1x reset/hari. Premium: 3x reset/hari."],hwid:true},
- key:{q:["How to create a key?","Cara buat key?"],a:["Quick steps:\n1. Press Start mission.\n2. Finish the 3 tasks in the popup.\n3. Complete the LootLabs checkpoint (just 1).\n4. Press Create key and copy it.","Langkah singkat:\n1. Klik Start mission.\n2. Selesaikan 3 tugas di popup.\n3. Selesaikan 1 checkpoint LootLabs.\n4. Klik Create key lalu salin."],act:["create",["Go to Create Key","Ke Buat Key"]]},
+ hwid:{q:["Reset HWID","Reset HWID"],a:["Paste your key to check it, or release it from your Roblox account so you can use it on another one. Free keys: 1 reset/day. Premium: 3 resets/day.","Tempel key kamu untuk dicek, atau lepaskan dari akun Roblox-mu supaya bisa dipakai di akun lain. Key free: 1x reset/hari. Premium: 3x reset/hari."],hwid:true,only:"1.5"},
+ key:{q:["How to create a key?","Cara buat key?"],a:["Quick steps:\n1. Press Start mission.\n2. Finish the 3 tasks in the popup.\n3. Complete the LootLabs checkpoint (just 1).\n4. Press Create key and copy it.\n\nGood to know: 3 new keys per week (resets Monday 00:00 WIB), with a 2-hour pause after each key. Redeem within 1 hour.","Langkah singkat:\n1. Klik Start mission.\n2. Selesaikan 3 tugas di popup.\n3. Selesaikan 1 checkpoint LootLabs.\n4. Klik Create key lalu salin.\n\nPerlu tahu: maksimal 3 key baru per minggu (reset Senin 00.00 WIB), jeda 2 jam setiap buat key. Redeem maksimal 1 jam setelah key dibuat."],act:["create",["Go to Create Key","Ke Buat Key"]]},
  use:{q:["How to use the script?","Cara pakai script?"],a:["Here is the quick guide, from copying the loader to your first run.","Ini panduan singkatnya, dari salin loader sampai pertama jalan."],guide:true}
 };
 /* plans: [nameEN, nameID, usd, idr text, days (0 = lifetime), idr number, hot] */
@@ -2434,6 +2441,31 @@ function mkHwidCard(){
  inp.addEventListener("input",disarm);
  return card;
 }
+
+/* ===== template model 1.0 (Fast): singkat & langsung, beda dari 1.5 ===== */
+const CHAT10={
+ premium:{q:["Premium key","Key premium"],a:["Premium plans. Tap one to buy.","Paket premium. Ketuk salah satu untuk beli."],lite:true},
+ key:{q:["Create key","Buat key"],a:["Start mission → 3 tasks → 1 checkpoint → Create key.","Start mission → 3 tugas → 1 checkpoint → Create key."],act:["create",["Create key ↗","Buat key ↗"]]},
+ use:{q:["Use script","Pakai script"],a:["Copy the loader, join a supported game, run it, then redeem your key.","Salin loader, masuk game yang didukung, jalankan, lalu redeem key."],code:true}
+};
+const QD10={
+ premium:["Price list","Daftar harga"],
+ key:["Quick steps","Langkah singkat"],
+ use:["Copy loader","Salin loader"]
+};
+const HI10=["Hi! ⚡ Fast mode","Halo! ⚡ Mode Cepat"],HI10D=["Short answers, straight to the point. Tap a topic.","Jawaban singkat dan langsung. Pilih topik di bawah."];
+const cdef=(k,mo)=>{mo=mo||aiModel;const b=CHAT[k];return mo==="1.0"&&CHAT10[k]?Object.assign({},b,CHAT10[k]):b};
+const cavail=(k,mo)=>(mo||aiModel)==="1.5"||CHAT[k].only!=="1.5";
+function mkPlanLite(){
+ const w=document.createElement("div");w.className="plite";
+ PLANS.forEach((p,i)=>{
+  const b=document.createElement("button");b.type="button";b.className="pl-row";
+  const n=document.createElement("span");n.className="pl-n";n.textContent=X(p[0],p[1]);
+  const r=document.createElement("span");r.className="pl-p";r.textContent=p[3];
+  b.append(n,r);b.addEventListener("click",()=>window.openShop&&openShop(["3d","10d","15d","30d","perm"][i]));
+  w.appendChild(b)});
+ return w;
+}
 const QI={
  premium:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 11H4.8L3 8z"/><path d="M5 22h14"/></svg>',
  hwid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/><path d="M12 8.5v3.8l2.4 1.4"/></svg>',
@@ -2452,7 +2484,7 @@ function paintModel(){
  document.querySelectorAll("#cmodel button").forEach(b=>{const on=b.dataset.m===aiModel;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=chatBusy;
   b.querySelector("small").textContent=b.dataset.m==="1.0"?X("Fast","Cepat"):X("Smartest + web","Paling pintar + web")});
 }
-document.querySelectorAll("#cmodel button").forEach(b=>b.addEventListener("click",()=>{aiModel=b.dataset.m;try{localStorage.setItem("vz_model",aiModel)}catch(e){}paintModel();showModels(false)}));
+document.querySelectorAll("#cmodel button").forEach(b=>b.addEventListener("click",()=>{aiModel=b.dataset.m;try{localStorage.setItem("vz_model",aiModel)}catch(e){}if(chatLog.length===1&&chatLog[0].k==="hi")chatLog[0].mo=aiModel;paintModel();showModels(false);if(document.body.classList.contains("chat-open"))renderChat()}));
 function showModels(o){document.querySelector("#cmodel").hidden=!o;document.querySelector("#cmt").setAttribute("aria-expanded",o)}
 document.querySelector("#cmt").addEventListener("click",()=>showModels(document.querySelector("#cmodel").hidden));
 addEventListener("click",e=>{if(!e.target.closest("#cmodel,#cmt"))showModels(false)});
@@ -2483,14 +2515,14 @@ function mkMsg(m){
  part(m.t.slice(hit.index+hit[0].length));
  return d;
 }
- if(m.k==="hi"){d.classList.add("hi");const t=document.createElement("div");t.className="hi-t";t.textContent=X("Hi! 👋 Welcome to VrilzHub","Halo! 👋 Selamat datang di VrilzHub");const x=document.createElement("div");x.className="hi-d";x.textContent=X("I'm your assistant. Tap a topic below or type your own question.","Saya asisten kamu. Pilih topik di bawah atau ketik pertanyaanmu sendiri.");d.append(t,x)}
- else if(m.w==="me")d.textContent=X(...CHAT[m.k].q);
+ if(m.k==="hi"){d.classList.add("hi");const f=m.mo==="1.0";const t=document.createElement("div");t.className="hi-t";t.textContent=f?X(...HI10):X("Hi! 👋 Welcome to VrilzHub","Halo! 👋 Selamat datang di VrilzHub");const x=document.createElement("div");x.className="hi-d";x.textContent=f?X(...HI10D):X("I'm your assistant. Tap a topic below or type your own question.","Saya asisten kamu. Pilih topik di bawah atau ketik pertanyaanmu sendiri.");d.append(t,x)}
+ else if(m.w==="me")d.textContent=X(...cdef(m.k,m.mo).q);
  else{
-  const c=CHAT[m.k];
-  if(c.plans||c.guide||c.hwid){
+  const c=cdef(m.k,m.mo);
+  if(c.plans||c.guide||c.hwid||c.lite||c.code){
    d.classList.add("wide");
    const tx=document.createElement("div");tx.className="ctext";tx.textContent=X(...c.a);
-   d.append(tx,c.guide?mkGuideCard():c.hwid?mkHwidCard():mkPlanCard());
+   d.append(tx,c.guide?mkGuideCard():c.hwid?mkHwidCard():c.lite?mkPlanLite():c.code?mkCodeCard(LOADER):mkPlanCard());
   }else{
    d.textContent=X(...c.a);
    const b=document.createElement("a");b.className="btn primary";b.textContent=X(...c.act[1]);
@@ -2504,18 +2536,18 @@ function mkMsg(m){
 function renderChat(){
  cbody.innerHTML="";chatLog.forEach(m=>cbody.appendChild(mkMsg(m)));
  {const last=cbody.lastElementChild,lm=chatLog[chatLog.length-1];
-  if(last&&lm&&lm.w==="bot"&&lm.k&&lm.k!=="hi"&&(CHAT[lm.k].plans||CHAT[lm.k].guide||CHAT[lm.k].hwid))cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
+  if(last&&lm&&lm.w==="bot"&&lm.k&&lm.k!=="hi"&&(()=>{const c=cdef(lm.k,lm.mo);return c.plans||c.guide||c.hwid||c.lite||c.code})())cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
   else cbody.scrollTop=cbody.scrollHeight}
- cq.innerHTML="";Object.keys(CHAT).forEach(k=>{const b=document.createElement("button");b.type="button";const ic=document.createElement("span");ic.className="qi";ic.innerHTML=QI[k]||"";const tw=document.createElement("span");tw.className="qw";const qt=document.createElement("span");qt.className="qt";qt.textContent=X(...CHAT[k].q);const qs=document.createElement("span");qs.className="qs";qs.textContent=X(...(QD[k]||["",""]));tw.append(qt,qs);b.append(ic,tw);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
+ cq.innerHTML="";Object.keys(CHAT).filter(k=>cavail(k)).forEach(k=>{const b=document.createElement("button");b.type="button";const ic=document.createElement("span");ic.className="qi";ic.innerHTML=QI[k]||"";const tw=document.createElement("span");tw.className="qw";const qt=document.createElement("span");qt.className="qt";qt.textContent=X(...cdef(k).q);const qs=document.createElement("span");qs.className="qs";qs.textContent=X(...((aiModel==="1.0"&&QD10[k]?QD10[k]:QD[k])||["",""]));tw.append(qt,qs);b.append(ic,tw);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
  $("#cstat").textContent=!chatBusy?"Online":aiModel==="1.5"?X("Thinking deeply…","Sedang berpikir keras…"):X("Typing…","Mengetik…");paintModel();
  $("#cin").placeholder=X("Ask me anything…","Tanya apa saja…");$("#csend").setAttribute("aria-label",X("Send","Kirim"));$("#cin").setAttribute("aria-label",X("Ask a question","Tulis pertanyaan"));$("#csend").disabled=chatBusy;
  cfab.setAttribute("aria-label",X("Chat assistant","Asisten chat"));$("#cx").setAttribute("aria-label",X("Close","Tutup"));
 }
 function askChat(k){
- if(chatBusy)return;chatBusy=true;
- chatLog.push({w:"me",k});renderChat();
+ if(chatBusy||!cavail(k))return;chatBusy=true;const mo=aiModel;
+ chatLog.push({w:"me",k,mo});renderChat();
  const t=document.createElement("div");t.className="ctyp";t.innerHTML="<i></i><i></i><i></i>";cbody.appendChild(t);cbody.scrollTop=cbody.scrollHeight;
- setTimeout(()=>{chatBusy=false;chatLog.push({w:"bot",k});renderChat()},calm?0:650);
+ setTimeout(()=>{chatBusy=false;chatLog.push({w:"bot",k,mo});renderChat()},calm?0:(mo==="1.0"?250:850));
 }
 /* indikator berpikir: teks status bergelombang */
 function mkThink(q){
@@ -2544,7 +2576,7 @@ async function askAI(text){
 $("#cask").addEventListener("submit",e=>{e.preventDefault();const i=$("#cin"),t=i.value.trim();if(!t||chatBusy)return;i.value="";askAI(t)});
 function setChat(open){
  document.body.classList.toggle("chat-open",open);cfab.setAttribute("aria-expanded",open);
- if(open&&!chatLog.length)chatLog.push({w:"bot",k:"hi"});
+ if(open&&!chatLog.length)chatLog.push({w:"bot",k:"hi",mo:aiModel});
  if(open)renderChat();
 }
 cfab.addEventListener("click",()=>setChat(!document.body.classList.contains("chat-open")));
