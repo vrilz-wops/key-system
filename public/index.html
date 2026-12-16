@@ -558,33 +558,33 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .rh-msg.rh-wait{color:var(--mu)}
 .rh-grid+.rh-msg{margin-top:8px}
 .rh-note{font-size:11.5px;line-height:1.5;color:var(--mu);white-space:normal}
-/* ===== kartu model 1.0 (Fast): daftar bersih, logo V ===== */
-.q10{min-width:0;margin-top:12px;padding:12px;border-radius:18px;border:1px solid var(--ln2);white-space:normal;background:linear-gradient(180deg,#1d0a0f,#0d0507);box-shadow:0 16px 36px rgba(0,0,0,.45)}
+/* ===== kartu model 1.0 (Fast): banner kiri + petak, beda dari 1.5 ===== */
+.q10{min-width:0;margin-top:12px;overflow:hidden;padding:0 12px 12px;border-radius:22px;white-space:normal;border:1.5px solid transparent;background:linear-gradient(170deg,#1f0a10,#0b0406) padding-box,linear-gradient(150deg,#ff6b78,rgba(255,42,61,.18) 45%,rgba(255,42,61,.55)) border-box;box-shadow:0 22px 48px rgba(0,0,0,.5),0 0 34px rgba(255,42,61,.16)}
 .cm.wide .q10{margin-top:0}
-.q10-head{display:flex;align-items:center;gap:11px;padding:2px 2px 12px;margin-bottom:10px;border-bottom:1px solid var(--ln)}
-.q10-logo svg{display:block;width:34px;height:32px}
-.q10-head b{display:block;font:800 16px/1.2 var(--body);color:#fff}
-.q10-head small{display:block;font-size:11.5px;color:var(--mu)}
-.q10-grid,.q10-steps,.q10-rail{display:grid;gap:7px}
-.q10-tile{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:11px;width:100%;padding:12px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.03);color:var(--tx);text-align:left;transition:border-color .2s,background .2s}
-.q10-tile:before{content:"";box-sizing:border-box;width:18px;height:18px;border-radius:50%;border:2px solid var(--ln2)}
-.q10-tile:hover{border-color:var(--ln2)}
-.q10-tile.sel{border-color:var(--ac);background:rgba(255,42,61,.13)}
-.q10-tile.sel:before{border:5px solid var(--ac);background:#fff}
-.q10-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+.q10-head{display:flex;align-items:center;gap:12px;margin:0 -12px 12px;padding:15px;background:linear-gradient(115deg,#b80d24,#5c0713 55%,#24070d)}
+.q10-logo{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:rgba(0,0,0,.38);box-shadow:inset 0 1px rgba(255,255,255,.18)}
+.q10-logo svg{width:30px;height:28px}
+.q10-head b{display:block;font:italic 700 22px/1.15 var(--serif);color:#fff}
+.q10-head small{display:block;font-size:11.5px;color:#ffd3d7}
+.q10-grid,.q10-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.q10-tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;min-height:92px;padding:12px;border-radius:16px;border:1px solid var(--ln);background:linear-gradient(160deg,rgba(255,42,61,.11),rgba(255,255,255,.015));color:var(--tx);text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s}
+.q10-tile:hover{transform:translateY(-2px);border-color:var(--ln2)}
+.q10-tile.sel{border-color:#ff6b78;background:linear-gradient(150deg,rgba(255,42,61,.42),rgba(255,42,61,.09));box-shadow:0 10px 26px rgba(255,42,61,.28)}
+.q10-tile.long{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0}
+.q10-l{display:flex;flex-direction:column;gap:4px;min-width:0}
 .q10-name{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:700 14px/1.2 var(--body)}
-.q10-sub{font-size:11px;color:var(--mu)}
-.q10-price{font:800 15px/1 var(--body);color:#fff;white-space:nowrap}
-.q10-tag{padding:2px 7px;border-radius:999px;background:rgba(255,42,61,.22);color:#ffc9ce;font:700 10px/1.4 var(--body);font-style:normal}
-.q10-steps,.q10-rail{margin-bottom:10px}
-.q10-st,.q10-chip{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;border:1px solid var(--ln);background:rgba(255,255,255,.03);font:600 13px/1.3 var(--body);color:var(--tx)}
-.q10-no,.q10-chip b{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,42,61,.2);color:#ffc9ce;font:800 11px/1 var(--body)}
-.q10-ar{display:none}
-.q10-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:46px;padding:0 16px;border-radius:13px;border:0;background:var(--metal);color:#fff;font:800 13.5px/1 var(--body)}
+.q10-sub{font-size:10.5px;color:var(--mu);line-height:1.3}
+.q10-price{font:800 19px/1 var(--head);color:#fff;overflow-wrap:anywhere}
+.q10-tag{padding:2px 7px;border-radius:999px;background:#fff;color:#a40d20;font:800 9px/1.4 var(--body);font-style:normal}
+.q10-st{display:flex;flex-direction:column;gap:9px;min-width:0;padding:12px;border-radius:16px;border:1px solid var(--ln);background:linear-gradient(160deg,rgba(255,42,61,.11),rgba(255,255,255,.015))}
+.q10-st b{display:block;font:700 13.5px/1.25 var(--body);color:var(--tx)}
+.q10-st small{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:var(--mu)}
+.q10-no{display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:var(--metal);color:#fff;font:800 12px/1 var(--body);box-shadow:0 5px 12px rgba(255,42,61,.4)}
+.q10-tip{margin-top:8px;padding:9px 12px;border-radius:12px;border:1px dashed var(--ln2);font-size:11.5px;line-height:1.45;color:var(--mu)}
+.q10-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;margin-top:10px;padding:0 16px;border-radius:15px;border:1px solid rgba(255,179,186,.45);background:var(--metal);color:#fff;font:800 13.5px/1 var(--body);box-shadow:0 12px 28px rgba(255,42,61,.34)}
 .q10-btn:hover{filter:brightness(1.1)}
 .q10-btn i{font-style:normal;font-size:16px}
-.q10-cta{margin-top:10px}
-.q10 .ccode{margin-top:0}
+.q10 .ccode{margin-top:10px}
 /* ===== polesan 1.5: lebih mewah dari 1.0 ===== */
 .cm.wide .pcard,.cm.wide .gcard{box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 70px rgba(255,42,61,.28),inset 0 1px rgba(255,255,255,.1)}
 .pcard .pc-head,.gcard>:first-child{background:radial-gradient(180px 100px at 15% 0,rgba(255,42,61,.45),transparent 70%),radial-gradient(180px 100px at 85% 0,rgba(255,140,90,.22),transparent 70%)}
@@ -2522,26 +2522,34 @@ function mkPlanLite(){
  cta.addEventListener("click",()=>window.openShop&&openShop(["3d","10d","15d","30d","perm"][selPlan]));
  setCta();c.append(g,cta);return c;
 }
-function mkQ10Key(){
- const c=q10Shell(X("Quick steps","Langkah cepat"),X("Free key","Key gratis"));
+function q10Steps(list){
  const g=document.createElement("div");g.className="q10-steps";
- [X("Start mission","Mulai misi"),X("3 tasks","3 tugas"),X("1 checkpoint","1 checkpoint"),X("Create key","Buat key")].forEach((t,i)=>{
-  const d=document.createElement("div");d.className="q10-st";
-  const n=document.createElement("span");n.className="q10-no";n.textContent=String(i+1);
-  const x=document.createElement("span");x.textContent=t;d.append(n,x);g.appendChild(d)});
+ list.forEach((a,i)=>{
+  const d=document.createElement("div"),n=document.createElement("span"),x=document.createElement("div"),b=document.createElement("b"),sm=document.createElement("small");
+  d.className="q10-st";n.className="q10-no";n.textContent=String(i+1);b.textContent=a[0];sm.textContent=a[1];x.append(b,sm);d.append(n,x);g.appendChild(d)});
+ return g;
+}
+function q10Tip(text){const e=document.createElement("div");e.className="q10-tip";e.textContent=text;return e}
+function mkQ10Key(){
+ const c=q10Shell(X("Quick guide","Panduan singkat"),X("Free key","Key gratis"));
  const b=document.createElement("button");b.type="button";b.className="q10-btn";
  b.innerHTML="<span></span><i>↗</i>";b.firstChild.textContent=X("Go to Create Key","Ke Buat Key");
  b.addEventListener("click",()=>{setChat(false);scrollToSel("#create")});
- c.append(g,b);return c;
+ c.append(q10Steps([
+  [X("Start mission","Mulai misi"),X("Press the button below","Tekan tombol di bawah")],
+  [X("3 tasks","3 tugas"),X("Subscribe, comment, join Discord","Subscribe, komen, join Discord")],
+  [X("1 checkpoint","1 checkpoint"),X("Finish LootLabs","Selesaikan LootLabs")],
+  [X("Create key","Buat key"),X("Copy it","Lalu salin")]]),
+  q10Tip(X("Redeem within 1 hour.","Redeem maksimal 1 jam.")),b);return c;
 }
 function mkQ10Use(){
- const c=q10Shell(X("Quick run","Jalan cepat"),X("Run the script","Pakai script"));
- const r=document.createElement("div");r.className="q10-rail";
- [X("Copy loader","Salin loader"),X("Join game","Masuk game"),X("Run","Jalankan"),X("Redeem","Redeem")].forEach((t,i,a)=>{
-  const s=document.createElement("span");s.className="q10-chip";
-  const n=document.createElement("b");n.textContent=String(i+1);s.append(n,document.createTextNode(t));r.appendChild(s);
-  if(i<a.length-1){const ar=document.createElement("i");ar.className="q10-ar";ar.textContent="›";r.appendChild(ar)}});
- c.append(r,mkCodeCard(LOADER));return c;
+ const c=q10Shell(X("Quick guide","Panduan singkat"),X("Run the script","Pakai script"));
+ c.append(q10Steps([
+  [X("Copy loader","Salin loader"),X("Use the box below","Pakai kotak di bawah")],
+  [X("Join game","Masuk game"),X("Pick a supported game","Pilih game yang didukung")],
+  [X("Run","Jalankan"),X("Paste in your executor","Tempel di executor")],
+  [X("Redeem","Redeem"),X("Enter your key","Masukkan key kamu")]]),
+  mkCodeCard(LOADER),q10Tip(X("Error? Try another executor or ask on Discord.","Error? Coba executor lain atau tanya di Discord.")));return c;
 }
 function mkKeyPro(){
  const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
