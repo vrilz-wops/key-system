@@ -3608,6 +3608,75 @@ async function resetHwid(request, env) {
     }
 }
 
+
+// ADMIN: pantau key yang pernah di-reset HWID, pemilik pertama, dan riwayat lengkapnya.
+async function adminHwidList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureHwidTable(env);
+        const now = Date.now();
+        const day = wibDayKey(now);
+        const tot = await env.DB.prepare(`SELECT COUNT(*) AS c, SUM(CASE WHEN day_key = ? THEN 1 ELSE 0 END) AS t FROM hwid_resets`).bind(day).first();
+        const rs = await env.DB.prepare(`
+            SELECT r.id, r.key_id, r.day_key, r.old_username, r.ip, r.created_at,
+                   k.key AS key, k.type, k.username AS current_username, k.active,
+                   k.redeemed_at, k.expires_at, k.duration_seconds
+            FROM hwid_resets r LEFT JOIN keys k ON k.id = r.key_id
+            ORDER BY r.id DESC LIMIT 3000
+        `).all();
+        const rows = rs.results || [];
+        const map = new Map();
+        for (const r of rows) { // terbaru -> terlama
+            let g = map.get(r.key_id);
+            if (!g) {
+                g = {
+                    key_id: r.key_id,
+                    key: r.key || null,
+                    type: r.type || null,
+                    current_username: r.current_username || null,
+                    active: Number(r.active) === 1,
+                    redeemed_at: Number(r.redeemed_at || 0) || null,
+                    expires_at: Number(r.expires_at || 0) || null,
+                    permanent: r.type === "PREMIUM" && Number(r.duration_seconds) === 0,
+                    total: 0, today: 0,
+                    last_at: Number(r.created_at), last_ip: r.ip || null,
+                    first_owner: null, chain: []
+                };
+                map.set(r.key_id, g);
+            }
+            g.total++;
+            if (r.day_key === day) g.today++;
+            if (r.old_username) { g.first_owner = r.old_username; g.chain.push(r.old_username); }
+        }
+        const keys = [...map.values()].map(g => {
+            const owners = new Set(g.chain);
+            if (g.current_username) owners.add(g.current_username);
+            const { chain, ...rest } = g;
+            return { ...rest, owner_count: owners.size, exists: !!g.key };
+        });
+        keys.sort((a, b) => b.last_at - a.last_at);
+        const history = rows.slice(0, 400).map(r => ({
+            id: r.id, key_id: r.key_id, key: r.key || null, type: r.type || null,
+            old_username: r.old_username || null, ip: r.ip || null, created_at: Number(r.created_at)
+        }));
+        return json({
+            success: true,
+            now,
+            today_start: nextWibMidnight(now) - 24 * 60 * 60 * 1000,
+            stats: {
+                total_resets: Number(tot?.c || 0),
+                today_resets: Number(tot?.t || 0),
+                keys_reset: keys.length,
+                unbound: keys.filter(k => k.exists && k.active && !k.current_username).length
+            },
+            keys,
+            history
+        });
+    } catch (e) {
+        return json({ success: false, message: "Gagal memuat data HWID." }, 500);
+    }
+}
+
 const ROUTES = {
     // path: [method, handler]
     "/api/announcement":    ["GET",  (req, env) => publicAnnouncement(req, env)],
@@ -3643,6 +3712,7 @@ const ROUTES = {
     "/api/redeem":          ["POST", (req, env) => redeemKey(req, env)],
     "/api/admin/login":     ["POST", (req, env) => adminLogin(req, env)],
     "/api/admin/create":    ["POST", (req, env) => adminCreateKey(req, env)],
+    "/api/admin/hwid":      ["GET",  (req, env) => adminHwidList(req, env)],
     "/api/key/status":      ["POST", (req, env) => keyStatus(req, env)],
     "/api/key/reset-hwid":  ["POST", (req, env) => resetHwid(req, env)],
     "/api/respawn":         ["GET",  (req, env) => publicRespawn(req, env)],
