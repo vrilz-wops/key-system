@@ -611,29 +611,46 @@ async function pendingByType(env, scope) {
     return out;
 }
 
+// Terapkan keputusan banding (dipakai AI Asisten, langsung jalan tanpa konfirmasi)
+async function applyAppeals(env, action, list) {
+    let n = 0;
+    for (const a of list) {
+        const now = Date.now();
+        const done = await env.DB.prepare(`UPDATE ban_appeals SET status = ?, decided_at = ?, ai_note = ? WHERE id = ? AND status = 'pending'`)
+            .bind(action, now, (action === "accepted" ? "Diterima" : "Ditolak") + " admin lewat AI Asisten", a.id).run();
+        if (!Number(done?.meta?.changes || 0)) continue;
+        n++;
+        if (action !== "accepted") continue;
+        await env.DB.prepare(`UPDATE bypass_bans SET banned_until = ? WHERE banned_until > ? AND (session_id = ? OR ip = ?)`)
+            .bind(now, now, a.session_id, a.ip).run();
+        if (a.type === "cepat") await wipeBanHistory(env, a.session_id, a.ip);
+    }
+    return n;
+}
+
+// Panggil handler admin yang sudah ada memakai sesi admin yang sama
+async function adminAiCall(request, env, handler, body) {
+    const h = new Headers(request.headers);
+    h.delete("content-length");
+    h.set("content-type", "application/json");
+    const res = await handler(new Request(request.url, { method: "POST", headers: h, body: JSON.stringify(body) }), env);
+    const d = await res.json().catch(() => ({}));
+    return { ok: !!d.success, message: String(d.message || (d.success ? "Selesai." : "Gagal.")) };
+}
+
+// Hapus key database (Free & Premium) DIBLOKIR untuk AI Asisten
+const AI_DELETE_KEY_RE = /\b(hapus|menghapus|delete|del|remove|buang|musnahkan|wipe)\b[^.!?\n]*\bkey\b|\bkey\b[^.!?\n]*\b(dihapus|didelete|dibuang|dihilangkan)\b/i;
+const AI_DELETE_KEY_REPLY = "Diblokir: AI Asisten tidak boleh menghapus key database Free maupun Premium. Hapus manual lewat menu Database kalau memang perlu.";
+
 async function adminAiChat(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
     try {
         await ensureMissionTables(env);
         const b = await request.json();
+        const message = String(b.message || "").slice(0, 500);
 
-        if (b.run) { // sudah dikonfirmasi admin
-            const action = b.run.action === "reject" ? "rejected" : "accepted";
-            const ids = (Array.isArray(b.run.ids) ? b.run.ids : []).map(Number);
-            let n = 0;
-            for (const a of (await pendingByType(env, "semua")).filter(x => ids.includes(x.id))) {
-                const now = Date.now();
-                const done = await env.DB.prepare(`UPDATE ban_appeals SET status = ?, decided_at = ?, ai_note = ? WHERE id = ? AND status = 'pending'`)
-                    .bind(action, now, (action === "accepted" ? "Diterima" : "Ditolak") + " admin lewat AI Asisten", a.id).run();
-                if (!Number(done?.meta?.changes || 0)) continue;
-                n++;
-                if (action !== "accepted") continue;
-                await env.DB.prepare(`UPDATE bypass_bans SET banned_until = ? WHERE banned_until > ? AND (session_id = ? OR ip = ?)`)
-                    .bind(now, now, a.session_id, a.ip).run();
-                if (a.type === "cepat") await wipeBanHistory(env, a.session_id, a.ip);
-            }
-            return json({ success: true, reply: `${n} banding ${action === "accepted" ? "diterima, blokir dibuka" : "ditolak"}.` });
-        }
+        // Blokir dulu di kode, sebelum AI dipanggil
+        if (AI_DELETE_KEY_RE.test(message)) return json({ success: true, reply: AI_DELETE_KEY_REPLY });
 
         if (!env.GROQ_API_KEY) return json({ success: false, message: "GROQ_API_KEY belum diisi." }, 503);
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -643,22 +660,35 @@ async function adminAiChat(request, env) {
                 model: env.GROQ_MODEL || AI_MODEL_DEFAULT, temperature: 0, max_tokens: 1500, reasoning_effort: "low",
                 response_format: { type: "json_object" },
                 messages: [
-                    { role: "system", content: `You are the admin assistant for ban appeals. Turn the admin's message (Indonesian, casual) into JSON only: {"action":"list"|"accept"|"reject"|"chat","scope":"cepat"|"pihak3"|"semua","reply":"Indonesian"}. cepat = ban for finishing too fast. pihak3 = third-party bypass ban. "dua-duanya" or no type named = semua. Use accept/reject only when the admin clearly orders it. For chat, answer briefly in reply.` },
-                    { role: "user", content: String(b.message || "").slice(0, 500) }
+                    { role: "system", content: `You are the admin assistant. Turn the admin's message (Indonesian, casual) into JSON only: {"action":"list"|"accept"|"reject"|"cooldown_reset"|"weekly_reset"|"delete_key"|"chat","scope":"cepat"|"pihak3"|"semua","mode":"all"|"ip"|"account"|"session","value":"","reply":"Indonesian"}. Actions: list/accept/reject = ban appeals (scope: cepat = ban for finishing too fast, pihak3 = third-party bypass ban, "dua-duanya" or no type = semua). cooldown_reset = reset mission cooldown of users/keys (mode all = every user, ip = one IP, account = username or account id, session = session id; put the IP/username/id in value, empty for all). weekly_reset = reset the weekly key-creation limit (mode all | ip | session, value like cooldown_reset). delete_key = admin wants to delete/remove keys from the database (Free or Premium). Do the action whenever the admin orders it, no confirmation. For chat, answer briefly in reply.` },
+                    { role: "user", content: message }
                 ]
             }),
             signal: AbortSignal.timeout(20000)
         });
         if (!res.ok) return json({ success: false, message: "AI sedang bermasalah, coba lagi." }, 502);
         const cmd = JSON.parse((await res.json())?.choices?.[0]?.message?.content || "{}");
-        if (!["list", "accept", "reject"].includes(cmd.action)) return json({ success: true, reply: String(cmd.reply || "Coba: terima banding dua-duanya.") });
+
+        if (cmd.action === "delete_key") return json({ success: true, reply: AI_DELETE_KEY_REPLY });
+
+        if (cmd.action === "cooldown_reset" || cmd.action === "weekly_reset") {
+            const mode = String(cmd.mode || "all");
+            if (!["all", "ip", "account", "session"].includes(mode) || (cmd.action === "weekly_reset" && mode === "account"))
+                return json({ success: true, reply: "Gagal: target tidak dikenal. Sebut semua user, IP, akun, atau session ID." });
+            const r = await adminAiCall(request, env, cmd.action === "cooldown_reset" ? adminCooldownReset : adminWeeklyReset,
+                { mode, value: String(cmd.value || "").trim() });
+            return json({ success: true, reply: (r.ok ? "✅ Sukses: " : "Gagal: ") + r.message });
+        }
+
+        if (!["list", "accept", "reject"].includes(cmd.action)) return json({ success: true, reply: String(cmd.reply || "Coba: reset cooldown semua user, atau terima banding dua-duanya.") });
         const list = await pendingByType(env, ["cepat", "pihak3"].includes(cmd.scope) ? cmd.scope : "semua");
         if (!list.length) return json({ success: true, reply: "Tidak ada banding yang menunggu untuk jenis itu." });
         const fast = list.filter(x => x.type === "cepat").length;
         const summary = `${list.length} banding menunggu: ${fast} terlalu cepat, ${list.length - fast} bypass pihak ketiga.`;
         if (cmd.action === "list") return json({ success: true, reply: summary });
-        const note = cmd.action === "accept" && fast ? " Riwayat ban terlalu cepat akan dihapus." : "";
-        return json({ success: true, reply: summary + note, confirm: { action: cmd.action, ids: list.map(x => x.id) } });
+        const action = cmd.action === "reject" ? "rejected" : "accepted";
+        const n = await applyAppeals(env, action, list);
+        return json({ success: true, reply: `✅ Sukses: ${n} banding ${action === "accepted" ? "diterima, blokir dibuka" : "ditolak"}.` });
     } catch {
         return json({ success: false, message: "Gagal memproses perintah." }, 500);
     }
