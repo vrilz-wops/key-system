@@ -148,26 +148,22 @@ h1{margin-bottom:20px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
 body{touch-action:pan-x pan-y}
 /* ===== tempat key (Your keys) ===== */
-.card.wide{width:min(640px,100%)}
-.keys{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);text-align:left}
-.keys h2{margin:0 0 10px;font:700 24px var(--serif)}
-.keys table{width:100%;border-collapse:collapse;font-size:13px}
-.keys th{text-align:left;padding:8px;color:var(--mu);font-weight:500;border-bottom:1px solid var(--ln)}
-.keys td{padding:11px 8px;border-bottom:1px solid var(--ln);vertical-align:middle;white-space:nowrap}
+main{flex-direction:column;gap:18px}
+.keys{width:min(720px,100%);padding:24px 26px 28px;overflow-x:auto;text-align:left;border-radius:28px;border:1px solid var(--ln2);
+ background:linear-gradient(165deg,#1a0b10,#0b0305);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.07)}
+.keys:empty{display:none}
+.keys h2{margin:0 0 12px;font:700 26px var(--serif)}
+.keys table{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
+.keys th{text-align:left;padding:10px;color:var(--mu);font-weight:500;border-bottom:1px solid var(--ln)}
+.keys td{padding:12px 10px;border-bottom:1px solid var(--ln);vertical-align:middle;white-space:nowrap}
 .keys td:first-child,.keys td[colspan]{white-space:normal}
-.keys code{display:inline-block;overflow-wrap:anywhere;padding:6px 10px;border-radius:8px;background:#050203;border:1px solid var(--ln);color:#ffd9dc;font:12px var(--mono);user-select:all}
-.keyAction{padding:7px 12px;border:1px solid var(--ln2);border-radius:999px;background:transparent;color:var(--tx);font:700 12px var(--body);cursor:pointer}
+.keys code{display:inline-block;max-width:300px;overflow-wrap:anywhere;padding:6px 10px;border-radius:8px;background:#050203;border:1px solid var(--ln);color:#ffd9dc;font:12px var(--mono);user-select:all}
+.keyAction{display:inline-flex;align-items:center;white-space:nowrap;padding:7px 13px;border:1px solid var(--ln2);border-radius:999px;background:transparent;color:var(--tx);font:700 12px var(--body);cursor:pointer}
+.keyAction:hover{background:var(--s2)}
 .keyAction+.keyAction{margin-left:6px}
-.renewAction{background:var(--ac);color:#fff}
+.renewAction,.renewAction:hover{background:var(--ac);color:#fff}
 .keyStatus{font-weight:700;font-size:12px}.status-active{color:var(--ac2)}.status-expired{color:var(--mu);text-decoration:line-through}.status-ready{color:var(--ac)}
-@media(max-width:560px){
- .keys thead{display:none}
- .keys table,.keys tbody,.keys tr,.keys td{display:block}
- .keys tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--ln)}
- .keys td{padding:0;border:0}
- .keys td:first-child,.keys td[colspan]{flex:0 0 100%}
- .keys td:last-child{margin-left:auto}
-}
+@media(max-width:560px){.keys{padding:18px 14px 22px}.keys th,.keys td{padding-left:7px;padding-right:7px}}
 </style>
 </head>
 <body>
@@ -179,7 +175,7 @@ body{touch-action:pan-x pan-y}
 </defs></svg>
 <header class="pill"><a class="brand" href="/"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><span class="bt">VRILZZHUB</span></a></header>
 <div class="wm" aria-hidden="true"><svg viewBox="0 0 120 110"><use href="#vxcrest"/></svg></div>
-<main><div class="card" id="card"></div></main>
+<main><div class="card" id="card"></div><div class="keys" id="keys"></div></main>
 <div class="toast" id="toast"></div>
 <script>
 (()=>{
@@ -257,7 +253,7 @@ function keyBox(canRenew){
  else rows=keys.map(k=>{
   const st=String(k.status||"READY"),ex=st==="EXPIRED",v=esc(k.key);
   return`<tr><td><code>${v}</code></td><td>${ex?"—":esc(left(Number(k.time_left_ms||0)))}</td><td><span class="keyStatus status-${esc(st.toLowerCase())}">${esc(t("st_"+st))}</span></td><td><button class="keyAction" data-a="copykey" data-k="${v}">${esc(t("k_cp"))}</button>${ex&&canRenew?`<button class="keyAction renewAction" data-a="renew" data-k="${v}">${esc(t("k_rn"))}</button>`:""}</td></tr>`}).join("");
- return`<div class="keys"><h2>${esc(t("k_h"))}</h2><table><thead><tr><th>${esc(t("k_k"))}</th><th>${esc(t("k_t"))}</th><th>${esc(t("k_s"))}</th><th>${esc(t("k_a"))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ return`<h2>${esc(t("k_h"))}</h2><table><thead><tr><th>${esc(t("k_k"))}</th><th>${esc(t("k_t"))}</th><th>${esc(t("k_s"))}</th><th>${esc(t("k_a"))}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function draw(){
@@ -279,11 +275,10 @@ function draw(){
   case"done":stp=3;ico="✓";title=S.renewed?t("dn_r"):t("dn_t");desc=t("dn_d");html=`<div class="key" id="kv">${esc(S.key)}</div><button class="btn" data-a="copy">${esc(t("cp"))}</button>${home}`;break;
   case"error":ico="!";cls="bad";title=t("er_t");desc=S.msg||t("er_g");html=`<button class="btn" data-a="retry">${esc(t("retry"))}</button>${home}`;break;
  }
- // Tombol "Kembali" di kondisi limit ditaruh di bawah tempat key.
- const atLimit=S.name==="ready"&&!renewKey&&S.d?.can_create===false;
- if(S.name==="ready")html+=keyBox(true)+(atLimit?home:"");
- if(S.name==="done")html+=keyBox(false);
- card.className="card "+cls+(S.name==="ready"||S.name==="done"?" wide":"");
+ if(S.name==="ready"&&!renewKey&&S.d?.can_create===false)html+=home;
+ // Tempat key: panel terpisah di bawah kartu, kosong (tersembunyi) kalau misi belum valid.
+ $("#keys").innerHTML=S.name==="ready"?keyBox(true):S.name==="done"?keyBox(false):"";
+ card.className="card "+cls;
  card.innerHTML=`${stp?steps(stp):""}${ico?`<div class="ico">${ico}</div>`:""}<h1>${esc(title)}</h1>${S.name==="error"?`<p class="desc">${esc(desc)}</p>`:""}${html}`;
  if(S.name==="redirect"){const T=3000,t0=Date.now();const tk=()=>{const e=Date.now()-t0,l=Math.max(0,T-e),b=$("#rbar"),x=$("#rtx");if(b)b.style.width=Math.min(100,e/T*100)+"%";if(x)x.innerHTML=t("rdr_in",{s:"<b>"+Math.ceil(l/1000)+"</b>"});if(l<=0){clearInterval(timer);location.replace(GO)}};tk();timer=setInterval(tk,60)}
  if(S.until){const tick=()=>{const l=S.until-Date.now(),el=$("#cdv");if(el)el.textContent=left(l);if(l<=0){clearInterval(timer);init()}};tick();timer=setInterval(tick,1000)}
@@ -322,7 +317,7 @@ async function claim(){
  if(S.name==="done"){await loadKeys();draw()}
 }
 
-card.addEventListener("click",async e=>{
+$("main").addEventListener("click",async e=>{
  const b=e.target.closest("[data-a]");if(!b)return;
  const a=b.dataset.a;
  if(a==="claim")claim();
