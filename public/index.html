@@ -543,6 +543,10 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .rh-btn.rh-armed{animation:rhpulse 1s ease-in-out infinite}
 .rh-btn:disabled,.hcard.rh-busy .rh-in{opacity:.55;pointer-events:none}
 @keyframes rhpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,42,61,.55)}50%{box-shadow:0 0 0 7px rgba(255,42,61,0)}}
+.rh-pan{display:none;min-width:0;padding:12px;border-radius:14px;border:1px solid var(--ln2);background:linear-gradient(160deg,rgba(255,42,61,.12),rgba(255,255,255,.02));gap:9px}
+.rh-pan.rh-show{display:grid;grid-template-columns:minmax(0,1fr);animation:rhin .25s ease-out}
+@keyframes rhin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.rh-warn{font-size:11.5px;line-height:1.5;color:#ffd3d7}
 .rh-out{min-width:0}
 .rh-out:empty{display:none}
 .rh-grid{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--ln);border-radius:13px;overflow:hidden;background:rgba(255,255,255,.02)}
@@ -2444,18 +2448,25 @@ function mkHwidCard(){
  const ulab=h("label","rh-lab",X("Roblox username","Username Roblox"));
  const usr=h("input","rh-in");usr.type="text";usr.id="rh-user";ulab.htmlFor="rh-user";usr.autocomplete="off";usr.spellcheck=false;usr.autocapitalize="off";usr.maxLength=21;
  usr.placeholder=X("Username linked to this key","Username yang terikat di key");
+ const pan=h("div","rh-pan");
+ const warn=h("div","rh-warn",X("Confirm reset: type the Roblox username currently linked to this key. After the reset, the key can be used on another account.","Konfirmasi reset: ketik username Roblox yang saat ini terikat di key ini. Setelah direset, key bisa dipakai di akun lain."));
+ const prow=h("div","rh-row");
+ const bConfirm=h("button","rh-btn rh-m",X("Confirm reset","Konfirmasi reset"));bConfirm.type="button";
+ const bCancel=h("button","rh-btn rh-g",X("Cancel","Batal"));bCancel.type="button";
+ prow.append(bCancel,bConfirm);
+ pan.append(ulab,usr,warn,prow);
  const row=h("div","rh-row");
  const bCheck=h("button","rh-btn rh-g",X("Check key","Cek key"));bCheck.type="button";
  const bReset=h("button","rh-btn rh-m",X("Reset HWID","Reset HWID"));bReset.type="button";
  row.append(bCheck,bReset);
  const out=h("div","rh-out");out.setAttribute("aria-live","polite");
  const note=h("div","rh-note",X("Resetting releases the key from your current Roblox username. Its remaining time stays the same.","Reset akan melepas key dari username Roblox yang sekarang. Sisa masa aktif key tidak berubah."));
- body.append(lab,inp,ulab,usr,row,out,note);
+ body.append(lab,inp,row,pan,out,note);
  card.append(head,body);
 
  let busy=false,armed=0;
- const disarm=()=>{clearTimeout(armed);armed=0;bReset.classList.remove("rh-armed");bReset.textContent=X("Reset HWID","Reset HWID")};
- const setBusy=v=>{busy=v;bCheck.disabled=v;bReset.disabled=v;inp.disabled=v;usr.disabled=v;card.classList.toggle("rh-busy",v)};
+ const disarm=()=>{clearTimeout(armed);armed=0;bReset.classList.remove("rh-armed");bReset.textContent=X("Reset HWID","Reset HWID");pan.classList.remove("rh-show")};
+ const setBusy=v=>{busy=v;bCheck.disabled=v;bReset.disabled=v;bConfirm.disabled=v;bCancel.disabled=v;inp.disabled=v;usr.disabled=v;card.classList.toggle("rh-busy",v)};
  const fmtLeft=ms=>{
   const d=Math.floor(ms/86400000),hh=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);
   if(d>0)return X(`${d} day${d>1?"s":""} ${hh} h`,`${d} hari ${hh} jam`);
@@ -2493,12 +2504,21 @@ function mkHwidCard(){
   const d=await call("/api/key/status");if(!d)return;
   if(d.success)showStatus(d);else say("rh-bad",d.message||X("Could not check the key.","Gagal mengecek key."));
  });
- bReset.addEventListener("click",async()=>{
+ bReset.addEventListener("click",()=>{
+  if(busy)return;
+  if(!inp.value.trim()){say("rh-bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return}
+  out.innerHTML="";pan.classList.add("rh-show");usr.focus();
+  try{pan.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}
+ });
+ bCancel.addEventListener("click",()=>{if(!busy){disarm();out.innerHTML=""}});
+ inp.addEventListener("input",()=>{if(!busy)pan.classList.remove("rh-show")});
+ bConfirm.addEventListener("click",async()=>{
   if(busy)return;
   if(!inp.value.trim()){say("rh-bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return}
   if(!usr.value.trim()){say("rh-bad",X("Type the Roblox username linked to this key.","Ketik username Roblox yang terikat di key ini."));usr.focus();return}
   const d=await call("/api/key/reset-hwid");if(!d)return;
   if(d.success){
+   pan.classList.remove("rh-show");usr.value="";
    showStatus(d);
    out.insertBefore(h("div","rh-msg rh-good",X("HWID reset! You can now use this key on another Roblox account.","HWID berhasil direset! Sekarang key bisa dipakai di akun Roblox lain.")),out.firstChild);
    showToast(X("HWID reset","HWID direset"));
@@ -2511,7 +2531,7 @@ function mkHwidCard(){
   }else say("rh-bad",d.message||X("Reset failed.","Reset gagal."));
  });
  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bCheck.click()}});
- usr.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bReset.click()}});
+ usr.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bConfirm.click()}});
  return card;
 }
 
