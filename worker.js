@@ -3103,7 +3103,7 @@ async function hwidChat(request, env, msgs, state) {
     const found = text.match(HWID_KEY_RE);
     const flow = state && typeof state === "object" ? state : null;
     const say = async (fact, fallback, next) => json({ success: true, reply: await hwidSay(env, msgs, fact, fallback), hwid: next });
-    const asRequest = key => new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ key }) });
+    const asRequest = (key, username) => new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ key, username }) });
 
     if (flow && /^(batal|cancel|(gak|ga|gk|nggak) jadi)/i.test(text)) return say("The user cancelled. Nothing was changed.", "Oke, dibatalkan. Tidak ada yang diubah.", null);
     if (!flow && !HWID_ASK_RE.test(text)) return null;
@@ -3121,18 +3121,8 @@ async function hwidChat(request, env, msgs, state) {
     if (flow?.stage === "user" && flow.key) {
         const m = text.match(/^(?:(?:username|user|nama)(?:nya| saya| gua| aku)?\s*(?:adalah|:|=)?\s*)?@?([A-Za-z0-9_]{3,20})[.!]?$/i);
         if (!m || /^(halo|hai|kenapa|gimana|apa|lupa|iya|oke|sudah|udah|tolong|why|how|help)$/i.test(m[1])) return null; // pertanyaan lain: dijawab biasa, proses tetap menunggu
-        const r = await hwidReadKey(asRequest(flow.key), env);
-        if (r.error) return say("The check failed: " + ((await r.error.json()).message || "unknown"), "Pengecekan gagal, coba lagi nanti.", null);
-        const { row } = r;
-        const ip = clientIp(request) || "unknown", keyId = "hwidkey:" + row.id, since = Date.now() - HWID_TRY_WINDOW_MS;
-        if (await ipCount(env, ip, "hwid_bad", since) >= HWID_BAD_MAX || await ipCount(env, keyId, "hwid_bad", since) >= HWID_BAD_MAX)
-            return say("Too many wrong answers. Verification is locked for 10 minutes.", "Terlalu banyak jawaban salah. Coba lagi 10 menit lagi.", null);
-        if (!row.username || String(row.username).toLowerCase() !== m[1].toLowerCase()) {
-            await ipRecord(env, ip, "hwid_bad");
-            await ipRecord(env, keyId, "hwid_bad");
-            return say("The username does not match this key, so nothing was reset. They may try again or type 'batal'.", "Username tidak cocok, jadi belum direset. Coba lagi atau ketik batal.", flow);
-        }
-        const d = await (await resetHwid(asRequest(flow.key), env)).json();
+        const d = await (await resetHwid(asRequest(flow.key, m[1]), env)).json();
+        if (d.wrong_username) return say(`The username does not match, nothing was reset. Attempts left: ${d.tries_left} of 5. They may try again or type 'batal'.`, d.message, flow);
         if (d.success) return say(`Ownership verified and the HWID was reset just now. The key can be used on another Roblox account, remaining time is unchanged. Resets left today: ${d.resets_left} of ${d.resets_limit}.`, "Verifikasi cocok, HWID sudah direset. Key bisa dipakai di akun lain.", null);
         if (d.limit_reached) return say("Ownership verified, but today's reset limit is used up. It refills at 00:00 WIB. Nothing was reset.", "Jatah reset hari ini sudah habis. Coba lagi setelah jam 00.00 WIB.", null);
         return say("The reset failed: " + (d.message || "unknown error"), d.message || "Reset gagal, coba lagi.", null);
@@ -3354,7 +3344,7 @@ async function aiDraw(env, text) {
 
 /* ----- Gambar contoh langkah: dibuat dari teks resmi, hanya kalau diminta ----- */
 const AI_GUIDES = [
-    { re: /hwid/i, title: "Cara Reset HWID", en: "How to reset HWID", steps: ["Buka chat, pilih Model 1.5 atau 2.3", "Pilih menu Reset HWID", "Tempel key kamu", "Cek key masih aktif, lalu Reset", "Batas: Free 1x, Premium 3x per hari"], steps_en: ["Open chat, pick Model 1.5 or 2.3", "Choose Reset HWID", "Paste your key", "Check it is active, then Reset", "Limit: Free 1x, Premium 3x a day"] },
+    { re: /hwid/i, title: "Cara Reset HWID", en: "How to reset HWID", steps: ["Buka chat, pilih Model 1.5 atau 2.3", "Pilih menu Reset HWID", "Tempel key kamu", "Ketik username Roblox, lalu Reset", "Batas: Free 1x, Premium 3x per hari"], steps_en: ["Open chat, pick Model 1.5 or 2.3", "Choose Reset HWID", "Paste your key", "Type your Roblox username, then Reset", "Limit: Free 1x, Premium 3x a day"] },
     { re: /premium|bayar|beli|qris|buy|payment/i, title: "Cara Beli Premium", en: "How to buy Premium", steps: ["Pilih paket, tekan Buy now", "Isi username Discord dan Gmail", "Pilih QRIS, VA, atau e-wallet", "Bayar sesuai total", "Key muncul di web dan dikirim ke Gmail"], steps_en: ["Pick a plan, press Buy now", "Fill in Discord username and Gmail", "Choose QRIS, VA or e-wallet", "Pay the total", "Key shows on the site and in Gmail"] },
     { re: /loader|execute|executor|pakai script|use the script/i, title: "Cara Pakai Script", en: "How to use the script", steps: ["Tekan Copy Loader di website", "Masuk ke game Roblox yang didukung", "Buka executor, tempel loader", "Tekan Execute", "Masukkan key di jendela key"], steps_en: ["Press Copy Loader on the website", "Join a supported Roblox game", "Open your executor, paste the loader", "Press Execute", "Enter your key in the key window"] },
     { re: /\bkey\b|kunci|checkpoint|mission|misi/i, title: "Cara Ambil Key Free", en: "How to get a free key", steps: ["Tekan Start mission", "Subscribe, komen video, join Discord", "Selesaikan checkpoint LootLabs", "Tekan Create key", "Copy key lalu masukkan di script"], steps_en: ["Press Start mission", "Subscribe, comment, join Discord", "Finish the LootLabs checkpoint", "Press Create key", "Copy the key into the script"] }
@@ -4083,6 +4073,26 @@ const HWID_LIMIT = { FREE: 1, PREMIUM: 3 };
 const HWID_TRY_WINDOW_MS = 10 * 60 * 1000;
 const HWID_TRY_MAX = 40; // cek/reset per IP per 10 menit (anti tebak key)
 let hwidReady = false;
+const HWID_USER_MAX = 5, HWID_LOCK_MS = 60 * 60 * 1000;
+
+// Bukti pemilik: username harus cocok. 5 kali salah = terkunci 1 jam (per key dan per IP).
+async function hwidVerify(env, row, ip, username) {
+    const who = ["hwidkey:" + row.id, ip].filter(Boolean), since = Date.now() - HWID_LOCK_MS;
+    const locked = () => json({ success: false, locked: true, message: "Reset HWID gagal: 5 kali salah username. Coba lagi dalam 1 jam." }, 429);
+    for (const id of who) if (await ipCount(env, id, "hwid_lock", since)) return locked();
+    const mine = [];
+    let used = 0;
+    for (const id of who) {
+        const ins = await env.DB.prepare(`INSERT INTO ip_events (ip, kind, created_at) VALUES (?, 'hwid_user', ?)`).bind(id, Date.now()).run();
+        mine.push(ins?.meta?.last_row_id);
+        used = Math.max(used, await ipCount(env, id, "hwid_user", since));
+    }
+    const ok = used <= HWID_USER_MAX && String(row.username).toLowerCase() === username.toLowerCase();
+    if (ok) { for (const n of mine) await env.DB.prepare(`DELETE FROM ip_events WHERE rowid = ?`).bind(n).run(); return null; }
+    if (used >= HWID_USER_MAX) { for (const id of who) await ipRecord(env, id, "hwid_lock"); return locked(); }
+    const left = HWID_USER_MAX - used;
+    return json({ success: false, wrong_username: true, tries_left: left, message: `Username salah. Sisa kesempatan: ${left} dari ${HWID_USER_MAX}.` }, 403);
+}
 
 async function ensureHwidTable(env) {
     if (hwidReady) return;
@@ -4140,8 +4150,7 @@ function hwidKeyView(row, now, used) {
         state: redeemed ? "ACTIVE" : "READY",
         permanent,
         bound: !!row.username,
-        username_masked: row.username ? maskName(row.username) : null,
-        redeemed_at: redeemed ? Number(row.redeemed_at) : null,
+                redeemed_at: redeemed ? Number(row.redeemed_at) : null,
         expires_at: redeemed && !permanent ? exp : null,
         remaining_ms: remaining,
         days_left: remaining === null ? null : Math.ceil(remaining / 86400000),
@@ -4172,6 +4181,7 @@ async function keyStatus(request, env) {
 // POST { key } -> lepas ikatan username Roblox agar key bisa dipakai di akun lain
 async function resetHwid(request, env) {
     try {
+        const username = String((await request.clone().json().catch(() => ({}))).username || "").trim().replace(/^@/, "");
         const r = await hwidReadKey(request, env);
         if (r.error) return r.error;
         const { row, now, ip } = r;
@@ -4185,6 +4195,10 @@ async function resetHwid(request, env) {
         if (!row.username) {
             return json({ success: false, message: "Key ini sudah tidak terikat ke akun mana pun. Langsung pakai saja di akun barumu." }, 409);
         }
+
+        if (!username) return json({ success: false, message: "Isi username Roblox yang terikat di key ini." }, 400);
+        const denied = await hwidVerify(env, row, ip, username);
+        if (denied) return denied;
 
         const type = row.type === "PREMIUM" ? "PREMIUM" : "FREE";
         const limit = HWID_LIMIT[type];
