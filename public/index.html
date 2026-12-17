@@ -2582,7 +2582,7 @@ const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
 let aiModel="1.5",hwidFlow=null;try{const v=localStorage.getItem("vz_model");if(v==="1.0"||v==="2.3")aiModel=v}catch(e){}
 function paintModel(){
  document.querySelectorAll("#cmodel button").forEach(b=>{const on=b.dataset.m===aiModel;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=chatBusy;
-  b.querySelector("small").textContent=b.dataset.m==="1.0"?X("Fast","Cepat"):b.dataset.m==="1.5"?X("Smart + web","Pintar + web"):X("Newest + HWID chat","Terbaru + reset HWID")});
+  b.querySelector("small").textContent=b.dataset.m==="1.0"?X("Fast","Cepat"):b.dataset.m==="1.5"?X("Smart","Pintar"):X("Most advanced","Paling canggih")});
 }
 document.querySelectorAll("#cmodel button").forEach(b=>b.addEventListener("click",()=>{setModel(b.dataset.m)}));
 function setModel(m){aiModel=m;hwidFlow=null;try{localStorage.setItem("vz_model",aiModel)}catch(e){}if(chatLog.length===1&&chatLog[0].k==="hi")chatLog[0].mo=aiModel;paintModel();showModels(false);if(document.body.classList.contains("chat-open"))renderChat()}
