@@ -1645,6 +1645,29 @@ html.fx-off .cglow,html.fx-off #embers,html.fx-off .termw:before,html.fx-off .sp
 html.fx-off .btn:hover,html.fx-off .copyl:hover,html.fx-off .pill:hover{transform:none!important}
 html.fx-off #acct.menu .vx-drawer nav button{opacity:1;transform:none}
 </style>
+<style>
+.x3{min-width:0;margin-top:14px;white-space:normal;color:#fff;animation:cin .3s ease-out}
+.x3 p{margin:4px 0 0;font-size:12.5px;line-height:1.65;color:#d9b7bb}
+.x3-hero{position:relative;overflow:hidden;padding:18px 16px 26px;background:linear-gradient(135deg,#ff2a3d,#8c0718 65%,#3a020a);clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% calc(100% - 14px),0 100%)}
+.x3-hero p{position:relative;color:#ffe3e6}
+.x3-ghost{position:absolute;right:14px;top:6px;font:900 40px/1 var(--head);letter-spacing:-.04em;color:rgba(255,255,255,.11)}
+.x3-tag{position:relative;display:inline-block;padding:2px 8px;background:#3a020a;color:#ffd3d7;font:800 9px/1.6 var(--body);letter-spacing:.2em}
+.x3-title{position:relative;margin:10px 0 2px;font:900 28px/1.05 var(--head);text-transform:uppercase;letter-spacing:-.01em}
+.x3-sec{display:flex;align-items:center;gap:10px;margin:20px 0 10px;font:800 11px/1.5 var(--body);letter-spacing:.18em;text-transform:uppercase;color:#ff6b7a}
+.x3-sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ff2a3d,transparent)}
+.x3-step{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed rgba(255,72,88,.22)}
+.x3-num{flex:none;width:34px;font:900 26px/1.1 var(--head);color:transparent;-webkit-text-stroke:1.2px #ff4a5c}
+.x3-step b,.x3-note b{font-size:13.5px}
+.x3-note{margin-bottom:7px;padding:10px 12px;border-left:3px solid #ff2a3d;background:linear-gradient(90deg,rgba(255,42,61,.14),rgba(255,42,61,.02))}
+.x3-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.x3 .x3-plan{font-family:var(--body);text-align:left;padding:11px 12px;cursor:pointer;color:#fff;background:#160509;border:1px solid rgba(255,72,88,.28);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.x3 .x3-plan:last-child{grid-column:1/-1}
+.x3-plan small{display:block;font-size:11px;opacity:.75}
+.x3-plan strong{font:900 18px/1.4 var(--head)}
+.x3 .x3-plan.on{background:linear-gradient(135deg,#ff2a3d,#a00a1f);border-color:#ff8a96}
+.x3-info{margin-top:8px;font-size:12.5px;line-height:1.65;color:#ffd3d7}
+.x3 .x3-cta{display:block;width:100%;margin-top:14px;padding:14px;cursor:pointer;border:0;background:linear-gradient(180deg,#ff4a5c,#b80d24);color:#fff;font:900 13px/1.4 var(--body);letter-spacing:.08em;text-transform:uppercase;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
@@ -1722,6 +1745,9 @@ html.fx-off #acct.menu .vx-drawer nav button{opacity:1;transform:none}
    <article class="game"><i class="spot"></i><div class="gt"><h3>Mount Soreya</h3><span class="ok">Supported</span></div>
    <p>Climb faster and fish quicker, with automatic summit runs and an anti-AFK option to keep your session going.</p>
    <div class="chips"><span>Auto summit</span><span>Fast fishing</span><span>Anti-AFK</span></div></article>
+   <article class="game"><i class="spot"></i><div class="gt"><h3>Mount Senady</h3><span class="ok">Supported</span></div>
+   <p>Run to the summit automatically, fish instantly, chat live with other users and stay in the game with anti-AFK.</p>
+   <div class="chips"><span>Auto summit</span><span>Instant fish</span><span>Anti-AFK</span><span>Live chat</span></div></article>
    <article class="game"><i class="spot"></i><div class="gt"><h3>Throw Food For Animals</h3><span class="ok">Supported</span></div>
    <p>Grow your stand on autopilot: upgrades, the best food purchases, and instant throwing, all handled for you.</p>
    <div class="chips"><span>Auto upgrade stand</span><span>Auto best buy food</span><span>Auto throw instant</span></div></article>
@@ -1736,6 +1762,9 @@ html.fx-off #acct.menu .vx-drawer nav button{opacity:1;transform:none}
    <article class="game"><i class="spot"></i><div class="gt"><h3>Mount Soreya</h3><span class="ok">Supported</span></div>
    <p>Climb faster and fish quicker, with automatic summit runs and an anti-AFK option to keep your session going.</p>
    <div class="chips"><span>Auto summit</span><span>Fast fishing</span><span>Anti-AFK</span></div></article>
+   <article class="game"><i class="spot"></i><div class="gt"><h3>Mount Senady</h3><span class="ok">Supported</span></div>
+   <p>Run to the summit automatically, fish instantly, chat live with other users and stay in the game with anti-AFK.</p>
+   <div class="chips"><span>Auto summit</span><span>Instant fish</span><span>Anti-AFK</span><span>Live chat</span></div></article>
    <article class="game"><i class="spot"></i><div class="gt"><h3>Throw Food For Animals</h3><span class="ok">Supported</span></div>
    <p>Grow your stand on autopilot: upgrades, the best food purchases, and instant throwing, all handled for you.</p>
    <div class="chips"><span>Auto upgrade stand</span><span>Auto best buy food</span><span>Auto throw instant</span></div></article>
@@ -2357,7 +2386,7 @@ function mkGuideCard(){
  const head=h("div","pc-head");
  head.append(h("div","pc-eye","VrilzHub Guide"),h("div","pc-title",X("Get started in 5 steps","Mulai dalam 5 langkah")));
  const perks=h("div","pc-perks");
- [X("Takes ~1 minute","Cuma ~1 menit"),X("Free keys available","Key gratis tersedia"),X("4 supported games","4 game didukung")].forEach(t=>perks.appendChild(h("span","",t)));
+ [X("Takes ~1 minute","Cuma ~1 menit"),X("Free keys available","Key gratis tersedia"),X("5 supported games","5 game didukung")].forEach(t=>perks.appendChild(h("span","",t)));
  head.appendChild(perks);
  /* loader box */
  const box=h("div","gc-code");
@@ -2375,7 +2404,7 @@ function mkGuideCard(){
  const ol=h("ol","gc-steps");
  const steps=[
   [X("Copy the loader","Salin loader"),X("Press Copy Loader above. The script is copied and ready to paste.","Tekan Copy Loader di atas. Script langsung tersalin dan siap ditempel.")],
-  [X("Join a supported game","Masuk ke game yang didukung"),X("Open Roblox, enter one of these games, then run the loader in your executor.","Buka Roblox, masuk ke salah satu game ini, lalu jalankan loader di executor kamu."),["Mount Lonely","Ride A Pet","Mount Soreya","Throw Food For Animals"]],
+  [X("Join a supported game","Masuk ke game yang didukung"),X("Open Roblox, enter one of these games, then run the loader in your executor.","Buka Roblox, masuk ke salah satu game ini, lalu jalankan loader di executor kamu."),["Mount Lonely","Ride A Pet","Mount Soreya","Mount Senady","Throw Food For Animals"]],
   [X("Get your key first","Ambil key dulu"),X("No key yet? Press Get key in the script window. Finish the steps in the popup (YouTube, comment, Discord), then the checkpoint(s):","Belum punya key? Tekan Get key di jendela script. Selesaikan step di popup (YouTube, komentar, Discord), lalu checkpoint:"),null,true],
   [X("Redeem your key","Redeem key kamu"),X("Paste the key into the key box and press Redeem within 1 hour of creating it.","Tempel key ke kotak key lalu tekan Redeem maksimal 1 jam setelah key dibuat.")],
   [X("All done!","Selesai!"),X("Enjoy the full VrilzHub experience. Smooth, fast, and fun gameplay awaits.","Nikmati pengalaman bermain VrilzHub yang mulus, cepat, dan seru.")]
@@ -2483,6 +2512,66 @@ function mkHwidCard(){
  return card;
 }
 
+/* ===== template khusus model 2.3: poster merah bersudut tajam, penjelasan lengkap ===== */
+const T23={
+ premium:["Here is the full picture of Premium: what you get, what each plan costs and what happens after you pay.","Ini penjelasan lengkap Premium: apa yang kamu dapat, biaya tiap paket, dan yang terjadi setelah bayar."],
+ key:["Here is how the free key works, from the first button to redeeming it, including the rules that often trip people up.","Ini cara kerja key gratis dari tombol pertama sampai redeem, termasuk aturan yang sering bikin gagal."],
+ use:["Follow these in order. Each step explains what to press and what should happen.","Ikuti berurutan. Tiap langkah menjelaskan apa yang ditekan dan apa yang seharusnya muncul."]
+};
+function mk23(k){
+ const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+ const btn=(cls,txt,fn)=>{const b=h("button",cls,txt);b.type="button";b.addEventListener("click",fn);return b};
+ const card=h("div","x3");
+ const hero=(word,title,text)=>{const d=h("div","x3-hero");d.append(h("span","x3-ghost",word),h("span","x3-tag","MODEL 2.3"),h("div","x3-title",title),h("p",null,text));card.appendChild(d)};
+ const sec=t=>card.appendChild(h("div","x3-sec",t));
+ const flow=a=>a.forEach((v,i)=>{const r=h("div","x3-step"),b=h("div");b.append(h("b",null,v[0]),h("p",null,v[1]));r.append(h("span","x3-num","0"+(i+1)),b);card.appendChild(r)});
+ const note=(t,x)=>{const d=h("div","x3-note");d.append(h("b",null,t),h("p",null,x));card.appendChild(d)};
+ if(k==="premium"){
+  hero("VIP","Premium",X("A paid key with longer access. No mission or checkpoint: pick a plan, pay, and use the key.","Key berbayar dengan masa aktif lebih panjang. Tanpa misi dan checkpoint: pilih paket, bayar, lalu pakai."));
+  sec(X("Choose a plan","Pilih paket"));
+  const grid=h("div","x3-grid"),info=h("div","x3-info"),ids=["3d","10d","15d","30d","perm"];
+  const cta=btn("x3-cta","",()=>window.openShop&&openShop(ids[selPlan]));
+  const why=[["For trying Premium first.","Cocok buat coba Premium dulu."],["About a week of play.","Pas buat main sekitar seminggu."],["A middle choice for regular players.","Pilihan tengah buat yang rutin main."],["The most chosen plan, cheaper per day than the short ones.","Paling banyak dipilih, per harinya lebih murah dari paket pendek."],["Pay once and the key never expires.","Sekali bayar, key tidak pernah kedaluwarsa."]];
+  const show=i=>{selPlan=i;const q=PLANS[i],days=Number(q[4]),rp=Number(q[5]);
+   [...grid.children].forEach((b,j)=>b.classList.toggle("on",j===i));
+   info.textContent=X(...why[i])+(days?X(` Works out to about Rp${Math.round(rp/days).toLocaleString("en-US")} per day.`,` Kalau dihitung, sekitar Rp${Math.round(rp/days).toLocaleString("id-ID")} per hari.`):"");
+   cta.textContent=X("Buy ","Beli ")+X(q[0],q[1])+" · "+q[3]};
+  PLANS.forEach((q,i)=>{const b=btn("x3-plan","",()=>show(i));b.append(h("small",null,X(q[0],q[1])),h("strong",null,q[3]));grid.appendChild(b)});
+  card.append(grid,info);
+  sec(X("After you press buy","Setelah tekan beli"));
+  flow([[X("Fill in your details","Isi data"),X("Enter your Discord username and Gmail. No account or login is needed.","Masukkan username Discord dan Gmail. Tidak perlu akun atau login.")],
+   [X("Pay","Bayar"),X("Choose QRIS, virtual account or e-wallet. A website fee is added to the total.","Pilih QRIS, virtual account, atau e-wallet. Ada tambahan pajak website di total.")],
+   [X("Receive the key","Terima key"),X("It appears on the website and is also sent to your Gmail. Check Spam if you don't see it.","Key muncul di website dan dikirim ke Gmail. Cek folder Spam kalau belum kelihatan.")]]);
+  note(X("Paid but no key?","Sudah bayar tapi key belum ada?"),X("Keep the payment page open for a moment, check your Gmail, then send the order ID and proof of payment to Discord staff.","Biarkan halaman pembayaran terbuka sebentar, cek Gmail, lalu kirim ID pesanan dan bukti bayar ke staf Discord."));
+  card.appendChild(cta);show(selPlan);
+ }else if(k==="key"){
+  hero("FREE",X("Free Key","Key Gratis"),X("Costs nothing, only a short mission. Once redeemed in the script it stays active for 24 hours.","Tidak bayar, cukup misi singkat. Setelah di-redeem di script, key aktif selama 24 jam."));
+  sec(X("How to get it","Cara mendapatkannya"));
+  flow([[X("Start mission","Mulai misi"),X("Press Start mission on the website. A popup with three tasks opens.","Tekan Start mission di website. Popup berisi tiga tugas akan terbuka.")],
+   [X("Finish 3 tasks","Selesaikan 3 tugas"),X("Subscribe to the YouTube channel, comment on the video and join Discord. Each is checked after about 3 seconds.","Subscribe channel YouTube, komentar di video, dan gabung Discord. Tiap tugas dicek sekitar 3 detik.")],
+   [X("Pass the checkpoint","Lewati checkpoint"),X("Just one LootLabs checkpoint, on PC or phone. Finish it normally.","Cuma satu checkpoint LootLabs, di PC maupun HP. Selesaikan dengan normal.")],
+   [X("Create and redeem","Buat lalu redeem"),X("Press Create key, copy it, and redeem it in the script within 1 hour.","Tekan Create key, salin, lalu redeem di script maksimal 1 jam.")]]);
+  sec(X("Rules to know","Aturan yang perlu diingat"));
+  note(X("Limits","Batas"),X("3 new free keys per week, reset Monday 00:00 WIB. Expired keys can be renewed with another mission, with a 2-hour cooldown.","3 key baru per minggu, reset Senin 00.00 WIB. Key expired bisa diperpanjang dengan misi lagi, jedanya 2 jam."));
+  note(X("Do not bypass","Jangan bypass"),X("Bypassing the mission gets you banned, starting at 12 hours and getting longer each time.","Mem-bypass misi bikin kena ban, mulai 12 jam dan makin lama kalau diulang."));
+  card.appendChild(btn("x3-cta",X("Start mission now","Mulai misi sekarang"),()=>{setChat(false);scrollToSel("#create")}));
+ }else{
+  hero("PLAY",X("Setup Guide","Panduan Pakai"),X("From copying the loader to the script menu. You need Roblox, an executor and a key.","Dari salin loader sampai menu script muncul. Yang disiapkan: Roblox, executor, dan key."));
+  sec(X("Five steps","Lima langkah"));
+  flow([[X("Copy the loader","Salin loader"),X("Press the Copy Loader button at the bottom of this card.","Tekan tombol Salin Loader di bawah kartu ini.")],
+   [X("Join a game","Masuk ke game"),X("Open Roblox and enter one of the supported games listed below.","Buka Roblox lalu masuk ke salah satu game yang didukung di bawah.")],
+   [X("Execute","Jalankan"),X("Open your executor, paste the loader and press Execute. A key window appears.","Buka executor, tempel loader, tekan Execute. Jendela key akan muncul.")],
+   [X("Enter your key","Masukkan key"),X("Paste your key and press Redeem. The script checks it directly.","Tempel key lalu tekan Redeem. Script yang akan mengeceknya.")],
+   [X("Turn on features","Nyalakan fitur"),X("The script menu opens. Switch on what you want to use.","Menu script terbuka. Nyalakan fitur yang mau dipakai.")]]);
+  sec(X("Supported games","Game yang didukung"));
+  [["Mount Lonely","Auto summit, instant fish, anti-AFK"],["Ride A Pet","Pet riding, fast egg runs"],["Mount Soreya","Auto summit, fast fishing, anti-AFK"],["Mount Senady","Auto summit, instant fish, anti-AFK, live chat"],["Throw Food For Animals","Auto upgrade, auto buy, auto throw"]].forEach(g=>note(g[0],g[1]));
+  sec(X("If it fails","Kalau gagal"));
+  note(X("Loader error","Loader error"),X("Your executor may not support HttpGet or loadstring. Update it or try another one.","Executor kamu mungkin belum mendukung HttpGet atau loadstring. Update atau coba executor lain."));
+  note(X("Menu not showing","Menu tidak muncul"),X("Make sure you are inside the game, wait a few seconds, then execute again.","Pastikan sudah di dalam game, tunggu beberapa detik, lalu execute ulang."));
+  card.appendChild(btn("x3-cta",X("Copy Loader","Salin Loader"),async()=>{try{await copyLoaderText();showToast(X("Loader copied!","Loader disalin!"))}catch(e){showToast(X("Copy failed","Gagal menyalin"))}}));
+ }
+ return card;
+}
 /* ===== template model 1.0 (Fast): singkat & langsung, beda dari 1.5 ===== */
 const CHAT10={
  premium:{lite:true},
@@ -2622,8 +2711,8 @@ function mkMsg(m){
   const c=cdef(m.k,m.mo);
   if(c.plans||c.guide||c.hwid||c.lite||c.q10||c.keypro){
    d.classList.add("wide");
-   const tx=document.createElement("div");tx.className="ctext";tx.textContent=X(...c.a);
-   d.append(tx,c.guide?mkGuideCard():c.hwid?mkHwidCard():c.lite?mkPlanLite():c.q10==="key"?mkQ10Key():c.q10==="use"?mkQ10Use():c.keypro?mkKeyPro():mkPlanCard());
+   const tx=document.createElement("div");tx.className="ctext";const v3=m.mo==="2.3"&&!c.hwid&&T23[m.k];tx.textContent=X(...(v3||c.a));
+   d.append(tx,v3?mk23(m.k):c.guide?mkGuideCard():c.hwid?mkHwidCard():c.lite?mkPlanLite():c.q10==="key"?mkQ10Key():c.q10==="use"?mkQ10Use():c.keypro?mkKeyPro():mkPlanCard());
   }else{
    d.textContent=X(...c.a);
    const b=document.createElement("a");b.className="btn primary";b.textContent=X(...c.act[1]);
