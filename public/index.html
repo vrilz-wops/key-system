@@ -5082,5 +5082,28 @@ body.rb-hide .rb{opacity:0!important;transform:translateX(-130%)!important;point
 @keyframes vzwave{0%,60%,100%{transform:none;color:var(--mu);text-shadow:none}30%{transform:translateY(-4px);color:#fff;text-shadow:0 0 10px rgba(255,72,88,.9)}}
 @media(prefers-reduced-motion:reduce){.cthink span{animation:none}}
 </style>
+<style>
+.vzb{position:fixed;left:0;top:0;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;pointer-events:none;z-index:2147483000;opacity:0;scale:.3;border:1px solid rgba(255,179,186,.55);background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.42),rgba(255,255,255,0) 26%),radial-gradient(circle,rgba(255,42,61,.04) 45%,rgba(255,42,61,.34));box-shadow:inset 0 0 18px rgba(255,120,135,.45),0 8px 30px rgba(255,42,61,.35);backdrop-filter:blur(2px) saturate(180%);-webkit-backdrop-filter:blur(2px) saturate(180%);transition:opacity .25s,scale .35s cubic-bezier(.2,1.6,.4,1)}
+.vzb.on{opacity:1;scale:1}
+.vzp{scale:.97}
+.vzs{transition:scale .4s cubic-bezier(.2,1.8,.4,1)!important}
+@media(prefers-reduced-motion:reduce){.vzb{display:none}.vzp{scale:1}}
+</style>
+<script>
+/* sentuhan gelembung ala iPhone untuk semua kartu */
+(()=>{
+ const SEL=".game,.dk,.plan,.gen,.step,.faqi,.cta,.term,.mbox,.pcard,.gcard,.q10,.x3-hero,.x3-step,.x3-note,.x3-plan,.lx-card,.lx-pane,.bb-card,.vd-fx,[class*='card']";
+ let b,card;
+ const move=e=>{b.style.left=e.clientX+"px";b.style.top=e.clientY+"px"};
+ const off=()=>{if(!card)return;card.classList.remove("vzp");b.classList.remove("on");card=null};
+ addEventListener("pointerdown",e=>{
+  const c=e.target.closest&&e.target.closest(SEL);if(!c||c===document.body)return;
+  off();if(!b){b=document.createElement("div");b.className="vzb";b.setAttribute("aria-hidden","true");document.body.appendChild(b)}
+  card=c;move(e);c.classList.add("vzs");c.offsetWidth;c.classList.add("vzp");b.classList.add("on");
+ },{passive:true});
+ addEventListener("pointermove",e=>{if(card)move(e)},{passive:true});
+ ["pointerup","pointercancel","blur"].forEach(n=>addEventListener(n,off,{passive:true}));
+})();
+</script>
 </body>
 </html>
