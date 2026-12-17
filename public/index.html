@@ -2441,18 +2441,21 @@ function mkHwidCard(){
  const inp=h("input","rh-in");inp.type="text";inp.autocomplete="off";inp.spellcheck=false;inp.autocapitalize="characters";inp.maxLength=120;
  inp.placeholder=X("Paste your key here","Tempel key kamu di sini");
  lab.htmlFor="rh-key";inp.id="rh-key";
+ const ulab=h("label","rh-lab",X("Roblox username","Username Roblox"));
+ const usr=h("input","rh-in");usr.type="text";usr.id="rh-user";ulab.htmlFor="rh-user";usr.autocomplete="off";usr.spellcheck=false;usr.autocapitalize="off";usr.maxLength=21;
+ usr.placeholder=X("Username linked to this key","Username yang terikat di key");
  const row=h("div","rh-row");
  const bCheck=h("button","rh-btn rh-g",X("Check key","Cek key"));bCheck.type="button";
  const bReset=h("button","rh-btn rh-m",X("Reset HWID","Reset HWID"));bReset.type="button";
  row.append(bCheck,bReset);
  const out=h("div","rh-out");out.setAttribute("aria-live","polite");
  const note=h("div","rh-note",X("Resetting releases the key from your current Roblox username. Its remaining time stays the same.","Reset akan melepas key dari username Roblox yang sekarang. Sisa masa aktif key tidak berubah."));
- body.append(lab,inp,row,out,note);
+ body.append(lab,inp,ulab,usr,row,out,note);
  card.append(head,body);
 
  let busy=false,armed=0;
  const disarm=()=>{clearTimeout(armed);armed=0;bReset.classList.remove("rh-armed");bReset.textContent=X("Reset HWID","Reset HWID")};
- const setBusy=v=>{busy=v;bCheck.disabled=v;bReset.disabled=v;inp.disabled=v;card.classList.toggle("rh-busy",v)};
+ const setBusy=v=>{busy=v;bCheck.disabled=v;bReset.disabled=v;inp.disabled=v;usr.disabled=v;card.classList.toggle("rh-busy",v)};
  const fmtLeft=ms=>{
   const d=Math.floor(ms/86400000),hh=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000);
   if(d>0)return X(`${d} day${d>1?"s":""} ${hh} h`,`${d} hari ${hh} jam`);
@@ -2469,7 +2472,7 @@ function mkHwidCard(){
   if(d.permanent)add(X("Time left","Sisa masa aktif"),X("Permanent","Permanen"),"rh-good");
   else if(d.state==="ACTIVE")add(X("Time left","Sisa masa aktif"),fmtLeft(d.remaining_ms)+" ("+X(`≈ ${d.days_left} day${d.days_left>1?"s":""}`,`≈ ${d.days_left} hari`)+")");
   else add(X("Duration","Durasi"),X(`${d.duration_days} day(s), starts when activated`,`${d.duration_days} hari, mulai saat diaktifkan`));
-  add(X("Linked to","Terikat ke"),d.bound?d.username_masked:X("Not linked","Belum terikat"));
+  add(X("Linked","Terikat"),d.bound?X("Yes","Sudah"):X("Not linked","Belum terikat"));
   add(X("Resets left today","Sisa reset hari ini"),`${d.resets_left} / ${d.resets_limit}`,d.resets_left===0?"rh-bad":"");
   out.appendChild(g);
   if(d.resets_left===0&&d.bound)out.appendChild(h("div","rh-msg rh-bad",X("Your daily limit has been used. Come back at 00:00 WIB.","Limit harian anda telah dipakai, kembali lagi jam 00.00 WIB.")));
@@ -2479,7 +2482,7 @@ function mkHwidCard(){
   if(!key){say("rh-bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return null}
   setBusy(true);out.innerHTML="";out.appendChild(h("div","rh-msg rh-wait",X("Checking…","Memeriksa…")));
   try{
-   const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({key})});
+   const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({key,username:usr.value.trim()})});
    const d=await r.json().catch(()=>({}));
    return d;
   }catch(e){say("rh-bad",X("Connection failed. Please try again.","Koneksi gagal. Coba lagi."));return null}
@@ -2492,12 +2495,8 @@ function mkHwidCard(){
  });
  bReset.addEventListener("click",async()=>{
   if(busy)return;
-  if(!armed){
-   if(!inp.value.trim()){say("rh-bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return}
-   bReset.classList.add("rh-armed");bReset.textContent=X("Tap again to confirm","Tekan lagi untuk konfirmasi");
-   armed=setTimeout(disarm,6000);return;
-  }
-  disarm();
+  if(!inp.value.trim()){say("rh-bad",X("Paste your key first.","Tempel key kamu dulu."));inp.focus();return}
+  if(!usr.value.trim()){say("rh-bad",X("Type the Roblox username linked to this key.","Ketik username Roblox yang terikat di key ini."));usr.focus();return}
   const d=await call("/api/key/reset-hwid");if(!d)return;
   if(d.success){
    showStatus(d);
@@ -2505,10 +2504,14 @@ function mkHwidCard(){
    showToast(X("HWID reset","HWID direset"));
   }else if(d.limit_reached){
    say("rh-bad",X("Your daily limit has been used. Come back at 00:00 WIB.","Limit harian anda telah dipakai, kembali lagi jam 00.00 WIB."));
+  }else if(d.locked){
+   say("rh-bad",X("Reset failed: 5 wrong usernames. Try again in 1 hour.","Reset HWID gagal: 5 kali salah username. Coba lagi dalam 1 jam."));
+  }else if(d.wrong_username){
+   say("rh-bad",X(`Wrong username. ${d.tries_left} of 5 tries left.`,`Username salah. Sisa kesempatan: ${d.tries_left} dari 5.`));
   }else say("rh-bad",d.message||X("Reset failed.","Reset gagal."));
  });
  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bCheck.click()}});
- inp.addEventListener("input",disarm);
+ usr.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();bReset.click()}});
  return card;
 }
 
