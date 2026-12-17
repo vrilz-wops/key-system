@@ -1833,7 +1833,7 @@ html.fx-off #acct.menu .vx-drawer nav button{opacity:1;transform:none}
  <div class="chd"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><div><b>VrilzHub Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
  <div class="cbody" id="cbody"></div>
  <div class="cq" id="cq"></div>
- <form class="cask" id="cask" autocomplete="off"><input id="cin" type="text" maxlength="400" enterkeyhint="send"><div class="cmodel" id="cmodel" role="group" aria-label="Model AI" hidden><button type="button" data-m="1.0"><b>Model 1.0</b><small></small></button><button type="button" data-m="1.5"><b>Model 1.5</b><small></small></button><button type="button" data-m="2.3"><b>Model 2.3</b><small></small></button></div><button class="cmt" id="cmt" type="button" aria-label="Pilih model AI" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3.5 7l5 5-5 5"/></svg></button><button class="cgo" id="csend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4Z"/></svg></button></form>
+ <form class="cask" id="cask" autocomplete="off"><button class="catt" id="catt" type="button" aria-label="Kirim foto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.6"/><polyline points="7,17 11,13 13,15 15.5,12.5 18,15"/></svg></button><input id="cfile" type="file" accept="image/*" hidden><div class="cprev" id="cprev" hidden><img id="cpimg" alt="Foto terpilih"><span id="cptxt"></span><button type="button" id="cpx" aria-label="Hapus foto">✕</button></div><input id="cin" type="text" maxlength="400" enterkeyhint="send"><div class="cmodel" id="cmodel" role="group" aria-label="Model AI" hidden><button type="button" data-m="1.0"><b>Model 1.0</b><small></small></button><button type="button" data-m="1.5"><b>Model 1.5</b><small></small></button><button type="button" data-m="2.3"><b>Model 2.3</b><small></small></button></div><button class="cmt" id="cmt" type="button" aria-label="Pilih model AI" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3.5 7l5 5-5 5"/></svg></button><button class="cgo" id="csend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4Z"/></svg></button></form>
 </div>
 <button class="totop" id="totop" aria-label="Back to top">↑</button>
 <div id="shop" role="dialog" aria-modal="true" aria-label="Checkout"><nav class="nav" id="spBar"><div class="brand"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span>VrilzHub</div><div class="nr"><button class="sp-x" id="spX" type="button" aria-label="Close">✕</button></div></nav><div class="sp-main" id="spMain"></div></div>
@@ -2697,7 +2697,7 @@ function mkMsg(m){
  const d=document.createElement("div");d.className="cm "+m.w;
  if(m.t!==undefined){
  const hit=(m.w==="bot"&&!m.err)?/loadstring\s*\(\s*game\s*:\s*HttpGet\([^\n]*?\)\s*\)\s*\(\s*\)/.exec(m.t):null;
- if(!hit){d.textContent=m.t;if(m.err)d.classList.add("err");return d}
+ if(!hit){d.textContent=m.nocap?"":m.t;if(m.img)return photoBubble(d,m);if(m.err)d.classList.add("err");return d}
  d.classList.add("wide");
  const part=s=>{s=s.trim();if(!s)return;const t=document.createElement("div");t.className="ctext";t.textContent=s;d.appendChild(t)};
  part(m.t.slice(0,hit.index));
@@ -2755,17 +2755,33 @@ function mkThink(q){
  paint();
  const timer=setInterval(()=>{if(!el.isConnected){clearInterval(timer);return}if(i<set.length-1){i++;paint()}},pro?1300:900);
 }
-async function askAI(text){
- if(chatBusy)return;chatBusy=true;chatLog.push({w:"me",t:text});renderChat();
+let chatImg=null;
+function photoBubble(d,m){const cap=d.textContent;d.textContent="";d.classList.add("pic");if(cap)d.classList.add("cap");
+ const f=document.createElement("button");f.type="button";f.className="pf";f.setAttribute("aria-label",X("View photo","Lihat foto"));
+ const g=new Image();g.alt="Foto";g.onload=()=>{cbody.scrollTop=cbody.scrollHeight};g.src=m.img;f.appendChild(g);f.addEventListener("click",()=>viewPhoto(m.img));
+ d.appendChild(f);if(cap){const c=document.createElement("div");c.className="vzc";c.textContent=cap;d.appendChild(c)}return d}
+function viewPhoto(u){const v=document.createElement("button");v.type="button";v.className="pview";v.setAttribute("aria-label",X("Close","Tutup"));const g=new Image();g.src=u;g.alt="Foto";v.appendChild(g);v.addEventListener("click",e=>{e.stopPropagation();v.remove()});document.body.appendChild(v);v.focus()}
+function setImg(u){chatImg=u;$("#cprev").hidden=!u;if(u){$("#cpimg").src=u;$("#cptxt").textContent=X("Photo ready","Foto siap dikirim")}}
+function shrinkImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k)||1;c.height=Math.round(im.height*k)||1;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};
+ im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+async function pickImg(f){if(!f||!f.type.startsWith("image/"))return;try{setImg(await shrinkImg(f))}catch(e){setImg(null);chatLog.push({w:"bot",t:X("That photo can't be read. Try a JPG or PNG.","Foto itu tidak bisa dibaca. Coba JPG atau PNG."),err:1});renderChat()}}
+function openPhoto(){const b=$("#catt");if(document.activeElement)document.activeElement.blur();if(b.classList.contains("go"))return;b.classList.add("go");setTimeout(()=>$("#cfile").click(),calm?0:350);setTimeout(()=>b.classList.remove("go"),450)}
+$("#catt").addEventListener("click",openPhoto);$("#cpimg").addEventListener("click",openPhoto);
+$("#cfile").addEventListener("change",e=>{pickImg(e.target.files[0]);e.target.value=""});
+$("#cin").addEventListener("paste",e=>{const f=[...e.clipboardData.files][0];if(f){e.preventDefault();pickImg(f)}});
+$("#cpx").addEventListener("click",()=>setImg(null));
+async function askAI(text,img,nocap){
+ if(chatBusy)return;chatBusy=true;chatLog.push({w:"me",t:text,img,nocap,ts:Date.now()});renderChat();
  mkThink(text);
  const hist=chatLog.filter(m=>m.t!==undefined&&!m.err).slice(-16).map(m=>({role:m.w==="me"?"user":"assistant",content:m.t}));
  let out;
- try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json",...apHeaders()},body:JSON.stringify({messages:hist,model:aiModel,hwid:hwidFlow})});const d=await r.json().catch(()=>({}));
+ try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json",...apHeaders()},body:JSON.stringify({messages:hist,model:aiModel,hwid:hwidFlow,image:img||undefined})});const d=await r.json().catch(()=>({}));
   if(d.success)hwidFlow=d.hwid||null;
-  out=d.success?{w:"bot",t:d.reply}:{w:"bot",t:d.message||X("The assistant is unavailable right now.","Asisten lagi tidak bisa dipakai."),err:1}}
+  out=d.success?{w:"bot",t:d.reply,img:d.image,ts:Date.now()}:{w:"bot",t:d.message||X("The assistant is unavailable right now.","Asisten lagi tidak bisa dipakai."),err:1}}
  catch(e){out={w:"bot",t:X("Connection failed. Please try again.","Koneksi gagal. Coba lagi."),err:1}}
  chatBusy=false;chatLog.push(out);renderChat();$("#cin").focus()}
-$("#cask").addEventListener("submit",e=>{e.preventDefault();const i=$("#cin"),t=i.value.trim();if(!t||chatBusy)return;i.value="";askAI(t)});
+$("#cask").addEventListener("submit",e=>{e.preventDefault();const i=$("#cin"),t=i.value.trim();if((!t&&!chatImg)||chatBusy)return;const img=chatImg;setImg(null);i.value="";askAI(t||X("Analyze this photo and give me a solution","Analisa foto ini dan kasih solusinya"),img,!t)});
 function setChat(open){
  document.body.classList.toggle("chat-open",open);cfab.setAttribute("aria-expanded",open);
  if(open&&!chatLog.length)chatLog.push({w:"bot",k:"hi",mo:aiModel});
@@ -5081,6 +5097,32 @@ body.rb-hide .rb{opacity:0!important;transform:translateX(-130%)!important;point
 .cthink.pro span{animation-duration:.95s}
 @keyframes vzwave{0%,60%,100%{transform:none;color:var(--mu);text-shadow:none}30%{transform:translateY(-4px);color:#fff;text-shadow:0 0 10px rgba(255,72,88,.9)}}
 @media(prefers-reduced-motion:reduce){.cthink span{animation:none}}
+</style>
+<style>
+.cask{position:relative}.cask #cin{min-width:0}
+.cwin .cask .catt{flex:none;position:relative;z-index:1;width:36px;height:36px;margin:0 -48px 0 4px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#ff8a96;cursor:pointer}
+.cwin .cask #cin{padding-left:46px}
+.catt svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.catt.go svg{animation:ph-turn .4s ease-in-out}
+@keyframes ph-turn{40%{transform:rotate(25deg)}75%{transform:rotate(-6deg)}100%{transform:none}}
+.cprev{position:absolute;z-index:2;left:21px;bottom:19px;width:34px;height:34px;animation:ph-in .45s cubic-bezier(.3,1.6,.5,1)}
+.cprev[hidden]{display:none}.cprev span{display:none}
+.cprev img{display:block;width:34px;height:34px;object-fit:cover;border-radius:50%;border:2px solid #ff5a68;box-sizing:border-box;cursor:pointer}
+.cprev button{position:absolute;top:-7px;right:-7px;width:18px;height:18px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#ff3b4d;color:#fff;font-size:10px;cursor:pointer}
+@keyframes ph-in{0%{transform:scale(0) rotate(-90deg)}100%{transform:none}}
+@media(max-width:560px){.cprev{bottom:16px;left:19px}.cwin .cask .catt{margin-right:-46px;margin-left:2px}}
+@media(prefers-reduced-motion:reduce){.catt.go svg,.cprev{animation:none}}
+.cwin .cbody .cm.me.pic{display:flex;flex-direction:column;flex:none;position:relative;width:fit-content;max-width:76%;padding:3px;border:0;border-radius:16px 16px 4px 16px;background:#8f1022;box-shadow:0 2px 8px rgba(0,0,0,.35);white-space:normal;text-shadow:none}
+.cwin .cbody .cm.bot.pic{display:flex;flex-direction:column;flex:none;position:relative;width:fit-content;max-width:76%;padding:3px;border-radius:16px 16px 16px 4px;white-space:normal}
+.pf{display:block;padding:0;border:0;background:#17070b;border-radius:13px 13px 2px 13px;overflow:hidden;cursor:zoom-in;line-height:0}
+.pf img{display:block;width:240px;max-width:100%;height:auto;max-height:260px;min-height:90px;object-fit:cover;object-position:top}
+.vzc{width:0;min-width:100%;box-sizing:border-box;padding:6px 8px 4px;white-space:pre-wrap;line-height:1.4}
+.cap .pf{border-radius:13px}
+#cwin .catt,#cwin .catt:focus,#cwin .catt:focus-visible,#cwin .pf,#cwin .pf:focus,#cwin .pf:focus-visible,#cprev *:focus,.pview,.pview:focus,.pview:focus-visible{outline:0!important;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#cwin .catt:focus-visible{color:#fff}
+.catt svg,.cprev img,.pf img{-webkit-user-drag:none;-webkit-touch-callout:none}
+.pview{position:fixed;inset:0;z-index:99999;width:100%;height:100%;padding:20px;display:grid;place-items:center;border:0;background:rgba(5,1,2,.94);cursor:zoom-out}
+.pview img{max-width:calc(100vw - 40px);max-height:calc(100vh - 80px);border-radius:12px}
 </style>
 </body>
 </html>
