@@ -3132,6 +3132,8 @@ async function hwidChat(request, env, msgs, state) {
         return say("The reset failed: " + (d.message || "unknown error"), d.message || "Reset gagal, coba lagi.", null);
     }
 
+    if (!HWID_ASK_RE.test(text)) return null; // pertanyaan lain: jawab pertanyaannya, jangan paksa reset
+
     return say("To start the reset, ask them to send their VrilzHub key here.", "Kirim key kamu di sini, biar saya cek dulu sebelum HWID direset.", { stage: "key" });
 }
 
@@ -3149,7 +3151,7 @@ ANSWER IN DEPTH. For any real question, cover every part that applies, in this o
 A real question usually deserves 300-700 words. Skip parts that do not apply and never pad or repeat: every sentence must add information. Never invent facts to make an answer longer.
 
 Exceptions: greetings and thanks stay short, and the loader request keeps its exact three-part format.
-You can reset HWID in this chat: if they want that, tell them to type "reset hwid". Never claim a reset happened yourself.`;
+FOCUS: answer only what the latest message asks. Earlier topics are context, not the subject. Do not mention HWID reset unless the latest message asks about it; only then tell them to type "reset hwid". Never claim a reset happened yourself.`;
 
 let aiReady = false;
 async function ensureAiTable(env) {
@@ -3393,7 +3395,7 @@ async function handleAiAsk(request, env) {
             .replace(/\s*\[\[LOADER\]\]\s*/g, "\n\n" + AI_LOADER + "\n\n")
             .trim();
         if (!reply) return json({ success: false, message: "Asisten belum punya jawaban, coba tanya dengan cara lain." }, 502);
-        return json({ success: true, reply: redactSecrets(reply, env).slice(0, 10000), hwid: b.hwid || null });
+        return json({ success: true, reply: redactSecrets(reply, env).slice(0, 10000), hwid: /hwid|username|key/i.test(msgs[msgs.length - 1].content) ? b.hwid || null : null });
     } catch { return json({ success: false, message: "Asisten AI gagal merespons." }, 500); }
 }
 
