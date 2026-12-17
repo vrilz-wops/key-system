@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#12070a">
 <title>Create key — VRILZZHUB</title>
@@ -144,6 +144,30 @@ h1{margin-bottom:20px}
 @keyframes vlGlow{0%,100%{filter:drop-shadow(0 1px 3px rgba(40,0,6,.8)) drop-shadow(0 0 1px rgba(255,42,61,.3))}50%{filter:drop-shadow(0 1px 3px rgba(40,0,6,.8)) drop-shadow(0 0 7px rgba(255,72,88,.95))}}
 @keyframes vlFlip{0%,84%{rotate:y 0deg}100%{rotate:y 360deg}}
 @keyframes vlShine{0%,55%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+/* ===== kunci zoom ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+body{touch-action:pan-x pan-y}
+/* ===== tempat key (Your keys) ===== */
+.card.wide{width:min(640px,100%)}
+.keys{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);text-align:left}
+.keys h2{margin:0 0 10px;font:700 24px var(--serif)}
+.keys table{width:100%;border-collapse:collapse;font-size:13px}
+.keys th{text-align:left;padding:8px;color:var(--mu);font-weight:500;border-bottom:1px solid var(--ln)}
+.keys td{padding:11px 8px;border-bottom:1px solid var(--ln);vertical-align:middle;white-space:nowrap}
+.keys td:first-child,.keys td[colspan]{white-space:normal}
+.keys code{display:inline-block;overflow-wrap:anywhere;padding:6px 10px;border-radius:8px;background:#050203;border:1px solid var(--ln);color:#ffd9dc;font:12px var(--mono);user-select:all}
+.keyAction{padding:7px 12px;border:1px solid var(--ln2);border-radius:999px;background:transparent;color:var(--tx);font:700 12px var(--body);cursor:pointer}
+.keyAction+.keyAction{margin-left:6px}
+.renewAction{background:var(--ac);color:#fff}
+.keyStatus{font-weight:700;font-size:12px}.status-active{color:var(--ac2)}.status-expired{color:var(--mu);text-decoration:line-through}.status-ready{color:var(--ac)}
+@media(max-width:560px){
+ .keys thead{display:none}
+ .keys table,.keys tbody,.keys tr,.keys td{display:block}
+ .keys tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--ln)}
+ .keys td{padding:0;border:0}
+ .keys td:first-child,.keys td[colspan]{flex:0 0 100%}
+ .keys td:last-child{margin-left:auto}
+}
 </style>
 </head>
 <body>
@@ -169,7 +193,8 @@ en:{loading:"Checking your mission…",
  bn_t:"You are banned",bn_d:"You used a bypass. You have been banned. Do not do it again.",bn_l:"Ban time left",
  rd_t:"Mission verified",rd_d:"Everything is set. Press the button to create your key.",rd_b:"Create key",
  rn_t:"Renew key",rn_d:"Renew your expired key {k}.",rn_b:"Renew key",
- lm_t:"Weekly limit reached",lm_d:"You already created {n} new keys this week (resets Monday 00:00 WIB). You can still renew an expired key from the website.",
+ lm_t:"Weekly limit reached",lm_d:"You already created {n} new keys this week (resets Monday 00:00 WIB). You can only renew expired keys.",
+ k_h:"Your keys",k_k:"Key",k_t:"Time left",k_s:"Status",k_a:"Actions",k_cp:"Copy",k_rn:"Renew",k_none:"No keys yet.",k_load:"Loading keys…",k_err:"Could not load keys.",st_READY:"READY",st_ACTIVE:"ACTIVE",st_EXPIRED:"EXPIRED",
  cr:"Creating…",
  s1:"Mission",s2:"Verified",s3:"Key",
  rdr_d:"Redirecting you to the mission page…",rdr_in:"Redirecting in {s}s",rdr_b:"Go now",
@@ -185,7 +210,8 @@ id:{loading:"Mengecek misi kamu…",
  bn_t:"Kamu dibanned",bn_d:"Anda menggunakan bypass, anda telah dibanned. Jangan mengulanginya lagi.",bn_l:"Sisa waktu ban",
  rd_t:"Misi terverifikasi",rd_d:"Semua siap. Tekan tombol untuk membuat key kamu.",rd_b:"Buat key",
  rn_t:"Perpanjang key",rn_d:"Perpanjang key kedaluwarsa {k}.",rn_b:"Perpanjang key",
- lm_t:"Batas mingguan habis",lm_d:"Kamu sudah membuat {n} key baru minggu ini (reset Senin 00:00 WIB). Key kedaluwarsa tetap bisa diperpanjang dari website.",
+ lm_t:"Batas mingguan habis",lm_d:"Kamu sudah membuat {n} key baru minggu ini (reset Senin 00:00 WIB). Sekarang cuma bisa perpanjang key yang kedaluwarsa.",
+ k_h:"Daftar key kamu",k_k:"Key",k_t:"Sisa waktu",k_s:"Status",k_a:"Aksi",k_cp:"Salin",k_rn:"Perpanjang",k_none:"Belum ada key.",k_load:"Memuat key…",k_err:"Gagal memuat key.",st_READY:"SIAP",st_ACTIVE:"AKTIF",st_EXPIRED:"KEDALUWARSA",
  cr:"Membuat…",
  s1:"Misi",s2:"Verifikasi",s3:"Key",
  rdr_d:"Mengarahkan kamu ke halaman misi…",rdr_in:"Mengalihkan dalam {s}d",rdr_b:"Pergi sekarang",
@@ -210,6 +236,30 @@ async function copyText(v){
  catch(e){const f=document.createElement("textarea");f.value=v;f.style.cssText="position:fixed;opacity:0";document.body.appendChild(f);f.select();const ok=document.execCommand("copy");f.remove();if(!ok)throw 0}
 }
 
+// null = sedang dimuat, false = gagal
+let keys=null;
+async function loadKeys(){
+ keys=null;
+ try{
+  const r=await fetch("/api/keys/list",{credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json"}});
+  const d=await r.json();
+  if(!d.success)throw 0;
+  keys=d.keys||[];
+ }catch(e){keys=false}
+}
+// Tempat key hanya dipanggil saat misi valid ("ready") atau key baru selesai dibuat ("done").
+function keyBox(canRenew){
+ const row=x=>`<tr><td colspan="4">${x}</td></tr>`;
+ let rows;
+ if(keys===null)rows=row(esc(t("k_load")));
+ else if(keys===false)rows=row(`${esc(t("k_err"))} <button class="keyAction" data-a="reload">${esc(t("retry"))}</button>`);
+ else if(!keys.length)rows=row(esc(t("k_none")));
+ else rows=keys.map(k=>{
+  const st=String(k.status||"READY"),ex=st==="EXPIRED",v=esc(k.key);
+  return`<tr><td><code>${v}</code></td><td>${ex?"—":esc(left(Number(k.time_left_ms||0)))}</td><td><span class="keyStatus status-${esc(st.toLowerCase())}">${esc(t("st_"+st))}</span></td><td><button class="keyAction" data-a="copykey" data-k="${v}">${esc(t("k_cp"))}</button>${ex&&canRenew?`<button class="keyAction renewAction" data-a="renew" data-k="${v}">${esc(t("k_rn"))}</button>`:""}</td></tr>`}).join("");
+ return`<div class="keys"><h2>${esc(t("k_h"))}</h2><table><thead><tr><th>${esc(t("k_k"))}</th><th>${esc(t("k_t"))}</th><th>${esc(t("k_s"))}</th><th>${esc(t("k_a"))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 function draw(){
  clearInterval(timer);
  const home=`<a class="btn ghost" href="/#create">${esc(t("home"))}</a>`;
@@ -222,15 +272,19 @@ function draw(){
   case"ready":{stp=2;
    const d=S.d||{};
    if(renewKey){ico="↻";title=t("rn_t");desc=t("rn_d",{k:renewKey});html=`<button class="btn" data-a="claim">${esc(t("rn_b"))}</button>${home}`}
-   else if(d.can_create===false){ico="!";cls="bad";title=t("lm_t");desc=t("lm_d",{n:d.created_this_week??d.max_keys??3});html=home}
+   else if(d.can_create===false){stp=0;ico="";title=t("lm_t");html=`<p class="fine">${esc(t("lm_d",{n:d.created_this_week??d.max_keys??3}))}</p>`}
    else{ico="✓";title=t("rd_t");desc=t("rd_d");html=`<button class="btn" data-a="claim">${esc(t("rd_b"))}</button>${home}`}
    break}
   case"creating":stp=2;title=t("cr");html=`<button class="btn" disabled><span class="spin"></span>${esc(t("cr"))}</button>`;break;
   case"done":stp=3;ico="✓";title=S.renewed?t("dn_r"):t("dn_t");desc=t("dn_d");html=`<div class="key" id="kv">${esc(S.key)}</div><button class="btn" data-a="copy">${esc(t("cp"))}</button>${home}`;break;
   case"error":ico="!";cls="bad";title=t("er_t");desc=S.msg||t("er_g");html=`<button class="btn" data-a="retry">${esc(t("retry"))}</button>${home}`;break;
  }
- card.className="card "+cls;
- card.innerHTML=`${stp?steps(stp):""}<div class="ico">${ico}</div><h1>${esc(title)}</h1>${S.name==="error"?`<p class="desc">${esc(desc)}</p>`:""}${html}`;
+ // Tombol "Kembali" di kondisi limit ditaruh di bawah tempat key.
+ const atLimit=S.name==="ready"&&!renewKey&&S.d?.can_create===false;
+ if(S.name==="ready")html+=keyBox(true)+(atLimit?home:"");
+ if(S.name==="done")html+=keyBox(false);
+ card.className="card "+cls+(S.name==="ready"||S.name==="done"?" wide":"");
+ card.innerHTML=`${stp?steps(stp):""}${ico?`<div class="ico">${ico}</div>`:""}<h1>${esc(title)}</h1>${S.name==="error"?`<p class="desc">${esc(desc)}</p>`:""}${html}`;
  if(S.name==="redirect"){const T=3000,t0=Date.now();const tk=()=>{const e=Date.now()-t0,l=Math.max(0,T-e),b=$("#rbar"),x=$("#rtx");if(b)b.style.width=Math.min(100,e/T*100)+"%";if(x)x.innerHTML=t("rdr_in",{s:"<b>"+Math.ceil(l/1000)+"</b>"});if(l<=0){clearInterval(timer);location.replace(GO)}};tk();timer=setInterval(tk,60)}
  if(S.until){const tick=()=>{const l=S.until-Date.now(),el=$("#cdv");if(el)el.textContent=left(l);if(l<=0){clearInterval(timer);init()}};tick();timer=setInterval(tick,1000)}
 }
@@ -250,6 +304,7 @@ async function init(){
   }
  }catch(e){S={name:"error",msg:t("er_n")}}
  draw();
+ if(S.name==="ready"){await loadKeys();draw()}
 }
 
 async function claim(){
@@ -261,8 +316,10 @@ async function claim(){
   if(!r.ok||!d.success||!d.key){S={name:"error",msg:d.message||t("er_g")};return draw()}
   if(renewKey){renewKey="";history.replaceState(null,"",location.pathname)}
   S={name:"done",key:d.key,renewed:!!d.renewed};
+  keys=null;
  }catch(e){S={name:"error",msg:t("er_n")}}
  draw();
+ if(S.name==="done"){await loadKeys();draw()}
 }
 
 card.addEventListener("click",async e=>{
@@ -270,6 +327,11 @@ card.addEventListener("click",async e=>{
  const a=b.dataset.a;
  if(a==="claim")claim();
  else if(a==="retry")init();
+ else if(a==="renew"){renewKey=b.dataset.k;claim()}
+ else if(a==="reload"){keys=null;draw();await loadKeys();draw()}
+ else if(a==="copykey"){
+  try{await copyText(b.dataset.k);toast(t("toast"))}catch(x){toast(t("cpf"))}
+ }
  else if(a==="copy"){
   try{await copyText(S.key);b.textContent=t("cpd");toast(t("toast"))}catch(x){toast(t("cpf"))}
   setTimeout(()=>{if(b.isConnected)b.textContent=t("cp")},1800);
@@ -278,6 +340,12 @@ card.addEventListener("click",async e=>{
 
 function paintLang(){document.documentElement.lang=lang;0}
 paintLang();init();
+
+// Kunci zoom: cubit (iOS mengabaikan user-scalable=no), Ctrl+scroll, dan Ctrl +/-.
+["gesturestart","gesturechange","gestureend"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener("wheel",e=>{if(e.ctrlKey||e.metaKey)e.preventDefault()},{passive:false});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["+","-","=","0"].includes(e.key))e.preventDefault()});
 })();
 </script>
 </body>
