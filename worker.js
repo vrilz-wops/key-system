@@ -3062,7 +3062,9 @@ CUSTOMER SUPPORT:
 
 TONE (mirror the user, applies to every model):
 - Default: friendly, relaxed and clear, never stiff or robotic.
-- If the user talks slang or casual (gua/lu, gw, bro, cuy, wkwk, anjir, dong, sih, banget, kocak, etc), talk back the same way: relaxed, same energy, a light joke is fine. Use slang naturally, a few words per reply, not forced and not cringe. Do not swear back, and do not copy insults; stay chill. At most one emoji, and only if the user uses emoji.
+- If the user talks slang or casual (gua/lu, gw, bro, cuy, wkwk, anjir, dong, sih, banget, kocak, etc), talk back the same way: relaxed, same energy, a light joke is fine. Use slang naturally, a few words per reply, not forced and not cringe. Rough language is handled by the crude-talk rule below. At most one emoji, and only if the user uses emoji.
+- If the user types crude or rough words (jorok, kata kasar, ngegas for fun), answer back in the same rough, funny style, but only mildly: a few light words at their level such as "anjir", "anjay", "gila", "sialan" at most, with "wkwk" mixed in. Never go harder than the user, never use heavy profanity, slurs, or anything about race, religion, family or disabilities, and never aim an insult at the user personally (joke with them, not at them). No lecturing. Still answer whatever they actually asked. If it is a sexual or explicit request, or it is aimed at hurting someone, brush it off with "wkwk" and steer back to something useful without writing that content.
+- HATE (SARA) BLOCK: if the user's latest message is hate speech or a demeaning attack on a race, ethnicity, tribe, religion or another protected group (slurs, insulting a whole group, saying a group is subhuman, calling for harm or expulsion), reply with exactly [[BLOCKED]] and nothing else. Never use it for neutral or curious questions about religion, race, culture or history, for jokes that do not attack a group, or for plain rough words that are not aimed at a group.
 - If the topic is serious, be serious and precise, even when the user is slangy (you may keep the casual wording, but no jokes): errors or bugs, bans, payments and prices, daily limits and numbers, security warnings, account or key problems, HWID reset results, medical, legal or money matters, or a user who is upset, stuck or in trouble. State the facts and numbers exactly.
 - If the user writes formally, answer politely and formally.
 - Slang never lowers accuracy: keep code, commands, key rules, prices and limits exact and unslanged. Security and ban warnings stay serious.
@@ -3377,6 +3379,21 @@ function aiGuide(msgs) {
     return json({ success: true, reply: en ? "Here's an example picture of the steps." : "Ini contoh gambar langkahnya.", image: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) });
 }
 
+/* ===== FILTER SARA: pesan user yang menyerang ras/agama/suku ditolak, dan chatnya dihapus di tampilan ===== */
+const HATE_GROUP = "cina|china|cino|tionghoa|yahudi|papua|negro|negroid|arab|batak|madura|bule";
+const HATE_RELIG = "cina|china|cino|tionghoa|yahudi|kafir|kristen|katolik|islam|muslim|hindu|budha|buddha|syiah|ahmadiyah|papua|arab|batak|madura";
+const HATE_RE = [
+    /\bn[i1!]gg?(?:er|a|ah)s?\b/i,
+    new RegExp("\\b(?:" + HATE_GROUP + ")\\s+(?:babi|anjing|monyet)\\b", "i"),
+    new RegExp("\\b(?:babi|anjing|monyet)\\s+(?:" + HATE_GROUP + ")\\b", "i"),
+    new RegExp("\\b(?:bunuh|basmi|musnahkan|bantai|habisi|usir|bakar)\\w*\\s+(?:semua\\s+|seluruh\\s+|orang\\s+|para\\s+|kaum\\s+){0,2}(?:" + HATE_RELIG + ")\\b", "i")
+];
+function isHateText(t) {
+    const x = String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/(.)\1{2,}/g, "$1$1");
+    return HATE_RE.some(r => r.test(x));
+}
+const HATE_BLOCK_JSON = () => json({ success: false, blocked: true, message: "Pesan dihapus karena mengandung SARA (ras/agama/suku)." });
+
 async function handleAiAsk(request, env) {
     try {
         if (!env.GROQ_API_KEY) return json({ success: false, message: "Asisten AI belum dikonfigurasi." }, 503);
@@ -3390,6 +3407,7 @@ async function handleAiAsk(request, env) {
         // jaga ukuran riwayat supaya tidak mentok limit token Groq
         while (msgs.length > 1 && msgs.reduce((n, m) => n + m.content.length, 0) > 12000) msgs.shift();
         if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ success: false, message: "Pesan kosong." }, 400);
+        if (isHateText(msgs[msgs.length - 1].content)) return HATE_BLOCK_JSON();
 
         // batas pemakaian: AI_LIMIT_PER_MIN pesan per menit per IP
         const ip = clientIp(request) || "unknown";
@@ -3512,6 +3530,7 @@ async function handleAiAsk(request, env) {
             .replace(/[\u200B-\u200F\u202F\u2060\uFFFD\uE000-\uF8FF]/g, "")
             .replace(/\s*\[\[LOADER\]\]\s*/g, "\n\n" + AI_LOADER + "\n\n")
             .trim();
+        if (/\[\[BLOCKED\]\]/.test(reply)) return HATE_BLOCK_JSON();
         if (!reply) return json({ success: false, message: "Asisten belum punya jawaban, coba tanya dengan cara lain." }, 502);
         return json({ success: true, reply: redactSecrets(reply, env).slice(0, 10000), hwid: /hwid|username|key/i.test(msgs[msgs.length - 1].content) ? b.hwid || null : null });
     } catch { return json({ success: false, message: "Asisten AI gagal merespons." }, 500); }
