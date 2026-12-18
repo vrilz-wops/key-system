@@ -149,21 +149,31 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-
 body{touch-action:pan-x pan-y}
 /* ===== tempat key (Your keys) ===== */
 main{flex-direction:column;gap:18px}
-.keys{width:min(720px,100%);padding:24px 26px 28px;overflow-x:auto;text-align:left;border-radius:28px;border:1px solid var(--ln2);
+.keys{width:min(720px,100%);overflow:hidden;text-align:left;border-radius:28px;border:1px solid var(--ln2);
  background:linear-gradient(165deg,#1a0b10,#0b0305);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.07)}
 .keys:empty{display:none}
-.keys h2{margin:0 0 12px;font:700 26px var(--serif)}
-.keys table{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}
-.keys th{text-align:left;padding:10px;color:var(--mu);font-weight:500;border-bottom:1px solid var(--ln)}
-.keys td{padding:12px 10px;border-bottom:1px solid var(--ln);vertical-align:middle;white-space:nowrap}
-.keys td:first-child,.keys td[colspan]{white-space:normal}
-.keys code{display:inline-block;max-width:300px;overflow-wrap:anywhere;padding:6px 10px;border-radius:8px;background:#050203;border:1px solid var(--ln);color:#ffd9dc;font:12px var(--mono);user-select:all}
-.keyAction{display:inline-flex;align-items:center;white-space:nowrap;padding:7px 13px;border:1px solid var(--ln2);border-radius:999px;background:transparent;color:var(--tx);font:700 12px var(--body);cursor:pointer}
+/* ===== daftar key: salinan persis dari index ===== */
+.keyTableWrap{padding:24px 42px 32px;overflow-x:auto;position:relative;z-index:1}
+.keyTableWrap h4{margin:0 0 12px;font:700 26px var(--serif);letter-spacing:0}
+.keyTableWrap table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.keyTableWrap th{text-align:left;padding:10px;color:var(--mu);font-weight:500;border-bottom:1px solid var(--ln)}
+.keyTableWrap td{padding:12px 10px;border-bottom:1px solid var(--ln);vertical-align:middle}
+.keyTableWrap code{display:inline-block;max-width:300px;overflow-wrap:anywhere;padding:6px 10px;border-radius:8px;background:#050203;border:1px solid var(--ln);color:#ffd9dc;font:12px var(--mono)}
+.keyAction{padding:7px 13px;border:1px solid var(--ln2);border-radius:999px;background:transparent;color:var(--tx);font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .2s}
 .keyAction:hover{background:var(--s2)}
-.keyAction+.keyAction{margin-left:6px}
-.renewAction,.renewAction:hover{background:var(--ac);color:#fff}
+.renewAction{margin-left:6px;color:var(--ac2);border-color:var(--ac)}
+.renewAction:disabled{opacity:.5;cursor:not-allowed}.renewAction.renew-ready{background:var(--ac);color:#fff}
 .keyStatus{font-weight:700;font-size:12px}.status-active{color:var(--ac2)}.status-expired{color:var(--mu);text-decoration:line-through}.status-ready{color:var(--ac)}
-@media(max-width:560px){.keys{padding:18px 14px 22px}.keys th,.keys td{padding-left:7px;padding-right:7px}}
+@keyframes fxtext{from{background-position:100% 0}to{background-position:-66% 0}}
+.keyTableWrap h4{background:linear-gradient(100deg,#fff 35%,#ff8d98 50%,#fff 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxtext 7s linear infinite}
+.keyTableWrap tbody tr{transition:background .25s}.keyTableWrap tbody tr:hover{background:rgba(255,42,61,.08)}
+.keyTableWrap th,.keyTableWrap td{white-space:nowrap}
+.keyTableWrap td:first-child,.keyTableWrap td[colspan]{white-space:normal}
+.keyAction{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;vertical-align:middle}
+@media(max-width:560px){.keyTableWrap{padding:18px 16px 24px}.keyTableWrap th,.keyTableWrap td{padding-left:7px;padding-right:7px}.keyAction{padding:7px 11px;font-size:11.5px}.renewAction{margin-left:5px}}
+/* ===== scrollbar merah, sama seperti index ===== */
+html{scrollbar-color:var(--ac) var(--bg)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:linear-gradient(var(--ac),#6a0612);border-radius:10px;border:2px solid var(--bg)}
 </style>
 </head>
 <body>
@@ -217,6 +227,22 @@ id:{loading:"Mengecek misi kamu…",
  cp:"Salin key",cpd:"✓ Tersalin",toast:"Key disalin!",cpf:"Gagal menyalin. Tekan lama key untuk menyalin.",
  home:"Kembali ke website",retry:"Coba lagi",er_t:"Terjadi kesalahan",er_n:"Koneksi gagal. Coba lagi.",er_g:"Tidak bisa membuat key."}
 };
+// Pesan dari server campur bahasa: samakan dengan bahasa yang dipilih di index.
+const MSG=[
+ [/memeriksa status/,"Could not check your mission status.","Gagal memeriksa status misi."],
+ [/another key in (\d+)|key lagi dalam (\d+)/,"You can create or renew another key in {n} minute(s).","Kamu bisa membuat atau memperpanjang key lagi dalam {n} menit."],
+ [/Claim Reward/,"Press Claim Reward on LootLabs before creating a key.","Klik tombol Claim Reward di LootLabs dulu sebelum membuat key."],
+ [/Misi sudah kedaluwarsa/,"Your mission expired. Start a new mission.","Misi sudah kedaluwarsa. Mulai misi lagi."],
+ [/tidak ditemukan di daftar/,"That key is not in your list.","Key tidak ditemukan di daftar kamu."],
+ [/belum kedaluwarsa/,"This key has not expired yet.","Key ini belum kedaluwarsa."],
+ [/dari jaringan ini/,"This network reached its weekly key limit. Try again next week.","Batas pembuatan key dari jaringan ini minggu ini sudah habis. Coba lagi minggu depan."],
+ [/key baru minggu ini/,"Weekly limit of new keys reached (resets Monday 00:00 WIB). You can still renew an expired key.","Batas key baru minggu ini sudah habis (reset Senin 00:00 WIB). Key kedaluwarsa tetap bisa diperpanjang."],
+ [/sudah dipakai/,"This mission was already used. Start a new mission.","Misi ini sudah dipakai. Mulai misi baru."]
+];
+function srv(m){
+ for(const [re,en,id] of MSG){const x=String(m||"").match(re);if(x)return(lang==="id"?id:en).replace("{n}",x[1]||x[2]||"")}
+ return t("er_g");
+}
 const t=(k,v)=>{let s=(D[lang]&&D[lang][k])||D.en[k]||k;if(v)for(const n in v)s=s.split("{"+n+"}").join(v[n]);return s};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const card=$("#card");
@@ -225,6 +251,7 @@ let S={name:"loading"},timer=null,renewKey="";
 
 const GO="https://key-system.vrilzwops.workers.dev/#create";
 function steps(n){const L=[t("s1"),t("s2"),t("s3")];let o="";L.forEach((x,i)=>{const k=i+1;o+=(i?`<div class="sln${n>=k?" on":""}"></div>`:"")+`<div class="stp${n>=k?" on":""}${n===k&&n<3?" cur":""}"><i>${n>k||n===3&&k===3?"✓":k}</i>${esc(x)}</div>`});return`<div class="steps">${o}</div>`}
+function fmtLeft(ms){if(!ms||ms<=0)return lang==="id"?"Kedaluwarsa":"Expired";let sec=Math.floor(ms/1000),d=Math.floor(sec/86400);sec%=86400;let h=Math.floor(sec/3600);sec%=3600;let m=Math.floor(sec/60);return lang==="id"?(d?`${d}hr ${h}j`:`${h}j ${m}m`):(d?`${d}d ${h}h`:`${h}h ${m}m`)}
 function left(ms){if(ms>3e11)return lang==="id"?"Permanen":"Permanent";const m=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(m/60);return lang==="id"?`${h}j ${m%60}m`:`${h}h ${m%60}m`}
 function toast(m){const e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove("show"),2200)}
 async function copyText(v){
@@ -245,15 +272,17 @@ async function loadKeys(){
 }
 // Tempat key hanya dipanggil saat misi valid ("ready") atau key baru selesai dibuat ("done").
 function keyBox(canRenew){
- const row=x=>`<tr><td colspan="4">${x}</td></tr>`;
+ const row=x=>`<tr><td colspan="4" style="color:var(--mu)">${x}</td></tr>`;
+ const STL={READY:"SIAP",ACTIVE:"AKTIF",EXPIRED:"KEDALUWARSA",USED:"TERPAKAI",REDEEMED:"DITUKAR"};
  let rows;
  if(keys===null)rows=row(esc(t("k_load")));
  else if(keys===false)rows=row(`${esc(t("k_err"))} <button class="keyAction" data-a="reload">${esc(t("retry"))}</button>`);
  else if(!keys.length)rows=row(esc(t("k_none")));
  else rows=keys.map(k=>{
   const st=String(k.status||"READY"),ex=st==="EXPIRED",v=esc(k.key);
-  return`<tr><td><code>${v}</code></td><td>${ex?"—":esc(left(Number(k.time_left_ms||0)))}</td><td><span class="keyStatus status-${esc(st.toLowerCase())}">${esc(t("st_"+st))}</span></td><td><button class="keyAction" data-a="copykey" data-k="${v}">${esc(t("k_cp"))}</button>${ex&&canRenew?`<button class="keyAction renewAction" data-a="renew" data-k="${v}">${esc(t("k_rn"))}</button>`:""}</td></tr>`}).join("");
- return`<h2>${esc(t("k_h"))}</h2><table><thead><tr><th>${esc(t("k_k"))}</th><th>${esc(t("k_t"))}</th><th>${esc(t("k_s"))}</th><th>${esc(t("k_a"))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const lbl=lang==="id"?(STL[st.toUpperCase()]||st):st;
+  return`<tr><td><code>${v}</code></td><td>${esc(fmtLeft(Number(k.time_left_ms||0)))}</td><td><span class="keyStatus status-${esc(st.toLowerCase())}">${esc(lbl)}</span></td><td><button class="keyAction" data-a="copykey" data-k="${v}">${esc(t("k_cp"))}</button>${ex?`<button class="keyAction renewAction renew-ready" data-a="renew" data-k="${v}"${canRenew?"":" disabled"}>${esc(t("k_rn"))}</button>`:""}</td></tr>`}).join("");
+ return`<div class="keyTableWrap"><h4>${esc(t("k_h"))}</h4><table><thead><tr><th>${esc(t("k_k"))}</th><th>${esc(t("k_t"))}</th><th>${esc(t("k_s"))}</th><th>${esc(t("k_a"))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function draw(){
@@ -273,7 +302,7 @@ function draw(){
    break}
   case"creating":stp=2;title=t("cr");html=`<button class="btn" disabled><span class="spin"></span>${esc(t("cr"))}</button>`;break;
   case"done":stp=3;ico="✓";title=S.renewed?t("dn_r"):t("dn_t");desc=t("dn_d");html=`<div class="key" id="kv">${esc(S.key)}</div><button class="btn" data-a="copy">${esc(t("cp"))}</button>${home}`;break;
-  case"error":ico="!";cls="bad";title=t("er_t");desc=S.msg||t("er_g");html=`<button class="btn" data-a="retry">${esc(t("retry"))}</button>${home}`;break;
+  case"error":ico="!";cls="bad";title=t("er_t");desc=S.raw?srv(S.raw):S.msg?t(S.msg):t("er_g");html=`<button class="btn" data-a="retry">${esc(t("retry"))}</button>${home}`;break;
  }
  if(S.name==="ready"&&!renewKey&&S.d?.can_create===false)html+=home;
  // Tempat key: panel terpisah di bawah kartu, kosong (tersembunyi) kalau misi belum valid.
@@ -292,12 +321,12 @@ async function init(){
    const d=await r.json();
    if(d.state==="pending"){await new Promise(z=>setTimeout(z,2500));continue}
    if(d.banned)S={name:"banned",until:Date.now()+Number(d.remaining_ms||0)};
-   else if(!d.success)S={name:"error",msg:d.message};
+   else if(!d.success)S={name:"error",raw:d.message};
    else if(d.state==="ready")S={name:"ready",d};
    else{location.replace(GO);return}
    break;
   }
- }catch(e){S={name:"error",msg:t("er_n")}}
+ }catch(e){S={name:"error",msg:"er_n"}}
  draw();
  if(S.name==="ready"){await loadKeys();draw()}
 }
@@ -308,11 +337,11 @@ async function claim(){
   const r=await fetch("/api/claim",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(renewKey?{renew_key:renewKey}:{})});
   const d=await r.json().catch(()=>({}));
   if(d.banned){S={name:"banned",until:Date.now()+Number(d.remaining_ms||0)};return draw()}
-  if(!r.ok||!d.success||!d.key){S={name:"error",msg:d.message||t("er_g")};return draw()}
+  if(!r.ok||!d.success||!d.key){S={name:"error",raw:d.message};return draw()}
   if(renewKey){renewKey="";history.replaceState(null,"",location.pathname)}
   S={name:"done",key:d.key,renewed:!!d.renewed};
   keys=null;
- }catch(e){S={name:"error",msg:t("er_n")}}
+ }catch(e){S={name:"error",msg:"er_n"}}
  draw();
  if(S.name==="done"){await loadKeys();draw()}
 }
@@ -333,7 +362,14 @@ $("main").addEventListener("click",async e=>{
  }
 });
 
-function paintLang(){document.documentElement.lang=lang;0}
+function paintLang(){document.documentElement.lang=lang}
+function syncLang(){
+ let v;try{v=localStorage.getItem("vh_lang")}catch(e){}
+ v=v==="id"?"id":"en";
+ if(v!==lang){lang=v;paintLang();draw()}
+}
+addEventListener("storage",e=>{if(e.key==="vh_lang")syncLang()});
+addEventListener("pageshow",syncLang);
 paintLang();init();
 
 // Kunci zoom: cubit (iOS mengabaikan user-scalable=no), Ctrl+scroll, dan Ctrl +/-.
