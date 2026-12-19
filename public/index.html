@@ -5274,5 +5274,14 @@ html.fx-off @media(max-width:860px){.hero h1{font-size:clamp(26px,7.4vw,40px)}.v
 .gtile:hover:after{animation-duration:1.1s}
 @media(prefers-reduced-motion:reduce){.gtile,.gtile:after{animation:none}}
 </style>
+<style>
+/* support games: susunan kartu seragam (badge di atas, judul 2 baris, chip sejajar) */
+.gmq .game .gt{flex-direction:column;align-items:flex-start;gap:12px}
+.gmq .game .gt .ok{order:-1}
+.gmq .game .gt h3{min-height:2.1em;display:flex;align-items:flex-start;font-size:clamp(24px,2.2vw,29px);line-height:1.05}
+.gmq .game p{margin:14px 0 18px}
+.gmq .game .chips{align-content:flex-start;min-height:75px}
+@media(max-width:1300px){.gmq .game .chips{min-height:115px}}
+</style>
 </body>
 </html>
