@@ -4346,6 +4346,10 @@ async function ensureGalleryTable(env) {
         sort INTEGER NOT NULL DEFAULT 0,
         updated_at INTEGER NOT NULL
     )`).run();
+    try {
+        await env.DB.prepare(`ALTER TABLE gallery_items ADD COLUMN lane INTEGER NOT NULL DEFAULT 0`).run();
+        await env.DB.prepare(`UPDATE gallery_items SET lane = CASE WHEN (sort % 2) = 0 THEN 1 ELSE 0 END`).run();
+    } catch {}
     galleryReady = true;
 }
 
@@ -4358,8 +4362,8 @@ function cleanGameName(v) {
 
 async function galleryList(env) {
     await ensureGalleryTable(env);
-    const r = await env.DB.prepare(`SELECT id, name, updated_at FROM gallery_items ORDER BY sort ASC, id ASC LIMIT 200`).all();
-    return (r.results || []).map(x => ({ id: Number(x.id), name: x.name, v: Number(x.updated_at) }));
+    const r = await env.DB.prepare(`SELECT id, name, lane, updated_at FROM gallery_items ORDER BY sort ASC, id ASC LIMIT 200`).all();
+    return (r.results || []).map(x => ({ id: Number(x.id), name: x.name, lane: Number(x.lane) === 1 ? 1 : 0, v: Number(x.updated_at) }));
 }
 
 async function publicGallery(request, env) {
@@ -4415,10 +4419,13 @@ async function adminGallerySave(request, env) {
             mime = m[1]; data = m[2];
         }
         const now = Date.now();
+        const hasLane = b.lane === 0 || b.lane === 1 || b.lane === "0" || b.lane === "1";
+        const lane = Number(b.lane) === 1 ? 1 : 0;
         if (id) {
             const row = await env.DB.prepare(`SELECT id FROM gallery_items WHERE id = ?`).bind(id).first();
             if (!row) return json({ success: false, message: "Item tidak ditemukan." }, 404);
-            if (!name && !data) return json({ success: false, message: "Tidak ada yang diubah." }, 400);
+            if (!name && !data && !hasLane) return json({ success: false, message: "Tidak ada yang diubah." }, 400);
+            if (hasLane) await env.DB.prepare(`UPDATE gallery_items SET lane = ?, updated_at = ? WHERE id = ?`).bind(lane, now, id).run();
             if (name) await env.DB.prepare(`UPDATE gallery_items SET name = ?, updated_at = ? WHERE id = ?`).bind(name, now, id).run();
             if (data) await env.DB.prepare(`UPDATE gallery_items SET mime = ?, data = ?, updated_at = ? WHERE id = ?`).bind(mime, data, now, id).run();
             return json({ success: true, message: "Galeri diperbarui." });
@@ -4428,8 +4435,8 @@ async function adminGallerySave(request, env) {
         const cnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM gallery_items`).first();
         if (Number(cnt?.c || 0) >= 60) return json({ success: false, message: "Maksimal 60 gambar. Hapus salah satu dulu." }, 400);
         const mx = await env.DB.prepare(`SELECT COALESCE(MAX(sort), 0) AS s FROM gallery_items`).first();
-        await env.DB.prepare(`INSERT INTO gallery_items (name, mime, data, sort, updated_at) VALUES (?, ?, ?, ?, ?)`)
-            .bind(name, mime, data, Number(mx?.s || 0) + 1, now).run();
+        await env.DB.prepare(`INSERT INTO gallery_items (name, mime, data, sort, lane, updated_at) VALUES (?, ?, ?, ?, ?, ?)`)
+            .bind(name, mime, data, Number(mx?.s || 0) + 1, lane, now).run();
         return json({ success: true, message: "Gambar ditambahkan ke galeri." });
     } catch {
         return json({ success: false, message: "Gagal menyimpan galeri." }, 500);
