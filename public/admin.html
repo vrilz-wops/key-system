@@ -361,6 +361,16 @@ th,td{padding:13px 12px}
 }
 @media(max-width:860px){.hw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-st:nth-child(3){border-left:0}.hw-st:nth-child(n+3){border-top:1px solid var(--ln)}.hw-st b{font-size:30px}#hwid .dbtools{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+.main[data-view=gallery]>#gallery{display:block;animation:in .35s ease}
+.gagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.gai{display:flex;flex-direction:column;gap:10px;min-width:0;padding:10px;border:1px solid var(--ln);border-radius:6px;background:rgba(0,0,0,.24)}
+.gai img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#050203}
+.gai b{font-size:14px;overflow-wrap:anywhere}
+.gai small{color:var(--dim);font-size:11px}
+.gai .ra{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gai .ra .btn{min-height:32px;font-size:9.5px;letter-spacing:.06em;padding-inline:2px}
+</style>
 </head>
 <body>
 
@@ -405,6 +415,7 @@ th,td{padding:13px 12px}
    <button class="nav" data-go="vouchers">Voucher</button>
    <button class="nav" data-go="orders">Pembeli</button>
    <div class="nav-h">Sistem</div>
+   <button class="nav" data-go="gallery">Galeri Game</button>
    <button class="nav" data-go="links">Link Settings</button>
   </nav>
   <div class="side-st"><span class="dot"></span>System online<span class="clock" id="wibClock">--:--:--<small>WIB</small></span></div>
@@ -743,6 +754,28 @@ th,td{padding:13px 12px}
     <thead><tr><th>Waktu</th><th>Order</th><th>Username Discord</th><th>Gmail</th><th>Paket</th><th>Bayar</th><th>Status</th><th>Premium key</th></tr></thead>
     <tbody id="ordBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
    </table></div>
+  </div>
+
+  <!-- GALERI GAME -->
+  <div class="panel card" id="gallery">
+   <div class="ph"><h2>Galeri Game</h2></div>
+   <p class="sub">Gambar yang jalan di index tepat di bawah bagian Premium (baris atas ke kiri, baris bawah ke kanan). Isi nama game, pilih gambar, lalu upload. Gambar otomatis dikecilkan. Urutan: ganjil masuk baris atas, genap masuk baris bawah.</p>
+   <div class="agrid">
+    <div class="abox"><h3>Tambah gambar</h3>
+     <div class="arow" style="grid-template-columns:1fr">
+      <div><label class="lbl" for="gaName">Nama game</label><input id="gaName" type="text" maxlength="60" autocomplete="off" placeholder="contoh: Cat Battles"></div>
+      <div><label class="lbl" for="gaFile">Gambar</label><input id="gaFile" type="file" accept="image/png,image/jpeg,image/webp" style="height:auto;padding:12px 14px"></div>
+     </div>
+     <div class="hint" id="gaHint" role="status">Disarankan rasio landscape (± 16:9). Gambar dikecilkan otomatis.</div>
+     <div class="arow"><button class="btn" type="button" id="gaAdd" style="grid-column:1/-1">Upload ke galeri</button></div>
+    </div>
+    <div class="abox mass"><h3>Cara pakai</h3>
+     <div class="hint">Tiap gambar punya tombol: Ganti gambar (upload file baru), Ubah nama, dan Hapus. Perubahan langsung tampil di index (muat ulang halaman index kalau belum berubah).</div>
+    </div>
+   </div>
+   <div class="dbinfo"><span id="gaCount">Memuat…</span><button id="gaReload" class="btn ghost mini" type="button">Refresh</button></div>
+   <div class="gagrid" id="gaList"></div>
+   <input id="gaRep" type="file" accept="image/png,image/jpeg,image/webp" hidden>
   </div>
 
   <!-- LINKS -->
@@ -1331,6 +1364,43 @@ $("cdBody").addEventListener("click",e=>{
  const s=e.target.closest("[data-cd-ses]"),i=e.target.closest("[data-cd-ip]");
  if(s)cdReset("session",s.dataset.cdSes,"Reset cooldown","Reset cooldown target ini?");
  else if(i)cdReset("ip",i.dataset.cdIp,"Reset cooldown IP","Reset semua cooldown dan kuota untuk IP "+i.dataset.cdIp+"?")});
+</script>
+<script>
+/* ---- Galeri Game ---- */
+(function(){
+ var list=document.getElementById("gaList"),rep=document.getElementById("gaRep"),repId=0,items=[];
+ function shrink(file){return new Promise(function(ok,no){
+  var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");
+   c.width=Math.round(im.width*k)||1;c.height=Math.round(im.height*k)||1;
+   var g=c.getContext("2d");g.fillStyle="#0b0406";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+   URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};
+  im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}
+ function paint(){
+  document.getElementById("gaCount").innerHTML="Total gambar: <b>"+items.length+"</b> (baris atas "+Math.ceil(items.length/2)+", baris bawah "+Math.floor(items.length/2)+")";
+  list.innerHTML=items.map(function(x,i){return '<div class="gai"><img loading="lazy" alt="" src="/api/gallery/img?id='+x.id+'&v='+x.v+'"><div><b>'+esc(x.name)+'</b><br><small>#'+x.id+' · baris '+(i%2===0?"atas ←":"bawah →")+'</small></div><div class="ra"><button class="btn mini" type="button" data-ga="img" data-id="'+x.id+'">Ganti gambar</button><button class="btn mini" type="button" data-ga="name" data-id="'+x.id+'">Ubah nama</button><button class="btn mini dangerline" type="button" data-ga="del" data-id="'+x.id+'">Hapus</button></div></div>'}).join("")||'<div class="note">Belum ada gambar.</div>'}
+ async function load(){try{var x=await api("/api/admin/gallery");if(x.d.success){items=x.d.items;paint()}else document.getElementById("gaCount").textContent=x.d.message||"Gagal memuat."}catch(e){document.getElementById("gaCount").textContent="Gagal memuat."}}
+ async function save(body,okMsg){try{var x=await api("/api/admin/gallery/save",{method:"POST",body:JSON.stringify(body)});toast(x.d.message||(x.d.success?okMsg:"Gagal"));if(x.d.success)load();return x.d.success}catch(e){toast("Server tidak dapat dihubungi.");return false}}
+ document.getElementById("gaAdd").addEventListener("click",async function(){
+  var name=document.getElementById("gaName").value.trim(),f=document.getElementById("gaFile").files[0],h=document.getElementById("gaHint"),b=this;
+  if(!name)return toast("Isi nama game dulu.");
+  if(!f)return toast("Pilih gambar dulu.");
+  b.disabled=true;h.textContent="Memproses gambar…";
+  try{var img=await shrink(f);var ok=await save({name:name,image:img},"Ditambahkan");
+   if(ok){document.getElementById("gaName").value="";document.getElementById("gaFile").value="";h.textContent="Berhasil ditambahkan."}else h.textContent="Gagal. Coba gambar lain."}
+  catch(e){h.textContent="Gambar tidak bisa dibaca. Coba JPG/PNG/WEBP lain."}
+  b.disabled=false});
+ list.addEventListener("click",async function(e){
+  var b=e.target.closest("[data-ga]");if(!b)return;var id=Number(b.dataset.id),it=items.find(function(x){return x.id===id});if(!it)return;
+  if(b.dataset.ga==="img"){repId=id;rep.click()}
+  else if(b.dataset.ga==="name"){var n=prompt("Nama game baru:",it.name);if(n&&n.trim())save({id:id,name:n.trim()},"Nama diubah")}
+  else if(await confirmBox("Hapus gambar?",'"'+it.name+'" akan dihapus dari galeri.')){
+   try{var x=await api("/api/admin/gallery/delete",{method:"POST",body:JSON.stringify({id:id})});toast(x.d.message||"Selesai");load()}catch(err){toast("Gagal menghapus.")}}});
+ rep.addEventListener("change",async function(){var f=rep.files[0];rep.value="";if(!f||!repId)return;
+  try{await save({id:repId,image:await shrink(f)},"Gambar diganti")}catch(e){toast("Gambar tidak bisa dibaca.")}});
+ document.getElementById("gaReload").addEventListener("click",load);
+ document.querySelector('[data-go="gallery"]').addEventListener("click",load);
+})();
 </script>
 <script>
 (function(){
