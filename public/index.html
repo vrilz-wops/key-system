@@ -1821,6 +1821,8 @@ html.fx-off #acct.menu .vx-drawer nav button{opacity:1;transform:none}
 .galrow.rev .gtrack{animation-name:galR;margin-left:-110px}
 .gset{display:flex;gap:14px;padding-right:14px}
 .galmq:has(.gtile:hover) .gtrack,.galmq.hold .gtrack{animation-play-state:paused}
+html .galsec .gtrack{animation-name:galL!important;animation-duration:var(--dur,40s)!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important}
+html .galsec .galrow.rev .gtrack{animation-name:galR!important}
 @keyframes galL{to{transform:translateX(-50%)}}
 @keyframes galR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .gtile{position:relative;flex:none;width:clamp(190px,21vw,270px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.08)}
