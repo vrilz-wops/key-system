@@ -368,7 +368,7 @@ th,td{padding:13px 12px}
 .gai img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#050203}
 .gai b{font-size:14px;overflow-wrap:anywhere}
 .gai small{color:var(--dim);font-size:11px}
-.gai .ra{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gai .ra{grid-template-columns:repeat(2,minmax(0,1fr))}
 .gai .ra .btn{min-height:32px;font-size:9.5px;letter-spacing:.06em;padding-inline:2px}
 </style>
 </head>
@@ -759,11 +759,12 @@ th,td{padding:13px 12px}
   <!-- GALERI GAME -->
   <div class="panel card" id="gallery">
    <div class="ph"><h2>Galeri Game</h2></div>
-   <p class="sub">Gambar yang jalan di index tepat di bawah bagian Premium (baris atas ke kiri, baris bawah ke kanan). Isi nama game, pilih gambar, lalu upload. Gambar otomatis dikecilkan. Urutan: ganjil masuk baris atas, genap masuk baris bawah.</p>
+   <p class="sub">Gambar yang jalan di index tepat di bawah bagian Premium (baris atas ke kiri, baris bawah ke kanan). Isi nama game, pilih gambar, lalu upload. Gambar otomatis dikecilkan. Kamu pilih sendiri gambar masuk baris atas atau bawah.</p>
    <div class="agrid">
     <div class="abox"><h3>Tambah gambar</h3>
      <div class="arow" style="grid-template-columns:1fr">
       <div><label class="lbl" for="gaName">Nama game</label><input id="gaName" type="text" maxlength="60" autocomplete="off" placeholder="contoh: Cat Battles"></div>
+      <div><label class="lbl" for="gaLane">Baris</label><select id="gaLane"><option value="0">Atas (jalan ke kiri)</option><option value="1">Bawah (jalan ke kanan)</option></select></div>
       <div><label class="lbl" for="gaFile">Gambar</label><input id="gaFile" type="file" accept="image/png,image/jpeg,image/webp" style="height:auto;padding:12px 14px"></div>
      </div>
      <div class="hint" id="gaHint" role="status">Disarankan rasio landscape (± 16:9). Gambar dikecilkan otomatis.</div>
@@ -1377,8 +1378,8 @@ $("cdBody").addEventListener("click",e=>{
    URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};
   im.onerror=function(){URL.revokeObjectURL(u);no()};im.src=u})}
  function paint(){
-  document.getElementById("gaCount").innerHTML="Total gambar: <b>"+items.length+"</b> (baris atas "+Math.ceil(items.length/2)+", baris bawah "+Math.floor(items.length/2)+")";
-  list.innerHTML=items.map(function(x,i){return '<div class="gai"><img loading="lazy" alt="" src="/api/gallery/img?id='+x.id+'&v='+x.v+'"><div><b>'+esc(x.name)+'</b><br><small>#'+x.id+' · baris '+(i%2===0?"atas ←":"bawah →")+'</small></div><div class="ra"><button class="btn mini" type="button" data-ga="img" data-id="'+x.id+'">Ganti gambar</button><button class="btn mini" type="button" data-ga="name" data-id="'+x.id+'">Ubah nama</button><button class="btn mini dangerline" type="button" data-ga="del" data-id="'+x.id+'">Hapus</button></div></div>'}).join("")||'<div class="note">Belum ada gambar.</div>'}
+  document.getElementById("gaCount").innerHTML="Total gambar: <b>"+items.length+"</b> (baris atas "+items.filter(function(x){return !x.lane}).length+", baris bawah "+items.filter(function(x){return x.lane}).length+")";
+  list.innerHTML=items.map(function(x,i){return '<div class="gai"><img loading="lazy" alt="" src="/api/gallery/img?id='+x.id+'&v='+x.v+'"><div><b>'+esc(x.name)+'</b><br><small>#'+x.id+' · baris '+(x.lane?"bawah →":"atas ←")+'</small></div><div class="ra"><button class="btn mini" type="button" data-ga="img" data-id="'+x.id+'">Ganti gambar</button><button class="btn mini" type="button" data-ga="name" data-id="'+x.id+'">Ubah nama</button><button class="btn mini" type="button" data-ga="lane" data-id="'+x.id+'">Pindah ke '+(x.lane?"atas":"bawah")+'</button><button class="btn mini dangerline" type="button" data-ga="del" data-id="'+x.id+'">Hapus</button></div></div>'}).join("")||'<div class="note">Belum ada gambar.</div>'}
  async function load(){try{var x=await api("/api/admin/gallery");if(x.d.success){items=x.d.items;paint()}else document.getElementById("gaCount").textContent=x.d.message||"Gagal memuat."}catch(e){document.getElementById("gaCount").textContent="Gagal memuat."}}
  async function save(body,okMsg){try{var x=await api("/api/admin/gallery/save",{method:"POST",body:JSON.stringify(body)});toast(x.d.message||(x.d.success?okMsg:"Gagal"));if(x.d.success)load();return x.d.success}catch(e){toast("Server tidak dapat dihubungi.");return false}}
  document.getElementById("gaAdd").addEventListener("click",async function(){
@@ -1386,13 +1387,14 @@ $("cdBody").addEventListener("click",e=>{
   if(!name)return toast("Isi nama game dulu.");
   if(!f)return toast("Pilih gambar dulu.");
   b.disabled=true;h.textContent="Memproses gambar…";
-  try{var img=await shrink(f);var ok=await save({name:name,image:img},"Ditambahkan");
+  try{var img=await shrink(f);var ok=await save({name:name,image:img,lane:Number(document.getElementById("gaLane").value)},"Ditambahkan");
    if(ok){document.getElementById("gaName").value="";document.getElementById("gaFile").value="";h.textContent="Berhasil ditambahkan."}else h.textContent="Gagal. Coba gambar lain."}
   catch(e){h.textContent="Gambar tidak bisa dibaca. Coba JPG/PNG/WEBP lain."}
   b.disabled=false});
  list.addEventListener("click",async function(e){
   var b=e.target.closest("[data-ga]");if(!b)return;var id=Number(b.dataset.id),it=items.find(function(x){return x.id===id});if(!it)return;
   if(b.dataset.ga==="img"){repId=id;rep.click()}
+  else if(b.dataset.ga==="lane")save({id:id,lane:it.lane?0:1},"Dipindah")
   else if(b.dataset.ga==="name"){var n=prompt("Nama game baru:",it.name);if(n&&n.trim())save({id:id,name:n.trim()},"Nama diubah")}
   else if(await confirmBox("Hapus gambar?",'"'+it.name+'" akan dihapus dari galeri.')){
    try{var x=await api("/api/admin/gallery/delete",{method:"POST",body:JSON.stringify({id:id})});toast(x.d.message||"Selesai");load()}catch(err){toast("Gagal menghapus.")}}});
