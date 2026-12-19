@@ -5205,10 +5205,10 @@ body.rb-hide .rb{opacity:0!important;transform:translateX(-130%)!important;point
 .pview{position:fixed;inset:0;z-index:99999;width:100%;height:100%;padding:20px;display:grid;place-items:center;border:0;background:rgba(5,1,2,.94);cursor:zoom-out}
 .pview img{max-width:calc(100vw - 40px);max-height:calc(100vh - 80px);border-radius:12px}
 /* ===== tombol Discord navbar (logo saja) ===== */
-.dcbtn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--ln2);background:rgba(28,10,14,.55);color:var(--ac2);transition:transform .2s,background .2s,border-color .2s,color .2s,box-shadow .2s}
-.dcbtn svg{width:20px;height:20px;fill:currentColor}
-.dcbtn:hover{transform:translateY(-2px);background:var(--s3);border-color:var(--ac);color:#fff;box-shadow:0 8px 22px rgba(255,42,61,.35)}
-.dcbtn:active{transform:scale(.95)}
+.dcbtn{display:inline-grid;place-items:center;width:32px;height:32px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ac2);transition:transform .2s,color .2s,filter .2s}
+.dcbtn svg{width:28px;height:28px;fill:currentColor}
+.dcbtn:hover{transform:translateY(-2px);background:none;color:#fff;filter:drop-shadow(0 4px 10px rgba(255,42,61,.55))}
+.dcbtn:active{transform:scale(.92)}
 @media(max-width:860px){.nr .dcbtn{display:none}}
 /* ===== wordmark VrilzHub bernuansa Jepang ===== */
 .brand .bn{display:flex;flex-direction:column;line-height:1}
