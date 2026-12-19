@@ -1818,7 +1818,7 @@ html.fx-off #acct.menu .vx-drawer nav button{opacity:1;transform:none}
 .galmq{display:flex;flex-direction:column;gap:14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .galrow{overflow:hidden}
 .gtrack{display:flex;width:max-content;animation:galL var(--dur,40s) linear infinite;will-change:transform}
-.galrow.rev .gtrack{animation-name:galR}
+.galrow.rev .gtrack{animation-name:galR;margin-left:-110px}
 .gset{display:flex;gap:14px;padding-right:14px}
 .galmq:has(.gtile:hover) .gtrack,.galmq.hold .gtrack{animation-play-state:paused}
 @keyframes galL{to{transform:translateX(-50%)}}
@@ -1829,7 +1829,6 @@ html.fx-off #acct.menu .vx-drawer nav button{opacity:1;transform:none}
 .gtile span{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.45));transform:translateY(101%);transition:transform .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gtile:hover span{transform:none}
 @media(pointer:coarse){.gtile span{transform:none}}
-@media(prefers-reduced-motion:reduce){.gtrack{animation:none}}
 </style>
 <section class="galsec" id="gallery" hidden>
 <div class="galmq" id="galMq">
@@ -1847,15 +1846,14 @@ i.src="/api/gallery/img?id="+encodeURIComponent(it.id)+"&v="+encodeURIComponent(
 var s=document.createElement("span");s.textContent=it.name;d.appendChild(i);d.appendChild(s);return d}
 function fill(row,items){
 var tr=row.querySelector(".gtrack");tr.innerHTML="";
-if(!items.length)return;
-var base=items.slice();while(base.length<8)base=base.concat(items);
+row.hidden=!items.length;if(!items.length)return;
+var base=items.slice();var need=Math.ceil(1500/230);while(base.length<need)base=base.concat(items);
 for(var k=0;k<2;k++){var set=document.createElement("div");set.className="gset";base.forEach(function(it){set.appendChild(tile(it))});tr.appendChild(set)}
 var w=tr.firstChild.scrollWidth||base.length*260;
-tr.style.setProperty("--dur",Math.max(20,w/45)+"s")}
+tr.style.setProperty("--dur",Math.max(20,w/(row.id==="galTop"?45:38))+"s")}
 fetch("/api/gallery").then(function(r){return r.json()}).then(function(d){
 var list=(d&&(d.items||d.list||d))||[];if(!Array.isArray(list)||!list.length)return;
-var a=[],b=[];list.forEach(function(it,n){(n%2?b:a).push(it)});
-if(!b.length)b=a.slice();
+var a=[],b=[];list.forEach(function(it){(it.lane?b:a).push(it)});
 sec.hidden=false;fill(document.getElementById("galTop"),a);fill(document.getElementById("galBot"),b);
 }).catch(function(){});
 var t;mq.addEventListener("touchstart",function(){clearTimeout(t);mq.classList.add("hold")},{passive:true});
