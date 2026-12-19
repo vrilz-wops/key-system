@@ -1812,6 +1812,56 @@ html.fx-off #acct.menu .vx-drawer nav button{opacity:1;transform:none}
  </div></div>
 </div></section>
 
+<style>
+.galsec{padding:34px 0 10px;overflow:hidden}
+.galsec[hidden]{display:none}
+.galmq{display:flex;flex-direction:column;gap:14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.galrow{overflow:hidden}
+.gtrack{display:flex;width:max-content;animation:galL var(--dur,40s) linear infinite;will-change:transform}
+.galrow.rev .gtrack{animation-name:galR}
+.gset{display:flex;gap:14px;padding-right:14px}
+.galmq:has(.gtile:hover) .gtrack,.galmq.hold .gtrack{animation-play-state:paused}
+@keyframes galL{to{transform:translateX(-50%)}}
+@keyframes galR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.gtile{position:relative;flex:none;width:clamp(190px,21vw,270px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#111;border:1px solid rgba(255,255,255,.08)}
+.gtile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.gtile:hover img{transform:scale(1.06)}
+.gtile span{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,.45));transform:translateY(101%);transition:transform .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gtile:hover span{transform:none}
+@media(pointer:coarse){.gtile span{transform:none}}
+@media(prefers-reduced-motion:reduce){.gtrack{animation:none}}
+</style>
+<section class="galsec" id="gallery" hidden>
+<div class="galmq" id="galMq">
+<div class="galrow" id="galTop"><div class="gtrack"></div></div>
+<div class="galrow rev" id="galBot"><div class="gtrack"></div></div>
+</div>
+</section>
+<script>
+(function(){
+var sec=document.getElementById("gallery"),mq=document.getElementById("galMq");
+if(!sec)return;
+function tile(it){var d=document.createElement("div");d.className="gtile";
+var i=document.createElement("img");i.loading="lazy";i.decoding="async";i.alt=it.name;i.draggable=false;
+i.src="/api/gallery/img?id="+encodeURIComponent(it.id)+"&v="+encodeURIComponent(it.v||it.version||"");
+var s=document.createElement("span");s.textContent=it.name;d.appendChild(i);d.appendChild(s);return d}
+function fill(row,items){
+var tr=row.querySelector(".gtrack");tr.innerHTML="";
+if(!items.length)return;
+var base=items.slice();while(base.length<8)base=base.concat(items);
+for(var k=0;k<2;k++){var set=document.createElement("div");set.className="gset";base.forEach(function(it){set.appendChild(tile(it))});tr.appendChild(set)}
+var w=tr.firstChild.scrollWidth||base.length*260;
+tr.style.setProperty("--dur",Math.max(20,w/45)+"s")}
+fetch("/api/gallery").then(function(r){return r.json()}).then(function(d){
+var list=(d&&(d.items||d.list||d))||[];if(!Array.isArray(list)||!list.length)return;
+var a=[],b=[];list.forEach(function(it,n){(n%2?b:a).push(it)});
+if(!b.length)b=a.slice();
+sec.hidden=false;fill(document.getElementById("galTop"),a);fill(document.getElementById("galBot"),b);
+}).catch(function(){});
+var t;mq.addEventListener("touchstart",function(){clearTimeout(t);mq.classList.add("hold")},{passive:true});
+mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.remove("hold")},2500)},{passive:true});
+})();
+</script>
 <section class="section" id="guide"><div class="wrap">
  <div class="sh"><h2>Step by step</h2><p class="lead">There is no redeem feature on this website. The Lua script validates your key.</p></div>
  <div class="steps">
