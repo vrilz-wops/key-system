@@ -4331,8 +4331,132 @@ async function adminHwidList(request, env) {
     }
 }
 
+/* =========================================
+   GALERI GAME (marquee di index, diatur dari admin)
+   Gambar dikecilkan di browser admin lalu disimpan di D1 (base64).
+========================================= */
+let galleryReady = false;
+async function ensureGalleryTable(env) {
+    if (galleryReady) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS gallery_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        mime TEXT NOT NULL,
+        data TEXT NOT NULL,
+        sort INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL
+    )`).run();
+    galleryReady = true;
+}
+
+const GALLERY_MAX_B64 = 1200000; // ~900KB biner
+const GALLERY_IMG_RE = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+\/=]+)$/;
+
+function cleanGameName(v) {
+    return String(v || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+}
+
+async function galleryList(env) {
+    await ensureGalleryTable(env);
+    const r = await env.DB.prepare(`SELECT id, name, updated_at FROM gallery_items ORDER BY sort ASC, id ASC LIMIT 200`).all();
+    return (r.results || []).map(x => ({ id: Number(x.id), name: x.name, v: Number(x.updated_at) }));
+}
+
+async function publicGallery(request, env) {
+    try {
+        return new Response(JSON.stringify({ success: true, items: await galleryList(env) }), {
+            status: 200,
+            headers: { "Content-Type": "application/json; charset=UTF-8", "Cache-Control": "public, max-age=30" }
+        });
+    } catch {
+        return json({ success: false, items: [] }, 500);
+    }
+}
+
+async function galleryImage(request, env) {
+    try {
+        await ensureGalleryTable(env);
+        const id = Number(new URL(request.url).searchParams.get("id"));
+        if (!Number.isInteger(id) || id < 1) return new Response("Not found", { status: 404 });
+        const row = await env.DB.prepare(`SELECT mime, data FROM gallery_items WHERE id = ?`).bind(id).first();
+        if (!row) return new Response("Not found", { status: 404 });
+        const bin = atob(row.data);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(bytes, {
+            status: 200,
+            headers: { "Content-Type": row.mime, "Cache-Control": "public, max-age=31536000, immutable" }
+        });
+    } catch {
+        return new Response("Error", { status: 500 });
+    }
+}
+
+async function adminGalleryList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        return json({ success: true, items: await galleryList(env) });
+    } catch {
+        return json({ success: false, message: "Gagal memuat galeri." }, 500);
+    }
+}
+
+async function adminGallerySave(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureGalleryTable(env);
+        const b = await request.json();
+        const id = Number(b.id || 0);
+        const name = cleanGameName(b.name);
+        let mime = null, data = null;
+        if (b.image) {
+            const m = GALLERY_IMG_RE.exec(String(b.image));
+            if (!m || m[2].length > GALLERY_MAX_B64) return json({ success: false, message: "Gambar tidak valid atau terlalu besar (maks ±900KB)." }, 400);
+            mime = m[1]; data = m[2];
+        }
+        const now = Date.now();
+        if (id) {
+            const row = await env.DB.prepare(`SELECT id FROM gallery_items WHERE id = ?`).bind(id).first();
+            if (!row) return json({ success: false, message: "Item tidak ditemukan." }, 404);
+            if (!name && !data) return json({ success: false, message: "Tidak ada yang diubah." }, 400);
+            if (name) await env.DB.prepare(`UPDATE gallery_items SET name = ?, updated_at = ? WHERE id = ?`).bind(name, now, id).run();
+            if (data) await env.DB.prepare(`UPDATE gallery_items SET mime = ?, data = ?, updated_at = ? WHERE id = ?`).bind(mime, data, now, id).run();
+            return json({ success: true, message: "Galeri diperbarui." });
+        }
+        if (!name) return json({ success: false, message: "Isi nama game dulu." }, 400);
+        if (!data) return json({ success: false, message: "Pilih gambar dulu." }, 400);
+        const cnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM gallery_items`).first();
+        if (Number(cnt?.c || 0) >= 60) return json({ success: false, message: "Maksimal 60 gambar. Hapus salah satu dulu." }, 400);
+        const mx = await env.DB.prepare(`SELECT COALESCE(MAX(sort), 0) AS s FROM gallery_items`).first();
+        await env.DB.prepare(`INSERT INTO gallery_items (name, mime, data, sort, updated_at) VALUES (?, ?, ?, ?, ?)`)
+            .bind(name, mime, data, Number(mx?.s || 0) + 1, now).run();
+        return json({ success: true, message: "Gambar ditambahkan ke galeri." });
+    } catch {
+        return json({ success: false, message: "Gagal menyimpan galeri." }, 500);
+    }
+}
+
+async function adminGalleryDelete(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureGalleryTable(env);
+        const b = await request.json();
+        const id = Number(b.id);
+        if (!Number.isInteger(id) || id < 1) return json({ success: false, message: "ID tidak valid." }, 400);
+        await env.DB.prepare(`DELETE FROM gallery_items WHERE id = ?`).bind(id).run();
+        return json({ success: true, message: "Gambar dihapus." });
+    } catch {
+        return json({ success: false, message: "Gagal menghapus." }, 500);
+    }
+}
+
 const ROUTES = {
     // path: [method, handler]
+    "/api/gallery":         ["GET",  (req, env) => publicGallery(req, env)],
+    "/api/gallery/img":     ["GET",  (req, env) => galleryImage(req, env)],
+    "/api/admin/gallery":   ["GET",  (req, env) => adminGalleryList(req, env)],
+    "/api/admin/gallery/save": ["POST", (req, env) => adminGallerySave(req, env)],
+    "/api/admin/gallery/delete": ["POST", (req, env) => adminGalleryDelete(req, env)],
     "/api/announcement":    ["GET",  (req, env) => publicAnnouncement(req, env)],
     "/api/admin/announcements": ["GET", (req, env) => adminAnnList(req, env)],
     "/api/admin/announcements/send": ["POST", (req, env) => adminAnnSend(req, env)],
