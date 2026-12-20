@@ -4037,69 +4037,6 @@ async function adminOrderList(request, env) {
     }
 }
 
-
-/* ---- LEADERBOARD pembeli premium: nama = Discord atas (orders.username) ---- */
-function maskLb(name) {
-    const t = Array.from(String(name || "").trim().replace(/^@/, ""));
-    if (!t.length) return "***";
-    if (t.length <= 3) return t[0] + "*".repeat(t.length - 1);
-    return t.slice(0, 2).join("") + "*".repeat(t.length - 3) + t[t.length - 1];
-}
-async function lbRows(env) {
-    await ensureShopTables(env);
-    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS lb_state (k TEXT PRIMARY KEY, v INTEGER NOT NULL)`).run();
-    const st = new Map(((await env.DB.prepare(`SELECT k, v FROM lb_state`).all()).results || []).map(x => [x.k, Number(x.v)]));
-    const resetAt = st.get("reset") || 0;
-    const r = await env.DB.prepare(`SELECT username, discord, email, plan, discount, paid_at FROM orders
-        WHERE status = 'paid' AND username IS NOT NULL AND TRIM(username) <> '' ORDER BY paid_at ASC`).all();
-    const map = new Map();
-    for (const o of (r.results || [])) {
-        const p = SHOP_PLANS[o.plan]; if (!p) continue;
-        const real = String(o.username).trim().replace(/^@/, "");
-        const k = real.toLowerCase();
-        const pa = Number(o.paid_at || 0);
-        if (pa <= resetAt || pa <= (st.get("rm:" + k) || 0)) continue;
-        const spent = Math.max(0, Number(p.amount) - Number(o.discount || 0));
-        const e = map.get(k) || { name: real, discord: o.discord || "", email: o.email || "", count: 0, spent: 0, last: 0, plan: "" };
-        e.count++; e.spent += spent; e.name = real; e.discord = o.discord || e.discord; e.email = o.email || e.email;
-        if (Number(o.paid_at || 0) >= e.last) { e.last = Number(o.paid_at || 0); e.plan = p.name; }
-        map.set(k, e);
-    }
-    return [...map.values()].sort((a, b) => b.spent - a.spent || b.count - a.count || a.last - b.last);
-}
-async function adminLeaderboardAction(request, env) {
-    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
-    try {
-        const b = await request.json().catch(() => ({}));
-        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS lb_state (k TEXT PRIMARY KEY, v INTEGER NOT NULL)`).run();
-        const now = Date.now();
-        let key;
-        if (b.action === "reset") {
-            key = "reset";
-            await env.DB.prepare(`DELETE FROM lb_state WHERE k LIKE 'rm:%'`).run();
-        } else if (b.action === "remove") {
-            const n = String(b.name || "").trim().replace(/^@/, "").toLowerCase();
-            if (!n) return json({ success: false, message: "Nama kosong." }, 400);
-            key = "rm:" + n;
-        } else return json({ success: false, message: "Aksi tidak dikenal." }, 400);
-        await env.DB.prepare(`INSERT INTO lb_state (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v`).bind(key, now).run();
-        return json({ success: true });
-    } catch (e) { return json({ success: false, message: "Gagal." }, 500); }
-}
-async function publicLeaderboard(request, env) {
-    try {
-        const rows = (await lbRows(env)).slice(0, 20);
-        return json({ success: true, board: rows.map((e, i) => ({ rank: i + 1, name: maskLb(e.name), count: e.count, spent: e.spent, last: e.last })) });
-    } catch (e) { return json({ success: true, board: [] }); }
-}
-async function adminLeaderboard(request, env) {
-    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
-    try {
-        const rows = await lbRows(env);
-        return json({ success: true, board: rows.slice(0, 100).map((e, i) => ({ rank: i + 1, name: e.name, masked: maskLb(e.name), discord: e.discord, email: e.email, plan: e.plan, count: e.count, spent: e.spent, last: e.last })), total: rows.length });
-    } catch (e) { return json({ success: false, message: "Gagal memuat leaderboard." }, 500); }
-}
-
 async function shopStatus(request, env) {
     try {
         await ensureShopTables(env);
@@ -4613,6 +4550,153 @@ async function adminGalleryDelete(request, env) {
     }
 }
 
+
+/* =========================================
+   RATING (publik kirim + lihat, admin pantau/hapus)
+========================================= */
+
+let ratingsReady = false;
+async function ensureRatingsTable(env) {
+    if (ratingsReady) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ratings (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL,
+        stars INTEGER NOT NULL,
+        message TEXT NOT NULL DEFAULT '',
+        source TEXT NOT NULL DEFAULT 'web',
+        ip TEXT,
+        created_at INTEGER NOT NULL
+    )`).run();
+    await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_ratings_ip ON ratings(ip, created_at)`).run();
+    await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_ratings_created ON ratings(created_at)`).run();
+    ratingsReady = true;
+}
+
+function cleanRatingText(v, max) {
+    return String(v ?? "")
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, max);
+}
+
+function validRatingInput(b) {
+    const username = cleanRatingText(b.username, 24);
+    const stars = Number(b.stars);
+    const message = cleanRatingText(b.message, 300);
+    if (username.length < 2) return { error: "Username minimal 2 karakter." };
+    if (!/^[\p{L}\p{N}_ .\-]{2,24}$/u.test(username)) return { error: "Username hanya boleh huruf, angka, spasi, titik, minus, dan underscore." };
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) return { error: "Pilih bintang 1 sampai 5." };
+    if (message && message.length < 3) return { error: "Masukan minimal 3 karakter (atau kosongkan saja)." };
+    if (/https?:\/\/|www\.|discord\.gg\//i.test(message)) return { error: "Masukan tidak boleh berisi link." };
+    return { username, stars, message };
+}
+
+async function ratingSummary(env) {
+    const agg = await env.DB.prepare(`SELECT COUNT(*) AS total, COALESCE(AVG(stars), 0) AS avg, COUNT(DISTINCT LOWER(username)) AS people FROM ratings`).first();
+    const dist = await env.DB.prepare(`SELECT stars, COUNT(*) AS c FROM ratings GROUP BY stars`).all();
+    const counts = [0, 0, 0, 0, 0];
+    for (const r of dist.results || []) if (r.stars >= 1 && r.stars <= 5) counts[r.stars - 1] = Number(r.c) || 0;
+    return {
+        total: Number(agg?.total) || 0,
+        people: Number(agg?.people) || 0,
+        average: Math.round((Number(agg?.avg) || 0) * 10) / 10,
+        counts // indeks 0 = bintang 1 ... indeks 4 = bintang 5
+    };
+}
+
+// PUBLIK: ringkasan + daftar rating terbaru.
+async function publicRatings(request, env) {
+    try {
+        await ensureRatingsTable(env);
+        const summary = await ratingSummary(env);
+        const rows = await env.DB.prepare(`SELECT username, stars, message, source, created_at FROM ratings ORDER BY created_at DESC, id DESC LIMIT 100`).all();
+        return json({ success: true, summary, ratings: rows.results || [] });
+    } catch {
+        return json({ success: false, message: "Gagal memuat rating." }, 500);
+    }
+}
+
+// PUBLIK: kirim rating. Satu rating per IP per 24 jam.
+async function ratingSubmit(request, env) {
+    try {
+        await ensureRatingsTable(env);
+        const b = await request.json().catch(() => ({}));
+        const v = validRatingInput(b);
+        if (v.error) return json({ success: false, message: v.error }, 400);
+
+        const ip = clientIp(request);
+        const now = Date.now();
+        if (ip) {
+            const last = await env.DB.prepare(`SELECT created_at FROM ratings WHERE ip = ? AND source = 'web' AND created_at > ? ORDER BY created_at DESC LIMIT 1`)
+                .bind(ip, now - 24 * 60 * 60 * 1000).first();
+            if (last) {
+                const left = Math.ceil((Number(last.created_at) + 24 * 60 * 60 * 1000 - now) / 3600000);
+                return json({ success: false, message: `Kamu sudah mengirim rating. Coba lagi sekitar ${left} jam lagi.` }, 429);
+            }
+        }
+        const dup = await env.DB.prepare(`SELECT id FROM ratings WHERE LOWER(username) = LOWER(?) AND source = 'web' AND created_at > ? LIMIT 1`)
+            .bind(v.username, now - 24 * 60 * 60 * 1000).first();
+        if (dup) return json({ success: false, message: "Username ini sudah mengirim rating hari ini." }, 429);
+
+        await env.DB.prepare(`INSERT INTO ratings (username, stars, message, source, ip, created_at) VALUES (?, ?, ?, 'web', ?, ?)`)
+            .bind(v.username, v.stars, v.message, ip || null, now).run();
+        return json({ success: true, message: "Terima kasih! Rating kamu sudah terkirim." });
+    } catch {
+        return json({ success: false, message: "Gagal mengirim rating." }, 500);
+    }
+}
+
+// ADMIN: ringkasan + semua rating (termasuk IP untuk moderasi).
+async function adminRatings(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureRatingsTable(env);
+        const summary = await ratingSummary(env);
+        const rows = await env.DB.prepare(`SELECT id, username, stars, message, source, ip, created_at FROM ratings ORDER BY created_at DESC, id DESC LIMIT 500`).all();
+        return json({ success: true, summary, ratings: rows.results || [] });
+    } catch {
+        return json({ success: false, message: "Gagal memuat rating." }, 500);
+    }
+}
+
+// ADMIN: hapus satu rating ({id}) atau semuanya ({all:true}).
+async function adminRatingDelete(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureRatingsTable(env);
+        const b = await request.json().catch(() => ({}));
+        if (b.all === true) {
+            const r = await env.DB.prepare(`DELETE FROM ratings`).run();
+            return json({ success: true, message: `Semua rating dihapus (${r.meta?.changes ?? 0}).` });
+        }
+        const id = Number(b.id);
+        if (!Number.isInteger(id) || id < 1) return json({ success: false, message: "ID rating tidak valid." }, 400);
+        const r = await env.DB.prepare(`DELETE FROM ratings WHERE id = ?`).bind(id).run();
+        if (!(r.meta?.changes > 0)) return json({ success: false, message: "Rating tidak ditemukan." }, 404);
+        return json({ success: true, message: "Rating dihapus." });
+    } catch {
+        return json({ success: false, message: "Gagal menghapus rating." }, 500);
+    }
+}
+
+// ADMIN: catat rating dari pengguna asli yang memberi masukan lewat Discord.
+// Di halaman publik rating ini diberi label "via Discord", jadi pengunjung tahu asalnya.
+async function adminRatingAdd(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureRatingsTable(env);
+        const b = await request.json().catch(() => ({}));
+        const v = validRatingInput(b);
+        if (v.error) return json({ success: false, message: v.error }, 400);
+        await env.DB.prepare(`INSERT INTO ratings (username, stars, message, source, ip, created_at) VALUES (?, ?, ?, 'discord', NULL, ?)`)
+            .bind(v.username, v.stars, v.message, Date.now()).run();
+        return json({ success: true, message: "Rating dari Discord ditambahkan." });
+    } catch {
+        return json({ success: false, message: "Gagal menambah rating." }, 500);
+    }
+}
+
 const ROUTES = {
     // path: [method, handler]
     "/api/gallery":         ["GET",  (req, env) => publicGallery(req, env)],
@@ -4636,9 +4720,6 @@ const ROUTES = {
     "/api/shop/status":     ["GET",  (req, env) => shopStatus(req, env)],
     "/api/admin/orders":    ["GET",  (req, env) => adminOrderList(req, env)],
     "/api/shop/recent":     ["GET",  (req, env) => shopRecent(req, env)],
-    "/api/leaderboard":     ["GET",  (req, env) => publicLeaderboard(req, env)],
-    "/api/admin/leaderboard": ["GET", (req, env) => adminLeaderboard(req, env)],
-    "/api/admin/leaderboard/action": ["POST", (req, env) => adminLeaderboardAction(req, env)],
     "/api/borderpay/webhook": ["POST", (req, env) => borderPayWebhook(req, env)],
     "/api/settings":        ["GET",  (req, env) => publicSettings(req, env)],
     "/api/ai/ask":          ["POST", (req, env) => handleAiAsk(req, env)],
@@ -4691,6 +4772,11 @@ const ROUTES = {
     "/api/admin/cooldowns/reset": ["POST", (req, env) => adminCooldownReset(req, env)],
     "/api/admin/weekly":    ["GET",  (req, env) => adminWeeklyList(req, env)],
     "/api/admin/weekly/reset": ["POST", (req, env) => adminWeeklyReset(req, env)],
+    "/api/ratings":         ["GET",  (req, env) => publicRatings(req, env)],
+    "/api/ratings/submit":  ["POST", (req, env) => ratingSubmit(req, env)],
+    "/api/admin/ratings":   ["GET",  (req, env) => adminRatings(req, env)],
+    "/api/admin/ratings/delete": ["POST", (req, env) => adminRatingDelete(req, env)],
+    "/api/admin/ratings/add": ["POST", (req, env) => adminRatingAdd(req, env)],
 };
 
 export default {
