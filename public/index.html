@@ -5241,7 +5241,7 @@ html.fx-off @media(max-width:860px){.hero h1{font-size:clamp(26px,7.4vw,40px)}.v
   const b=document.createElement("b");b.textContent=c;const u=document.createElement("u");u.textContent=(KANA&&KANA[i])||c;
   w.append(b,u);name.appendChild(w);return w});
  const NEAR=36,AREA=120;let raf=0,ev=null,tm=0;
- const off=()=>document.documentElement.classList.contains("fx-off");
+ const off=()=>false; /* efek huruf VrilzHub tetap jalan walau toggle efek website OFF */
  const clear=()=>{L.forEach(w=>w.classList.remove("hot"))};
  function run(){raf=0;const e=ev;if(!e)return;
   if(off()){clear();return}
@@ -5283,5 +5283,76 @@ html.fx-off @media(max-width:860px){.hero h1{font-size:clamp(26px,7.4vw,40px)}.v
 .gmq .game .chips{align-content:flex-start;min-height:75px}
 @media(max-width:1300px){.gmq .game .chips{min-height:115px}}
 </style>
+<style id="vx-hk-css">
+/* ===== hover hacker: menu Loader..FAQ berubah jadi teks Jepang ===== */
+.links a.vx-hk,.mobile a.vx-hk{display:inline-flex;justify-content:center;white-space:nowrap;color:#ff7a86;font-variant-numeric:tabular-nums;text-shadow:1.5px 0 rgba(0,255,190,.55),-1.5px 0 rgba(255,42,61,.9),0 0 12px rgba(255,42,61,.75)}
+.links a.vx-hk.vx-done,.mobile a.vx-hk.vx-done{color:var(--tx,#fff1f2);text-shadow:0 0 14px rgba(255,42,61,.8)}
+</style>
+<script id="vx-hk-js">
+(function(){
+ var JP={"#loader":"ローダー","#daily":"デイリーキー","#games":"対応ゲーム","#create":"キー作成","#premium":"プレミアム","#guide":"ガイド","#faq":"質問"};
+ var POOL="01234567890123456789#$%&@<>/{}[]=+*";
+ function rnd(){return POOL.charAt(Math.floor(Math.random()*POOL.length))}
+ function setup(a){
+  var jp=JP[a.getAttribute("href")];if(!jp||a.dataset.vxhk)return;
+  a.dataset.vxhk="1";
+  var st={orig:null,raf:0,on:false,w:0};
+  function node(){var n=a.firstChild;while(n&&n.nodeType!==3)n=n.nextSibling;return n}
+  function run(target,end){
+   cancelAnimationFrame(st.raf);
+   var n=node();if(!n)return;
+   var from=n.data,len=target.length,t0=performance.now(),dur=380+len*30,at=[];
+   for(var i=0;i<len;i++)at.push((i/len)*dur*.65+Math.random()*dur*.35);
+   (function f(now){
+    var e=now-t0,out="",fin=true;
+    for(var i=0;i<len;i++){
+     var c=target.charAt(i);
+     if(e>=at[i]){out+=c}else{fin=false;out+=(c===" "?" ":rnd())}
+    }
+    n.data=out;
+    if(fin){n.data=target;a.style.transform="";end&&end();return}
+    a.style.transform="translate("+(Math.random()*2-1).toFixed(1)+"px,"+(Math.random()*2-1).toFixed(1)+"px)";
+    st.raf=requestAnimationFrame(f);
+   })(t0);
+  }
+  function enter(){
+   var n=node();if(!n)return;
+   if(!st.on){st.orig=n.data;st.w=a.getBoundingClientRect().width;a.style.width=st.w+"px"}
+   st.on=true;a.classList.add("vx-hk");a.classList.remove("vx-done");
+   run(JP[a.getAttribute("href")],function(){a.classList.add("vx-done")});
+  }
+  function leave(){
+   if(!st.on)return;
+   a.classList.remove("vx-done");
+   run(st.orig,function(){st.on=false;a.classList.remove("vx-hk","vx-done");a.style.width=""});
+  }
+  a.addEventListener("pointerenter",enter);
+  a.addEventListener("pointerleave",leave);
+  a.addEventListener("focus",enter);
+  a.addEventListener("blur",leave);
+ }
+ function init(){document.querySelectorAll(".links a,.mobile a").forEach(setup)}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+
+/* wordmark VrilzHub: saat efek website OFF, transisi CSS dimatikan global, jadi animasi huruf dijalankan lewat Web Animations */
+(function(){
+ var root=document.documentElement;
+ function wire(w){
+  var b=w.querySelector("b"),u=w.querySelector("u");if(!b||!u)return;
+  var was=w.classList.contains("hot");
+  new MutationObserver(function(){
+   var hot=w.classList.contains("hot");if(hot===was)return;was=hot;
+   if(!root.classList.contains("fx-off"))return;
+   var hid={opacity:0,transform:"translateY(-8px) scale(.9)"},up={opacity:0,transform:"translateY(8px) scale(.9)"},show={opacity:1,transform:"none"};
+   var o={duration:250,easing:"ease"};
+   b.animate(hot?[show,hid]:[hid,show],o);
+   u.animate(hot?[up,show]:[show,up],o);
+  }).observe(w,{attributes:true,attributeFilter:["class"]});
+ }
+ function init(){document.querySelectorAll("#vzName .vz-l").forEach(wire)}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
 </body>
 </html>
