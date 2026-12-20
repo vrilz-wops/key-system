@@ -1807,7 +1807,6 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 #rtPg{position:fixed;inset:0;z-index:90;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;color:var(--tx);font:400 15px/1.6 var(--body);background:radial-gradient(1000px 560px at 85% -8%,rgba(255,42,61,.28),transparent 62%),radial-gradient(760px 520px at -5% 40%,rgba(255,42,61,.12),transparent 65%),var(--bg)}
 #rtPg.on{display:block;animation:rtFade .25s both}
 #rtPg *{box-sizing:border-box}
-#rtPg .mark svg,#rtPg .mark:after{animation:none!important}
 .rp-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,calc((100% - 1100px)/2));background:rgba(8,3,5,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
 .rp-brand{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none}
 .rp-brand svg{width:30px;height:28px;fill:var(--ac)}
@@ -1844,6 +1843,58 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 .rp-row2 .btn{padding:10px 20px;font-size:13px}
 .rp-err{min-height:0;margin:0;color:#ff8f99;font-size:12.5px;font-weight:600}
 @media(max-width:860px){.rp-wrap{grid-template-columns:1fr}.rp-side{position:static}.rs{grid-template-columns:1fr;gap:18px;padding:22px}.rs-go{justify-self:start}}
+
+/* ===== halaman rating v2: lebih mewah (scoped #rtPg) ===== */
+#rtPg{background:radial-gradient(900px 520px at 88% -12%,rgba(255,42,61,.24),transparent 62%),radial-gradient(760px 480px at -6% 108%,rgba(150,10,30,.22),transparent 64%),linear-gradient(180deg,#0b0304,#050102 55%,#070203)}
+#rtPg:before{content:"";position:absolute;left:-10vw;right:-10vw;top:-240px;height:640px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(255,42,61,.22),transparent);filter:blur(30px);animation:rpAura 10s ease-in-out infinite alternate}
+@keyframes rpAura{from{transform:translate3d(-3%,0,0) scale(1)}to{transform:translate3d(3%,5%,0) scale(1.08)}}
+#rtPg .rp-wm{position:absolute;right:-18px;top:80px;z-index:-1;font:700 clamp(220px,34vw,360px)/1 var(--serif);color:rgba(255,42,61,.045);pointer-events:none;user-select:none}
+#rtPg .rp-wrap{max-width:1140px;padding:48px 24px 96px;display:grid;grid-template-columns:330px minmax(0,1fr);grid-template-areas:"hero hero" "side main";gap:0 34px;align-items:start}
+#rtPg .rp-hero{grid-area:hero;margin:0 0 40px;text-align:center}
+#rtPg .rp-hero .rt-jp{display:inline-flex;align-items:center;gap:14px;margin:0 0 18px;font:600 11.5px/1 var(--body);letter-spacing:.5em;color:var(--ac2)}
+#rtPg .rp-hero .rt-jp:before,#rtPg .rp-hero .rt-jp:after{content:"";width:56px;height:1px;background:linear-gradient(90deg,transparent,var(--ac2))}
+#rtPg .rp-hero .rt-jp:after{transform:scaleX(-1)}
+#rtPg .rp-h{margin:0;font:700 clamp(42px,6.2vw,72px)/1 var(--serif);letter-spacing:-.01em;background:linear-gradient(100deg,#fff 20%,#ffb3bb 40%,#fff 50%,#ffd7a8 65%,#fff 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vzshine 6s linear infinite}
+#rtPg .rp-p{max-width:540px;margin:16px auto 0;color:var(--mu);font-size:15px;line-height:1.65}
+#rtPg .rp-hero:after{content:"";display:block;width:min(460px,72%);height:1px;margin:36px auto 0;background:linear-gradient(90deg,transparent,rgba(255,150,160,.55),transparent)}
+#rtPg .rp-side{grid-area:side;position:sticky;top:96px;display:grid;gap:16px}
+#rtPg .rp-main{grid-area:main;min-width:0}
+#rtPg .rt-sum{position:relative;overflow:hidden;display:block;margin:0;padding:28px 24px 24px;border-radius:26px;border:1px solid transparent;background:linear-gradient(170deg,rgba(44,12,20,.94),rgba(8,3,5,.97)) padding-box,linear-gradient(140deg,rgba(255,200,206,.6),rgba(255,42,61,.1) 42%,rgba(255,200,206,.35)) border-box;box-shadow:0 34px 80px rgba(0,0,0,.6),0 0 70px rgba(255,42,61,.12)}
+#rtPg .rt-sum:before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;background:linear-gradient(90deg,transparent,#ffd0d5,transparent)}
+#rtPg .rt-big{margin:0 0 20px;text-align:center}
+#rtPg .rt-avg{font:700 88px/.95 var(--serif);letter-spacing:-.02em;background:linear-gradient(180deg,#fff 12%,#ffc9cf 52%,#ff3446 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 28px rgba(255,42,61,.38))}
+#rtPg .rt-stars{display:flex;justify-content:center;gap:5px}
+#rtPg .rt-stars svg{width:20px;height:20px;fill:rgba(255,72,88,.16)}
+#rtPg .rt-stars svg.on{fill:var(--ac);filter:drop-shadow(0 0 8px rgba(255,42,61,.7))}
+#rtPg .rt-sub{margin:12px 0 0;font-size:12.5px;line-height:1.5;color:var(--mu)}
+#rtPg .rt-dist{gap:11px}
+#rtPg .rt-row{grid-template-columns:34px minmax(0,1fr) 30px;gap:12px;font-size:12px}
+#rtPg .rt-row span{text-align:right;color:var(--tx);font-variant-numeric:tabular-nums}
+#rtPg .rt-bar{height:8px;background:rgba(255,255,255,.045);box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+#rtPg .rt-bar i{background:linear-gradient(90deg,#6e0715,#ff2a3d 62%,#ffd0d5);box-shadow:0 0 16px rgba(255,42,61,.6)}
+#rtPg .rt-list{gap:16px}
+#rtPg .rt-card{gap:13px;padding:22px 24px 20px;border-radius:24px;background:linear-gradient(165deg,rgba(46,13,22,.8),rgba(10,4,6,.92));border:1px solid rgba(255,120,130,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 44px rgba(0,0,0,.38);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .35s,box-shadow .35s}
+#rtPg .rt-card:before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:2px;border-radius:2px;background:linear-gradient(180deg,transparent,var(--ac),transparent)}
+#rtPg .rt-card:hover{transform:translateY(-3px);border-color:rgba(255,130,140,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 26px 56px rgba(0,0,0,.45),0 0 44px rgba(255,42,61,.14)}
+#rtPg .rt-head{gap:14px}
+#rtPg .rt-av{width:46px;height:46px;font:700 19px/1 var(--serif);background:radial-gradient(circle at 30% 25%,#ffc9cf,#ff2a3d 48%,#5e0812);box-shadow:0 0 0 2px #0b0305,0 0 0 3px rgba(255,190,198,.45),0 10px 26px rgba(255,42,61,.35)}
+#rtPg .rt-who b{font:700 17px/1.25 var(--serif);letter-spacing:.01em}
+#rtPg .rt-who small{margin-top:2px;font-size:12px;letter-spacing:.02em}
+#rtPg .rt-tag{margin-left:9px;padding:3px 9px;border-color:rgba(255,130,140,.4);background:rgba(255,42,61,.1);font-size:9px;letter-spacing:.14em;vertical-align:2px}
+#rtPg .rt-card .rt-stars{margin-left:auto;flex:none;gap:2px}
+#rtPg .rt-card .rt-stars svg{width:14px;height:14px}
+#rtPg .rt-msg{font-size:14.5px;line-height:1.75;color:#ead9dc}
+#rtPg .rt-msg:before{content:"\201C";margin-right:4px;font:700 34px/0 var(--serif);color:var(--ac);opacity:.5;vertical-align:-12px}
+#rtPg .rt-msg.no{font-style:italic}
+#rtPg .rt-msg.no:before{content:none}
+#rtPg .rp-foot{margin-top:2px}
+#rtPg .rp-tog{padding:8px 15px;background:rgba(255,42,61,.07);border-color:rgba(255,130,140,.28);font-size:12px;letter-spacing:.02em}
+#rtPg .rp-tog:hover,#rtPg .rp-tog[aria-expanded=true]{background:rgba(255,42,61,.2);border-color:var(--ac);box-shadow:0 0 22px rgba(255,42,61,.22)}
+#rtPg .rp-th{border-top:1px solid rgba(255,130,140,.14)}
+#rtPg .rp-rep{border-left-color:rgba(255,42,61,.5)}
+#rtPg .rp-box{background:linear-gradient(160deg,rgba(255,42,61,.09),rgba(5,2,3,.75));border-color:rgba(255,130,140,.22)}
+#rtPg .rt-empty{padding:44px 16px;border:1px dashed rgba(255,130,140,.22);border-radius:22px}
+@media(max-width:860px){#rtPg .rp-wrap{grid-template-columns:1fr;grid-template-areas:"hero" "side" "main";padding:34px 18px 80px}#rtPg .rp-side{position:static}#rtPg .rt-card{padding:18px 18px 16px}#rtPg .rt-avg{font-size:72px}}
 </style>
 </head>
 <body>
@@ -2085,11 +2136,12 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
  </div>
 </div></div>
 <div id="rtPg" role="dialog" aria-modal="true" aria-label="Ratings">
+ <span class="rp-wm" aria-hidden="true">評価</span>
  <nav class="nav"><a class="brand" href="#home" id="rpHome"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><span class="bn"><b>VrilzHub</b><small>ヴリルズハブ</small></span></a><div class="nr"><button type="button" class="sp-x" id="rpX" aria-label="Close">✕</button></div></nav>
  <div class="rp-wrap">
+  <header class="rp-hero"><span class="rt-jp">みんなの評価</span><h2 class="rp-h">Ratings &amp; feedback</h2><p class="rp-p">Everything users say about VrilzHub. Tap Reply to join the conversation.</p></header>
   <aside class="rp-side"><div class="rt-sum"><div class="rt-big"><div class="rt-avg" id="rpAvg">0.0</div><div class="rt-stars" id="rpStars"></div><p class="rt-sub" id="rpSub">Loading…</p></div><div class="rt-dist" id="rpDist"></div></div></aside>
-  <main><span class="rt-jp">みんなの評価</span><h2 class="rp-h">Ratings &amp; feedback</h2><p class="rp-p">Everything users say about VrilzHub. Tap Reply to join the conversation.</p>
-  <div class="rt-list" id="rpList"></div><div class="rt-more rt-hide" id="rpMoreWrap"><button type="button" class="btn" id="rpMore">Show more</button></div></main>
+  <main class="rp-main"><div class="rt-list" id="rpList"></div><div class="rt-more rt-hide" id="rpMoreWrap"><button type="button" class="btn" id="rpMore">Show more</button></div></main>
  </div>
 </div>
 <div class="toast" id="toast"></div>
