@@ -4047,6 +4047,9 @@ function maskLb(name) {
 }
 async function lbRows(env) {
     await ensureShopTables(env);
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS lb_state (k TEXT PRIMARY KEY, v INTEGER NOT NULL)`).run();
+    const st = new Map(((await env.DB.prepare(`SELECT k, v FROM lb_state`).all()).results || []).map(x => [x.k, Number(x.v)]));
+    const resetAt = st.get("reset") || 0;
     const r = await env.DB.prepare(`SELECT username, discord, email, plan, discount, paid_at FROM orders
         WHERE status = 'paid' AND username IS NOT NULL AND TRIM(username) <> '' ORDER BY paid_at ASC`).all();
     const map = new Map();
@@ -4054,6 +4057,8 @@ async function lbRows(env) {
         const p = SHOP_PLANS[o.plan]; if (!p) continue;
         const real = String(o.username).trim().replace(/^@/, "");
         const k = real.toLowerCase();
+        const pa = Number(o.paid_at || 0);
+        if (pa <= resetAt || pa <= (st.get("rm:" + k) || 0)) continue;
         const spent = Math.max(0, Number(p.amount) - Number(o.discount || 0));
         const e = map.get(k) || { name: real, discord: o.discord || "", email: o.email || "", count: 0, spent: 0, last: 0, plan: "" };
         e.count++; e.spent += spent; e.name = real; e.discord = o.discord || e.discord; e.email = o.email || e.email;
@@ -4061,6 +4066,25 @@ async function lbRows(env) {
         map.set(k, e);
     }
     return [...map.values()].sort((a, b) => b.spent - a.spent || b.count - a.count || a.last - b.last);
+}
+async function adminLeaderboardAction(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const b = await request.json().catch(() => ({}));
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS lb_state (k TEXT PRIMARY KEY, v INTEGER NOT NULL)`).run();
+        const now = Date.now();
+        let key;
+        if (b.action === "reset") {
+            key = "reset";
+            await env.DB.prepare(`DELETE FROM lb_state WHERE k LIKE 'rm:%'`).run();
+        } else if (b.action === "remove") {
+            const n = String(b.name || "").trim().replace(/^@/, "").toLowerCase();
+            if (!n) return json({ success: false, message: "Nama kosong." }, 400);
+            key = "rm:" + n;
+        } else return json({ success: false, message: "Aksi tidak dikenal." }, 400);
+        await env.DB.prepare(`INSERT INTO lb_state (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v`).bind(key, now).run();
+        return json({ success: true });
+    } catch (e) { return json({ success: false, message: "Gagal." }, 500); }
 }
 async function publicLeaderboard(request, env) {
     try {
@@ -4614,6 +4638,7 @@ const ROUTES = {
     "/api/shop/recent":     ["GET",  (req, env) => shopRecent(req, env)],
     "/api/leaderboard":     ["GET",  (req, env) => publicLeaderboard(req, env)],
     "/api/admin/leaderboard": ["GET", (req, env) => adminLeaderboard(req, env)],
+    "/api/admin/leaderboard/action": ["POST", (req, env) => adminLeaderboardAction(req, env)],
     "/api/borderpay/webhook": ["POST", (req, env) => borderPayWebhook(req, env)],
     "/api/settings":        ["GET",  (req, env) => publicSettings(req, env)],
     "/api/ai/ask":          ["POST", (req, env) => handleAiAsk(req, env)],
