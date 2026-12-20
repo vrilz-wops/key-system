@@ -4037,6 +4037,45 @@ async function adminOrderList(request, env) {
     }
 }
 
+
+/* ---- LEADERBOARD pembeli premium: nama = Discord atas (orders.username) ---- */
+function maskLb(name) {
+    const t = Array.from(String(name || "").trim().replace(/^@/, ""));
+    if (!t.length) return "***";
+    if (t.length <= 3) return t[0] + "*".repeat(t.length - 1);
+    return t.slice(0, 2).join("") + "*".repeat(t.length - 3) + t[t.length - 1];
+}
+async function lbRows(env) {
+    await ensureShopTables(env);
+    const r = await env.DB.prepare(`SELECT username, discord, email, plan, discount, paid_at FROM orders
+        WHERE status = 'paid' AND username IS NOT NULL AND TRIM(username) <> '' ORDER BY paid_at ASC`).all();
+    const map = new Map();
+    for (const o of (r.results || [])) {
+        const p = SHOP_PLANS[o.plan]; if (!p) continue;
+        const real = String(o.username).trim().replace(/^@/, "");
+        const k = real.toLowerCase();
+        const spent = Math.max(0, Number(p.amount) - Number(o.discount || 0));
+        const e = map.get(k) || { name: real, discord: o.discord || "", email: o.email || "", count: 0, spent: 0, last: 0, plan: "" };
+        e.count++; e.spent += spent; e.name = real; e.discord = o.discord || e.discord; e.email = o.email || e.email;
+        if (Number(o.paid_at || 0) >= e.last) { e.last = Number(o.paid_at || 0); e.plan = p.name; }
+        map.set(k, e);
+    }
+    return [...map.values()].sort((a, b) => b.spent - a.spent || b.count - a.count || a.last - b.last);
+}
+async function publicLeaderboard(request, env) {
+    try {
+        const rows = (await lbRows(env)).slice(0, 20);
+        return json({ success: true, board: rows.map((e, i) => ({ rank: i + 1, name: maskLb(e.name), count: e.count, spent: e.spent, last: e.last })) });
+    } catch (e) { return json({ success: true, board: [] }); }
+}
+async function adminLeaderboard(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const rows = await lbRows(env);
+        return json({ success: true, board: rows.slice(0, 100).map((e, i) => ({ rank: i + 1, name: e.name, masked: maskLb(e.name), discord: e.discord, email: e.email, plan: e.plan, count: e.count, spent: e.spent, last: e.last })), total: rows.length });
+    } catch (e) { return json({ success: false, message: "Gagal memuat leaderboard." }, 500); }
+}
+
 async function shopStatus(request, env) {
     try {
         await ensureShopTables(env);
@@ -4573,6 +4612,8 @@ const ROUTES = {
     "/api/shop/status":     ["GET",  (req, env) => shopStatus(req, env)],
     "/api/admin/orders":    ["GET",  (req, env) => adminOrderList(req, env)],
     "/api/shop/recent":     ["GET",  (req, env) => shopRecent(req, env)],
+    "/api/leaderboard":     ["GET",  (req, env) => publicLeaderboard(req, env)],
+    "/api/admin/leaderboard": ["GET", (req, env) => adminLeaderboard(req, env)],
     "/api/borderpay/webhook": ["POST", (req, env) => borderPayWebhook(req, env)],
     "/api/settings":        ["GET",  (req, env) => publicSettings(req, env)],
     "/api/ai/ask":          ["POST", (req, env) => handleAiAsk(req, env)],
