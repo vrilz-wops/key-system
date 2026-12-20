@@ -2354,14 +2354,53 @@ async function adminWeeklyReset(request, env) {
 
 /* =========================================
    GLOBAL CHAT (pakai CHAT_DB)
+   Privasi & moderasi (diperketat atas permintaan owner):
+   - Key VrilzHub, email, dan nomor HP SELALU disembunyikan sebelum disimpan dan sebelum
+     ditampilkan ke pengunjung lain, supaya data pribadi tidak pernah tersiar lewat chat publik.
+   - SARA (pakai isHateText yang sudah ada) langsung memblokir pesan DAN memberi ban nyata
+     lewat sistem ban yang sama dengan bypass misi (bukan cuma dihapus dari tampilan).
+   - Kata kasar/terlarang lain memblokir pesan (tidak pernah disimpan); baru kena ban kalau
+     diulang beberapa kali dalam waktu singkat, supaya tidak langsung ban untuk sekali salah.
 ========================================= */
 
 const CHAT_MAX = 200;
 const CHAT_RATE_LIMIT_MS = 1500;
 const CHAT_MAX_LEN = 200;
 
+// Data pribadi/rahasia yang tidak boleh ikut tersiar di chat publik.
+const CHAT_KEY_RE = /VRILZ[A-Z0-9]*(?:-[A-Z0-9]+)+/gi;
+const CHAT_EMAIL_RE = /\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/gi;
+const CHAT_PHONE_RE = /\b(?:\+?62|0)8[0-9]{8,12}\b/g;
+
+// Sembunyikan key/email/nomor HP dari sebuah teks. Dipakai dua kali: sebelum simpan (penulis)
+// dan sebelum tampil (pembaca), supaya pesan lama yang tersimpan sebelum proteksi ini pun aman.
+function scrubPrivateData(text) {
+    let scrubbed = false;
+    const mark = replacement => () => { scrubbed = true; return replacement; };
+    const out = String(text || "")
+        .replace(CHAT_KEY_RE, mark("[key disembunyikan]"))
+        .replace(CHAT_EMAIL_RE, mark("[email disembunyikan]"))
+        .replace(CHAT_PHONE_RE, mark("[nomor HP disembunyikan]"));
+    return { text: out, scrubbed };
+}
+
+// Kata kasar/terlarang di chat publik. SARA tidak di sini: itu lebih berat, ditangani isHateText + ban langsung.
+const CHAT_BAD_RE = /\b(kontol|memek|ngentot|pepek|jembut|pukimak|ngewe|pecun|lonte|anjg+|bangsat|bajingan|kampret|goblok|tolol)\b/i;
+const CHAT_WARN_LIMIT = 3; // percobaan kata kasar sebelum di-ban
+const CHAT_WARN_WINDOW_MS = 10 * 60 * 1000;
+
 async function handleChatSend(request, env) {
     try {
+        await ensureMissionTables(env); // pastikan tabel bypass_bans & ip_events ada (dipakai bareng sistem ban misi)
+
+        const ip = clientIp(request);
+        const cookieSid = cookieValue(request, SESSION_COOKIE);
+        const sessionId = /^[a-f0-9]{48}$/.test(cookieSid) ? cookieSid : null;
+
+        // Yang sedang diban (misalnya karena bypass misi, atau pelanggaran chat sebelumnya) tidak bisa kirim pesan.
+        const activeBan = await getActiveBan(env, sessionId, ip);
+        if (activeBan) return banResponse(activeBan);
+
         const body = await request.json();
         const userId = Number(body.userId || 0);
         const username = String(body.username || "unknown").slice(0, 32).trim();
@@ -2378,6 +2417,27 @@ async function handleChatSend(request, env) {
 
         if (!text) return json({ success: false, message: "Empty message" }, 400);
         if (!userId || !username) return json({ success: false, message: "Missing user info" }, 400);
+
+        // SARA: pesan ditolak (tidak pernah disimpan/tersiar) dan langsung kena ban sungguhan.
+        if (isHateText(text)) {
+            const until = await banBypasser(env, sessionId, ip, "Live chat: SARA (ras/agama/suku)", true);
+            return json({ success: false, blocked: true, banned: true, remaining_ms: Math.max(0, until - Date.now()), message: "Pesan diblokir karena mengandung SARA (ras/agama/suku). " + banMessage(until) });
+        }
+
+        // Kata kasar/terlarang lain: ditolak dan tidak disimpan. Diulang berkali-kali dalam 10 menit -> baru di-ban.
+        if (CHAT_BAD_RE.test(text)) {
+            await ipRecord(env, ip, "chat_bad_word");
+            const strikes = await ipCount(env, ip, "chat_bad_word", Date.now() - CHAT_WARN_WINDOW_MS);
+            if (strikes >= CHAT_WARN_LIMIT) {
+                const until = await banBypasser(env, sessionId, ip, "Live chat: kata terlarang berulang", false);
+                return json({ success: false, blocked: true, banned: true, remaining_ms: Math.max(0, until - Date.now()), message: banMessage(until) });
+            }
+            return json({ success: false, blocked: true, message: `Pesan mengandung kata yang dilarang dan tidak terkirim. Peringatan ${strikes}/${CHAT_WARN_LIMIT} sebelum akun di-banned.` });
+        }
+
+        // Lapis privasi: kalau masih ada key/email/nomor HP yang lolos, sembunyikan dulu sebelum disimpan.
+        const scrub = scrubPrivateData(text);
+        text = scrub.text;
 
         const now = Date.now();
 
@@ -2403,7 +2463,11 @@ async function handleChatSend(request, env) {
             )
         `).bind(CHAT_MAX).run();
 
-        return json({ success: true, ts: now });
+        return json({
+            success: true,
+            ts: now,
+            notice: scrub.scrubbed ? "Key/email/nomor HP kamu otomatis disembunyikan karena chat ini publik. Untuk urusan key pakai AI Assistant (menu Reset HWID), jangan ditulis di sini." : undefined
+        });
     } catch (error) {
         return json({ success: false, message: "Server error" }, 500);
     }
@@ -2426,7 +2490,7 @@ async function handleChatPoll(request, env) {
             i: Number(m.user_id),
             u: m.username,
             d: m.display_name,
-            t: m.text,
+            t: scrubPrivateData(m.text).text, // lapis kedua: jaga-jaga pesan lama yang tersimpan sebelum proteksi ini ada
             g: m.script_tag || "",
             ts: Number(m.created_at),
         }));
