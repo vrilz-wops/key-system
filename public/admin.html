@@ -91,7 +91,7 @@ textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(232,32,58,.16)}
 /* satu halaman per menu */
 .main>.stats,.main>.panel{display:none}
 .main[data-view=top]>.stats{display:grid}
-.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=aiban]>#aiban,.main[data-view=aichat]>#aichat,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders,.main[data-view=leaderboard]>#leaderboard,.main[data-view=hwid]>#hwid,.main[data-view=announce]>#announce{display:block;animation:in .35s ease}
+.main[data-view=top]>#respawn,.main[data-view=respawn]>#respawn,.main[data-view=breaks]>#breaks,.main[data-view=generate]>#generate,.main[data-view=database]>#database,.main[data-view=links]>#links,.main[data-view=accounts]>#accounts,.main[data-view=cooldown]>#cooldown,.main[data-view=bans]>#bans,.main[data-view=aiban]>#aiban,.main[data-view=aichat]>#aichat,.main[data-view=weekly]>#weekly,.main[data-view=vouchers]>#vouchers,.main[data-view=orders]>#orders,.main[data-view=hwid]>#hwid,.main[data-view=announce]>#announce{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0;translate:0 8px}}
 
 .card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--ln);border-radius:6px}
@@ -252,6 +252,25 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
 .agroup{padding-top:14px;margin-top:14px;border-top:1px solid var(--ln)}
 @media(max-width:1100px){.agrid{grid-template-columns:1fr}}
 @media(max-width:480px){.abox{padding:16px}.abox .btn{padding-inline:10px;letter-spacing:.08em}}
+
+/* ===== Rating ===== */
+.main[data-view=ratings]>#ratings{display:block;animation:in .35s ease}
+#ratings .rtstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+#ratings .rtstats .stat{padding:18px 20px}
+#ratings .rtdist{display:grid;gap:9px;margin:4px 0 0}
+#ratings .rtd{display:grid;grid-template-columns:38px minmax(0,1fr) 34px;align-items:center;gap:12px;color:var(--mu);font-size:12px;font-weight:600}
+#ratings .rtd b{color:#fff}
+#ratings .rtd .bar2{height:7px;border-radius:99px;background:rgba(232,32,58,.14);overflow:hidden}
+#ratings .rtd .bar2 i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#8f0817,var(--ac),var(--ac2));transition:width .7s ease}
+#ratings .rtd span{text-align:right}
+#ratings select,#ratings textarea{width:100%}
+#ratings textarea{min-height:84px;resize:vertical}
+#ratings .rtstar{color:var(--ac);letter-spacing:2px;font-size:13px;white-space:nowrap}
+#ratings .rtstar i{font-style:normal;color:rgba(232,32,58,.25)}
+#ratings table th:nth-child(1){width:15%}#ratings table th:nth-child(2){width:13%}#ratings table th:nth-child(3){width:31%}#ratings table th:nth-child(4){width:10%}#ratings table th:nth-child(5){width:15%}#ratings table th:nth-child(6){width:16%}
+#ratings .rtip{font:600 11px var(--mono);color:var(--dim)}
+#ratings .rtmsg{color:var(--mu)}
+@media(max-width:900px){#ratings .rtstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <style>
 .pm{position:relative;overflow:hidden;margin:24px auto;max-width:960px;padding:44px 18px;border-radius:26px;text-align:center;color:#fff;border:1px solid rgba(255,72,88,.5);background:radial-gradient(circle at 50% 120%,#a40d22,#2a050c 55%,#0b0203)}
@@ -409,12 +428,12 @@ th,td{padding:13px 12px}
    <button class="nav" data-go="cooldown">Cooldown</button>
    <button class="nav" data-go="weekly">Limit Mingguan</button>
    <button class="nav" data-go="bans">Banned</button>
+   <button class="nav" data-go="ratings">Rating</button>
    <button class="nav" data-go="aiban">AI Banding</button>
    <button class="nav" data-go="aichat">AI Asisten</button>
    <div class="nav-h">Toko</div>
    <button class="nav" data-go="vouchers">Voucher</button>
    <button class="nav" data-go="orders">Pembeli</button>
-   <button class="nav" data-go="leaderboard">Leaderboard</button>
    <div class="nav-h">Sistem</div>
    <button class="nav" data-go="gallery">Galeri Game</button>
    <button class="nav" data-go="links">Link Settings</button>
@@ -714,6 +733,33 @@ th,td{padding:13px 12px}
    </table></div>
   </div>
 
+  <!-- RATING -->
+  <div class="panel card" id="ratings">
+   <div class="ph"><h2>Rating</h2><button id="rtDelAll" class="btn dangerline" type="button">Hapus semua rating</button></div>
+   <p class="sub">Pantau rating dan masukan yang dikirim pengunjung dari halaman index. Satu IP hanya bisa mengirim satu rating per 24 jam. Kamu bisa menghapus rating yang tidak pantas, dan mencatat rating dari pengguna asli yang memberi masukan lewat Discord (di index rating itu tampil dengan label “via Discord”).</p>
+   <div class="rtstats">
+    <div class="stat card"><div class="l">Total rating</div><div class="v" id="rtTotal">0</div></div>
+    <div class="stat card"><div class="l">Pemberi masukan (orang)</div><div class="v" id="rtPeople">0</div></div>
+    <div class="stat card"><div class="l">Rata-rata</div><div class="v" id="rtAvgA">0.0</div></div>
+    <div class="stat card"><div class="l">Bintang 5</div><div class="v" id="rtFive">0</div></div>
+   </div>
+   <div class="agrid">
+    <div class="abox"><h3>Sebaran bintang</h3><div class="rtdist" id="rtDistA"></div></div>
+    <div class="abox"><h3>Tambah dari Discord</h3>
+     <div class="arow"><div><label class="lbl" for="rtaUser">Username</label><input id="rtaUser" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="username pemberi masukan"></div>
+     <div><label class="lbl" for="rtaStars">Bintang</label><select id="rtaStars"><option value="5">5 bintang</option><option value="4">4 bintang</option><option value="3">3 bintang</option><option value="2">2 bintang</option><option value="1">1 bintang</option></select></div></div>
+     <div class="arow" style="grid-template-columns:1fr"><div><label class="lbl" for="rtaMsg">Masukan (opsional)</label><textarea id="rtaMsg" maxlength="300" placeholder="isi masukan yang diterima lewat Discord"></textarea></div></div>
+     <div class="hint">Hanya untuk masukan nyata dari pengguna.</div>
+     <div class="arow"><button class="btn" type="button" id="rtaAdd" style="grid-column:1/-1">Tambah rating</button></div>
+    </div>
+   </div>
+   <div class="dbinfo"><span id="rtCount">Memuat…</span><button id="rtReload" class="btn ghost mini" type="button">Refresh</button></div>
+   <div class="tw"><table>
+    <thead><tr><th>Pengguna</th><th>Bintang</th><th>Masukan</th><th>Sumber</th><th>Waktu</th><th>Aksi</th></tr></thead>
+    <tbody id="rtBodyA"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+   </table></div>
+  </div>
+
   <!-- BANS -->
   <div class="panel card" id="bans">
    <div class="ph"><h2>Banned</h2></div>
@@ -754,17 +800,6 @@ th,td{padding:13px 12px}
    <div class="tw"><table>
     <thead><tr><th>Waktu</th><th>Order</th><th>Username Discord</th><th>Gmail</th><th>Paket</th><th>Bayar</th><th>Status</th><th>Premium key</th></tr></thead>
     <tbody id="ordBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
-   </table></div>
-  </div>
-
-  <!-- LEADERBOARD -->
-  <div class="panel card" id="leaderboard">
-   <div class="ph"><h2>Leaderboard</h2></div>
-   <p class="sub">Peringkat pembeli Premium (urut total belanja). Kolom "Nama asli" hanya terlihat di admin; kolom "Tampil di publik" adalah versi sensor yang dilihat orang di halaman Leaderboard.</p>
-   <div class="dbinfo"><span id="lbCount">Memuat…</span><span><button id="lbReload" class="btn ghost mini" type="button">Refresh</button> <button id="lbReset" class="btn ghost mini" type="button">Reset leaderboard</button></span></div>
-   <div class="tw"><table>
-    <thead><tr><th>#</th><th>Nama asli (Discord atas)</th><th>Tampil di publik</th><th>Discord bawah</th><th>Gmail</th><th>Beli</th><th>Total</th><th>Terakhir</th><th>Aksi</th></tr></thead>
-    <tbody id="lbBody"><tr><td colspan="9" class="empty">Loading…</td></tr></tbody>
    </table></div>
   </div>
 
@@ -1338,21 +1373,6 @@ $("hwid").addEventListener("click",e=>{
  const b=e.target.closest("[data-hwlog]");if(!b)return;
  hwKey=Number(b.dataset.hwlog);hwView="log";$("hwView").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.hv==="log"));renderHwid();$("hwInfo").scrollIntoView({behavior:"smooth",block:"center"})});
 document.querySelector('[data-go="hwid"]').addEventListener("click",loadHwid);
-/* ---- Leaderboard ---- */
-async function loadLeaderboard(){
- try{const{d}=await api("/api/admin/leaderboard");
-  if(!d.success){$("lbCount").textContent=d.message||"Gagal memuat.";return}
-  const L=d.board||[];
-  $("lbCount").innerHTML="Total pembeli: <b>"+(d.total||0)+"</b> (menampilkan "+L.length+" teratas)";
-  const fd=t=>t?new Date(Number(t)).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
-  $("lbBody").innerHTML=L.length?L.map(e=>`<tr><td data-l="#"><b>${e.rank}</b></td><td data-l="Nama asli"><b>${esc(e.name)}</b></td><td data-l="Publik"><code>${esc(e.masked)}</code></td><td data-l="Discord bawah">${esc(e.discord||"—")}</td><td data-l="Gmail">${esc(e.email||"—")}</td><td data-l="Beli">${e.count}x</td><td data-l="Total">Rp${Number(e.spent).toLocaleString("id-ID")}</td><td data-l="Terakhir">${fd(e.last)}</td><td data-l="Aksi"><button class="btn ghost mini" type="button" data-lbdel="${esc(e.name)}">Hapus</button></td></tr>`).join(""):'<tr><td colspan="9" class="empty">Belum ada pembeli.</td></tr>';
- }catch(e){$("lbCount").textContent="Gagal memuat."}
-}
-$("lbReload").addEventListener("click",()=>{loadLeaderboard();toast("Leaderboard diperbarui")});
-document.querySelector('[data-go="leaderboard"]').addEventListener("click",loadLeaderboard);
-async function lbAct(body,msg){try{const{d}=await api("/api/admin/leaderboard/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(d.success){toast(msg);loadLeaderboard()}else toast(d.message||"Gagal")}catch(e){toast("Gagal")}}
-$("lbBody").addEventListener("click",e=>{const b=e.target.closest("[data-lbdel]");if(!b)return;const n=b.dataset.lbdel;if(confirm("Hapus \""+n+"\" dari leaderboard? (data pembelian di menu Pembeli tetap aman)"))lbAct({action:"remove",name:n},"Dihapus dari leaderboard")});
-$("lbReset").addEventListener("click",()=>{if(confirm("Reset SELURUH leaderboard? Mulai dari nol lagi. Data pembelian di menu Pembeli tetap aman."))lbAct({action:"reset"},"Leaderboard direset")});
 /* ---- Pembeli (Buy now premium) ---- */
 function renderOrders(d){
  const L=d.orders||[],paid=L.filter(o=>o.status==="paid"),sum=paid.reduce((a,o)=>a+Number(o.amount||0),0);
@@ -1392,6 +1412,34 @@ $("cdBody").addEventListener("click",e=>{
  const s=e.target.closest("[data-cd-ses]"),i=e.target.closest("[data-cd-ip]");
  if(s)cdReset("session",s.dataset.cdSes,"Reset cooldown","Reset cooldown target ini?");
  else if(i)cdReset("ip",i.dataset.cdIp,"Reset cooldown IP","Reset semua cooldown dan kuota untuk IP "+i.dataset.cdIp+"?")});
+/* ---- Rating ---- */
+function rtStarsA(n){return "★".repeat(n)+"<i>"+"★".repeat(5-n)+"</i>"}
+function renderRt(d){
+ const sm=d.summary,rs=d.ratings||[];
+ $("rtTotal").textContent=sm.total;$("rtPeople").textContent=sm.people;$("rtAvgA").textContent=sm.total?sm.average.toFixed(1):"0.0";$("rtFive").textContent=sm.counts[4];
+ const mx=Math.max(1,...sm.counts);
+ $("rtDistA").innerHTML=[5,4,3,2,1].map(n=>`<div class="rtd"><b>${n} ★</b><div class="bar2"><i style="width:${Math.round(sm.counts[n-1]/mx*100)}%"></i></div><span>${sm.counts[n-1]}</span></div>`).join("");
+ $("rtCount").innerHTML="Total rating: <b>"+sm.total+"</b> dari <b>"+sm.people+"</b> orang"+(rs.length<sm.total?" (menampilkan "+rs.length+" terbaru)":"");
+ if(!rs.length){$("rtBodyA").innerHTML='<tr><td colspan="6" class="empty">Belum ada rating.</td></tr>';return}
+ const fmt=t=>{try{return new Date(t).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return"—"}};
+ $("rtBodyA").innerHTML=rs.map(r=>`<tr><td><b>${esc(r.username)}</b>${r.ip?`<div class="rtip">${esc(r.ip)}</div>`:""}</td><td><span class="rtstar">${rtStarsA(r.stars)}</span></td><td class="rtmsg">${r.message?esc(r.message):"—"}</td><td><span class="badge ${r.source==="discord"?"b-prem":""}">${r.source==="discord"?"Discord":"Web"}</span></td><td>${fmt(r.created_at)}</td><td><button class="btn mini" type="button" data-rt-del="${r.id}" data-rt-name="${esc(r.username)}">Hapus</button></td></tr>`).join("");
+}
+async function loadRatings(){try{const{d}=await api("/api/admin/ratings");if(d.success)renderRt(d);else $("rtCount").textContent=d.message||"Gagal memuat."}catch(e){$("rtCount").textContent="Gagal memuat."}}
+async function rtDelete(body,title,text){
+ if(!(await confirmBox(title,text)))return;
+ try{const{d}=await api("/api/admin/ratings/delete",{method:"POST",body:JSON.stringify(body)});toast(d.message||(d.success?"Selesai":"Gagal"));if(d.success)loadRatings()}catch(e){toast("Gagal menghapus rating")}
+}
+$("rtBodyA").addEventListener("click",e=>{const b=e.target.closest("[data-rt-del]");if(b)rtDelete({id:+b.dataset.rtDel},"Hapus rating","Hapus rating dari "+b.dataset.rtName+"?")});
+$("rtDelAll").addEventListener("click",()=>rtDelete({all:true},"Hapus semua rating","Semua rating akan dihapus permanen dan tidak bisa dikembalikan. Lanjut?"));
+$("rtaAdd").addEventListener("click",async()=>{
+ const username=$("rtaUser").value.trim(),stars=+$("rtaStars").value,message=$("rtaMsg").value.trim();
+ if(username.length<2)return toast("Isi username dulu.");
+ try{const{d}=await api("/api/admin/ratings/add",{method:"POST",body:JSON.stringify({username,stars,message})});toast(d.message||(d.success?"Selesai":"Gagal"));if(d.success){$("rtaUser").value="";$("rtaMsg").value="";loadRatings()}}catch(e){toast("Gagal menambah rating")}
+});
+$("rtReload").addEventListener("click",loadRatings);
+$("refreshBtn").addEventListener("click",loadRatings);
+document.querySelector('[data-go="ratings"]').addEventListener("click",loadRatings);
+
 </script>
 <script>
 /* ---- Galeri Game ---- */
@@ -1467,6 +1515,7 @@ $("cdBody").addEventListener("click",e=>{
   refreshBtn();
  });
 })();
+
 </script>
 </body>
 </html>
