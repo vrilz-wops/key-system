@@ -1902,6 +1902,11 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 #rtPg .rp-to b{color:var(--tx)}
 #rtPg .rp-tocancel{margin-left:auto;border:0;background:none;color:var(--mu);font-size:12px;cursor:pointer;padding:2px 4px}
 #rtPg .rp-tocancel:hover{color:var(--ac2)}
+.rt-hint{margin:8px 2px 0;font-size:11.5px;line-height:1.5;color:var(--mu)}
+#rtUser[readonly]{opacity:.8;cursor:default;border-color:rgba(255,130,140,.3)}
+#rtPg .rp-as{font-size:12px;color:var(--mu);padding:6px 2px}
+#rtPg .rp-as b{color:var(--tx)}
+#rtPg .rp-box [hidden]{display:none!important}
 #rtPg .rp-quote{display:grid;gap:2px;margin:2px 0 8px;padding:7px 11px;border-radius:10px;background:rgba(255,255,255,.045);border-left:3px solid var(--ac2);font-size:12px;line-height:1.4}
 #rtPg .rp-quote b{font:700 12px var(--body);color:var(--ac2)}
 #rtPg .rp-quote span{color:var(--mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
@@ -2141,7 +2146,7 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
  <button type="button" class="rt-x" id="rtX" aria-label="Close">✕</button>
  <div class="rt-pane" id="rtPaneSend">
   <span class="rt-jp">ご評価ください</span><h3>Send your rating</h3><p>Tell us how VrilzHub works for you.</p>
-  <div class="rt-g"><label class="rt-f" for="rtUser">Username</label><input class="rt-in" id="rtUser" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your username"></div>
+  <div class="rt-g"><label class="rt-f" for="rtUser">Username</label><input class="rt-in" id="rtUser" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your username"><small class="rt-hint" id="rtHint"></small></div>
   <div class="rt-g"><span class="rt-f">Stars</span><div class="rt-pick" id="rtPick" role="radiogroup" aria-label="Stars"><button type="button" data-v="1" role="radio" aria-checked="false" aria-label="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><button type="button" data-v="2" role="radio" aria-checked="false" aria-label="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><button type="button" data-v="3" role="radio" aria-checked="false" aria-label="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><button type="button" data-v="4" role="radio" aria-checked="false" aria-label="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><button type="button" data-v="5" role="radio" aria-checked="false" aria-label="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><em id="rtPickLbl"></em></div></div>
   <div class="rt-g"><label class="rt-f" for="rtMsg">Feedback (optional)</label><textarea class="rt-ta" id="rtMsg" maxlength="300" placeholder="Write your feedback…"></textarea><div class="rt-cnt"><span id="rtCnt">0</span>/300</div></div>
   <p class="rt-err" id="rtErr" role="alert"></p>
@@ -2330,7 +2335,9 @@ async function checkMission(){
 /* ===== 2-step mission popup ===== */
 const LINKS={yt:"https://youtube.com/@vrilzwxploit?si=qB6CQDX8PwVlN5fR",vid:"https://youtu.be/Z-njProRzqk?si=MweatKDd67QJ9p08",dc:"https://discord.gg/KFmbSwHNT"};
 const mback=$("#mback"),mbox=$("#mbox");
-let tasks=[{k:"yt",opened:false,done:false,busy:false},{k:"vid",opened:false,done:false,busy:false},{k:"dc",opened:false,done:false,busy:false},{k:"rt",opened:false,done:false,busy:false}];
+function rateDue(){try{return Date.now()-(+localStorage.getItem("vh_rt_at")||0)>=7*24*3600*1000}catch(e){return true}}
+function mkTasks(){var a=[{k:"yt",opened:false,done:false,busy:false},{k:"vid",opened:false,done:false,busy:false},{k:"dc",opened:false,done:false,busy:false}];if(rateDue())a.push({k:"rt",opened:false,done:false,busy:false});return a}
+let tasks=mkTasks();
 const STAY_MS=5000;let awayTask=null,awayMs=0,hiddenAt=0,hiddenVis=false,lastTick=Date.now(),REQ=1;
 function beginAway(t){awayTask=t;awayMs=0;hiddenAt=0;hiddenVis=false;lastTick=Date.now()}
 function resetAway(){awayTask=null;awayMs=0;hiddenAt=0;hiddenVis=false}
@@ -2467,7 +2474,7 @@ startMission.addEventListener("click",async()=>{
  openModal();
  if(s&&s.cooldown&&s.remaining_ms>0){renderCp(1,"wait",X(`Cooldown active: ${cooldownLabel(s.remaining_ms)} left.`,`Cooldown aktif: sisa ${cooldownLabel(s.remaining_ms)}.`));return}
  if(s&&s.checkpoint1){renderCp(1,"ok",X("Checkpoint 1 is already cleared. The final checkpoint is next.","Checkpoint 1 sudah lolos. Berikutnya checkpoint terakhir."));return}
- resetAway();tasks.forEach(t=>{t.opened=false;t.done=false;t.busy=false});renderTasks();
+ resetAway();tasks=mkTasks();renderTasks();
 });
 mback.addEventListener("click",e=>{if(e.target===mback)closeModal()});
 /* ===== Create key dipindah ke halaman /create-key.html ===== */
@@ -5719,7 +5726,7 @@ html.fx-off @media(max-width:860px){.hero h1{font-size:clamp(26px,7.4vw,40px)}.v
   $("rtErr").textContent="";
   $("rtUser").placeholder=tr("Your username","Username kamu");
   $("rtMsg").placeholder=tr("Write your feedback…","Tulis masukanmu…");
-  try{var u=localStorage.getItem("vh_rt_user");if(u&&!$("rtUser").value)$("rtUser").value=u}catch(e){}
+  applyUserLock();
   $("rtModal").classList.add("show");lock(true);
   setTimeout(function(){$("rtUser").focus({preventScroll:true})},140);
  }
@@ -5734,7 +5741,7 @@ html.fx-off @media(max-width:860px){.hero h1{font-size:clamp(26px,7.4vw,40px)}.v
    .then(function(r){return r.json()}).then(function(d){
     if(!d.success){err.textContent=d.message||tr("Failed to send rating.","Gagal mengirim rating.");return}
     try{localStorage.setItem("vh_rt_user",u)}catch(e){}
-    mine=u;$("rtMsg").value="";$("rtCnt").textContent="0";setPick(0);
+    mine=u;try{localStorage.setItem("vh_rt_at",String(Date.now()))}catch(e){}$("rtMsg").value="";$("rtCnt").textContent="0";setPick(0);
     say(d.message||tr("Thanks! Your rating was sent.","Terima kasih! Ratingmu terkirim."));
     close();if(window.vhRtPageRefresh)window.vhRtPageRefresh();document.dispatchEvent(new CustomEvent("vh:rated"));
    }).catch(function(){err.textContent=tr("Network error. Try again.","Jaringan bermasalah. Coba lagi.")})
@@ -5770,6 +5777,9 @@ new MutationObserver(function(){setPick(picked)}).observe(document.documentEleme
   try{return new Date(ts).toLocaleDateString(tr("en-GB","id-ID"),{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Jakarta"})}catch(e){return""}
  }
  function savedUser(){try{return localStorage.getItem("vh_rt_user")||""}catch(e){return""}}
+ function fixedUser(){return savedUser()}
+ function applyUserLock(){var f=fixedUser(),ui=$("rtUser");if(f)ui.value=f;ui.readOnly=!!f;
+  $("rtHint").textContent=f?tr("Fixed username: used for all your ratings and replies. It can't be changed.","Username tetap: dipakai untuk semua rating dan balasanmu, dan tidak bisa diubah."):tr("Required. This username gets locked after your first rating and is used for all ratings and replies.","Wajib diisi. Username ini dikunci setelah rating pertamamu dan dipakai untuk semua rating dan balasan.")}
  function dist(sm){
   var max=Math.max.apply(null,sm.counts.concat([1])),r="";
   for(var n=5;n>=1;n--){var c=sm.counts[n-1];r+='<div class="rt-row"><b>'+n+STAR+'</b><div class="rt-bar"><i style="width:'+Math.round(c/max*100)+'%"></i></div><span>'+c+'</span></div>'}
@@ -5791,10 +5801,10 @@ new MutationObserver(function(){setPick(picked)}).observe(document.documentEleme
  function replyHtml(x,inner,q){var quote=q?'<div class="rp-quote"><b>'+esc(q.username)+'</b><span>'+esc(String(q.message).slice(0,120))+'</span></div>':'';return '<div class="rp-node"><div class="rp-rep"><span class="rt-av">'+esc(String(x.username).charAt(0).toUpperCase())+'</span><div><b>'+esc(x.username)+'</b><small>'+esc(ago(x.created_at))+'</small>'+quote+'<p>'+esc(x.message)+'</p><button type="button" class="rp-rbtn" data-rreply="'+x.id+'">'+esc(tr("Reply","Balas"))+'</button></div></div>'+(inner?'<div class="rp-kids">'+inner+'</div>':'')+'</div>'}
 function replyTree(reps){var ids={},by={};reps.forEach(function(x){ids[x.id]=1;by[x.id]=x});var kids={};reps.forEach(function(x){var p=(x.parent_id&&ids[x.parent_id])?x.parent_id:0;(kids[p]=kids[p]||[]).push(x)});function walk(pid){return (kids[pid]||[]).map(function(x){var q=(x.parent_id&&by[x.parent_id])?by[x.parent_id]:null;return replyHtml(x,walk(x.id),q)}).join("")}return walk(0)}
  function cardHtml(r,i){
-  var reps=r.replies||[],isOpen=!!open[r.id],d=drafts[r.id]||{u:savedUser(),m:""};var tgRep=rtgt[r.id]?reps.filter(function(x){return x.id===rtgt[r.id]})[0]:null;if(rtgt[r.id]&&!tgRep)delete rtgt[r.id];var chip=tgRep?'<div class="rp-to">'+esc(tr("Replying to","Membalas"))+' <b>'+esc(tgRep.username)+'</b><button type="button" class="rp-tocancel" data-rcancel="'+r.id+'">✕</button></div>':"";
+  var reps=r.replies||[],isOpen=!!open[r.id],d=drafts[r.id]||{u:savedUser(),m:""},f=fixedUser();var tgRep=rtgt[r.id]?reps.filter(function(x){return x.id===rtgt[r.id]})[0]:null;if(rtgt[r.id]&&!tgRep)delete rtgt[r.id];var chip=tgRep?'<div class="rp-to">'+esc(tr("Replying to","Membalas"))+' <b>'+esc(tgRep.username)+'</b><button type="button" class="rp-tocancel" data-rcancel="'+r.id+'">✕</button></div>':"";
   var th='<div class="rp-th'+(isOpen?" on":"")+'" data-th="'+r.id+'">'
    +(reps.length?replyTree(reps):'<p class="rp-none">'+esc(tr("No replies yet. Start the conversation.","Belum ada balasan. Mulai percakapan."))+'</p>')
-   +'<div class="rp-box">'+chip+'<input class="rt-in" data-u maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(tr("Your username","Username kamu"))+'" value="'+esc(d.u)+'"><textarea class="rt-ta" data-m maxlength="300" placeholder="'+esc(tr("Write a reply…","Tulis balasan…"))+'">'+esc(d.m)+'</textarea><p class="rp-err" data-e role="alert"></p><div class="rp-row2"><div class="rt-cnt"><span data-c>'+d.m.length+'</span>/300</div><button type="button" class="btn primary" data-send="'+r.id+'">'+esc(tr("Send reply","Kirim balasan"))+'</button></div></div></div>';
+   +'<div class="rp-box">'+chip+(f?'<div class="rp-as">'+esc(tr("Replying as","Membalas sebagai"))+' <b>'+esc(f)+'</b></div>':'')+'<input class="rt-in" data-u'+(f?' hidden':'')+' maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(tr("Your username","Username kamu"))+'" value="'+esc(d.u)+'"><textarea class="rt-ta" data-m maxlength="300" placeholder="'+esc(tr("Write a reply…","Tulis balasan…"))+'">'+esc(d.m)+'</textarea><p class="rp-err" data-e role="alert"></p><div class="rp-row2"><div class="rt-cnt"><span data-c>'+d.m.length+'</span>/300</div><button type="button" class="btn primary" data-send="'+r.id+'">'+esc(tr("Send reply","Kirim balasan"))+'</button></div></div></div>';
   return '<article class="rt-card rp-card" style="animation-delay:'+Math.min(i,8)*0.04+'s"><div class="rt-head"><span class="rt-av">'+esc(String(r.username).charAt(0).toUpperCase())+'</span><div class="rt-who"><b>'+esc(r.username)+(r.source==="discord"?'<span class="rt-tag">via Discord</span>':"")+'</b><small>'+esc(ago(r.created_at))+'</small></div><div class="rt-stars" aria-label="'+r.stars+'/5">'+stars(r.stars)+'</div></div>'
    +'<p class="rt-msg'+(r.message?"":" no")+'">'+(r.message?esc(r.message):esc(tr("No written feedback.","Tanpa masukan tertulis.")))+'</p>'
    +'<div class="rp-foot"><button type="button" class="rp-tog" data-tog="'+r.id+'" aria-expanded="'+isOpen+'">'+ICON+'<span>'+esc(tr("Reply","Balas"))+(reps.length?" ("+reps.length+")":"")+'</span></button></div>'+th+'</article>';
@@ -5830,7 +5840,7 @@ function replyTree(reps){var ids={},by={};reps.forEach(function(x){ids[x.id]=1;b
  }
  function sendReply(id,card){
   if(busy)return;
-  var u=card.querySelector("[data-u]").value.trim(),m=card.querySelector("[data-m]").value.trim(),err=card.querySelector("[data-e]");
+  var u=(fixedUser()||card.querySelector("[data-u]").value).trim(),m=card.querySelector("[data-m]").value.trim(),err=card.querySelector("[data-e]");
   if(u.length<2){err.textContent=tr("Enter your username (min 2 characters).","Isi username kamu (minimal 2 karakter).");return}
   if(m.length<2){err.textContent=tr("Reply is too short.","Balasan terlalu pendek.");return}
   err.textContent="";busy=true;var btn=card.querySelector("[data-send]");btn.disabled=true;
