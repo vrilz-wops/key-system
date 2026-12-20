@@ -761,10 +761,10 @@ th,td{padding:13px 12px}
   <div class="panel card" id="leaderboard">
    <div class="ph"><h2>Leaderboard</h2></div>
    <p class="sub">Peringkat pembeli Premium (urut total belanja). Kolom "Nama asli" hanya terlihat di admin; kolom "Tampil di publik" adalah versi sensor yang dilihat orang di halaman Leaderboard.</p>
-   <div class="dbinfo"><span id="lbCount">Memuat…</span><button id="lbReload" class="btn ghost mini" type="button">Refresh</button></div>
+   <div class="dbinfo"><span id="lbCount">Memuat…</span><span><button id="lbReload" class="btn ghost mini" type="button">Refresh</button> <button id="lbReset" class="btn ghost mini" type="button">Reset leaderboard</button></span></div>
    <div class="tw"><table>
-    <thead><tr><th>#</th><th>Nama asli (Discord atas)</th><th>Tampil di publik</th><th>Discord bawah</th><th>Gmail</th><th>Beli</th><th>Total</th><th>Terakhir</th></tr></thead>
-    <tbody id="lbBody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+    <thead><tr><th>#</th><th>Nama asli (Discord atas)</th><th>Tampil di publik</th><th>Discord bawah</th><th>Gmail</th><th>Beli</th><th>Total</th><th>Terakhir</th><th>Aksi</th></tr></thead>
+    <tbody id="lbBody"><tr><td colspan="9" class="empty">Loading…</td></tr></tbody>
    </table></div>
   </div>
 
@@ -1345,11 +1345,14 @@ async function loadLeaderboard(){
   const L=d.board||[];
   $("lbCount").innerHTML="Total pembeli: <b>"+(d.total||0)+"</b> (menampilkan "+L.length+" teratas)";
   const fd=t=>t?new Date(Number(t)).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
-  $("lbBody").innerHTML=L.length?L.map(e=>`<tr><td data-l="#"><b>${e.rank}</b></td><td data-l="Nama asli"><b>${esc(e.name)}</b></td><td data-l="Publik"><code>${esc(e.masked)}</code></td><td data-l="Discord bawah">${esc(e.discord||"—")}</td><td data-l="Gmail">${esc(e.email||"—")}</td><td data-l="Beli">${e.count}x</td><td data-l="Total">Rp${Number(e.spent).toLocaleString("id-ID")}</td><td data-l="Terakhir">${fd(e.last)}</td></tr>`).join(""):'<tr><td colspan="8" class="empty">Belum ada pembeli.</td></tr>';
+  $("lbBody").innerHTML=L.length?L.map(e=>`<tr><td data-l="#"><b>${e.rank}</b></td><td data-l="Nama asli"><b>${esc(e.name)}</b></td><td data-l="Publik"><code>${esc(e.masked)}</code></td><td data-l="Discord bawah">${esc(e.discord||"—")}</td><td data-l="Gmail">${esc(e.email||"—")}</td><td data-l="Beli">${e.count}x</td><td data-l="Total">Rp${Number(e.spent).toLocaleString("id-ID")}</td><td data-l="Terakhir">${fd(e.last)}</td><td data-l="Aksi"><button class="btn ghost mini" type="button" data-lbdel="${esc(e.name)}">Hapus</button></td></tr>`).join(""):'<tr><td colspan="9" class="empty">Belum ada pembeli.</td></tr>';
  }catch(e){$("lbCount").textContent="Gagal memuat."}
 }
 $("lbReload").addEventListener("click",()=>{loadLeaderboard();toast("Leaderboard diperbarui")});
 document.querySelector('[data-go="leaderboard"]').addEventListener("click",loadLeaderboard);
+async function lbAct(body,msg){try{const{d}=await api("/api/admin/leaderboard/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(d.success){toast(msg);loadLeaderboard()}else toast(d.message||"Gagal")}catch(e){toast("Gagal")}}
+$("lbBody").addEventListener("click",e=>{const b=e.target.closest("[data-lbdel]");if(!b)return;const n=b.dataset.lbdel;if(confirm("Hapus \""+n+"\" dari leaderboard? (data pembelian di menu Pembeli tetap aman)"))lbAct({action:"remove",name:n},"Dihapus dari leaderboard")});
+$("lbReset").addEventListener("click",()=>{if(confirm("Reset SELURUH leaderboard? Mulai dari nol lagi. Data pembelian di menu Pembeli tetap aman."))lbAct({action:"reset"},"Leaderboard direset")});
 /* ---- Pembeli (Buy now premium) ---- */
 function renderOrders(d){
  const L=d.orders||[],paid=L.filter(o=>o.status==="paid"),sum=paid.reduce((a,o)=>a+Number(o.amount||0),0);
