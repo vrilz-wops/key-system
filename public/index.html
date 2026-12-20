@@ -1807,6 +1807,7 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 #rtPg{position:fixed;inset:0;z-index:90;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;color:var(--tx);font:400 15px/1.6 var(--body);background:radial-gradient(1000px 560px at 85% -8%,rgba(255,42,61,.28),transparent 62%),radial-gradient(760px 520px at -5% 40%,rgba(255,42,61,.12),transparent 65%),var(--bg)}
 #rtPg.on{display:block;animation:rtFade .25s both}
 #rtPg *{box-sizing:border-box}
+#rtPg .mark svg,#rtPg .mark:after{animation:none!important}
 .rp-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,calc((100% - 1100px)/2));background:rgba(8,3,5,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
 .rp-brand{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none}
 .rp-brand svg{width:30px;height:28px;fill:var(--ac)}
@@ -2084,10 +2085,9 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
  </div>
 </div></div>
 <div id="rtPg" role="dialog" aria-modal="true" aria-label="Ratings">
- <div class="rp-bar"><a class="rp-brand" href="#rating" id="rpHome"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg><span><b>VrilzHub</b><small>RATINGS</small></span></a><button type="button" class="rp-x" id="rpX" aria-label="Close">✕</button></div>
+ <nav class="nav"><a class="brand" href="#home" id="rpHome"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><span class="bn"><b>VrilzHub</b><small>ヴリルズハブ</small></span></a><div class="nr"><button type="button" class="sp-x" id="rpX" aria-label="Close">✕</button></div></nav>
  <div class="rp-wrap">
-  <aside class="rp-side"><div class="rt-sum"><div class="rt-big"><div class="rt-avg" id="rpAvg">0.0</div><div class="rt-stars" id="rpStars"></div><p class="rt-sub" id="rpSub">Loading…</p></div><div class="rt-dist" id="rpDist"></div></div>
-  <button type="button" class="btn primary" data-rt-open>Write a rating</button></aside>
+  <aside class="rp-side"><div class="rt-sum"><div class="rt-big"><div class="rt-avg" id="rpAvg">0.0</div><div class="rt-stars" id="rpStars"></div><p class="rt-sub" id="rpSub">Loading…</p></div><div class="rt-dist" id="rpDist"></div></div></aside>
   <main><span class="rt-jp">みんなの評価</span><h2 class="rp-h">Ratings &amp; feedback</h2><p class="rp-p">Everything users say about VrilzHub. Tap Reply to join the conversation.</p>
   <div class="rt-list" id="rpList"></div><div class="rt-more rt-hide" id="rpMoreWrap"><button type="button" class="btn" id="rpMore">Show more</button></div></main>
  </div>
