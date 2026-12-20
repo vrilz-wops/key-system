@@ -1787,6 +1787,63 @@ html.fx-off .xv-hero:after,html.fx-off .xv-cta:after{display:none}
 .cm.sys.m-vh .sys-t{background:linear-gradient(110deg,#e8d8da 0%,#e8d8da 30%,#fff 46%,#fff 54%,#e8d8da 70%,#e8d8da 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;border-color:rgba(255,255,255,.4);animation:vhshine 3.2s linear infinite;font-weight:800}
 html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 </style>
+<style>
+/* ===== Rating page: ringkasan + halaman semua rating & balasan (tetap satu index) ===== */
+.rs{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:30px;align-items:center;width:100%;max-width:960px;margin:0 auto;padding:26px 30px;border-radius:26px;border:1px solid rgba(255,72,88,.3);background:linear-gradient(160deg,rgba(46,12,19,.92),rgba(12,5,7,.96));color:var(--tx);font:inherit;text-align:left;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.06);transition:transform .25s,border-color .25s,box-shadow .25s}
+.rs:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 34px 90px rgba(0,0,0,.5),0 0 60px rgba(255,42,61,.22)}
+.rs:focus-visible{outline:2px solid var(--ac2);outline-offset:3px}
+.rs-big{text-align:center;min-width:120px}
+.rs-big b{display:block;font:700 64px/1 var(--serif);background:linear-gradient(180deg,#fff 15%,#ffb3ba 65%,#ff4658);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rs-big small{display:block;margin-top:8px;color:var(--mu);font-size:12px}
+.rs-big small b{display:inline;font:700 12px var(--body);background:none;color:var(--tx);-webkit-text-fill-color:currentColor}
+.rs-mid .rt-row{grid-template-columns:30px minmax(0,1fr) 28px}
+.rs-go{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:var(--metal);color:#fff;font:700 13px var(--body);white-space:nowrap;box-shadow:0 8px 26px rgba(255,42,61,.35)}
+.rs-go svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.rs:hover .rs-go svg{transform:translateX(4px)}
+.rsp{display:inline-flex;align-items:center;gap:10px;margin:18px 0 6px;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,72,88,.3);background:rgba(28,10,14,.6);color:var(--tx);font:inherit;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.rsp:hover{border-color:var(--ac);transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,42,61,.22)}
+.rsp b{font:700 15px var(--body)}.rsp small{color:var(--mu);font-size:12.5px}.rsp small b{font-size:12.5px}
+.rsp .rt-stars svg{width:17px;height:17px}
+#rtPg{position:fixed;inset:0;z-index:90;display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;color:var(--tx);font:400 15px/1.6 var(--body);background:radial-gradient(1000px 560px at 85% -8%,rgba(255,42,61,.28),transparent 62%),radial-gradient(760px 520px at -5% 40%,rgba(255,42,61,.12),transparent 65%),var(--bg)}
+#rtPg.on{display:block;animation:rtFade .25s both}
+#rtPg *{box-sizing:border-box}
+.rp-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,calc((100% - 1100px)/2));background:rgba(8,3,5,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.rp-brand{display:flex;align-items:center;gap:10px;color:var(--tx);text-decoration:none}
+.rp-brand svg{width:30px;height:28px;fill:var(--ac)}
+.rp-brand b{display:block;font:700 17px/1.1 var(--serif)}.rp-brand small{display:block;font-size:10px;letter-spacing:.3em;color:var(--ac2)}
+.rp-x{width:38px;height:38px;border-radius:50%;border:1px solid var(--ln2);background:rgba(28,10,14,.7);color:var(--tx);cursor:pointer;font-size:15px;transition:transform .2s,border-color .2s}
+.rp-x:hover{border-color:var(--ac);transform:rotate(90deg)}
+.rp-wrap{max-width:1100px;margin:0 auto;padding:34px 18px 80px;display:grid;grid-template-columns:320px minmax(0,1fr);gap:26px;align-items:start}
+.rp-side{position:sticky;top:90px;display:grid;gap:16px}
+.rp-side .rt-sum{display:block;margin:0;text-align:center}
+.rp-side .rt-big{margin-bottom:16px}
+.rp-side .btn{width:100%;justify-content:center}
+.rp-h{margin:0 0 4px;font:700 clamp(30px,5vw,44px)/1.05 var(--serif);background:linear-gradient(180deg,#fff 15%,#ffb3ba 70%,#ff4658);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rp-p{margin:0 0 20px;color:var(--mu);font-size:14px}
+.rp-card{gap:12px}
+.rp-card .rt-msg{color:#e6d3d6}
+.rp-foot{display:flex;align-items:center;gap:10px;margin-top:2px}
+.rp-tog{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:1px solid var(--ln2);background:rgba(255,72,88,.06);color:var(--ac2);font:700 12px var(--body);cursor:pointer;transition:background .2s,border-color .2s}
+.rp-tog:hover,.rp-tog[aria-expanded=true]{background:rgba(255,72,88,.16);border-color:var(--ac)}
+.rp-tog svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rp-th{display:none;margin-top:4px;padding-top:14px;border-top:1px dashed rgba(255,72,88,.22)}
+.rp-th.on{display:grid;gap:12px;animation:rtIn .3s both}
+.rp-rep{display:flex;gap:10px;padding-left:6px;border-left:2px solid rgba(255,72,88,.35)}
+.rp-rep .rt-av{width:30px;height:30px;font-size:14px}
+.rp-rep div{min-width:0;flex:1}
+.rp-rep b{font:700 13px var(--body)}.rp-rep small{margin-left:8px;color:var(--mu);font-size:11px}
+.rp-rep p{margin:2px 0 0;color:#e0cdd0;font-size:13.5px;overflow-wrap:anywhere}
+.rp-none{margin:0;color:var(--mu);font-size:12.5px;font-style:italic}
+.rp-box{display:grid;gap:10px;padding:14px;border-radius:16px;border:1px solid var(--ln2);background:linear-gradient(160deg,rgba(255,72,88,.08),rgba(5,2,3,.7));transition:border-color .2s,box-shadow .2s}
+.rp-box:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px rgba(255,42,61,.12)}
+.rp-box .rt-in{height:42px;font-size:14px}
+.rp-box .rt-ta{min-height:70px;font-size:14px;border-radius:12px}
+.rp-row2{display:flex;align-items:center;gap:10px}
+.rp-row2 .rt-cnt{margin:0;flex:1;text-align:left}
+.rp-row2 .btn{padding:10px 20px;font-size:13px}
+.rp-err{min-height:0;margin:0;color:#ff8f99;font-size:12.5px;font-weight:600}
+@media(max-width:860px){.rp-wrap{grid-template-columns:1fr}.rp-side{position:static}.rs{grid-template-columns:1fr;gap:18px;padding:22px}.rs-go{justify-self:start}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
@@ -1813,6 +1870,7 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
   <h1>Copy the loader. <em>Paste. Play.</em></h1>
   <p class="lead">Roblox Lua loader, free keys through a LootLabs mission, premium access through Discord, and bypass protect. Everything in one place.</p>
   <div class="acts"><a class="btn primary" href="#create">Create free key</a><a class="btn" href="https://discord.gg/sWGKFdPdR" target="_blank" rel="noopener">Join Discord ↗</a></div>
+  <button type="button" class="rsp" id="rsCard" data-rt-page aria-label="Open all ratings"><span class="rt-stars" id="rsStars"></span><b id="rsAvg">0.0</b><small id="rsSub"></small></button>
   <div class="stats"><div><b data-count="6">6</b><span>Supported games</span></div><div><b data-count="5">5</b><span>Premium plans</span></div><div><b>24/7</b><span>Discord support</span></div></div>
  </div>
  <div class="termw"><div class="vxt" role="group" aria-label="Display settings">
@@ -2032,6 +2090,15 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
   <div class="rt-more rt-hide" id="rtMoreWrap"><button type="button" class="btn" id="rtMore">Show more</button></div>
  </div>
 </div></div>
+<div id="rtPg" role="dialog" aria-modal="true" aria-label="Ratings">
+ <div class="rp-bar"><a class="rp-brand" href="#rating" id="rpHome"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg><span><b>VrilzHub</b><small>RATINGS</small></span></a><button type="button" class="rp-x" id="rpX" aria-label="Close">✕</button></div>
+ <div class="rp-wrap">
+  <aside class="rp-side"><div class="rt-sum"><div class="rt-big"><div class="rt-avg" id="rpAvg">0.0</div><div class="rt-stars" id="rpStars"></div><p class="rt-sub" id="rpSub">Loading…</p></div><div class="rt-dist" id="rpDist"></div></div>
+  <button type="button" class="btn primary" data-rt-open>Write a rating</button></aside>
+  <main><span class="rt-jp">みんなの評価</span><h2 class="rp-h">Ratings &amp; feedback</h2><p class="rp-p">Everything users say about VrilzHub. Tap Reply to join the conversation.</p>
+  <div class="rt-list" id="rpList"></div><div class="rt-more rt-hide" id="rpMoreWrap"><button type="button" class="btn" id="rpMore">Show more</button></div></main>
+ </div>
+</div>
 <div class="toast" id="toast"></div>
 <div class="mback" id="mback"><div class="mbox" id="mbox"></div></div>
 
@@ -2111,7 +2178,7 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
 const $=s=>document.querySelector(s);
 
 /* ===== language (EN / ID) ===== */
-const ID_DICT={"Send rating":"Kirim rating","Send your rating":"Kirim rating kamu","Tell us how VrilzHub works for you.":"Ceritakan pengalamanmu memakai VrilzHub.","Username":"Username","Stars":"Bintang","Feedback (optional)":"Masukan (opsional)","Cancel":"Batal","Show more":"Tampilkan lebih banyak","All ratings":"Semua rating","What users say about VrilzHub.":"Kata pengguna tentang VrilzHub.","HWID reset 3x per day":"Reset HWID 3x per hari","12-hour service":"Layanan 12 jam","24-hour service":"Layanan 24 jam","First priority":"Prioritas pertama","Second priority":"Prioritas kedua","Climb to the summit automatically, catch fish instantly, and keep your session alive with AFK mode bypass.":"Naik ke puncak otomatis, dapat ikan secara instan, dan jaga sesi kamu tetap hidup dengan bypass mode AFK.","AFK mode bypass":"Bypass mode AFK","Run to the summit automatically, fish instantly, chat live with other users and stay in the game with anti-AFK.":"Naik ke puncak otomatis, mancing instan, chat langsung dengan pengguna lain, dan tetap bertahan di game dengan anti-AFK.","Live chat":"Chat langsung","6 Days":"6 Hari","/ 6 days":"/ 6 hari","6-day access":"Akses 6 hari","25 Days":"25 Hari","/ 25 days":"/ 25 hari","25-day access":"Akses 25 hari","Loader animation":"Animasi loader","Website effects":"Efek website","After the mission":"Setelah misi","When the mission is verified, you are sent to the Create key page where you create your key and copy it. Redeem it in the script within 1 hour. The 24-hour access starts when it is redeemed. Every key is saved in Your keys below, and expired keys can be renewed after a completed mission.":"Begitu misi terverifikasi, kamu akan diarahkan ke halaman Create key untuk membuat key dan menyalinnya. Tukarkan di script dalam 1 jam. Masa aktif 24 jam dimulai saat key ditukarkan. Semua key tersimpan di daftar Your keys di bawah, dan key yang kedaluwarsa bisa diperpanjang setelah menyelesaikan misi.","Buy now":"Beli sekarang","Buy":"Beli","Pick a plan, pay securely, and your key appears instantly. No login needed.":"Pilih paket, bayar dengan aman, dan key muncul seketika. Tanpa login.","Pick a duration, pay, and your key appears instantly.":"Pilih durasi, bayar, dan key muncul seketika.","Choose a plan, click Buy now, fill in your Discord and Gmail, pay, and your key appears automatically.":"Pilih paket, klik Beli sekarang, isi Discord dan Gmail, bayar, lalu key muncul otomatis.","Click Buy now on any plan, pay, and your key is created automatically. Staff help is on the official Discord.":"Klik Beli sekarang di paket mana pun, bayar, dan key dibuat otomatis. Bantuan staf ada di Discord resmi.","Fill in details and pay":"Isi data dan bayar","Your key appears automatically":"Key muncul otomatis","New": "Baru", "Instant fish": "Mancing instan", "Reach the summit automatically, catch fish instantly, and stay in the game with anti-AFK.": "Sampai puncak otomatis, dapat ikan secara instan, dan tetap di dalam game dengan anti-AFK.", "10 Days": "10 Hari", "/ 10 days": "/ 10 hari", "10-day access": "Akses 10 hari", "3 Days": "3 Hari", "/ 3 days": "/ 3 hari", "3-day access": "Akses 3 hari", "15 Days": "15 Hari", "/ 15 days": "/ 15 hari", "15-day access": "Akses 15 hari", "1 Month": "1 Bulan", "/ 1 month": "/ 1 bulan", "1-month access": "Akses 1 bulan", "Daily Keys": "Key Harian", "Support Games": "Game Didukung", "Create Key": "Buat Key", "Guide": "Panduan", "Join Discord ↗": "Gabung Discord ↗", "Official VrilzHub community": "Komunitas resmi VrilzHub", "Copy the loader.": "Salin loader.", "Paste. Play.": "Tempel. Mainkan.", "Roblox Lua loader, free keys through a LootLabs mission, premium access through Discord, and bypass protect. Everything in one place.": "Loader Lua Roblox, key gratis lewat misi LootLabs, akses premium lewat Discord, dan bypass protect. Semua ada di satu tempat.", "Create free key": "Buat key gratis", "Supported games": "Game didukung", "Premium plans": "Paket premium", "Discord support": "Dukungan Discord", "ready": "siap", "Copy Loader": "Salin Loader", "Click to copy": "Klik untuk menyalin", "Copy the script, then paste it into your executor.": "Salin skrip, lalu tempel ke executor kamu.", "Premium Access": "Akses Premium", "Free Keys": "Key Gratis", "Official Discord": "Discord Resmi", "Daily keys": "Key harian", "Fresh keys respawn every day at 00:00 WIB. First come, first served: once someone claims a key, it is locked to them.": "Key baru muncul setiap hari pukul 00:00 WIB. Siapa cepat dia dapat: begitu ada yang mengklaim key, key itu terkunci untuknya.", "Free daily": "Harian gratis", "1 day": "1 hari", "Loading": "Memuat", "Loading key…": "Memuat key…", "Copy key": "Salin key", "Premium daily": "Harian premium", "12 hours": "12 jam", "Server time · WIB (UTC+7)": "Waktu server · WIB (UTC+7)", "Next respawn at 00:00 WIB in": "Respawn berikutnya pukul 00:00 WIB dalam", "Support games": "Game yang didukung", "Games currently supported by VrilzHub. One Loader covers them all.": "Game yang saat ini didukung VrilzHub. Satu Loader untuk semuanya.", "Supported": "Didukung", "Ride pets and move faster while hunting eggs, with a smoother run and fewer interruptions.": "Tunggangi pet dan bergerak lebih cepat saat berburu telur, dengan permainan lebih mulus dan minim gangguan.", "Pet riding": "Tunggang pet", "Fast egg runs": "Berburu telur cepat", "Smooth play": "Main mulus", "Climb faster and fish quicker, with automatic summit runs and an anti-AFK option to keep your session going.": "Mendaki lebih cepat dan memancing lebih kilat, dengan summit otomatis dan opsi anti-AFK agar sesi kamu tetap jalan.", "Auto summit": "Auto summit", "Fast fishing": "Mancing cepat", "Grow your stand on autopilot: upgrades, the best food purchases, and instant throwing, all handled for you.": "Kembangkan stand kamu secara otomatis: upgrade, pembelian makanan terbaik, dan lempar instan, semua diurus untukmu.", "Auto upgrade": "Auto upgrade", "Auto buy food": "Auto beli makanan", "Auto throw": "Auto lempar", "Use the": "Gunakan", "at the top of the page for every game above.": "di bagian atas halaman untuk semua game di atas.", "Create your key": "Buat key kamu", "Complete the LootLabs mission, then create your key once server verification succeeds.": "Selesaikan misi LootLabs, lalu buat key kamu setelah verifikasi server berhasil.", "Free key generator": "Generator key gratis", "No username is required. Complete the LootLabs mission first to unlock key creation.": "Tidak perlu username. Selesaikan misi LootLabs dulu untuk membuka pembuatan key.", "Start mission": "Mulai misi", "Create key": "Buat key", "View premium": "Lihat premium", "Status: mission has not started.": "Status: misi belum dimulai.", "Free key creation is limited to 3 new keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit: each renewal needs one completed mission, and each mission has a 2-hour cooldown.": "Pembuatan key gratis dibatasi 3 key baru per minggu (reset Senin 00:00 WIB). Key yang kedaluwarsa bisa diperpanjang tanpa batas: tiap perpanjangan butuh satu misi yang selesai, dan tiap misi punya cooldown 2 jam.", "Your key": "Key kamu", "Your key will appear here after verification.": "Key kamu akan muncul di sini setelah verifikasi.", "Redeem your key in the script within 1 hour of creating it. The 24-hour access period starts when it is redeemed. Expired keys stay listed and can be renewed after a completed mission.": "Tukarkan key kamu di skrip dalam 1 jam setelah dibuat. Masa akses 24 jam dimulai saat key ditukarkan. Key yang kedaluwarsa tetap tercantum dan bisa diperpanjang setelah menyelesaikan misi.", "Your keys": "Daftar key kamu", "Time left": "Sisa waktu", "Actions": "Aksi", "No keys yet.": "Belum ada key.", "Premium, without the clutter": "Premium, tanpa ribet", "Pick a plan, pay securely, and your key appears instantly. No login needed.": "Pilih paket lalu lanjutkan lewat Discord resmi VrilzHub.", "30 Days": "30 Hari", "/ 30 days": "/ 30 hari", "Premium Lua access": "Akses Lua Premium", "30-day access": "Akses 30 hari", "Order on Discord ↗": "Pesan di Discord ↗", "Most popular": "Paling populer", "2 Months": "2 Bulan", "/ 2 months": "/ 2 bulan", "2-month access": "Akses 2 bulan", "Permanent": "Permanen", "/ lifetime": "/ seumur hidup", "Permanent Lua access": "Akses Lua permanen", "No expiry": "Tanpa masa kedaluwarsa", "Step by step": "Langkah demi langkah", "There is no redeem feature on this website. The Lua script validates your key.": "Website ini tidak punya fitur redeem. Skrip Lua yang memvalidasi key kamu.", "Create a key": "Buat key", "Click Start mission, complete LootLabs, wait for verification, then click Create key and copy it.": "Klik Mulai misi, selesaikan LootLabs, tunggu verifikasi, lalu klik Buat key dan salin.", "Use your key": "Gunakan key kamu", "Copy the Loader, run it in your executor, then paste your key into the script's key system.": "Salin Loader, jalankan di executor kamu, lalu tempel key ke sistem key di skrip.", "Get premium": "Dapatkan premium", "Choose a plan, click Buy now, fill in your Discord and Gmail, pay, and your key appears automatically.": "Pilih paket, klik Pesan di Discord, hubungi staf, dan ikuti petunjuk pembayaran.", "Questions, answered": "Pertanyaan & jawaban", "Do I need to enter a username?": "Apakah saya perlu memasukkan username?", "No. The website does not ask for a username when creating a free key.": "Tidak. Website tidak meminta username saat membuat key gratis.", "Does the website redeem my key?": "Apakah website menukarkan key saya?", "No. There is no redeem feature here. The Lua script handles key validation.": "Tidak. Di sini tidak ada fitur redeem. Validasi key dilakukan oleh skrip Lua.", "How much is Premium?": "Berapa harga Premium?", "$0.28 (Rp5k) for 3 days, $0.56 (Rp10k) for 6 days, $0.84 (Rp15k) for 10 days, $1.68 (Rp30k) for 25 days, and $6.15 (Rp110k) for a permanent plan.": "$0.28 (Rp5k) untuk 3 hari, $0.56 (Rp10k) untuk 6 hari, $0.84 (Rp15k) untuk 10 hari, $1.68 (Rp30k) untuk 25 hari, dan $6.15 (Rp110k) untuk paket permanen.", "Where can I get Premium?": "Di mana saya bisa beli Premium?", "Click Buy now on any plan, pay, and your key is created automatically. Staff help is on the official Discord.": "Gunakan tombol Pesan di Discord dan hubungi staf resmi VRILZ.", "Ready to go further?": "Siap melangkah lebih jauh?", "Need premium, support, or updates? Join the official VrilzHub Discord.": "Butuh premium, bantuan, atau update? Gabung Discord resmi VrilzHub.", "Join VrilzHub Discord ↗": "Gabung Discord VrilzHub ↗", "Roblox · Community · © 2026 VrilzHub": "Roblox · Komunitas · © 2026 VrilzHub"};
+const ID_DICT={"See all ratings & replies":"Lihat semua rating & balasan","Write a rating":"Tulis rating","Ratings & feedback":"Rating & masukan","Everything users say about VrilzHub. Tap Reply to join the conversation.":"Semua yang dikatakan pengguna tentang VrilzHub. Tekan Balas untuk ikut berdiskusi.","Send rating":"Kirim rating","Send your rating":"Kirim rating kamu","Tell us how VrilzHub works for you.":"Ceritakan pengalamanmu memakai VrilzHub.","Username":"Username","Stars":"Bintang","Feedback (optional)":"Masukan (opsional)","Cancel":"Batal","Show more":"Tampilkan lebih banyak","All ratings":"Semua rating","What users say about VrilzHub.":"Kata pengguna tentang VrilzHub.","HWID reset 3x per day":"Reset HWID 3x per hari","12-hour service":"Layanan 12 jam","24-hour service":"Layanan 24 jam","First priority":"Prioritas pertama","Second priority":"Prioritas kedua","Climb to the summit automatically, catch fish instantly, and keep your session alive with AFK mode bypass.":"Naik ke puncak otomatis, dapat ikan secara instan, dan jaga sesi kamu tetap hidup dengan bypass mode AFK.","AFK mode bypass":"Bypass mode AFK","Run to the summit automatically, fish instantly, chat live with other users and stay in the game with anti-AFK.":"Naik ke puncak otomatis, mancing instan, chat langsung dengan pengguna lain, dan tetap bertahan di game dengan anti-AFK.","Live chat":"Chat langsung","6 Days":"6 Hari","/ 6 days":"/ 6 hari","6-day access":"Akses 6 hari","25 Days":"25 Hari","/ 25 days":"/ 25 hari","25-day access":"Akses 25 hari","Loader animation":"Animasi loader","Website effects":"Efek website","After the mission":"Setelah misi","When the mission is verified, you are sent to the Create key page where you create your key and copy it. Redeem it in the script within 1 hour. The 24-hour access starts when it is redeemed. Every key is saved in Your keys below, and expired keys can be renewed after a completed mission.":"Begitu misi terverifikasi, kamu akan diarahkan ke halaman Create key untuk membuat key dan menyalinnya. Tukarkan di script dalam 1 jam. Masa aktif 24 jam dimulai saat key ditukarkan. Semua key tersimpan di daftar Your keys di bawah, dan key yang kedaluwarsa bisa diperpanjang setelah menyelesaikan misi.","Buy now":"Beli sekarang","Buy":"Beli","Pick a plan, pay securely, and your key appears instantly. No login needed.":"Pilih paket, bayar dengan aman, dan key muncul seketika. Tanpa login.","Pick a duration, pay, and your key appears instantly.":"Pilih durasi, bayar, dan key muncul seketika.","Choose a plan, click Buy now, fill in your Discord and Gmail, pay, and your key appears automatically.":"Pilih paket, klik Beli sekarang, isi Discord dan Gmail, bayar, lalu key muncul otomatis.","Click Buy now on any plan, pay, and your key is created automatically. Staff help is on the official Discord.":"Klik Beli sekarang di paket mana pun, bayar, dan key dibuat otomatis. Bantuan staf ada di Discord resmi.","Fill in details and pay":"Isi data dan bayar","Your key appears automatically":"Key muncul otomatis","New": "Baru", "Instant fish": "Mancing instan", "Reach the summit automatically, catch fish instantly, and stay in the game with anti-AFK.": "Sampai puncak otomatis, dapat ikan secara instan, dan tetap di dalam game dengan anti-AFK.", "10 Days": "10 Hari", "/ 10 days": "/ 10 hari", "10-day access": "Akses 10 hari", "3 Days": "3 Hari", "/ 3 days": "/ 3 hari", "3-day access": "Akses 3 hari", "15 Days": "15 Hari", "/ 15 days": "/ 15 hari", "15-day access": "Akses 15 hari", "1 Month": "1 Bulan", "/ 1 month": "/ 1 bulan", "1-month access": "Akses 1 bulan", "Daily Keys": "Key Harian", "Support Games": "Game Didukung", "Create Key": "Buat Key", "Guide": "Panduan", "Join Discord ↗": "Gabung Discord ↗", "Official VrilzHub community": "Komunitas resmi VrilzHub", "Copy the loader.": "Salin loader.", "Paste. Play.": "Tempel. Mainkan.", "Roblox Lua loader, free keys through a LootLabs mission, premium access through Discord, and bypass protect. Everything in one place.": "Loader Lua Roblox, key gratis lewat misi LootLabs, akses premium lewat Discord, dan bypass protect. Semua ada di satu tempat.", "Create free key": "Buat key gratis", "Supported games": "Game didukung", "Premium plans": "Paket premium", "Discord support": "Dukungan Discord", "ready": "siap", "Copy Loader": "Salin Loader", "Click to copy": "Klik untuk menyalin", "Copy the script, then paste it into your executor.": "Salin skrip, lalu tempel ke executor kamu.", "Premium Access": "Akses Premium", "Free Keys": "Key Gratis", "Official Discord": "Discord Resmi", "Daily keys": "Key harian", "Fresh keys respawn every day at 00:00 WIB. First come, first served: once someone claims a key, it is locked to them.": "Key baru muncul setiap hari pukul 00:00 WIB. Siapa cepat dia dapat: begitu ada yang mengklaim key, key itu terkunci untuknya.", "Free daily": "Harian gratis", "1 day": "1 hari", "Loading": "Memuat", "Loading key…": "Memuat key…", "Copy key": "Salin key", "Premium daily": "Harian premium", "12 hours": "12 jam", "Server time · WIB (UTC+7)": "Waktu server · WIB (UTC+7)", "Next respawn at 00:00 WIB in": "Respawn berikutnya pukul 00:00 WIB dalam", "Support games": "Game yang didukung", "Games currently supported by VrilzHub. One Loader covers them all.": "Game yang saat ini didukung VrilzHub. Satu Loader untuk semuanya.", "Supported": "Didukung", "Ride pets and move faster while hunting eggs, with a smoother run and fewer interruptions.": "Tunggangi pet dan bergerak lebih cepat saat berburu telur, dengan permainan lebih mulus dan minim gangguan.", "Pet riding": "Tunggang pet", "Fast egg runs": "Berburu telur cepat", "Smooth play": "Main mulus", "Climb faster and fish quicker, with automatic summit runs and an anti-AFK option to keep your session going.": "Mendaki lebih cepat dan memancing lebih kilat, dengan summit otomatis dan opsi anti-AFK agar sesi kamu tetap jalan.", "Auto summit": "Auto summit", "Fast fishing": "Mancing cepat", "Grow your stand on autopilot: upgrades, the best food purchases, and instant throwing, all handled for you.": "Kembangkan stand kamu secara otomatis: upgrade, pembelian makanan terbaik, dan lempar instan, semua diurus untukmu.", "Auto upgrade": "Auto upgrade", "Auto buy food": "Auto beli makanan", "Auto throw": "Auto lempar", "Use the": "Gunakan", "at the top of the page for every game above.": "di bagian atas halaman untuk semua game di atas.", "Create your key": "Buat key kamu", "Complete the LootLabs mission, then create your key once server verification succeeds.": "Selesaikan misi LootLabs, lalu buat key kamu setelah verifikasi server berhasil.", "Free key generator": "Generator key gratis", "No username is required. Complete the LootLabs mission first to unlock key creation.": "Tidak perlu username. Selesaikan misi LootLabs dulu untuk membuka pembuatan key.", "Start mission": "Mulai misi", "Create key": "Buat key", "View premium": "Lihat premium", "Status: mission has not started.": "Status: misi belum dimulai.", "Free key creation is limited to 3 new keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit: each renewal needs one completed mission, and each mission has a 2-hour cooldown.": "Pembuatan key gratis dibatasi 3 key baru per minggu (reset Senin 00:00 WIB). Key yang kedaluwarsa bisa diperpanjang tanpa batas: tiap perpanjangan butuh satu misi yang selesai, dan tiap misi punya cooldown 2 jam.", "Your key": "Key kamu", "Your key will appear here after verification.": "Key kamu akan muncul di sini setelah verifikasi.", "Redeem your key in the script within 1 hour of creating it. The 24-hour access period starts when it is redeemed. Expired keys stay listed and can be renewed after a completed mission.": "Tukarkan key kamu di skrip dalam 1 jam setelah dibuat. Masa akses 24 jam dimulai saat key ditukarkan. Key yang kedaluwarsa tetap tercantum dan bisa diperpanjang setelah menyelesaikan misi.", "Your keys": "Daftar key kamu", "Time left": "Sisa waktu", "Actions": "Aksi", "No keys yet.": "Belum ada key.", "Premium, without the clutter": "Premium, tanpa ribet", "Pick a plan, pay securely, and your key appears instantly. No login needed.": "Pilih paket lalu lanjutkan lewat Discord resmi VrilzHub.", "30 Days": "30 Hari", "/ 30 days": "/ 30 hari", "Premium Lua access": "Akses Lua Premium", "30-day access": "Akses 30 hari", "Order on Discord ↗": "Pesan di Discord ↗", "Most popular": "Paling populer", "2 Months": "2 Bulan", "/ 2 months": "/ 2 bulan", "2-month access": "Akses 2 bulan", "Permanent": "Permanen", "/ lifetime": "/ seumur hidup", "Permanent Lua access": "Akses Lua permanen", "No expiry": "Tanpa masa kedaluwarsa", "Step by step": "Langkah demi langkah", "There is no redeem feature on this website. The Lua script validates your key.": "Website ini tidak punya fitur redeem. Skrip Lua yang memvalidasi key kamu.", "Create a key": "Buat key", "Click Start mission, complete LootLabs, wait for verification, then click Create key and copy it.": "Klik Mulai misi, selesaikan LootLabs, tunggu verifikasi, lalu klik Buat key dan salin.", "Use your key": "Gunakan key kamu", "Copy the Loader, run it in your executor, then paste your key into the script's key system.": "Salin Loader, jalankan di executor kamu, lalu tempel key ke sistem key di skrip.", "Get premium": "Dapatkan premium", "Choose a plan, click Buy now, fill in your Discord and Gmail, pay, and your key appears automatically.": "Pilih paket, klik Pesan di Discord, hubungi staf, dan ikuti petunjuk pembayaran.", "Questions, answered": "Pertanyaan & jawaban", "Do I need to enter a username?": "Apakah saya perlu memasukkan username?", "No. The website does not ask for a username when creating a free key.": "Tidak. Website tidak meminta username saat membuat key gratis.", "Does the website redeem my key?": "Apakah website menukarkan key saya?", "No. There is no redeem feature here. The Lua script handles key validation.": "Tidak. Di sini tidak ada fitur redeem. Validasi key dilakukan oleh skrip Lua.", "How much is Premium?": "Berapa harga Premium?", "$0.28 (Rp5k) for 3 days, $0.56 (Rp10k) for 6 days, $0.84 (Rp15k) for 10 days, $1.68 (Rp30k) for 25 days, and $6.15 (Rp110k) for a permanent plan.": "$0.28 (Rp5k) untuk 3 hari, $0.56 (Rp10k) untuk 6 hari, $0.84 (Rp15k) untuk 10 hari, $1.68 (Rp30k) untuk 25 hari, dan $6.15 (Rp110k) untuk paket permanen.", "Where can I get Premium?": "Di mana saya bisa beli Premium?", "Click Buy now on any plan, pay, and your key is created automatically. Staff help is on the official Discord.": "Gunakan tombol Pesan di Discord dan hubungi staf resmi VRILZ.", "Ready to go further?": "Siap melangkah lebih jauh?", "Need premium, support, or updates? Join the official VrilzHub Discord.": "Butuh premium, bantuan, atau update? Gabung Discord resmi VrilzHub.", "Join VrilzHub Discord ↗": "Gabung Discord VrilzHub ↗", "Roblox · Community · © 2026 VrilzHub": "Roblox · Komunitas · © 2026 VrilzHub"};
 const META_DESC={en:"VrilzHub: Roblox Lua loader, free keys, premium access, bypass protect and the official Discord community.",id:"VrilzHub: loader Lua Roblox, key gratis, akses premium, bypass protect, dan komunitas Discord resmi."};
 const TITLE={en:"VrilzHub — Roblox Lua Loader & Key System",id:"VrilzHub — Loader Lua Roblox & Sistem Key"};
 let lang="en";
@@ -5652,6 +5719,110 @@ html.fx-off @media(max-width:860px){.hero h1{font-size:clamp(26px,7.4vw,40px)}.v
  $("rtSend").addEventListener("click",send);
  $("rtMore").addEventListener("click",function(){shown+=6;paint()});
  new MutationObserver(function(){paint();setPick(picked)}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+})();
+</script>
+<script>
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+ var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/></svg>';
+ var tr=function(en,id){return typeof X==="function"?X(en,id):en};
+ var say=function(t){if(typeof showToast==="function")showToast(t,2800)};
+ var data=null,shown=8,open={},drafts={},busy=false,loaded=false;
+ function esc(v){return String(v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+ function stars(n){var h="";for(var i=1;i<=5;i++)h+=STAR.replace("<svg",'<svg class="'+(i<=n?"on":"")+'"');return h}
+ function ago(ts){
+  var s=Math.max(1,Math.floor((Date.now()-ts)/1000));
+  if(s<60)return tr("just now","baru saja");
+  var m=Math.floor(s/60);if(m<60)return m+tr(" min ago"," mnt lalu");
+  var h=Math.floor(m/60);if(h<24)return h+tr(" h ago"," jam lalu");
+  var d=Math.floor(h/24);if(d<30)return d+tr(" d ago"," hari lalu");
+  try{return new Date(ts).toLocaleDateString(tr("en-GB","id-ID"),{day:"numeric",month:"short",year:"numeric",timeZone:"Asia/Jakarta"})}catch(e){return""}
+ }
+ function savedUser(){try{return localStorage.getItem("vh_rt_user")||""}catch(e){return""}}
+ function dist(sm){
+  var max=Math.max.apply(null,sm.counts.concat([1])),r="";
+  for(var n=5;n>=1;n--){var c=sm.counts[n-1];r+='<div class="rt-row"><b>'+n+STAR+'</b><div class="rt-bar"><i style="width:'+Math.round(c/max*100)+'%"></i></div><span>'+c+'</span></div>'}
+  return r;
+ }
+ function sub(sm){
+  return sm.total?tr("<b>"+sm.total+"</b> ratings from <b>"+sm.people+"</b> people","<b>"+sm.total+"</b> rating dari <b>"+sm.people+"</b> orang"):tr("No ratings yet. Be the first!","Belum ada rating. Jadilah yang pertama!");
+ }
+ function paintSummary(){
+  if(!data)return;var sm=data.summary;
+  $("rsAvg").textContent=sm.total?sm.average.toFixed(1):"0.0";
+  $("rsStars").innerHTML=stars(Math.round(sm.average));
+  $("rsSub").innerHTML=sm.total?"("+sm.total+")":tr("No ratings yet","Belum ada rating");
+  $("rpAvg").textContent=$("rsAvg").textContent;
+  $("rpStars").innerHTML=stars(Math.round(sm.average));
+  $("rpSub").innerHTML=sub(sm);
+  $("rpDist").innerHTML=dist(sm);
+ }
+ function replyHtml(x){return '<div class="rp-rep"><span class="rt-av">'+esc(String(x.username).charAt(0).toUpperCase())+'</span><div><b>'+esc(x.username)+'</b><small>'+esc(ago(x.created_at))+'</small><p>'+esc(x.message)+'</p></div></div>'}
+ function cardHtml(r,i){
+  var reps=r.replies||[],isOpen=!!open[r.id],d=drafts[r.id]||{u:savedUser(),m:""};
+  var th='<div class="rp-th'+(isOpen?" on":"")+'" data-th="'+r.id+'">'
+   +(reps.length?reps.map(replyHtml).join(""):'<p class="rp-none">'+esc(tr("No replies yet. Start the conversation.","Belum ada balasan. Mulai percakapan."))+'</p>')
+   +'<div class="rp-box"><input class="rt-in" data-u maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(tr("Your username","Username kamu"))+'" value="'+esc(d.u)+'"><textarea class="rt-ta" data-m maxlength="300" placeholder="'+esc(tr("Write a reply…","Tulis balasan…"))+'">'+esc(d.m)+'</textarea><p class="rp-err" data-e role="alert"></p><div class="rp-row2"><div class="rt-cnt"><span data-c>'+d.m.length+'</span>/300</div><button type="button" class="btn primary" data-send="'+r.id+'">'+esc(tr("Send reply","Kirim balasan"))+'</button></div></div></div>';
+  return '<article class="rt-card rp-card" style="animation-delay:'+Math.min(i,8)*0.04+'s"><div class="rt-head"><span class="rt-av">'+esc(String(r.username).charAt(0).toUpperCase())+'</span><div class="rt-who"><b>'+esc(r.username)+(r.source==="discord"?'<span class="rt-tag">via Discord</span>':"")+'</b><small>'+esc(ago(r.created_at))+'</small></div><div class="rt-stars" aria-label="'+r.stars+'/5">'+stars(r.stars)+'</div></div>'
+   +'<p class="rt-msg'+(r.message?"":" no")+'">'+(r.message?esc(r.message):esc(tr("No written feedback.","Tanpa masukan tertulis.")))+'</p>'
+   +'<div class="rp-foot"><button type="button" class="rp-tog" data-tog="'+r.id+'" aria-expanded="'+isOpen+'">'+ICON+'<span>'+esc(tr("Reply","Balas"))+(reps.length?" ("+reps.length+")":"")+'</span></button></div>'+th+'</article>';
+ }
+ function paintList(){
+  if(!data)return;
+  var rs=data.ratings||[];
+  if(!rs.length){$("rpList").innerHTML='<div class="rt-empty">'+esc(tr("No ratings yet.","Belum ada rating."))+'</div>';$("rpMoreWrap").classList.add("rt-hide");return}
+  $("rpList").innerHTML=rs.slice(0,shown).map(cardHtml).join("");
+  $("rpMoreWrap").classList.toggle("rt-hide",rs.length<=shown);
+ }
+ function paint(){paintSummary();paintList()}
+ function load(){
+  return fetch("/api/ratings",{cache:"no-store",headers:{"Accept":"application/json"}}).then(function(r){return r.json()}).then(function(d){
+   if(!d.success)throw 0;data=d;loaded=true;paint();
+  }).catch(function(){
+   var m=tr("Could not load ratings.","Gagal memuat rating.");$("rsSub").textContent=m;$("rpSub").textContent=m;
+  });
+ }
+ function lock(on){document.documentElement.style.overflow=on?"hidden":""}
+ function openPage(){
+  $("rtPg").classList.add("on");lock(true);$("rtPg").scrollTop=0;shown=8;
+  if(data)paint();load();
+ }
+ function closePage(){$("rtPg").classList.remove("on");lock(false)}
+ function findRating(id){var rs=(data&&data.ratings)||[];for(var i=0;i<rs.length;i++)if(rs[i].id===id)return rs[i]}
+ function sendReply(id,card){
+  if(busy)return;
+  var u=card.querySelector("[data-u]").value.trim(),m=card.querySelector("[data-m]").value.trim(),err=card.querySelector("[data-e]");
+  if(u.length<2){err.textContent=tr("Enter your username (min 2 characters).","Isi username kamu (minimal 2 karakter).");return}
+  if(m.length<2){err.textContent=tr("Reply is too short.","Balasan terlalu pendek.");return}
+  err.textContent="";busy=true;var btn=card.querySelector("[data-send]");btn.disabled=true;
+  fetch("/api/ratings/reply",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({rating_id:id,username:u,message:m})})
+   .then(function(r){return r.json()}).then(function(d){
+    if(!d.success){err.textContent=d.message||tr("Failed to send reply.","Gagal mengirim balasan.");return}
+    try{localStorage.setItem("vh_rt_user",u)}catch(e){}
+    var t=findRating(id);if(t&&d.reply){(t.replies=t.replies||[]).push(d.reply)}
+    drafts[id]={u:u,m:""};open[id]=true;say(tr("Reply sent.","Balasan terkirim."));paintList();
+   }).catch(function(){err.textContent=tr("Network error. Try again.","Jaringan bermasalah. Coba lagi.")})
+   .then(function(){busy=false;btn.disabled=false});
+ }
+ document.addEventListener("click",function(e){
+  var a=e.target.closest("[data-rt-page]");if(a){e.preventDefault();openPage();return}
+  if(!$("rtPg").contains(e.target))return;
+  var t=e.target.closest("[data-tog]");
+  if(t){var id=+t.dataset.tog;open[id]=!open[id];var th=t.closest("article").querySelector(".rp-th");th.classList.toggle("on",open[id]);t.setAttribute("aria-expanded",open[id]?"true":"false");return}
+  var s=e.target.closest("[data-send]");if(s){sendReply(+s.dataset.send,s.closest("article"))}
+ });
+ $("rtPg").addEventListener("input",function(e){
+  var c=e.target.closest("article");if(!c)return;var th=c.querySelector("[data-th]");if(!th)return;var id=+th.dataset.th;
+  var m=c.querySelector("[data-m]").value;drafts[id]={u:c.querySelector("[data-u]").value,m:m};c.querySelector("[data-c]").textContent=m.length;
+ });
+ $("rpX").addEventListener("click",closePage);
+ $("rpHome").addEventListener("click",function(e){e.preventDefault();closePage()});
+ $("rpMore").addEventListener("click",function(){shown+=8;paintList()});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("rtPg").classList.contains("on")&&!$("rtModal").classList.contains("show"))closePage()});
+ window.vhRtPageRefresh=function(){load()};
+ new MutationObserver(function(){if(data){var f=document.activeElement&&$("rtPg").contains(document.activeElement);if(!f)paint()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ load();
 })();
 </script>
 </body>
