@@ -1892,6 +1892,9 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 #rtPg .rp-tog:hover,#rtPg .rp-tog[aria-expanded=true]{background:rgba(255,42,61,.2);border-color:var(--ac);box-shadow:0 0 22px rgba(255,42,61,.22)}
 #rtPg .rp-th{border-top:1px solid rgba(255,130,140,.14)}
 #rtPg .rp-rep{border-left-color:rgba(255,42,61,.5)}
+#rtPg .rp-rbtn{margin-top:8px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,130,140,.28);background:rgba(255,42,61,.06);color:var(--ac2);font:700 11px var(--body);cursor:pointer;transition:background .2s,border-color .2s}
+#rtPg .rp-rbtn:hover{background:rgba(255,42,61,.18);border-color:var(--ac)}
+#rtPg .rp-men{color:#ffc9cf;font-weight:700;background:rgba(255,42,61,.14);border-radius:6px;padding:0 4px}
 #rtPg .rp-box{background:linear-gradient(160deg,rgba(255,42,61,.09),rgba(5,2,3,.75));border-color:rgba(255,130,140,.22)}
 #rtPg .rt-empty{padding:44px 16px;border:1px dashed rgba(255,130,140,.22);border-radius:22px}
 @media(max-width:860px){#rtPg .rp-wrap{grid-template-columns:1fr;grid-template-areas:"hero" "side" "main";padding:34px 18px 80px}#rtPg .rp-side{position:static}#rtPg .rt-card{padding:18px 18px 16px}#rtPg .rt-avg{font-size:72px}}
@@ -5775,11 +5778,11 @@ new MutationObserver(function(){setPick(picked)}).observe(document.documentEleme
   $("rpSub").innerHTML=sub(sm);
   $("rpDist").innerHTML=dist(sm);
  }
- function replyHtml(x){return '<div class="rp-rep"><span class="rt-av">'+esc(String(x.username).charAt(0).toUpperCase())+'</span><div><b>'+esc(x.username)+'</b><small>'+esc(ago(x.created_at))+'</small><p>'+esc(x.message)+'</p></div></div>'}
+ function replyHtml(x,rid){var msg=esc(x.message).replace(/^(@\S+)/,'<span class="rp-men">$1</span>');return '<div class="rp-rep"><span class="rt-av">'+esc(String(x.username).charAt(0).toUpperCase())+'</span><div><b>'+esc(x.username)+'</b><small>'+esc(ago(x.created_at))+'</small><p>'+msg+'</p><button type="button" class="rp-rbtn" data-rreply="'+rid+'">'+esc(tr("Reply","Balas"))+'</button></div></div>'}
  function cardHtml(r,i){
   var reps=r.replies||[],isOpen=!!open[r.id],d=drafts[r.id]||{u:savedUser(),m:""};
   var th='<div class="rp-th'+(isOpen?" on":"")+'" data-th="'+r.id+'">'
-   +(reps.length?reps.map(replyHtml).join(""):'<p class="rp-none">'+esc(tr("No replies yet. Start the conversation.","Belum ada balasan. Mulai percakapan."))+'</p>')
+   +(reps.length?reps.map(function(x){return replyHtml(x,r.id)}).join(""):'<p class="rp-none">'+esc(tr("No replies yet. Start the conversation.","Belum ada balasan. Mulai percakapan."))+'</p>')
    +'<div class="rp-box"><input class="rt-in" data-u maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(tr("Your username","Username kamu"))+'" value="'+esc(d.u)+'"><textarea class="rt-ta" data-m maxlength="300" placeholder="'+esc(tr("Write a reply…","Tulis balasan…"))+'">'+esc(d.m)+'</textarea><p class="rp-err" data-e role="alert"></p><div class="rp-row2"><div class="rt-cnt"><span data-c>'+d.m.length+'</span>/300</div><button type="button" class="btn primary" data-send="'+r.id+'">'+esc(tr("Send reply","Kirim balasan"))+'</button></div></div></div>';
   return '<article class="rt-card rp-card" style="animation-delay:'+Math.min(i,8)*0.04+'s"><div class="rt-head"><span class="rt-av">'+esc(String(r.username).charAt(0).toUpperCase())+'</span><div class="rt-who"><b>'+esc(r.username)+(r.source==="discord"?'<span class="rt-tag">via Discord</span>':"")+'</b><small>'+esc(ago(r.created_at))+'</small></div><div class="rt-stars" aria-label="'+r.stars+'/5">'+stars(r.stars)+'</div></div>'
    +'<p class="rt-msg'+(r.message?"":" no")+'">'+(r.message?esc(r.message):esc(tr("No written feedback.","Tanpa masukan tertulis.")))+'</p>'
@@ -5807,6 +5810,13 @@ new MutationObserver(function(){setPick(picked)}).observe(document.documentEleme
  }
  function closePage(){$("rtPg").classList.remove("on");lock(false)}
  function findRating(id){var rs=(data&&data.ratings)||[];for(var i=0;i<rs.length;i++)if(rs[i].id===id)return rs[i]}
+ function replyTo(id,btn){
+  var card=btn.closest("article"),name=btn.closest(".rp-rep").querySelector("b").textContent,ta=card.querySelector("[data-m]"),u=card.querySelector("[data-u]");
+  var men="@"+name+" ";if(ta.value.indexOf(men)!==0)ta.value=men+ta.value.replace(/^@\S+\s*/,"");
+  open[id]=true;card.querySelector(".rp-th").classList.add("on");var tg=card.querySelector("[data-tog]");if(tg)tg.setAttribute("aria-expanded","true");
+  drafts[id]={u:u.value,m:ta.value};card.querySelector("[data-c]").textContent=ta.value.length;
+  ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+ }
  function sendReply(id,card){
   if(busy)return;
   var u=card.querySelector("[data-u]").value.trim(),m=card.querySelector("[data-m]").value.trim(),err=card.querySelector("[data-e]");
@@ -5825,6 +5835,7 @@ new MutationObserver(function(){setPick(picked)}).observe(document.documentEleme
  document.addEventListener("click",function(e){
   var a=e.target.closest("[data-rt-page]");if(a){e.preventDefault();openPage();return}
   if(!$("rtPg").contains(e.target))return;
+  var rr=e.target.closest("[data-rreply]");if(rr){replyTo(+rr.dataset.rreply,rr);return}
   var t=e.target.closest("[data-tog]");
   if(t){var id=+t.dataset.tog;open[id]=!open[id];var th=t.closest("article").querySelector(".rp-th");th.classList.toggle("on",open[id]);t.setAttribute("aria-expanded",open[id]?"true":"false");return}
   var s=e.target.closest("[data-send]");if(s){sendReply(+s.dataset.send,s.closest("article"))}
