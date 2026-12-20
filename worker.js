@@ -4569,6 +4569,15 @@ async function ensureRatingsTable(env) {
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_ratings_ip ON ratings(ip, created_at)`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_ratings_created ON ratings(created_at)`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS rating_replies (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        rating_id INTEGER NOT NULL,
+        username TEXT NOT NULL,
+        message TEXT NOT NULL,
+        ip TEXT,
+        created_at INTEGER NOT NULL
+    )`).run();
+    await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_rating_replies_rid ON rating_replies(rating_id, created_at)`).run();
     ratingsReady = true;
 }
 
@@ -4610,8 +4619,16 @@ async function publicRatings(request, env) {
     try {
         await ensureRatingsTable(env);
         const summary = await ratingSummary(env);
-        const rows = await env.DB.prepare(`SELECT username, stars, message, source, created_at FROM ratings ORDER BY created_at DESC, id DESC LIMIT 100`).all();
-        return json({ success: true, summary, ratings: rows.results || [] });
+        const rows = await env.DB.prepare(`SELECT id, username, stars, message, source, created_at FROM ratings ORDER BY created_at DESC, id DESC LIMIT 100`).all();
+        const ratings = rows.results || [];
+        const byId = new Map();
+        for (const r of ratings) { r.replies = []; byId.set(r.id, r); }
+        if (ratings.length) {
+            const ids = ratings.map(r => r.id);
+            const rp = await env.DB.prepare(`SELECT id, rating_id, username, message, created_at FROM rating_replies WHERE rating_id IN (${ids.map(() => "?").join(",")}) ORDER BY created_at ASC, id ASC`).bind(...ids).all();
+            for (const x of rp.results || []) { const t = byId.get(x.rating_id); if (t && t.replies.length < 50) t.replies.push(x); }
+        }
+        return json({ success: true, summary, ratings });
     } catch {
         return json({ success: false, message: "Gagal memuat rating." }, 500);
     }
@@ -4647,6 +4664,55 @@ async function ratingSubmit(request, env) {
     }
 }
 
+// PUBLIK: balas sebuah rating ({rating_id, username, message}).
+async function ratingReply(request, env) {
+    try {
+        await ensureRatingsTable(env);
+        const b = await request.json().catch(() => ({}));
+        const rid = Number(b.rating_id);
+        const username = cleanRatingText(b.username, 24);
+        let message = cleanRatingText(b.message, 300);
+        if (!Number.isInteger(rid) || rid < 1) return json({ success: false, message: "Rating tidak valid." }, 400);
+        if (!/^[\p{L}\p{N}_ .\-]{2,24}$/u.test(username)) return json({ success: false, message: "Username 2-24 karakter (huruf, angka, spasi, titik, minus, underscore)." }, 400);
+        if (message.length < 2) return json({ success: false, message: "Balasan minimal 2 karakter." }, 400);
+        if (/https?:\/\/|www\.|discord\.gg\//i.test(message)) return json({ success: false, message: "Balasan tidak boleh berisi link." }, 400);
+        if (isHateText(message) || CHAT_BAD_RE.test(message)) return json({ success: false, message: "Balasan mengandung kata yang tidak diperbolehkan." }, 400);
+        message = scrubPrivateData(message).text;
+        const target = await env.DB.prepare(`SELECT id FROM ratings WHERE id = ?`).bind(rid).first();
+        if (!target) return json({ success: false, message: "Rating tidak ditemukan." }, 404);
+        const ip = clientIp(request);
+        const now = Date.now();
+        if (ip) {
+            if (await ipCount(env, ip, "rating_reply", now - 30 * 1000) >= 1) return json({ success: false, message: "Tunggu sebentar sebelum membalas lagi." }, 429);
+            if (await ipCount(env, ip, "rating_reply", now - 10 * 60 * 1000) >= 6) return json({ success: false, message: "Terlalu banyak balasan. Coba lagi nanti." }, 429);
+        }
+        const cnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM rating_replies WHERE rating_id = ?`).bind(rid).first();
+        if (Number(cnt?.c || 0) >= 50) return json({ success: false, message: "Balasan untuk rating ini sudah penuh." }, 429);
+        const ins = await env.DB.prepare(`INSERT INTO rating_replies (rating_id, username, message, ip, created_at) VALUES (?, ?, ?, ?, ?)`)
+            .bind(rid, username, message, ip || null, now).run();
+        await ipRecord(env, ip, "rating_reply");
+        return json({ success: true, message: "Balasan terkirim.", reply: { id: ins.meta?.last_row_id ?? null, rating_id: rid, username, message, created_at: now } });
+    } catch {
+        return json({ success: false, message: "Gagal mengirim balasan." }, 500);
+    }
+}
+
+// ADMIN: hapus satu balasan ({id}).
+async function adminRatingReplyDelete(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureRatingsTable(env);
+        const b = await request.json().catch(() => ({}));
+        const id = Number(b.id);
+        if (!Number.isInteger(id) || id < 1) return json({ success: false, message: "ID balasan tidak valid." }, 400);
+        const r = await env.DB.prepare(`DELETE FROM rating_replies WHERE id = ?`).bind(id).run();
+        if (!(r.meta?.changes > 0)) return json({ success: false, message: "Balasan tidak ditemukan." }, 404);
+        return json({ success: true, message: "Balasan dihapus." });
+    } catch {
+        return json({ success: false, message: "Gagal menghapus balasan." }, 500);
+    }
+}
+
 // ADMIN: ringkasan + semua rating (termasuk IP untuk moderasi).
 async function adminRatings(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
@@ -4667,6 +4733,7 @@ async function adminRatingDelete(request, env) {
         await ensureRatingsTable(env);
         const b = await request.json().catch(() => ({}));
         if (b.all === true) {
+            await env.DB.prepare(`DELETE FROM rating_replies`).run();
             const r = await env.DB.prepare(`DELETE FROM ratings`).run();
             return json({ success: true, message: `Semua rating dihapus (${r.meta?.changes ?? 0}).` });
         }
@@ -4674,6 +4741,7 @@ async function adminRatingDelete(request, env) {
         if (!Number.isInteger(id) || id < 1) return json({ success: false, message: "ID rating tidak valid." }, 400);
         const r = await env.DB.prepare(`DELETE FROM ratings WHERE id = ?`).bind(id).run();
         if (!(r.meta?.changes > 0)) return json({ success: false, message: "Rating tidak ditemukan." }, 404);
+        await env.DB.prepare(`DELETE FROM rating_replies WHERE rating_id = ?`).bind(id).run();
         return json({ success: true, message: "Rating dihapus." });
     } catch {
         return json({ success: false, message: "Gagal menghapus rating." }, 500);
@@ -4774,6 +4842,8 @@ const ROUTES = {
     "/api/admin/weekly/reset": ["POST", (req, env) => adminWeeklyReset(req, env)],
     "/api/ratings":         ["GET",  (req, env) => publicRatings(req, env)],
     "/api/ratings/submit":  ["POST", (req, env) => ratingSubmit(req, env)],
+    "/api/ratings/reply":   ["POST", (req, env) => ratingReply(req, env)],
+    "/api/admin/ratings/reply/delete": ["POST", (req, env) => adminRatingReplyDelete(req, env)],
     "/api/admin/ratings":   ["GET",  (req, env) => adminRatings(req, env)],
     "/api/admin/ratings/delete": ["POST", (req, env) => adminRatingDelete(req, env)],
     "/api/admin/ratings/add": ["POST", (req, env) => adminRatingAdd(req, env)],
