@@ -4905,6 +4905,17 @@ async function discordCallback(request, env) {
     }
 }
 
+// POST: keluar dari login Discord di browser ini (sesi dihapus, cookie dikosongkan).
+async function discordLogout(request, env) {
+    const token = cookieValue(request, DC_SESSION_COOKIE);
+    if (/^[a-f0-9]{64}$/.test(token)) {
+        try { await ensureDiscordAuthTable(env); await env.DB.prepare(`DELETE FROM rating_auth WHERE token = ?`).bind(token).run(); } catch {}
+    }
+    const r = json({ success: true, message: "Kamu sudah keluar." });
+    r.headers.append("Set-Cookie", cookieLine(DC_SESSION_COOKIE, "", 0));
+    return r;
+}
+
 // GET: cek apakah sudah login Discord (dipakai halaman rating).
 async function discordMe(request, env) {
     try {
@@ -4996,6 +5007,7 @@ const ROUTES = {
     "/api/discord/start":    ["GET",  (req, env) => discordStart(req, env)],
     "/api/discord/callback": ["GET",  (req, env) => discordCallback(req, env)],
     "/api/discord/me":       ["GET",  (req, env) => discordMe(req, env)],
+    "/api/discord/logout":   ["POST", (req, env) => discordLogout(req, env)],
     "/api/admin/ratings/reply/delete": ["POST", (req, env) => adminRatingReplyDelete(req, env)],
     "/api/admin/ratings":   ["GET",  (req, env) => adminRatings(req, env)],
     "/api/admin/ratings/delete": ["POST", (req, env) => adminRatingDelete(req, env)],
