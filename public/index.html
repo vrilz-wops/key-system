@@ -1914,6 +1914,7 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 .rt-lo:hover,.rt-lo:focus-visible{filter:drop-shadow(0 0 12px rgba(255,42,61,.9));text-decoration-color:#ff2a3d;text-decoration-thickness:2px;outline:none}
 .rt-lo.vx-hk{position:relative;display:inline-block;white-space:nowrap}
 #rtUser[readonly]{opacity:.8;cursor:default;border-color:rgba(255,130,140,.3)}
+#rtUser:disabled{pointer-events:none;cursor:default}
 #rtPg .rp-as{font-size:12px;color:var(--mu);padding:6px 2px}
 #rtPg .rp-as b{color:var(--tx)}
 #rtPg .rp-box [hidden]{display:none!important}
@@ -5793,7 +5794,7 @@ new MutationObserver(function(){setPick(picked)}).observe(document.documentEleme
  function fixedUser(){return window.vhMe&&vhMe.loggedIn?vhMe.username:""}
  function applyUserLock(){
   var me=window.vhMe||{},ok=!!me.loggedIn,ui=$("rtUser");
-  if(ok)ui.value=me.username;ui.readOnly=true;
+  if(ok)ui.value=me.username;ui.readOnly=true;ui.disabled=ok;
   $("rtUserLbl").textContent=tr("Discord name","Nama Discord");
   $("rtUserWrap").hidden=!ok;$("rtLoginWrap").hidden=ok;$("rtLogout").hidden=!ok;
   $("rtLogin").textContent=tr("Login with Discord","Login dengan Discord");
