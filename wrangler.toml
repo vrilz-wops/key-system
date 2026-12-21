@@ -1,6 +1,7 @@
 name = "key-system"
 main = "worker.js"
 compatibility_date = "2026-09-29"
+keep_vars = true
 
 [assets]
 directory = "./public"
@@ -18,3 +19,6 @@ database_id = "7154dd8f-5ee8-4fa5-a114-8b0684fce777"
 
 [ai]
 binding = "AI"
+
+[vars]
+DISCORD_CLIENT_ID = "1556989096591761440"
