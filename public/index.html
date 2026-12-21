@@ -252,6 +252,18 @@ footer>*{position:relative}
 footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .toast{position:fixed;z-index:99;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:13px 22px;border-radius:999px;background:var(--s2);border:1px solid var(--ac);color:var(--tx);font-size:13px;font-weight:700;transition:.25s;box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 30px rgba(255,42,61,.22)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.tk-ok,.toast.tk-err{display:inline-flex;align-items:center;gap:9px;padding:7px 16px 7px 7px;font-size:12.5px;font-weight:600;letter-spacing:.01em;background:rgba(14,5,8,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.toast.tk-ok{border-color:rgba(61,220,132,.45)}
+.toast.tk-err{border-color:rgba(255,42,61,.5)}
+.toast.tk-ok::before,.toast.tk-err::before{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:800;line-height:1}
+.toast.tk-ok::before{content:"\2713";color:#3ddc84;background:rgba(61,220,132,.14);box-shadow:inset 0 0 0 1px rgba(61,220,132,.5)}
+.toast.tk-err::before{content:"!";color:#ff5b68;background:rgba(255,42,61,.14);box-shadow:inset 0 0 0 1px rgba(255,42,61,.5)}
+.rt-acct{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:12px 14px;border:1px solid rgba(255,42,61,.25);border-radius:14px;background:rgba(255,42,61,.06);font-size:13px;color:var(--tx)}
+.rt-acct-txt{flex:1;min-width:0;color:var(--mu);font-size:12.5px}
+.rt-acct-txt b{font-weight:700;color:var(--tx)}
+.rt-acct .rt-lo{margin:0;flex:none;display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;border:1px solid rgba(255,42,61,.45);background:rgba(255,42,61,.08);color:var(--tx);font:inherit;font-size:12px;font-weight:700;letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s}
+.rt-acct .rt-lo::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff2a3d;box-shadow:0 0 8px #ff2a3d}
+.rt-acct .rt-lo:hover{background:rgba(255,42,61,.2);border-color:#ff2a3d}
 .totop{position:fixed;z-index:55;right:20px;bottom:20px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,179,186,.5);background:var(--metal);color:#fff;font-size:18px;box-shadow:0 10px 30px rgba(255,42,61,.4);opacity:0;transform:translateY(14px);pointer-events:none;transition:.3s}
 .totop.show{opacity:1;transform:none;pointer-events:auto}
 
@@ -2153,7 +2165,7 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
  <div class="rt-pane" id="rtPaneSend">
   <span class="rt-jp">ご評価ください</span><h3>Send your rating</h3><p>Tell us how VrilzHub works for you.</p>
   <div class="rt-g" id="rtLoginWrap"><a class="btn primary" id="rtLogin" href="/api/discord/start">Login with Discord</a><small class="rt-hint" id="rtLoginHint"></small></div>
-  <div class="rt-g" id="rtUserWrap"><label class="rt-f" for="rtUser" id="rtUserLbl">Username</label><input class="rt-in" id="rtUser" type="text" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your username"><small class="rt-hint" id="rtHint"></small><button type="button" class="rt-lo" id="rtLogout" hidden>Logout</button></div>
+  <div class="rt-acct" id="rtUserWrap" hidden><span class="rt-acct-txt" id="rtAcctTxt"></span><button type="button" class="rt-lo" id="rtLogout">Logout</button><input id="rtUser" type="text" maxlength="24" hidden tabindex="-1" aria-hidden="true"></div>
   <div class="rt-g"><span class="rt-f">Stars</span><div class="rt-pick" id="rtPick" role="radiogroup" aria-label="Stars"><button type="button" data-v="1" role="radio" aria-checked="false" aria-label="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><button type="button" data-v="2" role="radio" aria-checked="false" aria-label="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><button type="button" data-v="3" role="radio" aria-checked="false" aria-label="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><button type="button" data-v="4" role="radio" aria-checked="false" aria-label="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><button type="button" data-v="5" role="radio" aria-checked="false" aria-label="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></button><em id="rtPickLbl"></em></div></div>
   <div class="rt-g"><label class="rt-f" for="rtMsg">Feedback (optional)</label><textarea class="rt-ta" id="rtMsg" maxlength="300" placeholder="Write your feedback…"></textarea><div class="rt-cnt"><span id="rtCnt">0</span>/300</div></div>
   <p class="rt-err" id="rtErr" role="alert"></p>
@@ -5735,9 +5747,10 @@ html.fx-off @media(max-width:860px){.hero h1{font-size:clamp(26px,7.4vw,40px)}.v
   $("rtMsg").placeholder=tr("Write your feedback…","Tulis masukanmu…");
   if(window.vhRtApplyUserLock)window.vhRtApplyUserLock();
   $("rtModal").classList.add("show");lock(true);
-  setTimeout(function(){$("rtUser").focus({preventScroll:true})},140);
+  setTimeout(function(){var t=window.vhMe&&vhMe.loggedIn?$("rtMsg"):$("rtLogin");if(t)t.focus({preventScroll:true})},140);
  }
  function close(){$("rtModal").classList.remove("show");lock(false)}
+ window.vhRtOpen=open;
  function send(){
   if(busy)return;
   var u=$("rtUser").value.trim(),m=$("rtMsg").value.trim(),err=$("rtErr");
@@ -5787,13 +5800,13 @@ new MutationObserver(function(){setPick(picked)}).observe(document.documentEleme
  function savedUser(){try{return localStorage.getItem("vh_rt_user")||""}catch(e){return""}}
  function fixedUser(){return window.vhMe&&vhMe.loggedIn?vhMe.username:""}
  function applyUserLock(){
-  var me=window.vhMe||{},ok=!!me.loggedIn,ui=$("rtUser");
-  if(ok)ui.value=me.username;ui.readOnly=true;
-  $("rtUserLbl").textContent=tr("Discord name","Nama Discord");
-  $("rtUserWrap").hidden=!ok;$("rtLoginWrap").hidden=ok;$("rtLogout").hidden=!ok;
+  var me=window.vhMe||{},ok=!!me.loggedIn,ui=$("rtUser"),el=$("rtAcctTxt");
+  if(ok)ui.value=me.username;
+  el.textContent=tr("Signed in as","Masuk sebagai")+" ";
+  var nm=document.createElement("b");nm.textContent=me.username||"";el.appendChild(nm);
+  $("rtUserWrap").hidden=!ok;$("rtLoginWrap").hidden=ok;
   $("rtLogin").textContent=tr("Login with Discord","Login dengan Discord");
   $("rtLoginHint").textContent=tr("Ratings are posted under your Discord name. Log in once to rate.","Rating dikirim memakai nama Discord kamu. Login dulu untuk memberi rating.");
-  $("rtHint").textContent=ok?tr("This name comes from your Discord account and can't be changed.","Nama ini diambil dari akun Discord kamu dan tidak bisa diubah."):"";
   $("rtSend").disabled=!ok;
  }
  function dist(sm){
@@ -5888,10 +5901,19 @@ function replyTree(reps){var ids={},by={};reps.forEach(function(x){ids[x.id]=1;b
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("rtPg").classList.contains("on")&&!$("rtModal").classList.contains("show"))closePage()});
  window.vhRtPageRefresh=function(){load()};
  window.vhRtApplyUserLock=applyUserLock;
+ var reopenAfterLogin=false;
  function fetchMe(){
   return fetch("/api/discord/me",{cache:"no-store",headers:{"Accept":"application/json"}}).then(function(r){return r.json()}).then(function(d){
    window.vhMe={loggedIn:!!(d&&d.loggedIn),username:(d&&d.username)||""};
-  }).catch(function(){window.vhMe={loggedIn:false,username:""}}).then(function(){paintList();applyUserLock()});
+  }).catch(function(){window.vhMe={loggedIn:false,username:""}}).then(function(){
+   paintList();applyUserLock();
+   if(reopenAfterLogin){reopenAfterLogin=false;if(window.vhMe&&vhMe.loggedIn&&window.vhRtOpen)window.vhRtOpen("send")}
+  });
+ }
+ function dcMsg(t,kind){
+  var el=$("toast");if(!el)return;
+  showToast(t,2800);el.classList.add(kind);
+  clearTimeout(window.__dcTk);window.__dcTk=setTimeout(function(){el.classList.remove(kind)},2900);
  }
  function doLogout(){
   fetch("/api/discord/logout",{method:"POST",headers:{"Accept":"application/json"}}).catch(function(){}).then(function(){
@@ -5902,8 +5924,9 @@ function replyTree(reps){var ids={},by={};reps.forEach(function(x){ids[x.id]=1;b
  $("rtLogout").addEventListener("click",doLogout);
  var dcq=new URLSearchParams(location.search).get("dc");
  if(dcq){
+  reopenAfterLogin=dcq==="ok";
   history.replaceState(null,"",location.pathname+location.hash);
-  setTimeout(function(){say(dcq==="ok"?tr("Logged in with Discord.","Berhasil login Discord."):tr("Discord login failed. Try again.","Login Discord gagal. Coba lagi."))},700);
+  setTimeout(function(){dcMsg(dcq==="ok"?tr("Logged in with Discord.","Berhasil login Discord."):tr("Discord login failed. Try again.","Login Discord gagal. Coba lagi."),dcq==="ok"?"tk-ok":"tk-err")},700);
  }
  fetchMe();
  new MutationObserver(function(){if(data){var f=document.activeElement&&$("rtPg").contains(document.activeElement);if(!f)paint()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
