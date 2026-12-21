@@ -4580,6 +4580,9 @@ async function ensureRatingsTable(env) {
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_rating_replies_rid ON rating_replies(rating_id, created_at)`).run();
     // balasan bertingkat: kolom induk (NULL = balasan langsung ke rating). Gagal = kolom sudah ada.
     try { await env.DB.prepare(`ALTER TABLE rating_replies ADD COLUMN parent_id INTEGER`).run(); } catch {}
+    // identitas akun Discord (login). Gagal = kolom sudah ada.
+    try { await env.DB.prepare(`ALTER TABLE ratings ADD COLUMN discord_id TEXT`).run(); } catch {}
+    try { await env.DB.prepare(`ALTER TABLE rating_replies ADD COLUMN discord_id TEXT`).run(); } catch {}
     ratingsReady = true;
 }
 
@@ -4636,30 +4639,31 @@ async function publicRatings(request, env) {
     }
 }
 
-// PUBLIK: kirim rating. Satu rating per IP per 24 jam.
+// PUBLIK: kirim rating. Dibatasi per IP per 24 jam dan per nama (lihat RATING_IP_DAILY_MAX).
+// Batas rating per IP per 24 jam. Nama BOLEH diganti: yang dibatasi nama yang sama (sekali per 24 jam) dan total per IP ini.
+const RATING_IP_DAILY_MAX = 5;
 async function ratingSubmit(request, env) {
     try {
         await ensureRatingsTable(env);
+        const me = await ratingSessionUser(request, env);
+        if (!me) return json({ success: false, message: "Login dengan Discord dulu untuk mengirim rating." }, 401);
         const b = await request.json().catch(() => ({}));
-        const v = validRatingInput(b);
+        const v = validRatingInput({ ...b, username: me.username });
         if (v.error) return json({ success: false, message: v.error }, 400);
 
         const ip = clientIp(request);
         const now = Date.now();
         if (ip) {
-            const last = await env.DB.prepare(`SELECT created_at FROM ratings WHERE ip = ? AND source = 'web' AND created_at > ? ORDER BY created_at DESC LIMIT 1`)
+            const agg = await env.DB.prepare(`SELECT COUNT(*) AS c, MIN(created_at) AS oldest FROM ratings WHERE ip = ? AND source = 'web' AND created_at > ?`)
                 .bind(ip, now - 24 * 60 * 60 * 1000).first();
-            if (last) {
-                const left = Math.ceil((Number(last.created_at) + 24 * 60 * 60 * 1000 - now) / 3600000);
-                return json({ success: false, message: `Kamu sudah mengirim rating. Coba lagi sekitar ${left} jam lagi.` }, 429);
+            if (Number(agg?.c || 0) >= RATING_IP_DAILY_MAX) {
+                const left = Math.max(1, Math.ceil((Number(agg.oldest) + 24 * 60 * 60 * 1000 - now) / 3600000));
+                return json({ success: false, message: `Kamu sudah mengirim ${RATING_IP_DAILY_MAX} rating dalam 24 jam. Coba lagi sekitar ${left} jam lagi.` }, 429);
             }
         }
-        const dup = await env.DB.prepare(`SELECT id FROM ratings WHERE LOWER(username) = LOWER(?) AND source = 'web' AND created_at > ? LIMIT 1`)
-            .bind(v.username, now - 24 * 60 * 60 * 1000).first();
-        if (dup) return json({ success: false, message: "Username ini sudah mengirim rating hari ini." }, 429);
 
-        await env.DB.prepare(`INSERT INTO ratings (username, stars, message, source, ip, created_at) VALUES (?, ?, ?, 'web', ?, ?)`)
-            .bind(v.username, v.stars, v.message, ip || null, now).run();
+        await env.DB.prepare(`INSERT INTO ratings (username, stars, message, source, ip, created_at, discord_id) VALUES (?, ?, ?, 'web', ?, ?, ?)`)
+            .bind(v.username, v.stars, v.message, ip || null, now, me.discord_id).run();
         return json({ success: true, message: "Terima kasih! Rating kamu sudah terkirim." });
     } catch {
         return json({ success: false, message: "Gagal mengirim rating." }, 500);
@@ -4670,6 +4674,8 @@ async function ratingSubmit(request, env) {
 async function ratingReply(request, env) {
     try {
         await ensureRatingsTable(env);
+        const me = await ratingSessionUser(request, env);
+        if (!me) return json({ success: false, message: "Login dengan Discord dulu untuk membalas." }, 401);
         const b = await request.json().catch(() => ({}));
         const rid = Number(b.rating_id);
         let parentId = null;
@@ -4677,10 +4683,9 @@ async function ratingReply(request, env) {
             parentId = Number(b.parent_id);
             if (!Number.isInteger(parentId) || parentId < 1) return json({ success: false, message: "Balasan yang dibalas tidak valid." }, 400);
         }
-        const username = cleanRatingText(b.username, 24);
+        const username = me.username;
         let message = cleanRatingText(b.message, 300);
         if (!Number.isInteger(rid) || rid < 1) return json({ success: false, message: "Rating tidak valid." }, 400);
-        if (!/^[\p{L}\p{N}_ .\-]{2,24}$/u.test(username)) return json({ success: false, message: "Username 2-24 karakter (huruf, angka, spasi, titik, minus, underscore)." }, 400);
         if (message.length < 2) return json({ success: false, message: "Balasan minimal 2 karakter." }, 400);
         if (/https?:\/\/|www\.|discord\.gg\//i.test(message)) return json({ success: false, message: "Balasan tidak boleh berisi link." }, 400);
         if (isHateText(message) || CHAT_BAD_RE.test(message)) return json({ success: false, message: "Balasan mengandung kata yang tidak diperbolehkan." }, 400);
@@ -4699,8 +4704,8 @@ async function ratingReply(request, env) {
         }
         const cnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM rating_replies WHERE rating_id = ?`).bind(rid).first();
         if (Number(cnt?.c || 0) >= 50) return json({ success: false, message: "Balasan untuk rating ini sudah penuh." }, 429);
-        const ins = await env.DB.prepare(`INSERT INTO rating_replies (rating_id, parent_id, username, message, ip, created_at) VALUES (?, ?, ?, ?, ?, ?)`)
-            .bind(rid, parentId, username, message, ip || null, now).run();
+        const ins = await env.DB.prepare(`INSERT INTO rating_replies (rating_id, parent_id, username, message, ip, created_at, discord_id) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+            .bind(rid, parentId, username, message, ip || null, now, me.discord_id).run();
         await ipRecord(env, ip, "rating_reply");
         return json({ success: true, message: "Balasan terkirim.", reply: { id: ins.meta?.last_row_id ?? null, rating_id: rid, parent_id: parentId, username, message, created_at: now } });
     } catch {
@@ -4785,6 +4790,131 @@ async function adminRatingAdd(request, env) {
     }
 }
 
+/* =========================================
+   LOGIN DISCORD (khusus kirim rating & balasan)
+   Variabel yang dibutuhkan (Settings > Variables and Secrets di Cloudflare):
+   DISCORD_CLIENT_ID (teks), DISCORD_CLIENT_SECRET (secret),
+   DISCORD_REDIRECT_URI (opsional; kalau kosong dihitung dari alamat situs).
+========================================= */
+
+const DC_SESSION_COOKIE = "vz_rt_sess";
+const DC_STATE_COOKIE = "vz_rt_state";
+const DC_SESSION_DAYS = 30;
+
+let discordAuthReady = false;
+async function ensureDiscordAuthTable(env) {
+    if (discordAuthReady) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS rating_auth (
+        token TEXT PRIMARY KEY,
+        discord_id TEXT NOT NULL,
+        username TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL
+    )`).run();
+    discordAuthReady = true;
+}
+
+function randomHex(bytes) {
+    const a = new Uint8Array(bytes);
+    crypto.getRandomValues(a);
+    return [...a].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+function discordRedirectUri(request, env) {
+    return env.DISCORD_REDIRECT_URI || `${new URL(request.url).origin}/api/discord/callback`;
+}
+
+function cookieLine(name, value, maxAge) {
+    return `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+}
+
+function redirectWith(location, cookies) {
+    const r = new Response(null, { status: 302, headers: { "Location": location } });
+    for (const c of cookies) r.headers.append("Set-Cookie", c);
+    return r;
+}
+
+// Nama tampil dari Discord: display name dulu; kalau tidak cocok aturan, pakai username.
+function discordName(u) {
+    for (const c of [u.global_name, u.username]) {
+        const n = cleanRatingText(c, 24);
+        if (n.length >= 2 && /^[\p{L}\p{N}_ .\-]{2,24}$/u.test(n)) return n;
+    }
+    return "user" + String(u.id).slice(-6);
+}
+
+// Akun Discord yang sedang login (dari cookie sesi), atau null.
+async function ratingSessionUser(request, env) {
+    const token = cookieValue(request, DC_SESSION_COOKIE);
+    if (!/^[a-f0-9]{64}$/.test(token)) return null;
+    await ensureDiscordAuthTable(env);
+    const row = await env.DB.prepare(`SELECT discord_id, username FROM rating_auth WHERE token = ? AND expires_at > ?`)
+        .bind(token, Date.now()).first();
+    return row ? { discord_id: row.discord_id, username: row.username } : null;
+}
+
+// GET: kirim user ke halaman izin Discord.
+async function discordStart(request, env) {
+    if (!env.DISCORD_CLIENT_ID) return json({ success: false, message: "Login Discord belum diatur." }, 500);
+    const state = randomHex(16);
+    const params = new URLSearchParams({
+        client_id: env.DISCORD_CLIENT_ID,
+        redirect_uri: discordRedirectUri(request, env),
+        response_type: "code",
+        scope: "identify",
+        state
+    });
+    return redirectWith(`https://discord.com/oauth2/authorize?${params}`, [cookieLine(DC_STATE_COOKIE, state, 600)]);
+}
+
+// GET: Discord kembali ke sini dengan ?code=...&state=...
+async function discordCallback(request, env) {
+    const url = new URL(request.url);
+    const code = url.searchParams.get("code") || "";
+    const state = url.searchParams.get("state") || "";
+    const saved = cookieValue(request, DC_STATE_COOKIE);
+    const clearState = cookieLine(DC_STATE_COOKIE, "", 0);
+    if (!code || !state || !saved || state !== saved) return redirectWith("/?dc=fail", [clearState]);
+    try {
+        const tokRes = await fetch("https://discord.com/api/oauth2/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+            body: new URLSearchParams({
+                client_id: env.DISCORD_CLIENT_ID,
+                client_secret: env.DISCORD_CLIENT_SECRET,
+                grant_type: "authorization_code",
+                code,
+                redirect_uri: discordRedirectUri(request, env)
+            })
+        });
+        const tok = await tokRes.json().catch(() => ({}));
+        if (!tokRes.ok || !tok.access_token) return redirectWith("/?dc=fail", [clearState]);
+        const userRes = await fetch("https://discord.com/api/users/@me", {
+            headers: { "Authorization": `Bearer ${tok.access_token}`, "Accept": "application/json" }
+        });
+        const du = await userRes.json().catch(() => ({}));
+        if (!userRes.ok || !du.id) return redirectWith("/?dc=fail", [clearState]);
+        await ensureDiscordAuthTable(env);
+        const token = randomHex(32);
+        const now = Date.now();
+        await env.DB.prepare(`INSERT INTO rating_auth (token, discord_id, username, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
+            .bind(token, String(du.id), discordName(du), now, now + DC_SESSION_DAYS * 86400000).run();
+        return redirectWith("/?dc=ok", [cookieLine(DC_SESSION_COOKIE, token, DC_SESSION_DAYS * 86400), clearState]);
+    } catch {
+        return redirectWith("/?dc=fail", [clearState]);
+    }
+}
+
+// GET: cek apakah sudah login Discord (dipakai halaman rating).
+async function discordMe(request, env) {
+    try {
+        const me = await ratingSessionUser(request, env);
+        return json({ success: true, loggedIn: !!me, username: me ? me.username : "" });
+    } catch {
+        return json({ success: true, loggedIn: false, username: "" });
+    }
+}
+
 const ROUTES = {
     // path: [method, handler]
     "/api/gallery":         ["GET",  (req, env) => publicGallery(req, env)],
@@ -4863,6 +4993,9 @@ const ROUTES = {
     "/api/ratings":         ["GET",  (req, env) => publicRatings(req, env)],
     "/api/ratings/submit":  ["POST", (req, env) => ratingSubmit(req, env)],
     "/api/ratings/reply":   ["POST", (req, env) => ratingReply(req, env)],
+    "/api/discord/start":    ["GET",  (req, env) => discordStart(req, env)],
+    "/api/discord/callback": ["GET",  (req, env) => discordCallback(req, env)],
+    "/api/discord/me":       ["GET",  (req, env) => discordMe(req, env)],
     "/api/admin/ratings/reply/delete": ["POST", (req, env) => adminRatingReplyDelete(req, env)],
     "/api/admin/ratings":   ["GET",  (req, env) => adminRatings(req, env)],
     "/api/admin/ratings/delete": ["POST", (req, env) => adminRatingDelete(req, env)],
