@@ -252,10 +252,6 @@ footer>*{position:relative}
 footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .toast{position:fixed;z-index:99;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:13px 22px;border-radius:999px;background:var(--s2);border:1px solid var(--ac);color:var(--tx);font-size:13px;font-weight:700;transition:.25s;box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 30px rgba(255,42,61,.22)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.toast.tk-ok::before,.toast.tk-err::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:10px;vertical-align:middle;box-shadow:0 0 10px currentColor}
-.toast.tk-ok::before{background:#3ddc84;color:#3ddc84}
-.toast.tk-err::before{background:#ff2a3d;color:#ff2a3d}
-.toast.tk-ok{border-color:rgba(61,220,132,.55)}
 .totop{position:fixed;z-index:55;right:20px;bottom:20px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,179,186,.5);background:var(--metal);color:#fff;font-size:18px;box-shadow:0 10px 30px rgba(255,42,61,.4);opacity:0;transform:translateY(14px);pointer-events:none;transition:.3s}
 .totop.show{opacity:1;transform:none;pointer-events:auto}
 
@@ -5897,11 +5893,6 @@ function replyTree(reps){var ids={},by={};reps.forEach(function(x){ids[x.id]=1;b
    window.vhMe={loggedIn:!!(d&&d.loggedIn),username:(d&&d.username)||""};
   }).catch(function(){window.vhMe={loggedIn:false,username:""}}).then(function(){paintList();applyUserLock()});
  }
- function dcMsg(t,kind){
-  var el=$("toast");if(!el)return;
-  showToast(t,2800);el.classList.add(kind);
-  clearTimeout(window.__dcTk);window.__dcTk=setTimeout(function(){el.classList.remove(kind)},2900);
- }
  function doLogout(){
   fetch("/api/discord/logout",{method:"POST",headers:{"Accept":"application/json"}}).catch(function(){}).then(function(){
    window.vhMe={loggedIn:false,username:""};paintList();applyUserLock();
@@ -5912,7 +5903,7 @@ function replyTree(reps){var ids={},by={};reps.forEach(function(x){ids[x.id]=1;b
  var dcq=new URLSearchParams(location.search).get("dc");
  if(dcq){
   history.replaceState(null,"",location.pathname+location.hash);
-  setTimeout(function(){dcMsg(dcq==="ok"?tr("Logged in with Discord.","Berhasil login Discord."):tr("Discord login failed. Try again.","Login Discord gagal. Coba lagi."),dcq==="ok"?"tk-ok":"tk-err")},700);
+  setTimeout(function(){say(dcq==="ok"?tr("Logged in with Discord.","Berhasil login Discord."):tr("Discord login failed. Try again.","Login Discord gagal. Coba lagi."))},700);
  }
  fetchMe();
  new MutationObserver(function(){if(data){var f=document.activeElement&&$("rtPg").contains(document.activeElement);if(!f)paint()}}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
