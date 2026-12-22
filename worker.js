@@ -3905,9 +3905,12 @@ async function shopCreateOrder(request, env) {
         const p = SHOP_PLANS[plan];
         if (!p) return json({ success: false, message: "Paket tidak valid." }, 400);
 
-        const username = String(b.username || "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+        const me = await ratingSessionUser(request, env, DC_SHOP_COOKIE);
+        if (!me || !me.handle) return json({ success: false, message: "Authorize Discord dulu untuk lanjut." }, 401);
+        // Nama diambil dari sesi Discord, bukan dari kiriman browser
+        const username = String(me.display || me.handle).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 32);
         if (!username || username.length > 32) return json({ success: false, message: "Isi username Discord atas (maks. 32 karakter)." }, 400);
-        let discord = String(b.discord || "").trim().replace(/^@/, "");
+        let discord = String(me.handle).trim().replace(/^@/, "");
         const email = String(b.email || "").trim().toLowerCase();
         if (!(DISCORD_RE.test(discord.toLowerCase()) || DISCORD_LEGACY_RE.test(discord))) {
             return json({ success: false, message: "Username Discord tidak valid. Contoh: vrilz atau vrilz_01 (tanpa spasi)." }, 400);
@@ -3969,7 +3972,6 @@ async function shopCreateOrder(request, env) {
         if (!Number(saved?.meta?.changes || 0)) return json({ success: false, message: "Voucher sudah tidak bisa dipakai." }, 400);
 
         // ID Discord diambil dari sesi authorize di server, bukan dari kiriman browser
-        const me = await ratingSessionUser(request, env, DC_SHOP_COOKIE);
         if (me && me.handle && me.handle.toLowerCase() === discord.toLowerCase()) {
             await env.DB.prepare(`UPDATE orders SET discord_id = ? WHERE order_id = ?`).bind(me.discord_id, orderId).run();
         }
