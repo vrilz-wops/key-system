@@ -5311,14 +5311,14 @@ main.addEventListener("click",async e=>{
 });
 
 async function dcFill(){
- const d=await api("/api/discord/me",{cache:"no-store"});
+ const d=await api("/api/discord/me?for=shop",{cache:"no-store"});
  st.dc=!!(d.loggedIn&&d.handle);
  if(st.dc){st.username=d.display;st.discord=d.handle}
  if(open&&st.step===1){const y=root.scrollTop;render();root.scrollTop=y}
 }
 async function dcAuth(){
  try{sessionStorage.setItem("vh_dc_form",JSON.stringify({plan:st.plan,email:st.email}))}catch(e){}
- if(st.dc)await api("/api/discord/logout",{method:"POST"});
+ if(st.dc)await api("/api/discord/logout?for=shop",{method:"POST"});
  location.href="/api/discord/start?from=shop";
 }
 const spBar=document.getElementById("spBar");
