@@ -4696,7 +4696,7 @@ function validRatingInput(b, wajibMasukan = false) {
         if (!message) return { error: "Tulis masukanmu terlebih dahulu." };
         // Ganti baris tidak dihitung sebagai huruf
         const huruf = cleanRatingText(String(b.message ?? "").replace(/[\r\n]+/g, ""), 4000).length;
-        if (huruf < 15) return { error: "Masukan minimal 15 huruf." };
+        if (huruf < 20) return { error: "Masukan minimal 20 huruf." };
         if (huruf > 300) return { error: "Masukan maksimal 300 huruf." };
     }
     if (username.length < 2) return { error: "Username minimal 2 karakter." };
