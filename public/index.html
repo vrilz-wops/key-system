@@ -2901,7 +2901,7 @@ function mk23(k,mo){
   PLANS.forEach((q,i)=>{const b=btn(P+"-plan","",()=>show(i));b.append(h("small",null,X(q[0],q[1])),h("strong",null,q[3]));if(V&&i===3)b.appendChild(h("em",null,X("Best value","Paling hemat")));if(V&&i===4)b.appendChild(h("em",null,X("Forever","Selamanya")));grid.appendChild(b)});
   card.append(grid,info);
   sec(X("After you press buy","Setelah tekan beli"));
-  flow([[X("Fill in your details","Isi data"),X("Enter your Discord username and Gmail. No account or login is needed.","Masukkan username Discord dan Gmail. Tidak perlu akun atau login.")],
+  flow([[X("Fill in your details","Isi data"),X("Authorize Discord and enter your Gmail.","Authorize Discord lalu isi Gmail.")],
    [X("Pay","Bayar"),X("Choose QRIS, virtual account or e-wallet. A website fee is added to the total.","Pilih QRIS, virtual account, atau e-wallet. Ada tambahan pajak website di total.")],
    [X("Receive the key","Terima key"),X("It appears on the website and is also sent to your Gmail. Check Spam if you don't see it.","Key muncul di website dan dikirim ke Gmail. Cek folder Spam kalau belum kelihatan.")]]);
   note(X("Paid but no key?","Sudah bayar tapi key belum ada?"),X("Keep the payment page open for a moment, check your Gmail, then send the order ID and proof of payment to Discord staff.","Biarkan halaman pembayaran terbuka sebentar, cek Gmail, lalu kirim ID pesanan dan bukti bayar ke staf Discord."));
@@ -5112,8 +5112,11 @@ function s1(){
     <div class="lx-plans">${Object.keys(PL).map(k=>`<button type="button" class="sp-pl${k===st.plan?" on":""}" data-act="plan" data-k="${k}">${PL[k].hot?`<i>${X("POPULAR","POPULER")}</i>`:""}<b>${esc(pn(k))}</b><em>${rp(PL[k].a)}</em></button>`).join("")}</div></section>
    <section class="lx-card"><div class="lx-sh"><i>${I.user}</i><div><h2>${X("Your details","Data kamu")}</h2><p>${X("Support runs on Discord, your key is also emailed.","Support lewat Discord, key juga dikirim ke email.")}</p></div></div>
     <div>
-     <label class="lx-f"><span>${X("Top Discord username","Username Discord atas")}</span><div class="lx-ib">${I.user}<input id="spU" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="${X("Name shown on top in your profile","Nama yang di atas pada profil kamu")}" value="${esc(st.username)}"></div></label>
-     <label class="lx-f"><span>${X("Discord username below","Username Discord bawah")}</span><div class="lx-ib">${I.user}<input id="spD" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="37" placeholder="${X("Username shown below it","Username yang di bawahnya")}" value="${esc(st.discord)}"></div></label>
+     <div style="margin-bottom:14px"><button type="button" class="sp-btn alt" data-act="dc">${st.dc?X("Change Discord account","Ganti akun Discord"):X("Authorize Discord (auto fill)","Authorize Discord (isi otomatis)")}</button>
+      <div style="margin-top:8px;font-size:12.5px;color:#ffb3ba">${st.dc?X("✓ Connected. Premium role is given automatically.","✓ Terhubung. Role premium diberikan otomatis."):X("Authorize Discord to continue.","Authorize Discord dulu untuk lanjut.")}</div></div>
+     ${st.dc?`
+     <label class="lx-f"><span>${X("Top Discord username","Username Discord atas")}</span><div class="lx-ib">${I.user}<input id="spU" ${st.dc?"readonly":""} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="${X("Name shown on top in your profile","Nama yang di atas pada profil kamu")}" value="${esc(st.username)}"></div></label>
+     <label class="lx-f"><span>${X("Discord username below","Username Discord bawah")}</span><div class="lx-ib">${I.user}<input id="spD" ${st.dc?"readonly":""} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="37" placeholder="${X("Username shown below it","Username yang di bawahnya")}" value="${esc(st.discord)}"></div></label>`:""}
      <label class="lx-f"><span>Gmail</span><div class="lx-ib">${I.mail}<input id="spE" type="email" autocomplete="email" inputmode="email" maxlength="80" placeholder="${X("Active Gmail","Gmail aktif")}" value="${esc(st.email)}"></div></label>
     </div>
     <div class="lx-sep"></div>
@@ -5255,6 +5258,7 @@ function startPoll(){clearInterval(poll);poll=setInterval(()=>{if(open&&st.step=
 async function createOrder(){
  if(st.busy)return;
  const dl=st.discord.toLowerCase();
+ if(!st.dc){st.err=X("Authorize Discord first.","Authorize Discord dulu.");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
  if(!st.username||st.username.length>32){st.err=X("Fill in the top Discord name.","Isi username Discord atas.");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
  if(!(DC.test(dl)||DCL.test(st.discord))){st.err=X("Invalid Discord username (no spaces).","Username Discord tidak valid (tanpa spasi).");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
  if(!GM.test(st.email)){st.err=X("Use an active Gmail (@gmail.com).","Pakai Gmail aktif (@gmail.com).");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
@@ -5297,6 +5301,7 @@ main.addEventListener("click",async e=>{
  const a=b.dataset.act;
  if(a==="plan"){st.plan=b.dataset.k;const y=root.scrollTop;render();root.scrollTop=y}
  else if(a==="pay")createOrder();
+ else if(a==="dc")dcAuth();
  else if(a==="voucher")applyVoucher();
  else if(a==="check")check(true);
  else if(a==="cancel"){stopTimers();clear();st.order=null;st.final="";st.step=1;render()}
@@ -5305,6 +5310,17 @@ main.addEventListener("click",async e=>{
  else if(a==="copykey")copyText(st.key,X("Key copied","Key disalin"));
 });
 
+async function dcFill(){
+ const d=await api("/api/discord/me",{cache:"no-store"});
+ st.dc=!!(d.loggedIn&&d.handle);
+ if(st.dc){st.username=d.display;st.discord=d.handle}
+ if(open&&st.step===1){const y=root.scrollTop;render();root.scrollTop=y}
+}
+async function dcAuth(){
+ try{sessionStorage.setItem("vh_dc_form",JSON.stringify({plan:st.plan,email:st.email}))}catch(e){}
+ if(st.dc)await api("/api/discord/logout",{method:"POST"});
+ location.href="/api/discord/start?from=shop";
+}
 const spBar=document.getElementById("spBar");
 root.addEventListener("scroll",()=>spBar.classList.toggle("sm",root.scrollTop>40),{passive:true});
 function openShop(plan){
@@ -5315,6 +5331,7 @@ function openShop(plan){
  render();
  if(!have)resume().then(ok=>{if(ok){render()}});
  else if(st.step===2)startPoll();
+ if(!have)dcFill();
 }
 function closeShop(){open=false;root.classList.remove("on");stopTimers();
  if(!document.getElementById("acct")?.classList.contains("on"))document.documentElement.style.overflow=""}
@@ -5333,6 +5350,13 @@ const sv=load();
 if(sv){const l=document.querySelector("#premium .sh");if(l){const a=document.createElement("button");a.type="button";a.className="sp-resume";a.setAttribute("data-resume","1");a.textContent=X("Already paid? Check my order","Sudah bayar? Cek pesananku");l.appendChild(a)}}
 const q=new URLSearchParams(location.search).get("order");
 if(q&&sv&&sv.id===q){openShop();history.replaceState(null,"",location.pathname+location.hash)}
+const back=new URLSearchParams(location.search).get("shop");
+if(back==="dc"||back==="dcfail"){
+ let f={};try{f=JSON.parse(sessionStorage.getItem("vh_dc_form")||"{}")}catch(e){}
+ st.email=f.email||"";history.replaceState(null,"",location.pathname+location.hash);
+ openShop(f.plan);
+ if(back==="dcfail")setTimeout(()=>showToast(X("Discord login failed. Try again.","Login Discord gagal. Coba lagi.")),700);
+}
 })();
 </script>
 <script>
