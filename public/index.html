@@ -5779,7 +5779,7 @@ html.fx-off @media(max-width:860px){.hero h1{font-size:clamp(26px,7.4vw,40px)}.v
   if(!picked){err.textContent=tr("Pick 1 to 5 stars.","Pilih bintang 1 sampai 5.");return}
   if(!m){err.textContent=tr("Write your feedback first.","Tulis masukanmu terlebih dahulu.");$("rtMsg").focus();return}
   if(rtHuruf(m)>300){err.textContent=tr("Maximum 300 characters.","Maksimal 300 huruf.");return}
-  if(rtHuruf(m)<15){err.textContent=tr("Write at least 15 characters.","Tulis minimal 15 huruf.");return}
+  if(rtHuruf(m)<20){err.textContent=tr("Write at least 20 characters.","Tulis minimal 20 huruf.");return}
   err.textContent="";busy=true;$("rtSend").disabled=true;
   fetch("/api/ratings/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({username:u,stars:picked,message:m})})
    .then(function(r){return r.json()}).then(function(d){
