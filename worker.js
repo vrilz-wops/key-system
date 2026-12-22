@@ -3928,7 +3928,7 @@ async function shopCreateOrder(request, env) {
         if (!Number(saved?.meta?.changes || 0)) return json({ success: false, message: "Voucher sudah tidak bisa dipakai." }, 400);
 
         // ID Discord diambil dari sesi authorize di server, bukan dari kiriman browser
-        const me = await ratingSessionUser(request, env);
+        const me = await ratingSessionUser(request, env, DC_SHOP_COOKIE);
         if (me && me.handle && me.handle.toLowerCase() === discord.toLowerCase()) {
             await env.DB.prepare(`UPDATE orders SET discord_id = ? WHERE order_id = ?`).bind(me.discord_id, orderId).run();
         }
@@ -4808,6 +4808,7 @@ async function adminRatingAdd(request, env) {
 
 const DC_SESSION_COOKIE = "vz_rt_sess";
 const DC_STATE_COOKIE = "vz_rt_state";
+const DC_SHOP_COOKIE = "vz_shop_sess"; // login checkout key (aplikasi Discord terpisah)
 const DC_SESSION_DAYS = 30;
 
 let discordAuthReady = false;
@@ -4856,8 +4857,8 @@ function discordName(u) {
 }
 
 // Akun Discord yang sedang login (dari cookie sesi), atau null.
-async function ratingSessionUser(request, env) {
-    const token = cookieValue(request, DC_SESSION_COOKIE);
+async function ratingSessionUser(request, env, cookie = DC_SESSION_COOKIE) {
+    const token = cookieValue(request, cookie);
     if (!/^[a-f0-9]{64}$/.test(token)) return null;
     await ensureDiscordAuthTable(env);
     const row = await env.DB.prepare(`SELECT discord_id, username, dc_user, dc_global FROM rating_auth WHERE token = ? AND expires_at > ?`)
@@ -4867,16 +4868,17 @@ async function ratingSessionUser(request, env) {
 
 // GET: kirim user ke halaman izin Discord.
 async function discordStart(request, env) {
-    if (!env.DISCORD_CLIENT_ID) return json({ success: false, message: "Login Discord belum diatur." }, 500);
+    const from = new URL(request.url).searchParams.get("from") === "shop" ? "shop" : "";
+    const clientId = from ? env.DISCORD_KEY_CLIENT_ID : env.DISCORD_CLIENT_ID;
+    if (!clientId) return json({ success: false, message: "Login Discord belum diatur." }, 500);
     const state = randomHex(16);
     const params = new URLSearchParams({
-        client_id: env.DISCORD_CLIENT_ID,
+        client_id: clientId,
         redirect_uri: discordRedirectUri(request, env),
         response_type: "code",
         scope: "identify",
         state
     });
-    const from = new URL(request.url).searchParams.get("from") === "shop" ? "shop" : "";
     return redirectWith(`https://discord.com/oauth2/authorize?${params}`, [cookieLine(DC_STATE_COOKIE, state, 600), cookieLine("vz_dc_from", from, from ? 600 : 0)]);
 }
 
@@ -4894,8 +4896,8 @@ async function discordCallback(request, env) {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
             body: new URLSearchParams({
-                client_id: env.DISCORD_CLIENT_ID,
-                client_secret: env.DISCORD_CLIENT_SECRET,
+                client_id: fromShop ? env.DISCORD_KEY_CLIENT_ID : env.DISCORD_CLIENT_ID,
+                client_secret: fromShop ? env.DISCORD_KEY_CLIENT_SECRET : env.DISCORD_CLIENT_SECRET,
                 grant_type: "authorization_code",
                 code,
                 redirect_uri: discordRedirectUri(request, env)
@@ -4913,7 +4915,7 @@ async function discordCallback(request, env) {
         const now = Date.now();
         await env.DB.prepare(`INSERT INTO rating_auth (token, discord_id, username, created_at, expires_at, dc_user, dc_global) VALUES (?, ?, ?, ?, ?, ?, ?)`)
             .bind(token, String(du.id), discordName(du), now, now + DC_SESSION_DAYS * 86400000, String(du.username || ""), String(du.global_name || du.username || "").slice(0, 32)).run();
-        return redirectWith(fromShop ? "/?shop=dc" : "/?dc=ok", [cookieLine(DC_SESSION_COOKIE, token, DC_SESSION_DAYS * 86400), clearState]);
+        return redirectWith(fromShop ? "/?shop=dc" : "/?dc=ok", [cookieLine(fromShop ? DC_SHOP_COOKIE : DC_SESSION_COOKIE, token, DC_SESSION_DAYS * 86400), clearState]);
     } catch {
         return redirectWith(fromShop ? "/?shop=dcfail" : "/?dc=fail", [clearState]);
     }
@@ -4921,19 +4923,21 @@ async function discordCallback(request, env) {
 
 // POST: keluar dari login Discord di browser ini (sesi dihapus, cookie dikosongkan).
 async function discordLogout(request, env) {
-    const token = cookieValue(request, DC_SESSION_COOKIE);
+    const cookie = new URL(request.url).searchParams.get("for") === "shop" ? DC_SHOP_COOKIE : DC_SESSION_COOKIE;
+    const token = cookieValue(request, cookie);
     if (/^[a-f0-9]{64}$/.test(token)) {
         try { await ensureDiscordAuthTable(env); await env.DB.prepare(`DELETE FROM rating_auth WHERE token = ?`).bind(token).run(); } catch {}
     }
     const r = json({ success: true, message: "Kamu sudah keluar." });
-    r.headers.append("Set-Cookie", cookieLine(DC_SESSION_COOKIE, "", 0));
+    r.headers.append("Set-Cookie", cookieLine(cookie, "", 0));
     return r;
 }
 
 // GET: cek apakah sudah login Discord (dipakai halaman rating).
 async function discordMe(request, env) {
     try {
-        const me = await ratingSessionUser(request, env);
+        const cookie = new URL(request.url).searchParams.get("for") === "shop" ? DC_SHOP_COOKIE : DC_SESSION_COOKIE;
+        const me = await ratingSessionUser(request, env, cookie);
         return json({ success: true, loggedIn: !!me, username: me ? me.username : "", handle: me ? me.handle : "", display: me ? me.display : "" });
     } catch {
         return json({ success: true, loggedIn: false, username: "" });
