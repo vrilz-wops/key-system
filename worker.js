@@ -173,6 +173,39 @@ async function cleanupExpired(env) {
     `).bind(now).run();
 }
 
+/* ---- tiap Senin 00:00 WIB: hapus key Inactive & Expired (key yang masih aktif tidak disentuh) ---- */
+let purgedWeek = 0;
+async function weeklyKeyPurge(env) {
+    const week = weekStart();
+    if (purgedWeek === week) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS key_purges (week INTEGER PRIMARY KEY)`).run();
+    const last = Number((await env.DB.prepare(`SELECT MAX(week) AS w FROM key_purges`).first())?.w || 0);
+    if (last >= week) { purgedWeek = week; return; }
+    const claim = await env.DB.prepare(`INSERT OR IGNORE INTO key_purges (week) VALUES (?)`).bind(week).run();
+    if (!Number(claim?.meta?.changes || 0)) return;
+    if (!last) return;   // pertama kali dipasang: jangan hapus dulu, tunggu Senin berikutnya
+
+    try {
+        await ensureMissionTables(env);
+        await ensureRespawnTable(env);
+        await ensureHwidTable(env);
+        await purgeOrders(env);      // catat pemasukan & voucher sebelum key-nya hilang
+        await cleanupExpired(env);
+        const DEAD = `SELECT id FROM keys WHERE active != 1`;
+        await env.DB.batch([
+            // lepas rujukan dulu supaya id lama tidak menempel ke key baru
+            env.DB.prepare(`UPDATE browser_key_history SET key_id = 0 WHERE key_id IN (${DEAD})`),
+            env.DB.prepare(`UPDATE respawn_slots SET key_id = 0 WHERE key_id IN (${DEAD})`),
+            env.DB.prepare(`UPDATE hwid_resets SET key_id = 0 WHERE key_id IN (${DEAD})`),
+            env.DB.prepare(`DELETE FROM keys WHERE active != 1`)
+        ]);
+        purgedWeek = week;
+    } catch (e) {
+        await env.DB.prepare(`DELETE FROM key_purges WHERE week = ?`).bind(week).run();   // gagal: ulangi nanti
+        console.log("weekly_key_purge", e?.message);
+    }
+}
+
 /* =========================================
    LOOTLABS MISSION + BROWSER SESSION
 ========================================= */
@@ -1064,6 +1097,7 @@ async function listSessionKeys(request, env) {
         const sessionId = cookieValue(request, SESSION_COOKIE);
         if (!/^[a-f0-9]{48}$/.test(sessionId)) return json({ success: true, keys: [], max_keys: WEEKLY_CREATE_LIMIT, can_create: true });
 
+        await weeklyKeyPurge(env).catch(() => {});
         const rows = await env.DB.prepare(`SELECT k.key, k.type, k.active, k.claim_expires_at, k.redeemed_at, k.expires_at, h.created_at
             FROM browser_key_history h JOIN keys k ON k.id = h.key_id
             WHERE h.session_id = ? ORDER BY h.created_at DESC`).bind(sessionId).all();
@@ -2083,6 +2117,7 @@ async function adminListKeys(request, env) {
     }
 
     await cleanupExpired(env);
+    await weeklyKeyPurge(env).catch(() => {});
 
     const result = await env.DB.prepare(`
         SELECT
@@ -5201,6 +5236,7 @@ export default {
 
     // Cron Trigger: "0 17 * * *" (UTC) = 00:00 WIB, "*/2 * * * *" = cek role Discord
     async scheduled(event, env, ctx) {
+        ctx.waitUntil(weeklyKeyPurge(env).catch(e => console.log("weekly_key_purge", e?.message)));
         ctx.waitUntil(purgeOrders(env)
             .catch(e => console.log("purge_orders", e?.message))
             .then(() => syncDiscordRoles(env)));
