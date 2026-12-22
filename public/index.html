@@ -1272,14 +1272,14 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .sp-pass:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,transparent 0 14px,rgba(255,255,255,.035) 14px 15px)}
 .sp-pass:after{content:"";position:absolute;top:0;left:-18%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-18deg);pointer-events:none}
 .sp-pass .wm{position:absolute;right:-24px;top:50%;width:290px;height:266px;transform:translateY(-50%);opacity:.2;pointer-events:none}
-.sp-pass .ph,.sp-pass .pf,.sp-pass .pc{position:relative;z-index:1}
-.sp-pass .ph,.sp-pass .pf{display:flex;align-items:center;justify-content:space-between}
+.sp-pass .ph,.sp-pass .pfoot,.sp-pass .pc{position:relative;z-index:1}
+.sp-pass .ph,.sp-pass .pfoot{display:flex;align-items:center;justify-content:space-between}
 .sp-pass .ph span{padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.93);color:#8f0817;font-size:10px;font-weight:800;letter-spacing:.26em}
 .sp-pass .ph em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.38em;color:rgba(255,230,234,.8)}
 .sp-pass .pc b{display:block;font:700 clamp(44px,7vw,68px)/.95 var(--serif);color:#fff;text-shadow:0 4px 0 rgba(40,0,6,.5)}
 .sp-pass .pc small{display:block;margin-top:10px;font-size:11.5px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,230,234,.85)}
-.sp-pass .pf span{font-size:10px;font-weight:800;letter-spacing:.34em;color:rgba(255,230,234,.75)}
-.sp-pass .pf em{font-style:normal;font:700 26px var(--serif);color:#fff}
+.sp-pass .pfoot span{font-size:10px;font-weight:800;letter-spacing:.34em;color:rgba(255,230,234,.75)}
+.sp-pass .pfoot em{font-style:normal;font:700 26px var(--serif);color:#fff}
 /* tab paket: 5 sama rata */
 .lx-plans{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .sp-pl{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 4px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.035);transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
@@ -1407,9 +1407,9 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .sp-pass .chip:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 32%,rgba(70,40,5,.45) 32% 34%,transparent 34% 66%,rgba(70,40,5,.45) 66% 68%,transparent 68%),linear-gradient(0deg,transparent 46%,rgba(70,40,5,.45) 46% 54%,transparent 54%)}
 .sp-pass .nfc{width:26px;height:26px;color:rgba(255,235,238,.8)}
 .sp-pass .pc b{font-size:clamp(46px,7vw,74px);letter-spacing:-.01em}
-.sp-pass .pf{align-items:flex-end}
-.sp-pass .pf span{font-size:11px;letter-spacing:.42em}
-.sp-pass .pf em{font-size:30px}
+.sp-pass .pfoot{align-items:flex-end}
+.sp-pass .pfoot span{font-size:11px;letter-spacing:.42em}
+.sp-pass .pfoot em{font-size:30px}
 /* detail */
 .lx-pm{padding:16px 18px;border-radius:20px;box-shadow:0 14px 34px -22px rgba(255,42,61,.8),inset 0 1px rgba(255,255,255,.08)}
 .lx-ib input{height:60px;border-radius:20px}
@@ -1418,7 +1418,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .sp-btn .ar{width:20px;height:20px;margin-left:2px;transition:transform .25s}
 .sp-btn:hover .ar{transform:translateX(4px)}
 .sp-pl{border-radius:18px;padding:18px 4px 16px}
-@media(max-width:560px){.sp-pass{min-height:220px;padding:22px 20px}.sp-pass .chip{width:42px;height:32px}.sp-pass .pf em{font-size:24px}}
+@media(max-width:560px){.sp-pass{min-height:220px;padding:22px 20px}.sp-pass .chip{width:42px;height:32px}.sp-pass .pfoot em{font-size:24px}}
 
 /* ===== v12: halaman Scan to pay = tiket pembayaran premium, tombol selalu terlihat ===== */
 .pay{display:flex;flex-direction:column;gap:22px;max-width:1020px;margin:0 auto}
@@ -5099,7 +5099,7 @@ function pass(){
  return `<div class="lx-passw"><div class="sp-pass" id="spPass"><svg class="wm" viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg>
  <div class="ph"><div class="id"><i class="chip"></i><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 8.5a5 5 0 0 1 0 7M11 6a9 9 0 0 1 0 12M15 3.5a13 13 0 0 1 0 17"/></svg></div><span>PREMIUM</span></div>
  <div class="pc"><b>${esc(pn(st.plan))}</b><small>${p.d?p.d+" "+X("days access","hari akses"):X("Lifetime access","Akses seumur hidup")}</small></div>
- <div class="pf"><span>VrilzHub</span><em>${rp(p.a)}</em></div></div></div>`;
+ <div class="pfoot"><span>VrilzHub</span><em>${rp(p.a)}</em></div></div></div>`;
 }
 const frame=h=>h;
 
