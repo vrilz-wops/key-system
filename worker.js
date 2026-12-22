@@ -3802,7 +3802,7 @@ async function ensureShopTables(env) {
         fulfilling_at INTEGER
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_orders_ip ON orders(ip, created_at)`).run();
-    for (const col of ["voucher TEXT NOT NULL DEFAULT ''", "discount INTEGER NOT NULL DEFAULT 0", "username TEXT NOT NULL DEFAULT ''"]) {
+    for (const col of ["voucher TEXT NOT NULL DEFAULT ''", "discount INTEGER NOT NULL DEFAULT 0", "username TEXT NOT NULL DEFAULT ''", "discord_id TEXT"]) {
         try { await env.DB.prepare(`ALTER TABLE orders ADD COLUMN ${col}`).run(); } catch {}
     }
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS vouchers (
@@ -3927,6 +3927,12 @@ async function shopCreateOrder(request, env) {
             .bind(orderId, token, plan, total, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now, code, discount, username, code, ip, code, now, maxUses, code, now, maxUses).run();
         if (!Number(saved?.meta?.changes || 0)) return json({ success: false, message: "Voucher sudah tidak bisa dipakai." }, 400);
 
+        // ID Discord diambil dari sesi authorize di server, bukan dari kiriman browser
+        const me = await ratingSessionUser(request, env);
+        if (me && me.handle && me.handle.toLowerCase() === discord.toLowerCase()) {
+            await env.DB.prepare(`UPDATE orders SET discord_id = ? WHERE order_id = ?`).bind(me.discord_id, orderId).run();
+        }
+
         if (!price) await fulfillOrder(env, { order_id: orderId, email, username, discord, plan, amount: 0 });
 
         return json({ success: true, order_id: orderId, token, pay_url: payUrl, qr_url: qrUrl, pay_info: payInfo, method, bank_code: bank, amount: total, base: price, discount, fee: total - price, expires_at: expiresAt });
@@ -3954,6 +3960,9 @@ async function fulfillOrder(env, order) {
         VALUES (?, 'PREMIUM', NULL, ?, NULL, NULL, NULL, NULL, 1, ?)`).bind(newKey, durationSeconds, now).run();
     const row = await env.DB.prepare(`SELECT id FROM keys WHERE key = ? LIMIT 1`).bind(newKey).first();
     await env.DB.prepare(`UPDATE orders SET status = 'paid', paid_at = ?, key_id = ? WHERE order_id = ?`).bind(now, row.id, order.order_id).run();
+
+    // Kasih role langsung (kalau pembeli sudah ada di server Discord)
+    try { await syncDiscordRoles(env, order.order_id); } catch {}
 
     // Salinan key ke Gmail pembeli (cadangan kalau halaman tertutup). Gagal kirim tidak membatalkan order.
     try { await sendMail(env, order.email, "VRILZZHUB Premium key", keyEmailTemplate(order, p, newKey)); } catch {}
@@ -4811,6 +4820,9 @@ async function ensureDiscordAuthTable(env) {
         created_at INTEGER NOT NULL,
         expires_at INTEGER NOT NULL
     )`).run();
+    for (const col of ["dc_user TEXT", "dc_global TEXT"]) {
+        try { await env.DB.prepare(`ALTER TABLE rating_auth ADD COLUMN ${col}`).run(); } catch {}
+    }
     discordAuthReady = true;
 }
 
@@ -4848,9 +4860,9 @@ async function ratingSessionUser(request, env) {
     const token = cookieValue(request, DC_SESSION_COOKIE);
     if (!/^[a-f0-9]{64}$/.test(token)) return null;
     await ensureDiscordAuthTable(env);
-    const row = await env.DB.prepare(`SELECT discord_id, username FROM rating_auth WHERE token = ? AND expires_at > ?`)
+    const row = await env.DB.prepare(`SELECT discord_id, username, dc_user, dc_global FROM rating_auth WHERE token = ? AND expires_at > ?`)
         .bind(token, Date.now()).first();
-    return row ? { discord_id: row.discord_id, username: row.username } : null;
+    return row ? { discord_id: row.discord_id, username: row.username, handle: row.dc_user || "", display: row.dc_global || row.dc_user || "" } : null;
 }
 
 // GET: kirim user ke halaman izin Discord.
@@ -4864,7 +4876,8 @@ async function discordStart(request, env) {
         scope: "identify",
         state
     });
-    return redirectWith(`https://discord.com/oauth2/authorize?${params}`, [cookieLine(DC_STATE_COOKIE, state, 600)]);
+    const from = new URL(request.url).searchParams.get("from") === "shop" ? "shop" : "";
+    return redirectWith(`https://discord.com/oauth2/authorize?${params}`, [cookieLine(DC_STATE_COOKIE, state, 600), cookieLine("vz_dc_from", from, from ? 600 : 0)]);
 }
 
 // GET: Discord kembali ke sini dengan ?code=...&state=...
@@ -4874,7 +4887,8 @@ async function discordCallback(request, env) {
     const state = url.searchParams.get("state") || "";
     const saved = cookieValue(request, DC_STATE_COOKIE);
     const clearState = cookieLine(DC_STATE_COOKIE, "", 0);
-    if (!code || !state || !saved || state !== saved) return redirectWith("/?dc=fail", [clearState]);
+    const fromShop = cookieValue(request, "vz_dc_from") === "shop";
+    if (!code || !state || !saved || state !== saved) return redirectWith(fromShop ? "/?shop=dcfail" : "/?dc=fail", [clearState]);
     try {
         const tokRes = await fetch("https://discord.com/api/oauth2/token", {
             method: "POST",
@@ -4888,20 +4902,20 @@ async function discordCallback(request, env) {
             })
         });
         const tok = await tokRes.json().catch(() => ({}));
-        if (!tokRes.ok || !tok.access_token) return redirectWith("/?dc=fail", [clearState]);
+        if (!tokRes.ok || !tok.access_token) return redirectWith(fromShop ? "/?shop=dcfail" : "/?dc=fail", [clearState]);
         const userRes = await fetch("https://discord.com/api/users/@me", {
             headers: { "Authorization": `Bearer ${tok.access_token}`, "Accept": "application/json" }
         });
         const du = await userRes.json().catch(() => ({}));
-        if (!userRes.ok || !du.id) return redirectWith("/?dc=fail", [clearState]);
+        if (!userRes.ok || !du.id) return redirectWith(fromShop ? "/?shop=dcfail" : "/?dc=fail", [clearState]);
         await ensureDiscordAuthTable(env);
         const token = randomHex(32);
         const now = Date.now();
-        await env.DB.prepare(`INSERT INTO rating_auth (token, discord_id, username, created_at, expires_at) VALUES (?, ?, ?, ?, ?)`)
-            .bind(token, String(du.id), discordName(du), now, now + DC_SESSION_DAYS * 86400000).run();
-        return redirectWith("/?dc=ok", [cookieLine(DC_SESSION_COOKIE, token, DC_SESSION_DAYS * 86400), clearState]);
+        await env.DB.prepare(`INSERT INTO rating_auth (token, discord_id, username, created_at, expires_at, dc_user, dc_global) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+            .bind(token, String(du.id), discordName(du), now, now + DC_SESSION_DAYS * 86400000, String(du.username || ""), String(du.global_name || du.username || "").slice(0, 32)).run();
+        return redirectWith(fromShop ? "/?shop=dc" : "/?dc=ok", [cookieLine(DC_SESSION_COOKIE, token, DC_SESSION_DAYS * 86400), clearState]);
     } catch {
-        return redirectWith("/?dc=fail", [clearState]);
+        return redirectWith(fromShop ? "/?shop=dcfail" : "/?dc=fail", [clearState]);
     }
 }
 
@@ -4920,9 +4934,57 @@ async function discordLogout(request, env) {
 async function discordMe(request, env) {
     try {
         const me = await ratingSessionUser(request, env);
-        return json({ success: true, loggedIn: !!me, username: me ? me.username : "" });
+        return json({ success: true, loggedIn: !!me, username: me ? me.username : "", handle: me ? me.handle : "", display: me ? me.display : "" });
     } catch {
         return json({ success: true, loggedIn: false, username: "" });
+    }
+}
+
+/* =========================================
+   ROLE DISCORD PREMIUM
+   Variabel: DISCORD_BOT_TOKEN (secret), DISCORD_GUILD_ID, DISCORD_ROLE_ID
+   Punya key premium yang masih berlaku -> dikasih role. Habis/dicabut -> role dilepas.
+========================================= */
+let roleReady = false;
+async function syncDiscordRoles(env, orderId) {
+    if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID || !env.DISCORD_ROLE_ID) return;
+    await ensureShopTables(env);
+    if (!roleReady) {
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS discord_roles (
+            discord_id TEXT PRIMARY KEY, has_role INTEGER NOT NULL DEFAULT 0, checked_at INTEGER NOT NULL DEFAULT 0
+        )`).run();
+        roleReady = true;
+    }
+    const now = Date.now();
+    const only = orderId ? `AND o.discord_id = (SELECT discord_id FROM orders WHERE order_id = ?3)` : "";
+    // Satu akun bisa punya banyak pesanan: role tetap selama masih ada SATU key yang berlaku.
+    const sql = `SELECT t.discord_id, t.want FROM (
+            SELECT o.discord_id, MAX(CASE WHEN k.active = 1 AND (k.expires_at IS NULL OR k.expires_at > ?1) THEN 1 ELSE 0 END) AS want
+            FROM orders o LEFT JOIN keys k ON k.id = o.key_id
+            WHERE o.status = 'paid' AND o.discord_id IS NOT NULL ${only}
+            GROUP BY o.discord_id
+        ) t LEFT JOIN discord_roles r ON r.discord_id = t.discord_id
+        WHERE (t.want = 1 AND (COALESCE(r.has_role, 0) = 0 OR r.checked_at < ?2))
+           OR (t.want = 0 AND r.has_role = 1)
+        ORDER BY COALESCE(r.checked_at, 0) LIMIT 15`;
+    const binds = orderId ? [now, now - 10 * 60 * 1000, orderId] : [now, now - 10 * 60 * 1000];
+    const list = (await env.DB.prepare(sql).bind(...binds).all()).results || [];
+    for (const u of list) {
+        const want = Number(u.want) === 1;
+        const res = await fetch(`https://discord.com/api/v10/guilds/${env.DISCORD_GUILD_ID}/members/${u.discord_id}/roles/${env.DISCORD_ROLE_ID}`, {
+            method: want ? "PUT" : "DELETE",
+            headers: { "Authorization": `Bot ${env.DISCORD_BOT_TOKEN}` },
+            signal: AbortSignal.timeout(8000)
+        }).catch(() => null);
+        if (!res) continue;
+        if (res.status === 429) break; // dibatasi Discord, lanjut di putaran cron berikutnya
+        const err = res.ok ? null : await res.json().catch(() => ({}));
+        const gone = res.status === 404 && (err?.code === 10007 || err?.code === 10013); // belum/tidak ada di server
+        if (!res.ok && !gone) console.log("discord_role", res.status, err?.code);
+        const has = res.ok ? (want ? 1 : 0) : gone ? 0 : (want ? 0 : 1);
+        await env.DB.prepare(`INSERT INTO discord_roles (discord_id, has_role, checked_at) VALUES (?, ?, ?)
+            ON CONFLICT(discord_id) DO UPDATE SET has_role = excluded.has_role, checked_at = excluded.checked_at`)
+            .bind(u.discord_id, has, now).run();
     }
 }
 
@@ -5016,8 +5078,10 @@ const ROUTES = {
 
 export default {
 
-    // Cron Trigger: "0 17 * * *" (UTC) = 00:00 WIB
+    // Cron Trigger: "0 17 * * *" (UTC) = 00:00 WIB, "*/2 * * * *" = cek role Discord
     async scheduled(event, env, ctx) {
+        ctx.waitUntil(syncDiscordRoles(env));
+        if (event.cron === "*/2 * * * *") return;
         ctx.waitUntil(ensureRespawn(env));
         ctx.waitUntil(purgeSecurityLogs(env));
         ctx.waitUntil(aiReviewPending(env));
