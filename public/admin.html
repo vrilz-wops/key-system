@@ -804,7 +804,7 @@ th,td{padding:13px 12px}
   <!-- PEMBELI (Buy now premium) -->
   <div class="panel card" id="orders">
    <div class="ph"><h2>Pembeli</h2></div>
-   <p class="sub">Data orang yang klik Buy now di index: Discord, Gmail, paket, pembayaran, dan Premium key yang didapat. Hanya terlihat di admin.</p>
+   <p class="sub">Hanya pembeli yang sudah lunas dan Premium-nya masih aktif. Yang belum bayar, kedaluwarsa, atau masa premiumnya habis dihapus otomatis.</p>
    <div class="dbinfo"><span id="ordCount">Memuat…</span><button id="ordReload" class="btn ghost mini" type="button">Refresh</button></div>
    <div id="ordBody" class="ol"><p class="hint">Loading…</p></div>
   </div>
@@ -1406,7 +1406,7 @@ $("ordBody").addEventListener("click",async e=>{
 });
 function renderOrders(d){
  const L=ordList=d.orders||[],paid=L.filter(o=>o.status==="paid"),sum=paid.reduce((a,o)=>a+Number(o.amount||0),0);
- $("ordCount").innerHTML="Total order: <b>"+L.length+"</b> · Lunas: <b>"+paid.length+"</b> · Pemasukan: <b>Rp"+sum.toLocaleString("id-ID")+"</b>";
+ $("ordCount").innerHTML="Pembeli aktif: <b>"+paid.length+"</b> · Total dari yang aktif: <b>Rp"+sum.toLocaleString("id-ID")+"</b>";
  const fd=t=>t?new Date(Number(t)).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
  const ST={paid:"Lunas",pending:"Menunggu",expired:"Kadaluarsa",failed:"Gagal",fulfilling:"Diproses"};
  const btn=(o,k,t)=>`<button class="btn ghost mini" type="button" data-ord="${k}" data-id="${esc(o.order_id)}">${t}</button>`;
@@ -1418,7 +1418,7 @@ function renderOrders(d){
 <div class="m">${esc(o.email)} · ${esc(o.order_id)}</div>
 ${o.premium_key?`<div><code>${esc(o.premium_key)}</code></div>`:""}
 ${o.status==="paid"?`<div class="ro">${roleInfo(o,fd)}</div>`:""}
-<div class="bt">${o.status==="paid"?btn(o,"give","Beri role")+btn(o,"check","Cek role"):""}${btn(o,"del","Hapus")}</div></div>`}).join("")||'<p class="hint">Belum ada pembeli.</p>';
+<div class="bt">${o.status==="paid"?btn(o,"give","Beri role")+btn(o,"check","Cek role"):""}${btn(o,"del","Hapus")}</div></div>`}).join("")||'<p class="hint">Belum ada pembeli aktif.</p>';
 }
 async function loadOrders(){try{const{d}=await api("/api/admin/orders");if(d.success)renderOrders(d);else $("ordCount").textContent=d.message||"Gagal memuat."}catch(e){$("ordCount").textContent="Gagal memuat."}}
 $("ordReload").addEventListener("click",loadOrders);
