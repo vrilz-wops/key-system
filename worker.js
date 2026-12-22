@@ -3811,6 +3811,7 @@ async function ensureShopTables(env) {
         max_uses INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
     )`).run();
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS voucher_uses (order_id TEXT PRIMARY KEY, voucher TEXT NOT NULL, ip TEXT)`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS sales_log (order_id TEXT PRIMARY KEY, amount INTEGER NOT NULL, paid_at INTEGER)`).run();
     await env.DB.prepare(`CREATE VIEW IF NOT EXISTS order_uses AS
         SELECT ip, voucher, status, expires_at FROM orders
         UNION ALL SELECT ip, voucher, 'paid', 0 FROM voucher_uses`).run();
@@ -4047,6 +4048,8 @@ async function purgeOrders(env) {
     await env.DB.batch([
         env.DB.prepare(`INSERT OR IGNORE INTO voucher_uses (order_id, voucher, ip)
             SELECT order_id, voucher, ip FROM orders WHERE voucher != '' AND ${DEAD}`).bind(now),
+        env.DB.prepare(`INSERT OR IGNORE INTO sales_log (order_id, amount, paid_at)
+            SELECT order_id, amount, paid_at FROM orders WHERE ${DEAD}`).bind(now),
         env.DB.prepare(`DELETE FROM orders WHERE ${DEAD}`).bind(now)
     ]);
 
@@ -4080,7 +4083,9 @@ async function adminOrderList(request, env) {
             WHERE o.status = 'paid' AND k.active = 1 AND (k.expires_at IS NULL OR k.expires_at > ?)
             ORDER BY o.created_at DESC LIMIT 500`).bind(Date.now()).all();
         const orders = (r.results || []).map(o => ({ ...o, plan_name: SHOP_PLANS[o.plan]?.name || o.plan }));
-        return json({ success: true, orders, now: Date.now() });
+        const t = await env.DB.prepare(`SELECT COUNT(*) AS sales, COALESCE(SUM(amount), 0) AS income FROM (
+            SELECT amount FROM orders WHERE status = 'paid' UNION ALL SELECT amount FROM sales_log)`).first();
+        return json({ success: true, orders, total_sales: Number(t?.sales || 0), total_income: Number(t?.income || 0), now: Date.now() });
     } catch (e) {
         return json({ success: false, message: "Gagal memuat daftar pembeli." }, 500);
     }
@@ -5090,7 +5095,11 @@ async function adminOrderDelete(request, env) {
         const order = await env.DB.prepare(`SELECT order_id, key_id FROM orders WHERE order_id = ?`).bind(String(b.order_id || "")).first();
         if (!order) return json({ success: false, message: "Pembelian tidak ditemukan." }, 404);
         if (b.revoke === true && order.key_id) await env.DB.prepare(`UPDATE keys SET active = 0 WHERE id = ?`).bind(order.key_id).run();
-        await env.DB.prepare(`DELETE FROM orders WHERE order_id = ?`).bind(order.order_id).run();
+        await env.DB.batch([
+            env.DB.prepare(`INSERT OR IGNORE INTO sales_log (order_id, amount, paid_at)
+                SELECT order_id, amount, paid_at FROM orders WHERE order_id = ? AND status = 'paid'`).bind(order.order_id),
+            env.DB.prepare(`DELETE FROM orders WHERE order_id = ?`).bind(order.order_id)
+        ]);
         try { await syncDiscordRoles(env); } catch {}
         return json({ success: true, message: b.revoke === true ? "Pembelian dihapus dan key dimatikan." : "Pembelian dihapus. Key tetap aktif." });
     } catch {
