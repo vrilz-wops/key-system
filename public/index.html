@@ -1642,6 +1642,7 @@ body{max-width:100%;overflow-x:clip;touch-action:pan-y}
 .rt-more{display:flex;justify-content:center;margin-top:16px}
 .rt-hide{display:none!important}
 @media(max-width:600px){.rt-pane{padding:20px 20px 24px}.rt-tabs{margin-left:20px}.rt-pane h3{font-size:30px}.rt-sum{grid-template-columns:1fr;gap:16px}.rt-pick svg{width:34px;height:34px}.rt-wm{font-size:150px}}
+.lx-f:has(#spU),.lx-f:has(#spD){pointer-events:none;-webkit-user-select:none;user-select:none}
 </style>
 <style>
 .vc-anim{width:fit-content;margin-bottom:8px;font-size:15px;font-weight:800;letter-spacing:.02em;background:linear-gradient(90deg,#fff,#ff2a3d,#ffb3ba,#ff2a3d,#fff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vcFlow 2.4s linear infinite}
@@ -5116,8 +5117,8 @@ function s1(){
      <div style="margin-bottom:14px"><button type="button" class="sp-btn alt" data-act="dc">${st.dc?X("Change Discord account","Ganti akun Discord"):X("Authorize Discord (auto fill)","Authorize Discord (isi otomatis)")}</button>
       <div style="margin-top:8px;font-size:12.5px;color:#ffb3ba">${st.dc?X("✓ Connected. Premium role is given automatically.","✓ Terhubung. Role premium diberikan otomatis."):X("Authorize Discord to continue.","Authorize Discord dulu untuk lanjut.")}</div></div>
      ${st.dc?`
-     <label class="lx-f"><span>${X("Top Discord username","Username Discord atas")}</span><div class="lx-ib">${I.user}<input id="spU" ${st.dc?"readonly":""} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="${X("Name shown on top in your profile","Nama yang di atas pada profil kamu")}" value="${esc(st.username)}"></div></label>
-     <label class="lx-f"><span>${X("Discord username below","Username Discord bawah")}</span><div class="lx-ib">${I.user}<input id="spD" ${st.dc?"readonly":""} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="37" placeholder="${X("Username shown below it","Username yang di bawahnya")}" value="${esc(st.discord)}"></div></label>`:""}
+     <label class="lx-f"><span>${X("Top Discord username","Username Discord atas")}</span><div class="lx-ib">${I.user}<input id="spU" tabindex="-1" ${st.dc?"readonly":""} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="${X("Name shown on top in your profile","Nama yang di atas pada profil kamu")}" value="${esc(st.username)}"></div></label>
+     <label class="lx-f"><span>${X("Discord username below","Username Discord bawah")}</span><div class="lx-ib">${I.user}<input id="spD" tabindex="-1" ${st.dc?"readonly":""} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="37" placeholder="${X("Username shown below it","Username yang di bawahnya")}" value="${esc(st.discord)}"></div></label>`:""}
      <label class="lx-f"><span>Gmail</span><div class="lx-ib">${I.mail}<input id="spE" type="email" autocomplete="email" inputmode="email" maxlength="80" placeholder="${X("Active Gmail","Gmail aktif")}" value="${esc(st.email)}"></div></label>
     </div>
     <div class="lx-sep"></div>
