@@ -1407,7 +1407,7 @@ $("ordBody").addEventListener("click",async e=>{
 });
 function renderOrders(d){
  const L=ordList=d.orders||[];
- $("ordCount").innerHTML="Pembeli aktif: <b>"+L.length+"</b> · Total penjualan: <b>"+Number(d.total_sales||0)+"</b> · Total pemasukan: <b>Rp"+Number(d.total_income||0).toLocaleString("id-ID")+"</b>";
+ $("ordCount").innerHTML="Pembeli aktif: <b>"+L.length+"</b> · Total pembelian (sepanjang masa): <b>"+Number(d.total_sales||0)+"</b> · Total pemasukan: <b>Rp"+Number(d.total_income||0).toLocaleString("id-ID")+"</b>";
  const fd=t=>t?new Date(Number(t)).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
  const ST={paid:"Lunas",pending:"Menunggu",expired:"Kadaluarsa",failed:"Gagal",fulfilling:"Diproses"};
  const btn=(o,k,t)=>`<button class="btn ghost mini" type="button" data-ord="${k}" data-id="${esc(o.order_id)}">${t}</button>`;
