@@ -4035,9 +4035,12 @@ async function adminOrderList(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
     try {
         await ensureShopTables(env);
+        await ensureRoleTable(env);
         const r = await env.DB.prepare(`SELECT o.order_id, o.plan, o.amount, o.username, o.discord, o.email, o.method, o.bank_code,
-                o.status, o.voucher, o.discount, o.ip, o.created_at, o.paid_at, k.key AS premium_key
-            FROM orders o LEFT JOIN keys k ON k.id = o.key_id
+                o.status, o.voucher, o.discount, o.ip, o.created_at, o.paid_at, k.key AS premium_key,
+                o.discord_id, k.active AS key_active, k.expires_at AS key_expires_at, k.duration_seconds AS key_duration,
+                r.has_role, r.checked_at AS role_checked_at
+            FROM orders o LEFT JOIN keys k ON k.id = o.key_id LEFT JOIN discord_roles r ON r.discord_id = o.discord_id
             ORDER BY o.created_at DESC LIMIT 500`).all();
         const orders = (r.results || []).map(o => ({ ...o, plan_name: SHOP_PLANS[o.plan]?.name || o.plan }));
         return json({ success: true, orders, now: Date.now() });
@@ -4950,23 +4953,33 @@ async function discordMe(request, env) {
    Punya key premium yang masih berlaku -> dikasih role. Habis/dicabut -> role dilepas.
 ========================================= */
 let roleReady = false;
+async function ensureRoleTable(env) {
+    if (roleReady) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS discord_roles (
+        discord_id TEXT PRIMARY KEY, has_role INTEGER NOT NULL DEFAULT 0, checked_at INTEGER NOT NULL DEFAULT 0
+    )`).run();
+    roleReady = true;
+}
+async function saveRoleState(env, discordId, has) {
+    await env.DB.prepare(`INSERT INTO discord_roles (discord_id, has_role, checked_at) VALUES (?, ?, ?)
+        ON CONFLICT(discord_id) DO UPDATE SET has_role = excluded.has_role, checked_at = excluded.checked_at`)
+        .bind(discordId, has, Date.now()).run();
+}
 async function syncDiscordRoles(env, orderId) {
     if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID || !env.DISCORD_ROLE_ID) return;
     await ensureShopTables(env);
-    if (!roleReady) {
-        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS discord_roles (
-            discord_id TEXT PRIMARY KEY, has_role INTEGER NOT NULL DEFAULT 0, checked_at INTEGER NOT NULL DEFAULT 0
-        )`).run();
-        roleReady = true;
-    }
+    await ensureRoleTable(env);
     const now = Date.now();
     const only = orderId ? `AND o.discord_id = (SELECT discord_id FROM orders WHERE order_id = ?3)` : "";
     // Satu akun bisa punya banyak pesanan: role tetap selama masih ada SATU key yang berlaku.
+    const orphan = orderId ? "" : `UNION ALL SELECT discord_id, 0 FROM discord_roles
+            WHERE has_role = 1 AND discord_id NOT IN (SELECT discord_id FROM orders WHERE status = 'paid' AND discord_id IS NOT NULL)`;
     const sql = `SELECT t.discord_id, t.want FROM (
             SELECT o.discord_id, MAX(CASE WHEN k.active = 1 AND (k.expires_at IS NULL OR k.expires_at > ?1) THEN 1 ELSE 0 END) AS want
             FROM orders o LEFT JOIN keys k ON k.id = o.key_id
             WHERE o.status = 'paid' AND o.discord_id IS NOT NULL ${only}
             GROUP BY o.discord_id
+            ${orphan}
         ) t LEFT JOIN discord_roles r ON r.discord_id = t.discord_id
         WHERE (t.want = 1 AND (COALESCE(r.has_role, 0) = 0 OR r.checked_at < ?2))
            OR (t.want = 0 AND r.has_role = 1)
@@ -4992,7 +5005,65 @@ async function syncDiscordRoles(env, orderId) {
     }
 }
 
+// ADMIN: cek / kasih role untuk satu pembelian
+async function adminOrderRole(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        if (!env.DISCORD_BOT_TOKEN || !env.DISCORD_GUILD_ID || !env.DISCORD_ROLE_ID) return json({ success: false, message: "Variabel bot Discord belum lengkap." }, 500);
+        await ensureShopTables(env);
+        await ensureRoleTable(env);
+        const b = await request.json().catch(() => ({}));
+        const order = await env.DB.prepare(`SELECT o.order_id, o.status, o.discord_id, k.active, k.expires_at
+            FROM orders o LEFT JOIN keys k ON k.id = o.key_id WHERE o.order_id = ?`).bind(String(b.order_id || "")).first();
+        if (!order) return json({ success: false, message: "Pembelian tidak ditemukan." }, 404);
+        const id = String(b.discord_id || order.discord_id || "").trim();
+        if (!/^\d{15,21}$/.test(id)) return json({ success: false, message: "ID user Discord tidak valid (angka 17-20 digit)." }, 400);
+        const give = b.action === "give";
+        if (give) {
+            if (order.status !== "paid") return json({ success: false, message: "Pesanan belum lunas." }, 409);
+            if (Number(order.active) !== 1 || (order.expires_at && Number(order.expires_at) <= Date.now())) return json({ success: false, message: "Key sudah habis atau dicabut, role tidak bisa diberikan." }, 409);
+        }
+        const member = `https://discord.com/api/v10/guilds/${env.DISCORD_GUILD_ID}/members/${id}`;
+        const res = await fetch(give ? `${member}/roles/${env.DISCORD_ROLE_ID}` : member, {
+            method: give ? "PUT" : "GET",
+            headers: { "Authorization": `Bot ${env.DISCORD_BOT_TOKEN}` },
+            signal: AbortSignal.timeout(8000)
+        });
+        const data = res.status === 204 ? {} : await res.json().catch(() => ({}));
+        const gone = data.code === 10007 || data.code === 10013;
+        if (!res.ok && !gone) return json({ success: false, message: res.status === 403 ? "Ditolak Discord: cek Manage Roles dan posisi role bot." : `Discord membalas status ${res.status}.` }, 502);
+        // ID disimpan supaya cron bisa melepas rolenya otomatis
+        if (id !== order.discord_id) await env.DB.prepare(`UPDATE orders SET discord_id = ? WHERE order_id = ?`).bind(id, order.order_id).run();
+        const has = gone ? 0 : give ? 1 : (data.roles || []).includes(env.DISCORD_ROLE_ID) ? 1 : 0;
+        await saveRoleState(env, id, has);
+        const message = gone ? (give ? "Belum join server. ID disimpan, role masuk otomatis setelah dia join." : "Orangnya belum ada di server.")
+            : has ? (give ? "Role berhasil diberikan." : "Sudah punya role.") : "Belum punya role.";
+        return json({ success: true, message });
+    } catch {
+        return json({ success: false, message: "Gagal menghubungi Discord." }, 500);
+    }
+}
+
+// ADMIN: hapus pembelian (hilang juga dari popup di index). revoke = matikan key-nya.
+async function adminOrderDelete(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureShopTables(env);
+        const b = await request.json().catch(() => ({}));
+        const order = await env.DB.prepare(`SELECT order_id, key_id FROM orders WHERE order_id = ?`).bind(String(b.order_id || "")).first();
+        if (!order) return json({ success: false, message: "Pembelian tidak ditemukan." }, 404);
+        if (b.revoke === true && order.key_id) await env.DB.prepare(`UPDATE keys SET active = 0 WHERE id = ?`).bind(order.key_id).run();
+        await env.DB.prepare(`DELETE FROM orders WHERE order_id = ?`).bind(order.order_id).run();
+        try { await syncDiscordRoles(env); } catch {}
+        return json({ success: true, message: b.revoke === true ? "Pembelian dihapus dan key dimatikan." : "Pembelian dihapus. Key tetap aktif." });
+    } catch {
+        return json({ success: false, message: "Gagal menghapus pembelian." }, 500);
+    }
+}
+
 const ROUTES = {
+    "/api/admin/orders/role":   ["POST", (req, env) => adminOrderRole(req, env)],
+    "/api/admin/orders/delete": ["POST", (req, env) => adminOrderDelete(req, env)],
     // path: [method, handler]
     "/api/gallery":         ["GET",  (req, env) => publicGallery(req, env)],
     "/api/gallery/img":     ["GET",  (req, env) => galleryImage(req, env)],
