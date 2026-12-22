@@ -4688,10 +4688,15 @@ function cleanRatingText(v, max) {
         .slice(0, max);
 }
 
-function validRatingInput(b) {
+function validRatingInput(b, wajibMasukan = false) {
     const username = cleanRatingText(b.username, 24);
     const stars = Number(b.stars);
-    const message = cleanRatingText(b.message, 300);
+    const message = cleanRatingText(b.message, wajibMasukan ? 4000 : 300);
+    if (wajibMasukan) {
+        const kata = cleanRatingText(b.message, 20000).split(" ").filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+        if (kata < 15) return { error: "Masukan minimal 15 kata." };
+        if (kata > 300 || String(b.message ?? "").length > 4000) return { error: "Masukan maksimal 300 kata." };
+    }
     if (username.length < 2) return { error: "Username minimal 2 karakter." };
     if (!/^[\p{L}\p{N}_ .\-]{2,24}$/u.test(username)) return { error: "Username hanya boleh huruf, angka, spasi, titik, minus, dan underscore." };
     if (!Number.isInteger(stars) || stars < 1 || stars > 5) return { error: "Pilih bintang 1 sampai 5." };
@@ -4742,7 +4747,7 @@ async function ratingSubmit(request, env) {
         const me = await ratingSessionUser(request, env);
         if (!me) return json({ success: false, message: "Login dengan Discord dulu untuk mengirim rating." }, 401);
         const b = await request.json().catch(() => ({}));
-        const v = validRatingInput({ ...b, username: me.username });
+        const v = validRatingInput({ ...b, username: me.username }, true);
         if (v.error) return json({ success: false, message: v.error }, 400);
 
         const ip = clientIp(request);
