@@ -4691,10 +4691,13 @@ function cleanRatingText(v, max) {
 function validRatingInput(b, wajibMasukan = false) {
     const username = cleanRatingText(b.username, 24);
     const stars = Number(b.stars);
-    const message = cleanRatingText(b.message, 300);
+    const message = cleanRatingText(b.message, wajibMasukan ? 600 : 300);
     if (wajibMasukan) {
         if (!message) return { error: "Tulis masukanmu terlebih dahulu." };
-        if (message.length < 15) return { error: "Masukan minimal 15 huruf." };
+        // Ganti baris tidak dihitung sebagai huruf
+        const huruf = cleanRatingText(String(b.message ?? "").replace(/[\r\n]+/g, ""), 4000).length;
+        if (huruf < 15) return { error: "Masukan minimal 15 huruf." };
+        if (huruf > 300) return { error: "Masukan maksimal 300 huruf." };
     }
     if (username.length < 2) return { error: "Username minimal 2 karakter." };
     if (!/^[\p{L}\p{N}_ .\-]{2,24}$/u.test(username)) return { error: "Username hanya boleh huruf, angka, spasi, titik, minus, dan underscore." };
