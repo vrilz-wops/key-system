@@ -4694,6 +4694,7 @@ function validRatingInput(b, wajibMasukan = false) {
     const message = cleanRatingText(b.message, wajibMasukan ? 4000 : 300);
     if (wajibMasukan) {
         const kata = cleanRatingText(b.message, 20000).split(" ").filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+        if (!cleanRatingText(b.message, 20000)) return { error: "Tulis masukanmu terlebih dahulu." };
         if (kata < 15) return { error: "Masukan minimal 15 kata." };
         if (kata > 300 || String(b.message ?? "").length > 4000) return { error: "Masukan maksimal 300 kata." };
     }
