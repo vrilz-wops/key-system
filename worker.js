@@ -4065,7 +4065,10 @@ async function shopRecent(request, env) {
             price: SHOP_PLANS[o.plan].amount,
             ago: Math.max(0, now - Number(o.paid_at))
         }));
-        return json({ success: true, recent: list });
+        // total pembelian sepanjang masa (termasuk data pembeli yang sudah dihapus)
+        const t = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM orders WHERE status = 'paid')
+            + (SELECT COUNT(*) FROM sales_log) AS c`).first();
+        return json({ success: true, recent: list, total: Number(t?.c || 0) });
     } catch (e) {
         return json({ success: true, recent: [] });
     }
