@@ -3665,7 +3665,7 @@ const VOUCHER_RE = /^[A-Z0-9_-]{3,24}$/;
 const VOUCHER_MIN_PRICE = 1000;   // harga key paling rendah setelah diskon
 // batas per voucher: IP yang sudah memakai (atau masih punya pesanan pending) voucher YANG SAMA ditolak.
 // Voucher lain tetap boleh dipakai dari IP yang sama. Bind: (ip, kode_voucher, now)
-const VOUCHER_IP_TAKEN = "SELECT 1 FROM orders WHERE ip = ? AND voucher = ? AND (status IN ('paid','fulfilling') OR (status = 'pending' AND expires_at > ?))";
+const VOUCHER_IP_TAKEN = "SELECT 1 FROM order_uses WHERE ip = ? AND voucher = ? AND (status IN ('paid','fulfilling') OR (status = 'pending' AND expires_at > ?))";
 const VOUCHER_USED = "(status IN ('paid','fulfilling') OR (status = 'pending' AND expires_at > ?))";
 
 function voucherDiscount(v, base) {
@@ -3682,7 +3682,7 @@ async function findVoucher(env, code, plan, ip) {
     if (plan && v.plan && v.plan !== plan) return fail("Voucher ini hanya untuk paket " + (SHOP_PLANS[v.plan]?.name_id || v.plan) + ".");
     if (await env.DB.prepare(VOUCHER_IP_TAKEN + " LIMIT 1").bind(ip, code, Date.now()).first()) return fail("Kamu sudah memakai voucher ini. Voucher hanya bisa dipakai 1 kali per IP.");
     if (Number(v.max_uses)) {
-        const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM orders WHERE voucher = ? AND ${VOUCHER_USED}`).bind(code, Date.now()).first();
+        const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM order_uses WHERE voucher = ? AND ${VOUCHER_USED}`).bind(code, Date.now()).first();
         if (Number(c?.c || 0) >= Number(v.max_uses)) return fail("Voucher sudah habis dipakai.");
     }
     return { v };
@@ -3714,7 +3714,7 @@ async function publicPromo(request, env) {
     const v = await env.DB.prepare(`SELECT * FROM vouchers WHERE code = ?`).bind(await promoCode(env)).first();
     if (!v || (Number(v.expires_at) && Date.now() > Number(v.expires_at))) return json({ success: true, promo: null });
     if (Number(v.max_uses)) {
-        const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM orders WHERE voucher = ? AND ${VOUCHER_USED}`).bind(v.code, Date.now()).first();
+        const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM order_uses WHERE voucher = ? AND ${VOUCHER_USED}`).bind(v.code, Date.now()).first();
         if (Number(c?.c || 0) >= Number(v.max_uses)) return json({ success: true, promo: null });
     }
     return json({ success: true, promo: { code: v.code, type: v.type, value: Number(v.value) } });
@@ -3738,6 +3738,7 @@ async function adminVoucherRename(request, env) {
     await env.DB.batch([
         env.DB.prepare(`UPDATE vouchers SET code = ? WHERE code = ?`).bind(to, from),
         env.DB.prepare(`UPDATE orders SET voucher = ? WHERE voucher = ?`).bind(to, from),
+        env.DB.prepare(`UPDATE voucher_uses SET voucher = ? WHERE voucher = ?`).bind(to, from),
         env.DB.prepare(`UPDATE promo SET code = ? WHERE code = ?`).bind(to, from)
     ]);
     return json({ success: true });
@@ -3746,7 +3747,7 @@ async function adminVoucherRename(request, env) {
 async function adminVoucherList(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
     await ensureShopTables(env);
-    const r = await env.DB.prepare(`SELECT v.*, (SELECT COUNT(*) FROM orders o WHERE o.voucher = v.code AND o.status = 'paid') AS used FROM vouchers v ORDER BY v.created_at DESC`).all();
+    const r = await env.DB.prepare(`SELECT v.*, (SELECT COUNT(*) FROM order_uses o WHERE o.voucher = v.code AND o.status = 'paid') AS used FROM vouchers v ORDER BY v.created_at DESC`).all();
     return json({ success: true, vouchers: r.results || [], promo: await promoCode(env) });
 }
 
@@ -3809,6 +3810,10 @@ async function ensureShopTables(env) {
         code TEXT PRIMARY KEY, type TEXT NOT NULL, value INTEGER NOT NULL, plan TEXT NOT NULL DEFAULT '',
         max_uses INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
     )`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS voucher_uses (order_id TEXT PRIMARY KEY, voucher TEXT NOT NULL, ip TEXT)`).run();
+    await env.DB.prepare(`CREATE VIEW IF NOT EXISTS order_uses AS
+        SELECT ip, voucher, status, expires_at FROM orders
+        UNION ALL SELECT ip, voucher, 'paid', 0 FROM voucher_uses`).run();
     shopReady = true;
 }
 
@@ -3923,7 +3928,7 @@ async function shopCreateOrder(request, env) {
         // syarat kuota dicek di dalam INSERT supaya voucher tidak bisa dipakai lebih dari batas
         const saved = await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at, voucher, discount, username)
             SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?
-            WHERE ? = '' OR (NOT EXISTS (${VOUCHER_IP_TAKEN}) AND (? = 0 OR (SELECT COUNT(*) FROM orders WHERE voucher = ? AND ${VOUCHER_USED}) < ?))`)
+            WHERE ? = '' OR (NOT EXISTS (${VOUCHER_IP_TAKEN}) AND (? = 0 OR (SELECT COUNT(*) FROM order_uses WHERE voucher = ? AND ${VOUCHER_USED}) < ?))`)
             .bind(orderId, token, plan, total, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now, code, discount, username, code, ip, code, now, maxUses, code, now, maxUses).run();
         if (!Number(saved?.meta?.changes || 0)) return json({ success: false, message: "Voucher sudah tidak bisa dipakai." }, 400);
 
@@ -4030,18 +4035,50 @@ async function shopRecent(request, env) {
     }
 }
 
+/* ---- hapus otomatis pembelian yang tidak lunas / premiumnya sudah habis ---- */
+const UNPAID_GRACE_MS = 60 * 60 * 1000;   // jeda setelah invoice kedaluwarsa, jaga-jaga pembayaran telat masuk
+async function purgeOrders(env) {
+    await ensureShopTables(env);
+    const now = Date.now();
+
+    // 1) Lunas tapi premium habis, key dimatikan, atau key sudah dihapus
+    const DEAD = `status = 'paid' AND NOT EXISTS (SELECT 1 FROM keys k WHERE k.id = orders.key_id
+        AND k.active = 1 AND (k.expires_at IS NULL OR k.expires_at > ?1))`;
+    await env.DB.batch([
+        env.DB.prepare(`INSERT OR IGNORE INTO voucher_uses (order_id, voucher, ip)
+            SELECT order_id, voucher, ip FROM orders WHERE voucher != '' AND ${DEAD}`).bind(now),
+        env.DB.prepare(`DELETE FROM orders WHERE ${DEAD}`).bind(now)
+    ]);
+
+    // 2) Belum bayar / kedaluwarsa / gagal. Dicek dulu ke BorderPay supaya yang sudah bayar tidak ikut terhapus.
+    const stale = (await env.DB.prepare(`SELECT * FROM orders WHERE status IN ('pending','expired','failed')
+        AND COALESCE(expires_at, created_at) < ? ORDER BY created_at LIMIT 10`).bind(now - UNPAID_GRACE_MS).all()).results || [];
+    for (const o of stale) {
+        const r = await bpFetch(env, "/payments/" + encodeURIComponent(o.order_id)).catch(() => null);
+        if (!r || (!r.ok && r.status !== 404)) continue;   // gateway gangguan: coba lagi nanti
+        const gw = String((r.ok && bpObj(r.data).status) || "").toLowerCase();
+        if (["paid", "success", "settled", "completed"].includes(gw)) {
+            await syncOrderWithGateway(env, o);   // ternyata sudah bayar: kirim key
+            continue;
+        }
+        await env.DB.prepare(`DELETE FROM orders WHERE order_id = ? AND status IN ('pending','expired','failed')`).bind(o.order_id).run();
+    }
+}
+
 /* ---- ADMIN: daftar pembeli (detail order dari tombol Buy now di index) ---- */
 async function adminOrderList(request, env) {
     if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
     try {
         await ensureShopTables(env);
         await ensureRoleTable(env);
+        try { await purgeOrders(env); } catch (e) { console.log("purge_orders", e?.message); }
         const r = await env.DB.prepare(`SELECT o.order_id, o.plan, o.amount, o.username, o.discord, o.email, o.method, o.bank_code,
                 o.status, o.voucher, o.discount, o.ip, o.created_at, o.paid_at, k.key AS premium_key,
                 o.discord_id, k.active AS key_active, k.expires_at AS key_expires_at, k.duration_seconds AS key_duration,
                 r.has_role, r.checked_at AS role_checked_at
             FROM orders o LEFT JOIN keys k ON k.id = o.key_id LEFT JOIN discord_roles r ON r.discord_id = o.discord_id
-            ORDER BY o.created_at DESC LIMIT 500`).all();
+            WHERE o.status = 'paid' AND k.active = 1 AND (k.expires_at IS NULL OR k.expires_at > ?)
+            ORDER BY o.created_at DESC LIMIT 500`).bind(Date.now()).all();
         const orders = (r.results || []).map(o => ({ ...o, plan_name: SHOP_PLANS[o.plan]?.name || o.plan }));
         return json({ success: true, orders, now: Date.now() });
     } catch (e) {
@@ -5155,7 +5192,9 @@ export default {
 
     // Cron Trigger: "0 17 * * *" (UTC) = 00:00 WIB, "*/2 * * * *" = cek role Discord
     async scheduled(event, env, ctx) {
-        ctx.waitUntil(syncDiscordRoles(env));
+        ctx.waitUntil(purgeOrders(env)
+            .catch(e => console.log("purge_orders", e?.message))
+            .then(() => syncDiscordRoles(env)));
         if (event.cron === "*/2 * * * *") return;
         ctx.waitUntil(ensureRespawn(env));
         ctx.waitUntil(purgeSecurityLogs(env));
