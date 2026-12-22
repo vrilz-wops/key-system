@@ -4691,12 +4691,10 @@ function cleanRatingText(v, max) {
 function validRatingInput(b, wajibMasukan = false) {
     const username = cleanRatingText(b.username, 24);
     const stars = Number(b.stars);
-    const message = cleanRatingText(b.message, wajibMasukan ? 4000 : 300);
+    const message = cleanRatingText(b.message, 300);
     if (wajibMasukan) {
-        const kata = cleanRatingText(b.message, 20000).split(" ").filter(w => /[\p{L}\p{N}]/u.test(w)).length;
-        if (!cleanRatingText(b.message, 20000)) return { error: "Tulis masukanmu terlebih dahulu." };
-        if (kata < 15) return { error: "Masukan minimal 15 kata." };
-        if (kata > 300 || String(b.message ?? "").length > 4000) return { error: "Masukan maksimal 300 kata." };
+        if (!message) return { error: "Tulis masukanmu terlebih dahulu." };
+        if (message.length < 15) return { error: "Masukan minimal 15 huruf." };
     }
     if (username.length < 2) return { error: "Username minimal 2 karakter." };
     if (!/^[\p{L}\p{N}_ .\-]{2,24}$/u.test(username)) return { error: "Username hanya boleh huruf, angka, spasi, titik, minus, dan underscore." };
