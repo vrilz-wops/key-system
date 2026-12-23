@@ -2349,9 +2349,10 @@ async function checkMission(){
 /* ===== 2-step mission popup ===== */
 const LINKS={yt:"https://youtube.com/@vrilzwxploit?si=qB6CQDX8PwVlN5fR",vid:"https://youtu.be/Z-njProRzqk?si=MweatKDd67QJ9p08",dc:"https://discord.gg/KFmbSwHNT"};
 const mback=$("#mback"),mbox=$("#mbox");
-/* step rating: seminggu sekali, atau lagi kalau admin reset */
+/* step rating: muncul lagi tiap Senin 00:00 WIB, atau kalau admin reset */
+function rtWeekStart(now){const d=new Date(now+7*3600000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-(d.getUTCDay()+6)%7)-7*3600000}
 let RT_RESET=0;
-function rateDue(){try{const at=+localStorage.getItem("vh_rt_at")||0;return at<=RT_RESET||Date.now()-at>=7*24*3600*1000}catch(e){return true}}
+function rateDue(){try{const at=+localStorage.getItem("vh_rt_at")||0;return at<=RT_RESET||at<rtWeekStart(Date.now())}catch(e){return true}}
 function mkTasks(){var a=[{k:"yt",opened:false,done:false,busy:false},{k:"vid",opened:false,done:false,busy:false},{k:"dc",opened:false,done:false,busy:false}];if(rateDue())a.push({k:"rt",opened:false,done:false,busy:false});return a}
 let tasks=mkTasks();
 const STAY_MS=5000;let awayTask=null,awayMs=0,hiddenAt=0,hiddenVis=false,lastTick=Date.now(),REQ=1;
