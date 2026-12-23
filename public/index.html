@@ -5279,17 +5279,15 @@ function progress(){
 }
 const trust=()=>`<div class="lx-trust"><span>${I.shield}${X("Secure QRIS payment","Pembayaran QRIS aman")}</span><span>${I.shield}${X("Key sent instantly","Key dikirim instan")}</span><span>${I.shield}${X("Discord support","Support Discord")}</span></div>`;
 const rows=a=>`<div class="lx-led">${a.map(r=>`<div class="${r[2]||""}"><span>${r[0]}</span><i></i><b>${r[1]}</b></div>`).join("")}</div>`;
+/* ---- promo bonus (otomatis, tanpa kode): data dari /api/promo/bonus ---- */
+const bpDays=k=>{const a=(window.bonusPromos||[]).find(x=>x.plan===k);return a?(Number(a.bonus_days)||0):0};
+const accT=(k,b)=>{const d=PL[k].d;b=Number(b)||0;if(!d)return X("Lifetime","Seumur hidup");return b?(d+b)+" "+X("days","hari")+" ("+d+" + "+b+" "+X("bonus","bonus")+")":d+" "+X("days","hari")};
 /* ---- voucher ---- */
-const vOk=k=>{const v=st.v;if(!v||(v.plan&&v.plan!==k))return false;return v.type==="bonus"?k!=="perm":true};   /* voucher berlaku untuk paket ini (bonus tidak untuk Permanen) */
-const vbonus=k=>(vOk(k)&&st.v.type==="bonus")?(Math.max(0,Math.floor(Number(st.v.value)))||0):0;   /* tambahan hari, harga tetap */
-const vdisc=k=>{if(!vOk(k)||st.v.type==="bonus")return 0;const v=st.v,a=PL[k].a;const d=v.type==="percent"?Math.floor(a*v.value/100):v.value;return d>=a?a:Math.max(0,Math.min(d,a-1000))};
-const vUse=k=>vdisc(k)>0||vbonus(k)>0;
-const pbon=k=>{const q=window.promoData;return vbonus(k)||(q&&q.type==="bonus"&&q.plan===k?(Number(q.value)||0):0)};   /* bonus yang terlihat di label paket */
-const accT=(k,b)=>{const d=PL[k].d;if(!d)return X("Lifetime","Seumur hidup");return (d+(Number(b)||0))+" "+X("days","hari")+(b?" (+"+b+" "+X("bonus","bonus")+")":"")};
+const vdisc=k=>{const v=st.v;if(!v||(v.plan&&v.plan!==k))return 0;const a=PL[k].a;const d=v.type==="percent"?Math.floor(a*v.value/100):v.value;return d>=a?a:Math.max(0,Math.min(d,a-1000))};
 const vbox=()=>`<div style="margin:14px 0"><div class="vc-anim">${X("Have a voucher? Enter it here","Punya voucher? Masukin di sini")}</div>
  <div style="display:flex;gap:8px"><input id="spV" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${X("Voucher code","Kode voucher")}" data-t="${X("Voucher code","Kode voucher")}" value="${esc(st.vin||"")}" style="flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--ln2);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:16px;text-transform:uppercase">
  <button type="button" data-act="voucher" style="padding:0 18px;border-radius:12px;border:1px solid rgba(255,179,186,.55);background:rgba(255,42,61,.18);color:#fff;font:inherit;font-weight:700;cursor:pointer"><span class="vc-txt">${st.v?X("Remove","Hapus"):X("Apply","Pakai")}</span></button></div>
- <div style="margin-top:8px;font-size:12.5px;color:#ffb3ba">${st.v?(vUse(st.plan)?`✓ ${esc(st.v.code)}: ${vbonus(st.plan)?"+"+vbonus(st.plan)+" "+X("days bonus","hari bonus"):"− "+rp(vdisc(st.plan))}`:X("This voucher is not valid for this plan.","Voucher ini tidak berlaku untuk paket ini.")):esc(st.vmsg||"")}</div></div>`;
+ <div style="margin-top:8px;font-size:12.5px;color:#ffb3ba">${st.v?(vdisc(st.plan)?`✓ ${esc(st.v.code)}: − ${rp(vdisc(st.plan))}`:X("This voucher is not valid for this plan.","Voucher ini tidak berlaku untuk paket ini.")):esc(st.vmsg||"")}</div></div>`;
 async function applyVoucher(){
  if(st.v){st.v=null;st.vin="";st.vmsg=""}
  else{
@@ -5306,7 +5304,7 @@ function ledger(base,total){
 }
 function orderRows(o){
  const pk=o.plan||st.plan,p=PL[pk];
- return rows([[X("Plan","Paket"),esc(pn(pk))],[X("Access","Akses"),esc(accT(pk,Number(o.bonus_days)||0))],[X("Discord top","Discord atas"),esc(o.username||st.username||"–")],[X("Discord below","Discord bawah"),esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Payment","Pembayaran"),"QRIS"]])+ledger(p.a-(Number(o.discount)||0),o.amount!=null?Number(o.amount):tot(p.a));
+ return rows([[X("Plan","Paket"),esc(pn(pk))],[X("Access","Akses"),esc(accT(pk,o.bonus_days))],[X("Discord top","Discord atas"),esc(o.username||st.username||"–")],[X("Discord below","Discord bawah"),esc(o.discord||st.discord||"–")],["Gmail",esc(o.email||st.email||"–")],[X("Payment","Pembayaran"),"QRIS"]])+ledger(p.a-(Number(o.discount)||0),o.amount!=null?Number(o.amount):tot(p.a));
 }
 const AR='<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const payBtn=()=>st.busy?'<span class="sp-spin"></span>':`${I.lock}${X("Pay ","Bayar ")}${rp(tot(PL[st.plan].a-vdisc(st.plan)))}${AR}`;
@@ -5321,12 +5319,12 @@ const frame=h=>h;
 
 /* ---- step 1 ---- */
 function s1(){
- const p=PL[st.plan],price=p.a-vdisc(st.plan),T=tot(price),acc=k=>accT(k,vbonus(k));
+ const p=PL[st.plan],price=p.a-vdisc(st.plan),T=tot(price),acc=k=>accT(k,bpDays(k));
  main.innerHTML=title(X("Checkout","Checkout"),X("Complete your order in under a minute.","Selesaikan pesananmu kurang dari semenit."))+`<div class="lx-grid">
   <div class="lx-col">
    <section class="lx-card"><div class="lx-sh"><i>${I.key}</i><div><h2>${X("Choose your plan","Pilih paketmu")}</h2><p>${X("Premium Lua access, one-time payment.","Akses Lua Premium, bayar sekali.")}</p></div></div>
     ${pass()}
-    <div class="lx-plans">${Object.keys(PL).map(k=>`<button type="button" class="sp-pl${k===st.plan?" on":""}" data-act="plan" data-k="${k}">${PL[k].hot?`<i>${X("POPULAR","POPULER")}</i>`:""}<b>${esc(pn(k))}${pbon(k)?" + "+pbon(k):""}</b><em>${rp(PL[k].a)}</em></button>`).join("")}</div></section>
+    <div class="lx-plans">${Object.keys(PL).map(k=>`<button type="button" class="sp-pl${k===st.plan?" on":""}" data-act="plan" data-k="${k}">${PL[k].hot?`<i>${X("POPULAR","POPULER")}</i>`:""}<b>${esc(pn(k))}${bpDays(k)?" + "+bpDays(k):""}</b><em>${rp(PL[k].a)}</em></button>`).join("")}</div></section>
    <section class="lx-card"><div class="lx-sh"><i>${I.user}</i><div><h2>${X("Your details","Data kamu")}</h2><p>${X("Support runs on Discord, your key is also emailed.","Support lewat Discord, key juga dikirim ke email.")}</p></div></div>
     <div>
      <div style="margin-bottom:14px"><button type="button" class="sp-btn alt" data-act="dc">${st.dc?X("Change Discord account","Ganti akun Discord"):X("Authorize Discord (auto fill)","Authorize Discord (isi otomatis)")}</button>
@@ -5391,7 +5389,7 @@ function s2(){
    <div><div class="bb-ico" style="margin:0 auto 12px">${I.key}</div><div class="bb-name">VrilzHub Premium</div><div class="bb-sub">${X("Plan","Paket")} ${esc(pn(pk))}</div></div>
    <div class="bb-amt"><small>${X("Total payment","Total pembayaran")}</small><div class="sp-amt" data-cu="${total}">${rp(total)}</div></div>
    <div class="bb-grid">
-    ${tile(X("Access","Akses"),esc(accT(pk,Number(o.bonus_days)||0)))}${tile(X("Key price","Harga key"),rp(base))}
+    ${tile(X("Access","Akses"),esc(accT(pk,o.bonus_days)))}${tile(X("Key price","Harga key"),rp(base))}
     ${tile(X("Discord top","Discord atas"),esc(o.username||st.username||"–"),"wide")}
     ${tile(X("Discord below","Discord bawah"),esc(o.discord||st.discord||"–"))}${tile("Gmail",esc(o.email||st.email||"–"))}
     ${tile(X("Website tax","Pajak website"),"+ "+rp(fee),"tax")}${tile(X("Order","Pesanan"),esc(o.order_id))}
@@ -5481,7 +5479,7 @@ async function createOrder(){
  if(!GM.test(st.email)){st.err=X("Use an active Gmail (@gmail.com).","Pakai Gmail aktif (@gmail.com).");const e=document.getElementById("spErr");if(e)e.textContent=st.err;return}
  st.err="";st.busy=true;
  const bt=document.getElementById("spPay"),er=document.getElementById("spErr");if(er)er.textContent="";if(bt){bt.disabled=true;bt.innerHTML=payBtn()}
- const d=await api("/api/shop/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:st.plan,username:st.username,discord:st.discord,email:st.email,method:"qris",bank_code:"",voucher:vUse(st.plan)?st.v.code:""})});
+ const d=await api("/api/shop/order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:st.plan,username:st.username,discord:st.discord,email:st.email,method:"qris",bank_code:"",voucher:vdisc(st.plan)?st.v.code:""})});
  st.busy=false;
  if(!d.success){st.err=d.message||X("Failed to create order.","Gagal membuat pesanan.");render();return}
  st.order={order_id:d.order_id,token:d.token,pay_url:d.pay_url,qr_url:d.qr_url,pay_info:d.pay_info,method:"qris",bank_code:"",amount:d.amount,discount:d.discount,bonus_days:d.bonus_days,expires_at:d.expires_at,plan:st.plan,username:st.username,discord:st.discord,email:st.email};
@@ -5583,20 +5581,11 @@ document.querySelectorAll("#spV").forEach(el=>{const t=el.dataset.t||"",c=docume
 if(el.tagName==="INPUT")el.placeholder=c;else el.textContent=c})},220)})();
 </script>
 <script>
-const BONUS_PLAN_DAYS={"3d":3,"10d":6,"15d":10,"30d":25};
-function bonusOn(p,k){return p&&p.type==="bonus"&&p.plan===k?(Number(p.value)||0):0}
-function paintBonusCards(p){
- const sw=(t,n)=>t.replace(/^(\d+)(?: \+ \d+)?/,n?"$1 + "+n:"$1");
- document.querySelectorAll("#plansMq [data-buy]").forEach(b=>{const c=b.closest(".plan"),h=c&&c.querySelector("h3");if(h)h.textContent=sw(h.textContent,bonusOn(p,b.dataset.buy))});
- document.querySelectorAll("[data-bp]").forEach(b=>{const s=b.querySelector("small");if(s)s.textContent=sw(s.textContent,bonusOn(p,b.dataset.bp))});
-}
-function paintPromo(p){const el=document.getElementById("pm");el.hidden=!p;paintBonusCards(p);if(!p)return;
+function paintPromo(p){const el=document.getElementById("pm");el.hidden=!p;if(!p)return;
 window.promoData=p;
 const v=p.type==="percent"?p.value+"%":"Rp"+Number(p.value).toLocaleString("id-ID");
 document.getElementById("pmTitle").textContent=X("Redeem a voucher using this code","Tukarkan voucher menggunakan kode");
-const pd=BONUS_PLAN_DAYS[p.plan];
-document.getElementById("pmOff").textContent=p.type==="bonus"?(pd?X(pd+" + "+p.value+" Days",pd+" + "+p.value+" Hari"):X("+"+p.value+" days bonus","Bonus +"+p.value+" hari")):X(v+" OFF","Diskon "+v);
-document.getElementById("pmBtn").dataset.buy=p.plan||"30d";
+document.getElementById("pmOff").textContent=X(v+" OFF","Diskon "+v);
 document.getElementById("pmBtn").textContent=X("Use it now","Pakai sekarang");
 document.getElementById("pmCode").textContent=p.code}
 /* cek promo tiap 5 detik supaya berubah tanpa refresh */
@@ -6214,5 +6203,21 @@ function replyTree(reps){var ids={},by={};reps.forEach(function(x){ids[x.id]=1;b
  .btn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 </style>
+<script>
+/* ---- promo bonus: tampilkan "3 + 2" di kartu paket dan pilihan paket; ambil data tiap 10 detik ---- */
+(function(){
+ const sw=(t,n)=>t.replace(/^(\d+)(?: \+ \d+)?/,n?"$1 + "+n:"$1");
+ const bonusFor=k=>{const a=(window.bonusPromos||[]).find(x=>x.plan===k);return a?(Number(a.bonus_days)||0):0};
+ function setText(el,t){if(el.textContent!==t)el.textContent=t}
+ function paintBonus(){
+  document.querySelectorAll("[data-buy]").forEach(b=>{const c=b.closest(".plan,.vd-row"),h=c&&c.querySelector("h3");if(h)setText(h,sw(h.textContent,bonusFor(b.dataset.buy)))});
+  document.querySelectorAll("[data-bp]").forEach(b=>{const s=b.querySelector("small");if(s)setText(s,sw(s.textContent,bonusFor(b.dataset.bp)))});
+ }
+ let raf=0;
+ new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paintBonus()})}).observe(document.body,{childList:true,subtree:true});
+ async function load(){try{const r=await fetch("/api/promo/bonus",{cache:"no-store"});const d=await r.json();if(d&&d.success){window.bonusPromos=d.promos||[];paintBonus()}}catch(e){}}
+ load();setInterval(load,10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+})();
+</script>
 </body>
 </html>
