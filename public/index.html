@@ -3201,8 +3201,8 @@ function openMsgMenu(m){
  };
  cwin.appendChild(wrap);main();m._el.style.visibility="hidden";
 }
-/* tampilan reply maksimal 10 kata, tanpa koma; teks lengkap tetap dikirim ke asisten */
-const shortQ=t=>{const w=String(t).replace(/,(?!\d)/g," ").split(/\s+/).filter(Boolean);return w.length>10?w.slice(0,10).join(" ").replace(/[.:;!?\-]+$/,"").trimEnd()+"....":w.join(" ")};
+/* tampilan reply maksimal 15 kata, tanpa koma; teks lengkap tetap dikirim ke asisten */
+const shortQ=t=>{const w=String(t).replace(/,(?!\d)/g," ").split(/\s+/).filter(Boolean);return w.length>15?w.slice(0,15).join(" ").replace(/[.:;!?\-]+$/,"").trimEnd()+"....":w.join(" ")};
 function setReply(m){
  replyTo=m?{who:m.w,text:msgText(m).slice(0,4000)}:null;
  let bar=document.querySelector("#creply");
