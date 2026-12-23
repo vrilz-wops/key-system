@@ -1,4 +1,3 @@
-import { connect } from "cloudflare:sockets";
 const JSON_HEADERS = {
     "Content-Type": "application/json; charset=UTF-8",
     "Cache-Control": "no-store"
@@ -2629,8 +2628,8 @@ async function adminSaveSettings(request, env) {
 }
 
 /* =========================================
-   AKUN USER (register + kode email SMTP Hostinger, login, balance waktu)
-   Secrets: SMTP_PASS (password mailbox); SMTP_USER opsional (+ ADMIN_SESSION_SECRET yang sudah ada)
+   AKUN USER (register + kode email via Resend, login, balance waktu)
+   Secrets: RESEND_API_KEY; MAIL_FROM opsional (+ ADMIN_SESSION_SECRET yang sudah ada)
 ========================================= */
 
 const USER_SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
@@ -2666,52 +2665,17 @@ async function hashPassword(password, salt) {
     return base64url(bits);
 }
 
-// SMTP minimal lewat TCP socket Cloudflare (Hostinger 465 / TLS). Butuh password mailbox.
+// Kirim email lewat HTTP API Resend. (SMTP Hostinger tidak bisa dari Worker: smtp.hostinger.com ada di IP Cloudflare, TCP ke situ diblokir.)
 async function sendMail(env, to, subject, html) {
-    const user = env.SMTP_USER || "support@vrilzhub.xyz";
-    if (!env.SMTP_PASS) throw new Error("SMTP belum dikonfigurasi");
-    const sock = connect({ hostname: "smtp.hostinger.com", port: 465 }, { secureTransport: "on" });
-    const w = sock.writable.getWriter(), r = sock.readable.getReader();
-    const enc = new TextEncoder(), dec = new TextDecoder();
-    let buf = "";
-    const reply = async () => {
-        for (;;) {
-            if (buf.endsWith("\r\n")) {
-                const lines = buf.split("\r\n");
-                if (/^\d{3} /.test(lines[lines.length - 2])) { const out = buf; buf = ""; return out; }
-            }
-            const { value, done } = await r.read();
-            if (done) throw new Error("SMTP terputus");
-            buf += dec.decode(value);
-        }
-    };
-    const cmd = async (line, ok) => {
-        await w.write(enc.encode(line + "\r\n"));
-        const x = await reply();
-        if (!x.startsWith(ok)) throw new Error("SMTP: " + x.trim());
-    };
-    try {
-        if (!(await reply()).startsWith("220")) throw new Error("SMTP greeting gagal");
-        await cmd("EHLO vrilzzhub", "250");
-        await cmd("AUTH LOGIN", "334");
-        await cmd(btoa(user), "334");
-        await cmd(btoa(unescape(encodeURIComponent(env.SMTP_PASS))), "235");
-        await cmd(`MAIL FROM:<${user}>`, "250");
-        await cmd(`RCPT TO:<${to}>`, "250");
-        await cmd("DATA", "354");
-        const b64 = btoa(unescape(encodeURIComponent(html))).replace(/(.{76})/g, "$1\r\n");
-        const msg = [
-            `From: VRILZZHUB <${user}>`, `To: ${to}`,
-            `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
-            `Message-ID: <${crypto.randomUUID()}@${user.split("@")[1]}>`,
-            `Subject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`,
-            "MIME-Version: 1.0", "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64
-        ].join("\r\n");
-        await cmd(msg + "\r\n.", "250");
-        try { await w.write(enc.encode("QUIT\r\n")); } catch {}
-    } finally {
-        try { await sock.close(); } catch {}
-    }
+    const from = env.MAIL_FROM || "support@vrilzhub.xyz";
+    if (!env.RESEND_API_KEY) throw new Error("RESEND_API_KEY belum diisi");
+    const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: `VRILZZHUB <${from}>`, to: [to], subject, html }),
+        signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) throw new Error("Resend " + res.status + ": " + (await res.text()).slice(0, 300));
 }
 
 function emailTemplate(code, username) {
@@ -2794,7 +2758,7 @@ async function authRegister(request, env) {
             .bind(email, username, salt, await hashPassword(password, salt), await hmacSign(email + ":" + code, env.ADMIN_SESSION_SECRET), now + CODE_TTL_MS, now).run();
 
         try { await sendMail(env, email, "VRILZZHUB verification code", emailTemplate(code, username)); }
-        catch (e) { return json({ success: false, message: "Gagal mengirim email. Cek konfigurasi SMTP." }, 502); }
+        catch (e) { console.error("sendMail register:", e.message); return json({ success: false, message: "Gagal mengirim email. Coba lagi nanti." }, 502); }
         return json({ success: true, message: "Kode verifikasi dikirim ke email kamu." });
     } catch { return json({ success: false, message: "Registrasi gagal." }, 500); }
 }
@@ -4011,7 +3975,7 @@ async function fulfillOrder(env, order) {
     try { await syncDiscordRoles(env, order.order_id); } catch {}
 
     // Salinan key ke Gmail pembeli (cadangan kalau halaman tertutup). Gagal kirim tidak membatalkan order.
-    try { await sendMail(env, order.email, "VRILZZHUB Premium key", keyEmailTemplate(order, p, newKey)); } catch {}
+    try { await sendMail(env, order.email, "VRILZZHUB Premium key", keyEmailTemplate(order, p, newKey)); } catch (e) { console.error("sendMail premium key:", e.message); }
     return true;
 }
 
