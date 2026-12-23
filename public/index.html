@@ -3197,8 +3197,8 @@ function openMsgMenu(m){
  };
  cwin.appendChild(wrap);main();m._el.style.visibility="hidden";
 }
-/* tampilan reply dipotong 20 huruf; teks lengkap tetap dikirim ke asisten */
-const shortQ=t=>{const a=Array.from(String(t).replace(/\s+/g," ").trim());return a.length>20?a.slice(0,20).join("").trimEnd()+".....":a.join("")};
+/* tampilan reply maksimal 10 kata, tanpa koma; teks lengkap tetap dikirim ke asisten */
+const shortQ=t=>{const w=String(t).replace(/,(?!\d)/g," ").split(/\s+/).filter(Boolean);return w.length>10?w.slice(0,10).join(" ").replace(/[.:;!?\-]+$/,"").trimEnd()+"....":w.join(" ")};
 function setReply(m){
  replyTo=m?{who:m.w,text:msgText(m).slice(0,4000)}:null;
  let bar=document.querySelector("#creply");
@@ -3286,6 +3286,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #creply button:active{transform:scale(.9)}
 .cm .cquote{flex:none;border-radius:13px;padding:7px 11px 7px 16px;margin-bottom:8px;opacity:1;text-shadow:none;max-height:52px;box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.22)}
 #creply::after,.cm .cquote::after{content:"";position:absolute;left:6px;top:9px;bottom:9px;width:3px;border-radius:3px;background:linear-gradient(#ffd9dc,#ff2a3d);box-shadow:0 0 8px rgba(255,42,61,.8)}
+#creply span{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.45}
+.cm .cquote{max-height:none;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){#creply,#creply::before,.cm .cquote::before{animation:none}}
 @media (prefers-reduced-motion:reduce){#cwin #cask::before{animation:none}}
 </style>`);
