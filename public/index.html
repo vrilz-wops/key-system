@@ -3198,7 +3198,7 @@ function openMsgMenu(m){
  cwin.appendChild(wrap);main();m._el.style.visibility="hidden";
 }
 function setReply(m){
- replyTo=m?{who:m.w,text:msgText(m).slice(0,300)}:null;
+ replyTo=m?{who:m.w,text:msgText(m).slice(0,4000)}:null;
  let bar=document.querySelector("#creply");
  if(!replyTo){bar?.remove();return}
  if(!bar){bar=document.createElement("div");bar.id="creply";$("#cask").before(bar)}
@@ -3284,6 +3284,11 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #creply button:active{transform:scale(.9)}
 .cm .cquote{flex:none;border-radius:13px;padding:7px 11px 7px 16px;margin-bottom:8px;opacity:1;text-shadow:none;max-height:52px;box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.22)}
 #creply::after,.cm .cquote::after{content:"";position:absolute;left:6px;top:9px;bottom:9px;width:3px;border-radius:3px;background:linear-gradient(#ffd9dc,#ff2a3d);box-shadow:0 0 8px rgba(255,42,61,.8)}
+/* isi reply tampil penuh */
+.cm .cquote{max-height:none;white-space:pre-line;overflow-wrap:anywhere}
+#creply{align-items:flex-start}
+#creply span{white-space:pre-line;overflow-wrap:anywhere;text-overflow:clip;line-height:1.45;padding:4px 0;max-height:38vh;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.cwin:has(#creply) .cq{display:none}
 @media(prefers-reduced-motion:reduce){#creply,#creply::before,.cm .cquote::before{animation:none}}
 @media (prefers-reduced-motion:reduce){#cwin #cask::before{animation:none}}
 </style>`);
@@ -6184,5 +6189,13 @@ function replyTree(reps){var ids={},by={};reps.forEach(function(x){ids[x.id]=1;b
  load();
 })();
 </script>
+<style id="vz-hp-ringan">
+/* HP: kurangi beban GPU supaya layar tidak berkedip gelap */
+@media (pointer:coarse),(max-width:860px){
+ .orb,.beams,.aur,.plan::after,.plan.hot::after,.gen::before,.cta::after,.dk::after{animation:none!important}
+ .orb{filter:none!important;background:radial-gradient(closest-side,rgba(255,42,61,.22),transparent)!important}
+ .btn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+</style>
 </body>
 </html>
