@@ -2629,8 +2629,8 @@ async function adminSaveSettings(request, env) {
 }
 
 /* =========================================
-   AKUN USER (register + kode email Gmail SMTP, login, balance waktu)
-   Secrets: GMAIL_USER, GMAIL_APP_PASSWORD (+ ADMIN_SESSION_SECRET yang sudah ada)
+   AKUN USER (register + kode email SMTP Hostinger, login, balance waktu)
+   Secrets: SMTP_PASS (password mailbox); SMTP_USER opsional (+ ADMIN_SESSION_SECRET yang sudah ada)
 ========================================= */
 
 const USER_SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
@@ -2666,10 +2666,11 @@ async function hashPassword(password, salt) {
     return base64url(bits);
 }
 
-// SMTP minimal lewat TCP socket Cloudflare (Gmail 465 / TLS). Butuh App Password Gmail.
+// SMTP minimal lewat TCP socket Cloudflare (Hostinger 465 / TLS). Butuh password mailbox.
 async function sendMail(env, to, subject, html) {
-    if (!env.GMAIL_USER || !env.GMAIL_APP_PASSWORD) throw new Error("SMTP belum dikonfigurasi");
-    const sock = connect({ hostname: "smtp.gmail.com", port: 465 }, { secureTransport: "on" });
+    const user = env.SMTP_USER || "support@vrilzhub.xyz";
+    if (!env.SMTP_PASS) throw new Error("SMTP belum dikonfigurasi");
+    const sock = connect({ hostname: "smtp.hostinger.com", port: 465 }, { secureTransport: "on" });
     const w = sock.writable.getWriter(), r = sock.readable.getReader();
     const enc = new TextEncoder(), dec = new TextDecoder();
     let buf = "";
@@ -2693,14 +2694,16 @@ async function sendMail(env, to, subject, html) {
         if (!(await reply()).startsWith("220")) throw new Error("SMTP greeting gagal");
         await cmd("EHLO vrilzzhub", "250");
         await cmd("AUTH LOGIN", "334");
-        await cmd(btoa(env.GMAIL_USER), "334");
-        await cmd(btoa(env.GMAIL_APP_PASSWORD.replace(/\s+/g, "")), "235");
-        await cmd(`MAIL FROM:<${env.GMAIL_USER}>`, "250");
+        await cmd(btoa(user), "334");
+        await cmd(btoa(unescape(encodeURIComponent(env.SMTP_PASS))), "235");
+        await cmd(`MAIL FROM:<${user}>`, "250");
         await cmd(`RCPT TO:<${to}>`, "250");
         await cmd("DATA", "354");
         const b64 = btoa(unescape(encodeURIComponent(html))).replace(/(.{76})/g, "$1\r\n");
         const msg = [
-            `From: VRILZZHUB <${env.GMAIL_USER}>`, `To: ${to}`,
+            `From: VRILZZHUB <${user}>`, `To: ${to}`,
+            `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
+            `Message-ID: <${crypto.randomUUID()}@${user.split("@")[1]}>`,
             `Subject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(subject)))}?=`,
             "MIME-Version: 1.0", "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64
         ].join("\r\n");
@@ -2791,7 +2794,7 @@ async function authRegister(request, env) {
             .bind(email, username, salt, await hashPassword(password, salt), await hmacSign(email + ":" + code, env.ADMIN_SESSION_SECRET), now + CODE_TTL_MS, now).run();
 
         try { await sendMail(env, email, "VRILZZHUB verification code", emailTemplate(code, username)); }
-        catch (e) { return json({ success: false, message: "Gagal mengirim email. Cek konfigurasi SMTP Gmail." }, 502); }
+        catch (e) { return json({ success: false, message: "Gagal mengirim email. Cek konfigurasi SMTP." }, 502); }
         return json({ success: true, message: "Kode verifikasi dikirim ke email kamu." });
     } catch { return json({ success: false, message: "Registrasi gagal." }, 500); }
 }
