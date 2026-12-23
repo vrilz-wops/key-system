@@ -3125,6 +3125,8 @@ function paintTr(m){
  const only=trAuto&&!!m.trByAuto&&!m.trErr&&!!(m.tr||m.trBusy);
  if(only)[...d.childNodes].forEach(n=>{if(n.nodeType===3?n.textContent.trim():n.matches(".ctext,.hi-t,.hi-d")){const w=document.createElement("span");w.className="corig";n.replaceWith(w);w.appendChild(n)}});
  d.classList.toggle("tronly",only);
+ /* balasan berkartu (loader): terjemahan tetap di atas kartu kalau aslinya juga diawali teks */
+ if(only&&box){const card=d.querySelector(":scope>:not(.corig):not(.ctr):not(.cquote)");if(card?.previousElementSibling?.classList.contains("corig"))d.insertBefore(box,card)}
  const to=d.offsetHeight;
  let an=null;if(from&&to!==from&&d.isConnected&&!calm)an=d.animate([{height:from+"px",overflow:"hidden"},{height:to+"px",overflow:"hidden"}],{duration:240,easing:"cubic-bezier(.25,.8,.35,1)"});
  if(stick&&to>from){const go=()=>{if(chatPin)cbody.scrollTo({top:cbody.scrollHeight,behavior:"smooth"})};an?an.finished.then(go,()=>{}):setTimeout(go,0)}
@@ -3225,6 +3227,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .cm.tronly>.ctr.busy>small{display:block}
 .cm.tronly>.ctr.busy>div{display:none}
 .cm.tronly>.btn{margin-top:8px}
+.cwin .cm.wide>.ctr{margin:0;padding:11px 14px;background:var(--s2);border:1px solid var(--ln);border-radius:16px;border-bottom-left-radius:5px;font-size:13.5px;line-height:1.5}
 .ctr.busy>div{opacity:.4}
 #cmenu .cm-card>*{animation:cmin .2s ease-out}
 @keyframes cmin{from{opacity:0;transform:translateY(5px)}}
