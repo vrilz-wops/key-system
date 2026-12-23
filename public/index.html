@@ -2349,7 +2349,9 @@ async function checkMission(){
 /* ===== 2-step mission popup ===== */
 const LINKS={yt:"https://youtube.com/@vrilzwxploit?si=qB6CQDX8PwVlN5fR",vid:"https://youtu.be/Z-njProRzqk?si=MweatKDd67QJ9p08",dc:"https://discord.gg/KFmbSwHNT"};
 const mback=$("#mback"),mbox=$("#mbox");
-function rateDue(){try{return Date.now()-(+localStorage.getItem("vh_rt_at")||0)>=7*24*3600*1000}catch(e){return true}}
+/* step rating: seminggu sekali, atau lagi kalau admin reset */
+let RT_RESET=0;
+function rateDue(){try{const at=+localStorage.getItem("vh_rt_at")||0;return at<=RT_RESET||Date.now()-at>=7*24*3600*1000}catch(e){return true}}
 function mkTasks(){var a=[{k:"yt",opened:false,done:false,busy:false},{k:"vid",opened:false,done:false,busy:false},{k:"dc",opened:false,done:false,busy:false}];if(rateDue())a.push({k:"rt",opened:false,done:false,busy:false});return a}
 let tasks=mkTasks();
 const STAY_MS=5000;let awayTask=null,awayMs=0,hiddenAt=0,hiddenVis=false,lastTick=Date.now(),REQ=1;
@@ -2483,6 +2485,7 @@ startMission.addEventListener("click",async()=>{
  await loadLinks();
  let s=null;try{s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json()}catch(e){}
  if(s&&s.required)REQ=s.required;
+ RT_RESET=Number(s&&s.rating_reset_at)||0;
  if(s&&s.banned){showBanned(s.remaining_ms);return}
  if(s&&s.verified&&!(s.cooldown&&s.remaining_ms>0)){goCreateKey();return}
  openModal();
@@ -6016,7 +6019,7 @@ function teksNgawur(t) {
    .then(function(r){return r.json()}).then(function(d){
     if(!d.success){err.textContent=d.message||tr("Failed to send rating.","Gagal mengirim rating.");return}
     try{localStorage.setItem("vh_rt_user",u)}catch(e){}
-    mine=u;try{localStorage.setItem("vh_rt_at",String(Date.now()))}catch(e){}$("rtMsg").value="";$("rtCnt").textContent="0";setPick(0);
+    mine=u;try{localStorage.setItem("vh_rt_at",String(d.at||Date.now()))}catch(e){}$("rtMsg").value="";$("rtCnt").textContent="0";setPick(0);
     say(d.message||tr("Thanks! Your rating was sent.","Terima kasih! Ratingmu terkirim."));
     close();if(window.vhRtPageRefresh)window.vhRtPageRefresh();document.dispatchEvent(new CustomEvent("vh:rated"));
    }).catch(function(){err.textContent=tr("Network error. Try again.","Jaringan bermasalah. Coba lagi.")})
