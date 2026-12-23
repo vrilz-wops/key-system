@@ -256,7 +256,10 @@ td.id{font:600 11.5px var(--mono);color:var(--dim)}
 /* ===== Rating ===== */
 .main[data-view=ratings]>#ratings{display:block;animation:in .35s ease}
 #ratings .rtstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
-#ratings .rtstats .stat{padding:18px 20px}
+#ratings .rtstats .stat{display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px}
+#ratings .rtstep{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-bottom:14px}
+#ratings .rtstep>div{flex:1 1 320px;min-width:0}#ratings .rtstep h3{margin-bottom:0}#ratings .rtstep form{display:flex;gap:10px;flex-wrap:wrap;width:100%;padding-top:14px;border-top:1px solid var(--ln)}#ratings .rtstep form input{flex:1 1 220px;width:auto}#ratings .rtstep .hint{min-height:0;margin:8px 0 0}
+@media(max-width:520px){#ratings .rtstep .btn{width:100%}#ratings .rtstep form input{flex-basis:100%}}
 #ratings .rtdist{display:grid;gap:9px;margin:4px 0 0}
 #ratings .rtd{display:grid;grid-template-columns:38px minmax(0,1fr) 34px;align-items:center;gap:12px;color:var(--mu);font-size:12px;font-weight:600}
 #ratings .rtd b{color:#fff}
@@ -746,7 +749,12 @@ th,td{padding:13px 12px}
   <!-- RATING -->
   <div class="panel card" id="ratings">
    <div class="ph"><h2>Rating</h2><button id="rtDelAll" class="btn dangerline" type="button">Hapus semua rating</button></div>
-   <p class="sub">Pantau rating dan masukan yang dikirim pengunjung dari halaman index. Satu IP hanya bisa mengirim satu rating per 24 jam. Kamu bisa menghapus rating yang tidak pantas, dan mencatat rating dari pengguna asli yang memberi masukan lewat Discord (di index rating itu tampil dengan label “via Discord”).</p>
+   <p class="sub">Pantau rating dan masukan yang dikirim pengunjung dari halaman index. Satu IP maksimal mengirim 5 rating per 24 jam. Kamu bisa menghapus rating yang tidak pantas, dan mencatat rating dari pengguna asli yang memberi masukan lewat Discord (di index rating itu tampil dengan label “via Discord”).</p>
+   <div class="abox mass rtstep"><div><h3>Step rating di misi</h3>
+     <div class="hint">Normalnya user diminta rating seminggu sekali. Setelah direset, semua user diminta rating lagi saat jalanin misi. Rating yang sudah masuk tidak dihapus.</div>
+     <div class="hint" id="rtStepInfo" role="status">Memuat…</div></div>
+    <button class="btn" type="button" id="rtStepReset">Reset semua user</button>
+    <form id="rtStepOne"><input id="rtStepUser" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username Discord" aria-label="Username Discord"><button class="btn ghost" type="submit">Reset user ini</button></form></div>
    <div class="rtstats">
     <div class="stat card"><div class="l">Total rating</div><div class="v" id="rtTotal">0</div></div>
     <div class="stat card"><div class="l">Pemberi masukan (orang)</div><div class="v" id="rtPeople">0</div></div>
@@ -1454,6 +1462,7 @@ $("cdBody").addEventListener("click",e=>{
 function rtStarsA(n){return "★".repeat(n)+"<i>"+"★".repeat(5-n)+"</i>"}
 function renderRt(d){
  const sm=d.summary,rs=d.ratings||[];
+ $("rtStepInfo").textContent=d.step_reset_at===undefined?"Fitur reset butuh worker.js terbaru.":d.step_reset_at?"Terakhir direset: "+new Date(d.step_reset_at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})+" WIB":"Belum pernah direset.";
  $("rtTotal").textContent=sm.total;$("rtPeople").textContent=sm.people;$("rtAvgA").textContent=sm.total?sm.average.toFixed(1):"0.0";$("rtFive").textContent=sm.counts[4];
  const mx=Math.max(1,...sm.counts);
  $("rtDistA").innerHTML=[5,4,3,2,1].map(n=>`<div class="rtd"><b>${n} ★</b><div class="bar2"><i style="width:${Math.round(sm.counts[n-1]/mx*100)}%"></i></div><span>${sm.counts[n-1]}</span></div>`).join("");
@@ -1475,6 +1484,20 @@ $("rtaAdd").addEventListener("click",async()=>{
  try{const{d}=await api("/api/admin/ratings/add",{method:"POST",body:JSON.stringify({username,stars,message})});toast(d.message||(d.success?"Selesai":"Gagal"));if(d.success){$("rtaUser").value="";$("rtaMsg").value="";loadRatings()}}catch(e){toast("Gagal menambah rating")}
 });
 $("rtReload").addEventListener("click",loadRatings);
+$("rtStepOne").addEventListener("submit",async e=>{e.preventDefault();
+ const username=$("rtStepUser").value.trim().replace(/^@/,""),b=e.target.querySelector("button");
+ if(!username)return toast("Isi username Discord dulu.");
+ if(!(await confirmBox("Reset step rating user?",username+" akan diminta menulis rating lagi di misi berikutnya.")))return;
+ b.disabled=true;
+ try{const{d}=await api("/api/admin/ratings/reset-step",{method:"POST",body:JSON.stringify({username})});toast(d.message||"Gagal mereset.");if(d.success)$("rtStepUser").value=""}catch(x){toast("Gagal mereset step rating.")}
+ b.disabled=false;
+});
+$("rtStepReset").addEventListener("click",async e=>{const b=e.currentTarget;
+ if(!(await confirmBox("Reset step rating?","Semua user akan diminta menulis rating lagi saat jalanin misi. Rating lama tetap ada.")))return;
+ b.disabled=true;
+ try{const{d}=await api("/api/admin/ratings/reset-step",{method:"POST",body:JSON.stringify({all:true})});toast(d.message||"Gagal mereset.");if(d.success)loadRatings()}catch(x){toast("Gagal mereset step rating.")}
+ b.disabled=false;
+});
 $("refreshBtn").addEventListener("click",loadRatings);
 document.querySelector('[data-go="ratings"]').addEventListener("click",loadRatings);
 
