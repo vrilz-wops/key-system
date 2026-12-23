@@ -709,7 +709,7 @@ footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
  background:linear-gradient(180deg,#1d0a0f,#0a0406) padding-box,conic-gradient(from var(--a),rgba(255,42,61,.15),var(--ac) 18%,#ffe3e6 28%,var(--ac) 38%,rgba(255,42,61,.15) 58%) border-box;
  animation:mspin 8s linear infinite;
  box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 80px rgba(255,42,61,.2)}
-.chat-open .cwin{animation:cin .25s ease-out,mspin 8s linear infinite}
+.chat-open .cwin{animation:cin .25s ease-out}
 .chd{position:relative;overflow:hidden;padding:15px 16px;background:linear-gradient(90deg,#3a0b15,#1c0a0e 70%,#2a0810);box-shadow:inset 0 1px rgba(255,255,255,.07)}
 .chd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
 .chd .mark{box-shadow:0 0 0 3px rgba(255,42,61,.14),0 0 24px rgba(255,42,61,.55),inset 0 1px rgba(255,255,255,.45)}
@@ -3103,9 +3103,15 @@ function msgText(m){
  if(m.k==="hi")return X("I'm your assistant. Tap a topic below or type your own question.","Saya asisten kamu. Pilih topik di bawah atau ketik pertanyaanmu sendiri.");
  const c=cdef(m.k,m.mo);return X(...(m.w==="me"?c.q:c.a));
 }
+/* ikut ke bawah HANYA kalau user memang di paling bawah; begitu digeser ke atas, jangan ditarik lagi */
+let chatPin=true,chatTop=0;
+{const c=document.querySelector("#cbody");
+ c.addEventListener("scroll",()=>{const t=c.scrollTop;if(c.scrollHeight-c.clientHeight-t<2)chatPin=true;else if(t<chatTop-1)chatPin=false;chatTop=t},{passive:true});
+ c.addEventListener("wheel",e=>{if(e.deltaY<0&&c.scrollTop>0)chatPin=false},{passive:true});
+ c.addEventListener("touchmove",()=>{chatPin=false},{passive:true});}
 function paintTr(m){
  const d=m._el;if(!d)return;let box=d.querySelector(":scope>.ctr");
- const from=d.offsetHeight,stick=cbody.scrollTop+cbody.clientHeight>=cbody.scrollHeight-40;
+ const from=d.offsetHeight,stick=chatPin;
  if(!m.tr&&!m.trBusy&&!m.trErr)box?.remove();
  else{
   if(!box){box=document.createElement("div");box.className="ctr";const h=document.createElement("small"),p=document.createElement("div"),b=document.createElement("button");
@@ -3115,11 +3121,15 @@ function paintTr(m){
   p.textContent=m.trErr||(m.tr?m.tr.text:"");
   b.textContent=X("Hide","Sembunyikan");b.hidden=!m.tr;
  }
+ /* terjemahan otomatis: teks asli diganti terjemahan (tombol & kartu tetap ada) */
+ const only=trAuto&&!!m.trByAuto&&!m.trErr&&!!(m.tr||m.trBusy);
+ if(only)[...d.childNodes].forEach(n=>{if(n.nodeType===3?n.textContent.trim():n.matches(".ctext,.hi-t,.hi-d")){const w=document.createElement("span");w.className="corig";n.replaceWith(w);w.appendChild(n)}});
+ d.classList.toggle("tronly",only);
  const to=d.offsetHeight;
- if(from&&to!==from&&d.isConnected&&!calm)d.animate([{height:from+"px",overflow:"hidden"},{height:to+"px",overflow:"hidden"}],{duration:240,easing:"cubic-bezier(.25,.8,.35,1)"});
- if(stick&&to>from)setTimeout(()=>cbody.scrollTo({top:cbody.scrollHeight,behavior:"smooth"}),250);
+ let an=null;if(from&&to!==from&&d.isConnected&&!calm)an=d.animate([{height:from+"px",overflow:"hidden"},{height:to+"px",overflow:"hidden"}],{duration:240,easing:"cubic-bezier(.25,.8,.35,1)"});
+ if(stick&&to>from){const go=()=>{if(chatPin)cbody.scrollTo({top:cbody.scrollHeight,behavior:"smooth"})};an?an.finished.then(go,()=>{}):setTimeout(go,0)}
 }
-async function translateMsg(m,lang){
+async function translateMsg(m,lang,auto){
  const text=msgText(m);if(!text||m.trBusy)return;m.trErr="";m.trs=m.trs||{};
  if(m.trSrc!==text){m.trs={};m.trSrc=text}
  if(m.trs[lang]){m.tr={lang,text:m.trs[lang]};paintTr(m);return}
@@ -3127,13 +3137,13 @@ async function translateMsg(m,lang){
  try{const r=await fetch("/api/ai/translate",{method:"POST",headers:{"Content-Type":"application/json",...apHeaders()},body:JSON.stringify({text,lang})});const d=await r.json().catch(()=>({}));
   if(d.success){m.trs[lang]=d.text;m.tr={lang,text:d.text}}else m.trErr=d.message||X("Translation failed.","Gagal menerjemahkan.")}
  catch(e){m.trErr=X("Connection failed.","Koneksi gagal.")}
- m.trBusy=false;paintTr(m);
+ m.trBusy=false;if(auto&&!trAuto)m.tr=null;paintTr(m);
 }
 function decorate(d,m,isLast){
  if(m.w==="sys")return d;m._el=d;
  if(m.q){const q=document.createElement("div");q.className="cquote";q.textContent=m.q.text;d.prepend(q)}
  paintTr(m);
- if(isLast&&trAuto&&trLang&&m.w==="bot"&&!m.err&&!m.tr&&!m.trBusy&&!m.trErr&&!m.trSkip&&m.k!=="hi")translateMsg(m,trLang);
+ if(isLast&&trAuto&&trLang&&m.w==="bot"&&!m.err&&!m.tr&&!m.trBusy&&!m.trErr&&!m.trSkip&&m.k!=="hi"){m.trByAuto=true;translateMsg(m,trLang,true)}
  if(m.w!=="bot"||m.k==="hi"||m.err)return d; // menu hanya untuk balasan asisten
  d.classList.add("hold");
  let t=null,x=0,y=0;const stop=()=>{clearTimeout(t);t=null;d.classList.remove("holding")};
@@ -3168,7 +3178,7 @@ function openMsgMenu(m){
   card.append(btn(X("Reply","Balas"),"reply",()=>{setReply(m);closeMsgMenu();$("#cin").focus()}));
   if(trLang)card.append(btn(X("Translate to ","Terjemahkan ke ")+trName(trLang,"id"),"globe",()=>run(trLang)));
   card.append(btn(trLang?X("Other language","Bahasa lain"):X("Translate","Terjemahkan"),trLang?"more":"globe",langs));
-  if(trLang)card.append(btn(X("Auto-translate","Terjemahan otomatis"),trAuto?"check":"auto",()=>{trAuto=!trAuto;trSave();main()},trAuto?"on":""));
+  if(trLang)card.append(btn(X("Auto-translate","Terjemahan otomatis"),trAuto?"check":"auto",()=>{trAuto=!trAuto;trSave();if(!trAuto)chatLog.forEach(x=>{if(x.trByAuto){x.tr=null;x.trErr="";x.trByAuto=false}});closeMsgMenu();renderChat()},trAuto?"on":""));
   card.append(btn(X("Copy","Salin"),"copy",()=>{navigator.clipboard?.writeText(msgText(m));closeMsgMenu()}));
   place();
  };
@@ -3208,6 +3218,13 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @keyframes cmshow{from{transform:scale(.9)}to{transform:scale(1)}}
 .cbody>.cm.still{animation:none!important}
 .ctr{transition:opacity .2s ease}
+.corig{display:contents}
+.cm.tronly>.corig{display:none}
+.cm.tronly>.ctr{margin:0;padding:0;border:0}
+.cm.tronly>.ctr>small,.cm.tronly>.ctr>button{display:none}
+.cm.tronly>.ctr.busy>small{display:block}
+.cm.tronly>.ctr.busy>div{display:none}
+.cm.tronly>.btn{margin-top:8px}
 .ctr.busy>div{opacity:.4}
 #cmenu .cm-card>*{animation:cmin .2s ease-out}
 @keyframes cmin{from{opacity:0;transform:translateY(5px)}}
@@ -3256,14 +3273,14 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @media (prefers-reduced-motion:reduce){#cwin #cask::before{animation:none}}
 </style>`);
 function renderChat(){
- const keep=cbody.scrollTop,had=cbody.querySelectorAll(":scope>.cm").length,stick=keep+cbody.clientHeight>=cbody.scrollHeight-40;
+ const keep=cbody.scrollTop,had=cbody.querySelectorAll(":scope>.cm").length,stick=chatPin,mineNew=chatLog[chatLog.length-1]?.w==="me";
  cbody.style.scrollBehavior="auto";
  cbody.innerHTML="";chatLog.forEach((m,i)=>{const e=mkMsg(m);if(i<had)e.classList.add("still");cbody.appendChild(decorate(e,m,i===chatLog.length-1))});
  {const last=cbody.lastElementChild,lm=chatLog[chatLog.length-1];
   if(last&&lm&&lm.w==="bot"&&lm.k&&lm.k!=="hi"&&(()=>{const c=cdef(lm.k,lm.mo);return c.plans||c.guide||c.hwid||c.lite||c.q10||c.keypro})())cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
   else cbody.scrollTop=cbody.scrollHeight}
  {const target=cbody.scrollTop;
-  if(chatLog.length<=had)cbody.scrollTop=stick?cbody.scrollHeight:keep;
+  if(chatLog.length<=had||(!stick&&!mineNew))cbody.scrollTop=stick?cbody.scrollHeight:keep;
   else{cbody.scrollTop=keep;cbody.style.scrollBehavior="";cbody.scrollTop=target}
   cbody.style.scrollBehavior=""}
  cq.innerHTML="";Object.keys(CHAT).filter(k=>cavail(k)).forEach(k=>{const b=document.createElement("button");b.type="button";const ic=document.createElement("span");ic.className="qi";ic.innerHTML=QI[k]||"";const tw=document.createElement("span");tw.className="qw";const qt=document.createElement("span");qt.className="qt";qt.textContent=X(...cdef(k).q);const qs=document.createElement("span");qs.className="qs";qs.textContent=X(...((aiModel==="1.0"&&QD10[k]?QD10[k]:QD[k])||["",""]));tw.append(qt,qs);b.append(ic,tw);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
@@ -3288,14 +3305,14 @@ function mkThink(q){
  let i=0;
  const paint=()=>{const t=X(...set[i]);el.textContent="";el.setAttribute("aria-label",t);
   [...t].forEach((c,j)=>{const sp=document.createElement("span");sp.textContent=c;sp.style.animationDelay=(j*(vh?18:pro?35:55))+"ms";el.appendChild(sp)});
-  cbody.scrollTop=cbody.scrollHeight};
+  if(chatPin)cbody.scrollTop=cbody.scrollHeight};
  paint();
  const timer=setInterval(()=>{if(!el.isConnected){clearInterval(timer);return}if(i<set.length-1){i++;paint()}},vh?650:pro?1300:900);
 }
 let chatImg=null;
 function photoBubble(d,m){const cap=d.textContent;d.textContent="";d.classList.add("pic");if(cap)d.classList.add("cap");
  const f=document.createElement("button");f.type="button";f.className="pf";f.setAttribute("aria-label",X("View photo","Lihat foto"));
- const g=new Image();g.alt="Foto";g.onload=()=>{cbody.scrollTop=cbody.scrollHeight};g.src=m.img;f.appendChild(g);f.addEventListener("click",()=>viewPhoto(m.img));
+ const g=new Image();g.alt="Foto";g.onload=()=>{if(chatPin)cbody.scrollTop=cbody.scrollHeight};g.src=m.img;f.appendChild(g);f.addEventListener("click",()=>viewPhoto(m.img));
  d.appendChild(f);if(cap){const c=document.createElement("div");c.className="vzc";c.textContent=cap;d.appendChild(c)}return d}
 function viewPhoto(u){const v=document.createElement("button");v.type="button";v.className="pview";v.setAttribute("aria-label",X("Close","Tutup"));const g=new Image();g.src=u;g.alt="Foto";v.appendChild(g);v.addEventListener("click",e=>{e.stopPropagation();v.remove()});document.body.appendChild(v);v.focus()}
 function setImg(u){chatImg=u;$("#cprev").hidden=!u;if(u){$("#cpimg").src=u;$("#cptxt").textContent=X("Photo ready","Foto siap dikirim")}}
@@ -3323,7 +3340,7 @@ $("#cask").addEventListener("submit",e=>{e.preventDefault();const i=$("#cin"),t=
 function setChat(open){
  document.body.classList.toggle("chat-open",open);cfab.setAttribute("aria-expanded",open);
  if(open&&!chatLog.length)chatLog.push({w:"bot",k:"hi",mo:aiModel});
- if(open)renderChat();
+ if(open){chatPin=true;renderChat()}
 }
 cfab.addEventListener("click",()=>setChat(!document.body.classList.contains("chat-open")));
 $("#cx").addEventListener("click",()=>setChat(false));
@@ -5612,7 +5629,7 @@ body.rb-hide .rb{opacity:0!important;transform:translateX(-130%)!important;point
 <style>
 /* asisten: header tidak boleh kegencet, hanya area pesan yang scroll */
 .cwin .chd,.cwin .cq,.cwin .cask{flex:none}
-.cwin .cbody{flex:1 1 0;min-height:0}
+.cwin .cbody{flex:1 1 0;min-height:0;overscroll-behavior:contain}
 @media(min-width:561px),(pointer:fine){
  .cwin{top:auto!important;bottom:90px!important;height:min(640px,calc(100vh - 170px))!important;max-height:none!important}
  .cwin .cq{gap:7px;padding:9px 12px 10px}
