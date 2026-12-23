@@ -4711,6 +4711,31 @@ function cleanRatingText(v, max) {
         .slice(0, max);
 }
 
+function teksNgawur(t) {
+    const umum = new Set(("yang yg ini itu nya dan di ke dari buat untuk utk sama udah sudah sdh belum blm gak ga gk ngga nggak enggak tidak tdk bisa bs bgt banget sangat aku saya gw gua gue lu lo kamu bang min kak admin bagus bgs mantap mantul keren kren oke ok good nice work works working lancar aman jalan cepat cepet lambat lemot susah gampang mudah suka puas jelek error eror bug fix tolong mohon makasih terima kasih thanks thank you script skrip sc key kunci game hub loader update premium free gratis fitur discord web situs roblox vrilz vrilzz vrilzzhub vrilzhub executor auto farm pake pakai dipake dipakai coba nyoba main masih lagi juga jg aja saja kalo kalau tapi tp jadi karena krn semoga sukses terus trs lebih paling ada apa kok sih deh dong nih tuh the this that is are was very so and but for with not can cant no yes it its i my me your great best love easy fast slow hard use used using get got really pretty too all have has need please add more better bad well smooth amazing awesome cool helpful recommended recommend top mission support").split(" "));
+    const teks = String(t || "").toLowerCase().normalize("NFC");
+    const kata = teks.match(/\p{L}+/gu) || [];
+    const latin = kata.filter(w => /^\p{Script=Latin}+$/u.test(w));
+    // Huruf non-Latin (Jepang, Arab, dll.) hanya dicek pengulangannya
+    if (/(\p{L})\1{7,}/u.test(teks) || /(\p{L}{2,6}?)\1{5,}/u.test(teks)) return true;
+    if (!kata.length) return true;
+    if (latin.length < kata.length / 2) return false;
+    if (latin.length < 3) return true;
+    if (latin.length >= 5 && new Set(latin).size / latin.length < 0.5) return true;
+    const kenal = w => {
+        const s = w.replace(/(.)\1+/g, "$1");
+        return [w, s, w.replace(/(nya|lah|in|an)$/, ""), s.replace(/(nya|lah|in|an)$/, "")].some(x => umum.has(x));
+    };
+    const acak = w => !kenal(w) && !/^(wk|kw|ha|he|hi|xi)+[wkh]?$/.test(w) && (
+        w.length > 22 ||
+        /[^aiueoy]{5,}/.test(w.replace(/ng|ny|sy|kh/g, "n")) ||
+        /asd|sdf|dfg|fgh|ghj|hjk|jkl|qwe|zxc|xcv|cvb/.test(w) ||
+        (w.length >= 6 && (w.match(/[aiueo]/g) || []).length / w.length < 0.2) ||
+        /(.{2,4})\1{2,}/.test(w));
+    if (latin.filter(acak).length / latin.length > 0.25) return true;
+    return latin.filter(kenal).length < Math.max(2, Math.ceil(latin.length * 0.2));
+}
+
 function validRatingInput(b, wajibMasukan = false) {
     const username = cleanRatingText(b.username, 24);
     const stars = Number(b.stars);
@@ -4721,6 +4746,7 @@ function validRatingInput(b, wajibMasukan = false) {
         const huruf = cleanRatingText(String(b.message ?? "").replace(/[\r\n]+/g, ""), 4000).length;
         if (huruf < 20) return { error: "Masukan minimal 20 huruf." };
         if (huruf > 300) return { error: "Masukan maksimal 300 huruf." };
+        if (teksNgawur(message)) return { error: "Tolong jangan menulis acak. Tulis masukan yang jelas tentang pengalamanmu." };
     }
     if (username.length < 2) return { error: "Username minimal 2 karakter." };
     if (!/^[\p{L}\p{N}_ .\-]{2,24}$/u.test(username)) return { error: "Username hanya boleh huruf, angka, spasi, titik, minus, dan underscore." };
