@@ -4859,7 +4859,7 @@ async function ratingSubmit(request, env) {
 
         await env.DB.prepare(`INSERT INTO ratings (username, stars, message, source, ip, created_at, discord_id) VALUES (?, ?, ?, 'web', ?, ?, ?)`)
             .bind(v.username, v.stars, v.message, ip || null, now, me.discord_id).run();
-        return json({ success: true, message: "Terima kasih! Rating kamu sudah terkirim." });
+        return json({ success: true, at: now, message: "Terima kasih! Rating kamu sudah terkirim." });
     } catch {
         return json({ success: false, message: "Gagal mengirim rating." }, 500);
     }
@@ -4940,10 +4940,67 @@ async function adminRatings(request, env) {
         await ensureRatingsTable(env);
         const summary = await ratingSummary(env);
         const rows = await env.DB.prepare(`SELECT id, username, stars, message, source, ip, created_at FROM ratings ORDER BY created_at DESC, id DESC LIMIT 500`).all();
-        return json({ success: true, summary, ratings: rows.results || [] });
+        return json({ success: true, summary, ratings: rows.results || [], step_reset_at: await ratingStepResetAt(env) });
     } catch {
         return json({ success: false, message: "Gagal memuat rating." }, 500);
     }
+}
+
+// Waktu terakhir admin me-reset step rating di misi (0 = belum pernah).
+async function ratingStepResetAt(env) {
+    await ensureSettingsTable(env);
+    const row = await env.DB.prepare(`SELECT value FROM site_settings WHERE name = 'rating_step_reset_at'`).first();
+    return Number(row?.value || 0);
+}
+
+async function ensureRatingStepTable(env) {
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS rating_step_resets (discord_id TEXT PRIMARY KEY, reset_at INTEGER NOT NULL)`).run();
+}
+
+// ADMIN: minta rating lagi saat jalanin misi. Tanpa username = semua user; dengan {username} = satu akun Discord. Rating lama TIDAK dihapus.
+async function adminRatingStepReset(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const b = await request.json().catch(() => ({}));
+        const name = String(b.username || "").trim().replace(/^@/, "").toLowerCase();
+        const now = Date.now();
+        if (!name) {
+            if (b.all !== true) return json({ success: false, message: "Isi username Discord dulu." }, 400);
+            await ensureSettingsTable(env);
+            await env.DB.prepare(`INSERT INTO site_settings (name, value, updated_at) VALUES ('rating_step_reset_at', ?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`)
+                .bind(String(now), now).run();
+            return json({ success: true, step_reset_at: now, message: "Step rating direset. Semua user diminta rating lagi saat jalanin misi." });
+        }
+        await ensureDiscordAuthTable(env);
+        // utamakan username Discord; kalau tidak ketemu, coba nama tampil (hanya kalau cuma satu akun)
+        const find = async col => (await env.DB.prepare(`SELECT DISTINCT discord_id FROM rating_auth WHERE LOWER(${col}) = ? LIMIT 5`).bind(name).all()).results || [];
+        let rows = await find("dc_user");
+        if (!rows.length) rows = await find("username");
+        if (!rows.length) return json({ success: false, message: `"${name}" tidak ditemukan. User harus sudah pernah login Discord di website.` }, 404);
+        if (rows.length > 1) return json({ success: false, message: `Ada ${rows.length} akun bernama "${name}". Pakai username Discord-nya.` }, 409);
+        await ensureRatingStepTable(env);
+        await env.DB.prepare(`INSERT INTO rating_step_resets (discord_id, reset_at) VALUES (?, ?) ON CONFLICT(discord_id) DO UPDATE SET reset_at = excluded.reset_at`)
+            .bind(rows[0].discord_id, now).run();
+        return json({ success: true, message: `Step rating ${name} direset. Di misi berikutnya dia balik 4 step.` });
+    } catch {
+        return json({ success: false, message: "Gagal mereset step rating." }, 500);
+    }
+}
+
+// Status misi + waktu reset step rating (global atau khusus akun Discord yang login).
+async function missionStatusWithRating(request, env) {
+    const res = await lootMissionStatus(request, env);
+    try {
+        const data = await res.clone().json();
+        data.rating_reset_at = await ratingStepResetAt(env);
+        const me = await ratingSessionUser(request, env);
+        if (me) {
+            await ensureRatingStepTable(env);
+            const row = await env.DB.prepare(`SELECT reset_at FROM rating_step_resets WHERE discord_id = ?`).bind(me.discord_id).first();
+            data.rating_reset_at = Math.max(data.rating_reset_at, Number(row?.reset_at || 0));
+        }
+        return new Response(JSON.stringify(data), { status: res.status, headers: res.headers });
+    } catch { return res; }
 }
 
 // ADMIN: hapus satu rating ({id}) atau semuanya ({all:true}).
@@ -5283,7 +5340,7 @@ const ROUTES = {
     "/api/keys/list":       ["GET",  (req, env) => listSessionKeys(req, env)],
     "/api/mission/start":   ["POST", (req, env) => startLootMission(req, env)],
     "/api/mission/return":  ["GET",  (req, env) => lootReturn(req, env)],
-    "/api/mission/status":  ["GET",  (req, env) => lootMissionStatus(req, env)],
+    "/api/mission/status":  ["GET",  (req, env) => missionStatusWithRating(req, env)],
     "/api/mission/checkpoint2": ["POST", (req, env) => startLootCheckpoint2(req, env)],
     "/api/create-key/check": ["GET",  (req, env) => createKeyCheck(req, env)],
     "/api/claim":           ["POST", (req, env) => createOrRenewSessionKey(req, env)],
@@ -5336,6 +5393,7 @@ const ROUTES = {
     "/api/admin/ratings/reply/delete": ["POST", (req, env) => adminRatingReplyDelete(req, env)],
     "/api/admin/ratings":   ["GET",  (req, env) => adminRatings(req, env)],
     "/api/admin/ratings/delete": ["POST", (req, env) => adminRatingDelete(req, env)],
+    "/api/admin/ratings/reset-step": ["POST", (req, env) => adminRatingStepReset(req, env)],
     "/api/admin/ratings/add": ["POST", (req, env) => adminRatingAdd(req, env)],
 };
 
