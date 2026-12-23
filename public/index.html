@@ -3095,8 +3095,8 @@ function mkMsg(m){
 const TR_CODES="id en ms jv su ar zh-CN zh-TW ja ko hi th vi tl fil my km lo es pt fr de it nl ru uk pl tr fa ur bn ta te ml kn mr gu pa ne si he el sv no da fi cs sk hu ro bg sr hr bs sl mk sq lt lv et is ga cy mt eu ca gl be kk ky uz tg tk az hy ka mn am sw zu xh af so ha yo ig rw mg ny sn st mi sm to haw eo la yi ps ku sd lb fy gd co ht ceb hmn min ace ban bug mad".split(" ");
 const trName=(c,loc)=>{try{return new Intl.DisplayNames([loc],{type:"language"}).of(c)}catch(e){return c}};
 let trLang="",trAuto=false,replyTo=null;
-try{trLang=localStorage.getItem("vz_trlang")||"";trAuto=localStorage.getItem("vz_trauto")==="1"}catch(e){}
-const trSave=()=>{try{localStorage.setItem("vz_trlang",trLang);localStorage.setItem("vz_trauto",trAuto?"1":"0")}catch(e){}};
+try{trLang=localStorage.getItem("vz_trlang2")||"";trAuto=localStorage.getItem("vz_trauto2")==="1"}catch(e){}
+const trSave=()=>{try{localStorage.setItem("vz_trlang2",trLang);localStorage.setItem("vz_trauto2",trAuto?"1":"0")}catch(e){}};
 const LOADER_RE=/loadstring\s*\(\s*game\s*:\s*HttpGet\([^\n]*?\)\s*\)\s*\(\s*\)|\[\[LOADER\]\]/g;
 function msgText(m){
  if(m.t!==undefined)return m.t.replace(LOADER_RE,"").trim();
@@ -3139,7 +3139,7 @@ async function translateMsg(m,lang,auto){
  try{const r=await fetch("/api/ai/translate",{method:"POST",headers:{"Content-Type":"application/json",...apHeaders()},body:JSON.stringify({text,lang})});const d=await r.json().catch(()=>({}));
   if(d.success){m.trs[lang]=d.text;m.tr={lang,text:d.text}}else m.trErr=d.message||X("Translation failed.","Gagal menerjemahkan.")}
  catch(e){m.trErr=X("Connection failed.","Koneksi gagal.")}
- m.trBusy=false;if(auto&&!trAuto)m.tr=null;paintTr(m);
+ m.trBusy=false;if(auto&&!trAuto)m.tr=null;if(!trLang){m.tr=null;m.trErr=""}paintTr(m);
 }
 function decorate(d,m,isLast){
  if(m.w==="sys")return d;m._el=d;
@@ -3176,6 +3176,7 @@ function openMsgMenu(m){
   if(icon)b.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg>`);
   b.addEventListener("click",()=>{if(Date.now()-born>250)fn()});return b};
  const run=lang=>{closeMsgMenu();m.trSkip=false;translateMsg(m,lang)};
+ const none=()=>{trLang="";trAuto=false;trSave();chatLog.forEach(x=>{x.tr=null;x.trErr="";x.trByAuto=false;x.trSkip=false});closeMsgMenu();renderChat()};
  const main=()=>{card.textContent="";card.classList.remove("langs");peek.hidden=false;
   card.append(btn(X("Reply","Balas"),"reply",()=>{setReply(m);closeMsgMenu();$("#cin").focus()}));
   if(trLang)card.append(btn(X("Translate to ","Terjemahkan ke ")+trName(trLang,"id"),"globe",()=>run(trLang)));
@@ -3189,6 +3190,7 @@ function openMsgMenu(m){
   const list=document.createElement("div");list.className="cm-list";
   const all=TR_CODES.map(c=>({c,label:trName(c,"id"),own:trName(c,c)})).filter(o=>o.label!==o.c).sort((a,b)=>a.label.localeCompare(b.label));
   const draw=()=>{list.textContent="";const q=s.value.trim().toLowerCase();
+   if(!q||"none tanpa terjemahan teks asli".includes(q))list.appendChild(btn("None",trLang?"":"check",none));
    all.filter(o=>!q||(o.label+" "+o.own+" "+trName(o.c,"en")+" "+o.c).toLowerCase().includes(q)).forEach(o=>list.appendChild(btn(o.label===o.own?o.label:o.label+" · "+o.own,o.c===trLang?"check":"",()=>{trLang=o.c;trSave();run(o.c)})))};
   s.addEventListener("input",draw);draw();card.append(btn(X("Back","Kembali"),"back",main,"back"),s,list);
   stack.style.top="12px";
