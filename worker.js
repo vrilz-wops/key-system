@@ -4186,7 +4186,7 @@ function keyEmailTemplate(order, plan, key) {
 <tr><td align="center" style="padding:32px 28px 8px;font-size:24px;font-weight:700;letter-spacing:4px">VrilzHub</td></tr>
 <tr><td align="center" style="padding:6px 28px;font-size:15px;color:#d9bfc3">Payment received. Here is your Premium key.</td></tr>
 <tr><td align="center" style="padding:18px 20px"><div style="padding:18px;background:#0b0406;border:1px solid #ff2a3d;border-radius:14px;font-family:Consolas,monospace;font-size:19px;font-weight:700;letter-spacing:1px;color:#fff">${esc(key)}</div></td></tr>
-<tr><td style="padding:6px 32px 0;font-size:13px;line-height:1.7;color:#b89ca0">Order <b style="color:#fff">${esc(order.order_id)}</b> &middot; ${esc(plan.name)} &middot; Rp${Number(order.amount).toLocaleString("id-ID")}<br>Discord top: ${esc(order.username || "-")}<br>Discord below: ${esc(order.discord)}<br>The key binds to the first Roblox username that activates it. Keep it private.</td></tr>
+<tr><td style="padding:6px 32px 0;font-size:13px;line-height:1.7;color:#b89ca0">Order <b style="color:#fff">${esc(order.order_id)}</b> &middot; ${esc(plan.name)}${Number(order.bonus_days) > 0 ? " + " + Number(order.bonus_days) + " bonus days = " + (plan.days + Number(order.bonus_days)) + " days" : ""} &middot; Rp${Number(order.amount).toLocaleString("id-ID")}<br>Discord top: ${esc(order.username || "-")}<br>Discord below: ${esc(order.discord)}<br>The key binds to the first Roblox username that activates it. Keep it private.</td></tr>
 <tr><td align="center" style="padding:24px;font-size:11.5px;color:#7d5f64">VrilzHub &middot; automated message</td></tr></table></td></tr></table></body></html>`;
 }
 
