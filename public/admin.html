@@ -844,15 +844,18 @@ th,td{padding:13px 12px}
   <!-- LINKS -->
   <div class="panel card" id="vouchers">
    <div class="ph"><h2>Voucher</h2></div>
-   <p class="sub">Kode diskon pembelian pertama: semua orang bisa pakai, 1 kali per IP.</p>
+   <p class="sub">Kode diskon atau bonus hari untuk pembelian: semua orang bisa pakai, 1 kali per IP. Bonus hari menambah durasi key tanpa mengubah harga.</p>
    <div class="lgrid">
     <div><label class="lbl" for="vcCode">Kode voucher (ketik angkanya)</label><div style="display:flex;align-items:center;gap:8px"><b>VRILZHUB</b><input id="vcCode" type="text" inputmode="numeric" maxlength="16" placeholder="10089" autocomplete="off" style="flex:1;min-width:0"></div></div>
-    <div><label class="lbl" for="vcType">Jenis diskon</label><select id="vcType"><option value="percent">Persen (%)</option><option value="amount">Potongan rupiah</option></select></div>
-    <div><label class="lbl" for="vcValue">Diskon (% atau rupiah)</label><input id="vcValue" type="number" min="1" placeholder="10"></div>
-    <div><label class="lbl" for="vcPlan">Berlaku untuk</label><select id="vcPlan"><option value="">Semua paket</option><option value="3d">3 Hari</option><option value="10d">10 Hari</option><option value="15d">15 Hari</option><option value="30d">1 Bulan</option><option value="perm">Permanen</option></select></div>
+    <div><label class="lbl" for="vcType">Jenis</label><select id="vcType"><option value="percent">Diskon persen (%)</option><option value="amount">Diskon rupiah</option><option value="bonus">Bonus hari (tambah durasi, harga tetap)</option></select></div>
+    <div><label class="lbl" id="vcValueLbl" for="vcValue">Diskon (% atau rupiah)</label><input id="vcValue" type="number" min="1" placeholder="10"></div>
+    <div><label class="lbl" for="vcPlan">Berlaku untuk</label><select id="vcPlan"><option value="">Semua paket</option><option value="3d">3 Hari</option><option value="10d">6 Hari</option><option value="15d">10 Hari</option><option value="30d">25 Hari</option><option value="perm">Permanen</option></select></div>
     <div><label class="lbl" for="vcMax">Kuota: berapa orang bisa redeem (0 = tanpa batas)</label><input id="vcMax" type="number" min="0" value="0"></div>
     <div><label class="lbl" for="vcExp">Kedaluwarsa (WIB, kosong = tidak ada)</label><input id="vcExp" type="datetime-local"></div>
+    <div><label class="lbl" for="vcDur">Atau berlaku selama (dihitung sejak dibuat)</label><div style="display:flex;gap:8px"><input id="vcDur" type="number" min="1" step="1" inputmode="numeric" placeholder="contoh: 24" style="flex:1;min-width:0"><select id="vcDurUnit" aria-label="Satuan durasi" style="width:auto"><option value="3600000">Jam</option><option value="86400000">Hari</option></select></div></div>
    </div>
+<div style="margin:0 0 6px;color:var(--mu);font-size:12.5px">Batas promo: isi kuota orang, waktu, atau keduanya. Yang habis duluan menghentikan promo. Kosong atau 0 = tanpa batas.</div>
+<div id="vcHint" role="status" style="margin:0 0 14px;color:var(--mu);font-size:12.5px"></div>
 <div class="pm" id="pm" hidden><div>Tukarkan voucher menggunakan kode</div><strong id="pmOff"></strong><code id="pmCode"></code></div>
    <button id="vcAdd" class="btn gbtn" type="button">Buat Voucher</button>
    <div id="vcList" style="margin-top:18px;display:grid;gap:10px"></div>
@@ -1186,21 +1189,29 @@ document.querySelector('[data-go="announce"]').addEventListener("click",loadAnn)
 $("refreshBtn").addEventListener("click",loadAnn);
 
 /* ---- voucher ---- */
+const PLAN_LBL={"3d":"3 Hari","10d":"6 Hari","15d":"10 Hari","30d":"25 Hari",perm:"Permanen"};
+const vcVal=v=>v.type==="bonus"?"+"+v.value+" hari bonus":v.type==="percent"?v.value+"%":"Rp"+Number(v.value).toLocaleString("id-ID");
+function vcTypeUI(){const bonus=$("vcType").value==="bonus";$("vcValueLbl").textContent=bonus?"Bonus (jumlah hari tambahan)":"Diskon (% atau rupiah)";$("vcValue").placeholder=bonus?"2":"10";if(bonus)$("vcValue").max=365;else $("vcValue").removeAttribute("max");$("vcHint").textContent=bonus?"Bonus hari ditambahkan ke durasi key pembeli, harga tetap normal. Tidak berlaku untuk paket Permanen.":""}
+$("vcType").addEventListener("change",vcTypeUI);
 async function loadVouchers(){
  try{const{d}=await api("/api/admin/vouchers");if(!d.success)return;
-  $("vcList").innerHTML=d.vouchers.map(v=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>${esc(v.code)}</b><br><small>${v.type==="percent"?v.value+"%":"Rp"+Number(v.value).toLocaleString("id-ID")} · ${esc(v.plan||"semua paket")} · sudah redeem ${v.used}/${v.max_uses||"∞"} orang · ${v.expires_at?(Date.now()>v.expires_at?"KEDALUWARSA ":"s/d ")+new Date(v.expires_at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB":"tanpa kedaluwarsa"}</small></div><button type="button" class="btn" data-vdel="${esc(v.code)}">Hapus</button><button type="button" class="btn" data-vren="${esc(v.code)}">Ubah kode</button><button type="button" class="btn" data-vpm="${v.code===d.promo?"":esc(v.code)}">${v.code===d.promo?"Matikan promo":"Jadikan promo"}</button></div>`).join("")||"<p class=\"sub\">Belum ada voucher.</p>";
+  $("vcList").innerHTML=d.vouchers.map(v=>`<div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>${esc(v.code)}</b><br><small>${esc(vcVal(v))} · ${esc(PLAN_LBL[v.plan]||"semua paket")} · sudah redeem ${v.used}/${v.max_uses||"∞"} orang · ${v.expires_at?(Date.now()>v.expires_at?"KEDALUWARSA ":"s/d ")+new Date(v.expires_at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})+" WIB":"tanpa kedaluwarsa"}</small></div><button type="button" class="btn" data-vdel="${esc(v.code)}">Hapus</button><button type="button" class="btn" data-vren="${esc(v.code)}">Ubah kode</button><button type="button" class="btn" data-vpm="${v.code===d.promo?"":esc(v.code)}">${v.code===d.promo?"Matikan promo":"Jadikan promo"}</button></div>`).join("")||"<p class=\"sub\">Belum ada voucher.</p>";
   paintPromo(d.vouchers.find(v=>v.code===d.promo));
  }catch(e){}
 }
 $("vcCode").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"")});
 $("vcAdd").addEventListener("click",async()=>{
  if(!$("vcCode").value){toast("Ketik angka vouchernya dulu.");return}
- try{const{d}=await api("/api/admin/vouchers/add",{method:"POST",body:JSON.stringify({code:"VRILZHUB"+$("vcCode").value,type:$("vcType").value,value:$("vcValue").value,plan:$("vcPlan").value,max_uses:$("vcMax").value,expires_at:$("vcExp").value?Date.parse($("vcExp").value+":00+07:00"):0})});
-  toast(d.success?"Voucher dibuat":d.message||"Gagal.");if(d.success){$("vcCode").value="";loadVouchers()}
+ const dv=$("vcDur").value.trim(),dn=Math.floor(Number(dv)),dm=dn*Number($("vcDurUnit").value);
+ if(dv&&!(dn>=1)){toast("Durasi harus angka bulat, minimal 1.");return}
+ if(dv&&dm>365*86400000){toast("Durasi maksimal 365 hari.");return}
+ const exp=dv?Date.now()+dm:($("vcExp").value?Date.parse($("vcExp").value+":00+07:00"):0);
+ try{const{d}=await api("/api/admin/vouchers/add",{method:"POST",body:JSON.stringify({code:"VRILZHUB"+$("vcCode").value,type:$("vcType").value,value:$("vcValue").value,plan:$("vcPlan").value,max_uses:$("vcMax").value,expires_at:exp})});
+  toast(d.success?"Voucher dibuat":d.message||"Gagal.");if(d.success){$("vcCode").value="";$("vcDur").value="";loadVouchers()}
  }catch(e){toast("Gagal membuat voucher.")}
 });
 function paintPromo(p){const el=document.getElementById("pm");el.hidden=!p;if(!p)return;
-document.getElementById("pmOff").textContent="Diskon "+(p.type==="percent"?p.value+"%":"Rp"+Number(p.value).toLocaleString("id-ID"));
+document.getElementById("pmOff").textContent=p.type==="bonus"?"Bonus +"+p.value+" hari":"Diskon "+vcVal(p);
 document.getElementById("pmCode").textContent=p.code}
 $("vcList").addEventListener("click",async e=>{
  const r=e.target.closest("[data-vren]"),m=e.target.closest("[data-vpm]");
@@ -1423,7 +1434,7 @@ function renderOrders(d){
   const how=o.method==="qris"?"QRIS":String(o.method||"").toUpperCase();
   return `<div class="oc">
 <div class="r"><b>${esc(o.username||"—")} <span class="m">@${esc(o.discord)}</span></b><span class="badge ${o.status==="paid"?"b-prem":""}">${esc(ST[o.status]||o.status)}</span></div>
-<div class="r"><span>${esc(o.plan_name||o.plan)} · Rp${Number(o.amount||0).toLocaleString("id-ID")} · ${esc(how)}${o.voucher?" · "+esc(o.voucher):""}</span><span class="m">${esc(fd(o.created_at))}</span></div>
+<div class="r"><span>${esc(o.plan_name||o.plan)} · Rp${Number(o.amount||0).toLocaleString("id-ID")} · ${esc(how)}${o.voucher?" · "+esc(o.voucher):""}${Number(o.bonus_days)?" · +"+Number(o.bonus_days)+" hari bonus":""}</span><span class="m">${esc(fd(o.created_at))}</span></div>
 <div class="m">${esc(o.email)} · ${esc(o.order_id)}</div>
 ${o.premium_key?`<div><code>${esc(o.premium_key)}</code></div>`:""}
 ${o.status==="paid"?`<div class="ro">${roleInfo(o,fd)}</div>`:""}
