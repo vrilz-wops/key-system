@@ -3143,7 +3143,7 @@ async function translateMsg(m,lang,auto){
 }
 function decorate(d,m,isLast){
  if(m.w==="sys")return d;m._el=d;
- if(m.q){const q=document.createElement("div");q.className="cquote";q.textContent=m.q.text;d.prepend(q)}
+ if(m.q){const q=document.createElement("div");q.className="cquote";q.textContent=shortQ(m.q.text);d.prepend(q)}
  paintTr(m);
  if(isLast&&trAuto&&trLang&&m.w==="bot"&&!m.err&&!m.tr&&!m.trBusy&&!m.trErr&&!m.trSkip&&m.k!=="hi"){m.trByAuto=true;translateMsg(m,trLang,true)}
  if(m.w!=="bot"||m.k==="hi"||m.err)return d; // menu hanya untuk balasan asisten
@@ -3197,12 +3197,14 @@ function openMsgMenu(m){
  };
  cwin.appendChild(wrap);main();m._el.style.visibility="hidden";
 }
+/* tampilan reply dipotong 20 huruf; teks lengkap tetap dikirim ke asisten */
+const shortQ=t=>{const a=Array.from(String(t).replace(/\s+/g," ").trim());return a.length>20?a.slice(0,20).join("").trimEnd()+".....":a.join("")};
 function setReply(m){
  replyTo=m?{who:m.w,text:msgText(m).slice(0,4000)}:null;
  let bar=document.querySelector("#creply");
  if(!replyTo){bar?.remove();return}
  if(!bar){bar=document.createElement("div");bar.id="creply";$("#cask").before(bar)}
- bar.textContent="";const s=document.createElement("span");s.textContent="↩ "+replyTo.text;
+ bar.textContent="";const s=document.createElement("span");s.textContent="↩ "+shortQ(replyTo.text);
  const c=document.createElement("button");c.type="button";c.textContent="✕";c.setAttribute("aria-label",X("Cancel reply","Batal balas"));c.addEventListener("click",()=>setReply(null));
  bar.append(s,c);
 }
@@ -3284,11 +3286,6 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #creply button:active{transform:scale(.9)}
 .cm .cquote{flex:none;border-radius:13px;padding:7px 11px 7px 16px;margin-bottom:8px;opacity:1;text-shadow:none;max-height:52px;box-shadow:inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.22)}
 #creply::after,.cm .cquote::after{content:"";position:absolute;left:6px;top:9px;bottom:9px;width:3px;border-radius:3px;background:linear-gradient(#ffd9dc,#ff2a3d);box-shadow:0 0 8px rgba(255,42,61,.8)}
-/* isi reply tampil penuh */
-.cm .cquote{max-height:none;white-space:pre-line;overflow-wrap:anywhere}
-#creply{align-items:flex-start}
-#creply span{white-space:pre-line;overflow-wrap:anywhere;text-overflow:clip;line-height:1.45;padding:4px 0;max-height:38vh;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-.cwin:has(#creply) .cq{display:none}
 @media(prefers-reduced-motion:reduce){#creply,#creply::before,.cm .cquote::before{animation:none}}
 @media (prefers-reduced-motion:reduce){#cwin #cask::before{animation:none}}
 </style>`);
