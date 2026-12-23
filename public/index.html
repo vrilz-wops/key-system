@@ -3232,8 +3232,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @keyframes cmp{from{opacity:0;transform:scale(.92)}}
 @media (prefers-reduced-motion:reduce){#cmenu,#cmenu *{animation:none!important}}
 /* pesan terpilih: kecil, tajam, ala WhatsApp */
-#cwin #cmenu .cm-peek>.cm.cm-mini{width:fit-content;max-width:78%;padding:7px 11px;font-size:12.5px;line-height:1.45;border-radius:14px 14px 14px 4px;animation:cmshow .3s cubic-bezier(.3,1.3,.5,1) backwards;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.1);text-shadow:none}
-#cwin #cmenu .cm-peek>.cm.cm-mini.wide{max-width:88%;padding:0}
+#cwin #cmenu .cm-peek>.cm.cm-mini{width:fit-content;max-width:min(290px,100%);padding:7px 11px;font-size:12.5px;line-height:1.45;border-radius:14px 14px 14px 4px;animation:cmshow .3s cubic-bezier(.3,1.3,.5,1) backwards;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.1);text-shadow:none}
+#cwin #cmenu .cm-peek>.cm.cm-mini.wide{max-width:min(330px,100%);padding:0}
 #cmenu .cm-mini .ctr{margin-top:6px;padding-top:6px}
 @keyframes cmshow{from{transform:scale(1.07)}to{transform:none}}
 /* buram ala iPhone */
@@ -3244,8 +3244,8 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #cmenu button{min-height:38px;padding:8px 13px;font-size:13px;border-bottom-color:rgba(255,255,255,.09)}
 #cmenu svg{width:16px;height:16px}
 /* kolom kirim pesan: liquid glass */
-#cwin #cask{position:relative;isolation:isolate;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);background:#12070a}
-#cwin #cask::before{content:"";position:absolute;inset:-40% -10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 55% at 20% 65%,rgba(255,42,61,.55),transparent 70%),radial-gradient(30% 50% at 62% 30%,rgba(255,120,140,.32),transparent 70%),radial-gradient(28% 55% at 90% 70%,rgba(190,10,60,.55),transparent 70%);animation:lqflow 7s ease-in-out infinite alternate}
+#cwin #cask{position:relative;isolation:isolate;border-top:1px solid rgba(255,255,255,.08);background:#12070a}
+#cwin #cask::before{content:"";position:absolute;inset:0 -10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 99% at 20% 77%,rgba(255,42,61,.55),transparent 70%),radial-gradient(30% 90% at 62% 14%,rgba(255,120,140,.32),transparent 70%),radial-gradient(28% 99% at 90% 86%,rgba(190,10,60,.55),transparent 70%);animation:lqflow 7s ease-in-out infinite alternate}
 @keyframes lqflow{from{transform:translateX(-7%)}to{transform:translateX(9%)}}
 #cwin #cask #cin{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 48%,rgba(255,255,255,.09));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 14px rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);color:#fff}
 #cwin #cask #cin::placeholder{color:rgba(255,235,238,.62)}
