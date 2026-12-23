@@ -3135,7 +3135,7 @@ ACCOUNT AND EMAIL HELP:
 CUSTOMER SUPPORT:
 - Reply in the language of the latest message, friendly and casual.
 - Answer buyer and customer questions completely from the facts here and the LIVE DATA. For problems: give the likely cause, then the steps; ask one specific question only if needed (game, executor, device, error text). Never repeat a fix the user says already failed.
-- Checkout: the total is the plan price plus a "Pajak website" fee (totals are in LIVE DATA). A voucher code can be entered at checkout: first purchase only, once per user, and it can expire or run out. A voucher can also give bonus days: they are added to the key's duration and the price stays the same. Bonus days do not apply to the Permanent plan. The key appears on the website after payment and is emailed to the Gmail given.
+- Checkout: the total is the plan price plus a "Pajak website" fee (totals are in LIVE DATA). A voucher code can be entered at checkout: first purchase only, once per user, and it can expire or run out. A bonus promo can also run for a plan: buyers of that plan automatically get extra days added to the key, with no code needed and the same price, until its time or its slots run out. The key appears on the website after payment and is emailed to the Gmail given.
 - Paid but no key: keep the payment page open a moment, check Gmail inbox and Spam, then contact Discord staff with the order ID and proof of payment. Never promise a refund.
 - Banned: it comes from bypassing the key mission; wait until it ends, or send one appeal per ban from the website (the ban appeal box); admin or the automatic AI reviews it. They can also appeal right here in chat by typing "banding: " followed by what happened (at least 10 characters). You cannot accept appeals yourself, so never claim a ban was lifted.
 - Troubleshooting: key invalid/expired (free key must be redeemed within 1 hour and lasts 24 hours; check for typos and spaces), loader error (executor may not support HttpGet/loadstring, try updating or switching executor, check the game is supported), script not showing (execute again inside the game, wait a few seconds), anything else: send to Discord staff.
@@ -3772,7 +3772,6 @@ const VOUCHER_IP_TAKEN = "SELECT 1 FROM order_uses WHERE ip = ? AND voucher = ? 
 const VOUCHER_USED = "(status IN ('paid','fulfilling') OR (status = 'pending' AND expires_at > ?))";
 
 function voucherDiscount(v, base) {
-    if (v.type === "bonus") return 0;   // bonus hari: harga tetap, yang bertambah durasi key
     const d = v.type === "percent" ? Math.floor(base * Number(v.value) / 100) : Number(v.value);
     return d >= base ? base : Math.max(0, Math.min(d, base - VOUCHER_MIN_PRICE));   // 100% = gratis
 }
@@ -3784,7 +3783,6 @@ async function findVoucher(env, code, plan, ip) {
     if (!v) return fail("Voucher tidak ditemukan.");
     if (Number(v.expires_at) && Date.now() > Number(v.expires_at)) return fail("Voucher sudah kedaluwarsa.");
     if (plan && v.plan && v.plan !== plan) return fail("Voucher ini hanya untuk paket " + (SHOP_PLANS[v.plan]?.name_id || v.plan) + ".");
-    if (v.type === "bonus" && plan === "perm") return fail("Bonus hari tidak berlaku untuk paket Permanen.");
     if (await env.DB.prepare(VOUCHER_IP_TAKEN + " LIMIT 1").bind(ip, code, Date.now()).first()) return fail("Kamu sudah memakai voucher ini. Voucher hanya bisa dipakai 1 kali per IP.");
     if (Number(v.max_uses)) {
         const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM order_uses WHERE voucher = ? AND ${VOUCHER_USED}`).bind(code, Date.now()).first();
@@ -3822,7 +3820,7 @@ async function publicPromo(request, env) {
         const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM order_uses WHERE voucher = ? AND ${VOUCHER_USED}`).bind(v.code, Date.now()).first();
         if (Number(c?.c || 0) >= Number(v.max_uses)) return json({ success: true, promo: null });
     }
-    return json({ success: true, promo: { code: v.code, type: v.type, value: Number(v.value), plan: v.plan || "" } });
+    return json({ success: true, promo: { code: v.code, type: v.type, value: Number(v.value) } });
 }
 
 async function adminVoucherPromo(request, env) {
@@ -3861,15 +3859,13 @@ async function adminVoucherAdd(request, env) {
     await ensureShopTables(env);
     const b = await request.json().catch(() => ({}));
     const code = String(b.code || "").trim().toUpperCase();
-    const type = b.type === "amount" ? "amount" : b.type === "bonus" ? "bonus" : "percent";
+    const type = b.type === "amount" ? "amount" : "percent";
     const value = Math.floor(Number(b.value));
     const plan = SHOP_PLANS[b.plan] ? b.plan : "";
     const maxUses = Math.max(0, Math.floor(Number(b.max_uses) || 0));
     const expiresAt = Math.max(0, Math.floor(Number(b.expires_at) || 0));
     if (expiresAt && expiresAt <= Date.now()) return json({ success: false, message: "Waktu kedaluwarsa harus di masa depan." }, 400);
     if (!VOUCHER_RE.test(code)) return json({ success: false, message: "Kode 3-24 karakter: huruf, angka, - atau _." }, 400);
-    if (type === "bonus" && (!(value >= 1) || value > 365)) return json({ success: false, message: "Bonus hari harus 1 sampai 365." }, 400);
-    if (type === "bonus" && plan === "perm") return json({ success: false, message: "Bonus hari tidak bisa untuk paket Permanen. Pilih paket lain." }, 400);
     if (!(value > 0) || (type === "percent" && value > 100)) return json({ success: false, message: "Nilai diskon tidak valid." }, 400);
     const r = await env.DB.prepare(`INSERT OR IGNORE INTO vouchers (code, type, value, plan, max_uses, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`)
         .bind(code, type, value, plan, maxUses, expiresAt, Date.now()).run();
@@ -3910,7 +3906,7 @@ async function ensureShopTables(env) {
         fulfilling_at INTEGER
     )`).run();
     await env.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_orders_ip ON orders(ip, created_at)`).run();
-    for (const col of ["voucher TEXT NOT NULL DEFAULT ''", "discount INTEGER NOT NULL DEFAULT 0", "username TEXT NOT NULL DEFAULT ''", "discord_id TEXT", "bonus_days INTEGER NOT NULL DEFAULT 0"]) {
+    for (const col of ["voucher TEXT NOT NULL DEFAULT ''", "discount INTEGER NOT NULL DEFAULT 0", "username TEXT NOT NULL DEFAULT ''", "discord_id TEXT", "promo_id INTEGER NOT NULL DEFAULT 0", "bonus_days INTEGER NOT NULL DEFAULT 0"]) {
         try { await env.DB.prepare(`ALTER TABLE orders ADD COLUMN ${col}`).run(); } catch {}
     }
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS vouchers (
@@ -3919,6 +3915,7 @@ async function ensureShopTables(env) {
     )`).run();
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS voucher_uses (order_id TEXT PRIMARY KEY, voucher TEXT NOT NULL, ip TEXT)`).run();
     await env.DB.prepare(`CREATE TABLE IF NOT EXISTS sales_log (order_id TEXT PRIMARY KEY, amount INTEGER NOT NULL, paid_at INTEGER)`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS promo_bonus (id INTEGER PRIMARY KEY AUTOINCREMENT, plan TEXT NOT NULL, bonus_days INTEGER NOT NULL, max_orders INTEGER NOT NULL DEFAULT 0, ends_at INTEGER NOT NULL DEFAULT 0, stopped_at INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)`).run();
     await env.DB.prepare(`CREATE VIEW IF NOT EXISTS order_uses AS
         SELECT ip, voucher, status, expires_at FROM orders
         UNION ALL SELECT ip, voucher, 'paid', 0 FROM voucher_uses`).run();
@@ -3968,6 +3965,91 @@ async function shopMethods(request, env) {
     return json({ success: true, methods: list.slice(0, 30) });
 }
 
+/* ===== PROMO BONUS (otomatis, tanpa kode) =====
+   Admin memilih paket (3 Hari s/d 25 Hari), jumlah bonus hari, batas orang dan/atau batas waktu.
+   Pembeli paket itu saat promo berjalan langsung dapat tambahan hari. Harga tidak berubah. */
+const PROMO_BONUS_MAX_DAYS = 365;
+const PROMO_MAX_MS = 365 * 86400000;
+const PROMO_PLANS = ["3d", "10d", "15d", "30d"];   // Permanen tidak dapat bonus
+// pesanan yang masih memakai slot promo: sudah lunas/diproses, atau menunggu bayar dan belum kedaluwarsa
+const PROMO_USED = "(status IN ('paid','fulfilling') OR (status = 'pending' AND expires_at > ?))";
+
+// semua promo yang masih berjalan (belum berakhir, belum dihentikan, kuota belum penuh), terbaru dulu
+async function activePromos(env, now) {
+    await ensureShopTables(env);
+    const r = await env.DB.prepare(`SELECT * FROM promo_bonus WHERE stopped_at = 0 AND (ends_at = 0 OR ends_at > ?) ORDER BY id DESC`).bind(now).all();
+    const out = [];
+    for (const pr of r.results || []) {
+        const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM orders WHERE promo_id = ? AND ${PROMO_USED}`).bind(pr.id, now).first();
+        const used = Number(c?.c || 0);
+        if (Number(pr.max_orders) && used >= Number(pr.max_orders)) continue;
+        out.push({ ...pr, used });
+    }
+    return out;
+}
+
+async function activePromoFor(env, plan, now) {
+    return (await activePromos(env, now)).find(x => x.plan === plan) || null;
+}
+
+// dipanggil halaman index: promo yang sedang berjalan saja (tanpa data pemakai)
+async function publicBonusPromos(request, env) {
+    try {
+        const now = Date.now();
+        const list = [];
+        for (const pr of await activePromos(env, now)) {
+            if (list.some(x => x.plan === pr.plan)) continue;
+            const max = Number(pr.max_orders);
+            list.push({ plan: pr.plan, bonus_days: Number(pr.bonus_days), max_orders: max, remaining: max ? max - pr.used : null, ends_at: Number(pr.ends_at) });
+        }
+        return json({ success: true, promos: list, now });
+    } catch {
+        return json({ success: false, message: "Gagal memuat promo." }, 500);
+    }
+}
+
+async function adminPromoList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    await ensureShopTables(env);
+    const now = Date.now();
+    const r = await env.DB.prepare(`SELECT * FROM promo_bonus ORDER BY id DESC LIMIT 100`).all();
+    const list = [];
+    for (const pr of r.results || []) {
+        const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM orders WHERE promo_id = ? AND ${PROMO_USED}`).bind(pr.id, now).first();
+        list.push({ ...pr, used: Number(c?.c || 0) });
+    }
+    return json({ success: true, list, now });
+}
+
+async function adminPromoAdd(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    await ensureShopTables(env);
+    const b = await request.json().catch(() => ({}));
+    const plan = String(b.plan || "");
+    if (!PROMO_PLANS.includes(plan)) return json({ success: false, message: "Pilih paket 3 Hari sampai 25 Hari." }, 400);
+    const bonus = Math.floor(Number(b.bonus_days));
+    if (!(bonus >= 1 && bonus <= PROMO_BONUS_MAX_DAYS)) return json({ success: false, message: "Tambah bonus harus 1 sampai 365 hari." }, 400);
+    const maxOrders = Math.max(0, Math.floor(Number(b.max_orders) || 0));
+    const endsAt = Math.max(0, Math.floor(Number(b.ends_at) || 0));
+    const now = Date.now();
+    if (!maxOrders && !endsAt) return json({ success: false, message: "Isi batas orang, batas waktu, atau keduanya." }, 400);
+    if (endsAt && endsAt <= now) return json({ success: false, message: "Waktu berakhir harus di masa depan." }, 400);
+    if (endsAt && endsAt - now > PROMO_MAX_MS) return json({ success: false, message: "Batas waktu maksimal 365 hari." }, 400);
+    if ((await activePromos(env, now)).some(x => x.plan === plan)) return json({ success: false, message: "Masih ada promo aktif untuk paket ini. Hentikan dulu yang lama." }, 409);
+    await env.DB.prepare(`INSERT INTO promo_bonus (plan, bonus_days, max_orders, ends_at, stopped_at, created_at) VALUES (?, ?, ?, ?, 0, ?)`)
+        .bind(plan, bonus, maxOrders, endsAt, now).run();
+    return json({ success: true, message: "Promo bonus dimulai." });
+}
+
+async function adminPromoStop(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    await ensureShopTables(env);
+    const b = await request.json().catch(() => ({}));
+    const r = await env.DB.prepare(`UPDATE promo_bonus SET stopped_at = ? WHERE id = ? AND stopped_at = 0`).bind(Date.now(), Math.floor(Number(b.id)) || 0).run();
+    if (!Number(r?.meta?.changes || 0)) return json({ success: false, message: "Promo tidak ditemukan atau sudah berhenti." }, 404);
+    return json({ success: true, message: "Promo dihentikan." });
+}
+
 /* ---- buat order + pembayaran ---- */
 async function shopCreateOrder(request, env) {
     try {
@@ -4002,13 +4084,19 @@ async function shopCreateOrder(request, env) {
         if (Number(rc?.c || 0) >= ORDER_RATE_PER_10MIN) return json({ success: false, message: "Terlalu banyak pesanan. Coba lagi beberapa menit lagi." }, 429);
 
         const code = String(b.voucher || "").trim().toUpperCase();
-        let discount = 0, bonus = 0, maxUses = 0;
+        let discount = 0, maxUses = 0;
         if (code) {
             const r = await findVoucher(env, code, plan, ip);
             if (r.error) return json({ success: false, message: r.error }, 400);
             discount = voucherDiscount(r.v, p.amount);
-            bonus = r.v.type === "bonus" ? Math.max(0, Math.min(365, Math.floor(Number(r.v.value)) || 0)) : 0;
             maxUses = Number(r.v.max_uses);
+        }
+        // promo bonus otomatis (tanpa kode): harga tetap, durasi key ditambah bonus hari
+        const promo = p.days ? await activePromoFor(env, plan, now) : null;
+        const promoId = promo ? Number(promo.id) : 0, pMax = promo ? Number(promo.max_orders) : 0;
+        const bonus = promo ? Number(promo.bonus_days) : 0;
+        if (promo && await env.DB.prepare(`SELECT 1 FROM orders WHERE promo_id = ? AND discord = ? AND ${PROMO_USED} LIMIT 1`).bind(promoId, discord, now).first()) {
+            return json({ success: false, message: "Akun Discord ini sudah pernah memakai promo bonus ini. Pilih paket lain." }, 400);
         }
         const price = p.amount - discount;
         const total = price ? shopTotal(price) : 0;
@@ -4038,11 +4126,14 @@ async function shopCreateOrder(request, env) {
         const expiresAt = parseExpires(d.expires_at || d.expired_at) || now + 30 * 60 * 1000;
 
         // syarat kuota dicek di dalam INSERT supaya voucher tidak bisa dipakai lebih dari batas
-        const saved = await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at, voucher, discount, username, bonus_days)
-            SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-            WHERE ? = '' OR (NOT EXISTS (${VOUCHER_IP_TAKEN}) AND (? = 0 OR (SELECT COUNT(*) FROM order_uses WHERE voucher = ? AND ${VOUCHER_USED}) < ?))`)
-            .bind(orderId, token, plan, total, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now, code, discount, username, bonus, code, ip, code, now, maxUses, code, now, maxUses).run();
-        if (!Number(saved?.meta?.changes || 0)) return json({ success: false, message: "Voucher sudah tidak bisa dipakai." }, 400);
+        const saved = await env.DB.prepare(`INSERT INTO orders (order_id, token, plan, amount, discord, email, method, bank_code, status, pay_url, qr_url, pay_info, expires_at, ip, created_at, voucher, discount, username, promo_id, bonus_days)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            WHERE (? = '' OR (NOT EXISTS (${VOUCHER_IP_TAKEN}) AND (? = 0 OR (SELECT COUNT(*) FROM order_uses WHERE voucher = ? AND ${VOUCHER_USED}) < ?)))
+              AND (? = 0 OR (NOT EXISTS (SELECT 1 FROM orders o3 WHERE o3.promo_id = ? AND o3.discord = ? AND ${PROMO_USED})
+                   AND (? = 0 OR (SELECT COUNT(*) FROM orders o2 WHERE o2.promo_id = ? AND ${PROMO_USED}) < ?)
+                   AND EXISTS (SELECT 1 FROM promo_bonus pb WHERE pb.id = ? AND pb.stopped_at = 0 AND (pb.ends_at = 0 OR pb.ends_at > ?))))`)
+            .bind(orderId, token, plan, total, discord, email, method, bank, payUrl, qrUrl, payInfo, expiresAt, ip, now, code, discount, username, promoId, bonus, code, ip, code, now, maxUses, code, now, maxUses, promoId, promoId, discord, now, pMax, promoId, now, pMax, promoId, now).run();
+        if (!Number(saved?.meta?.changes || 0)) return json({ success: false, message: promo ? "Promo bonus sudah habis, sudah berakhir, atau akun ini sudah pernah memakainya." : "Voucher sudah tidak bisa dipakai." }, 400);
 
         // ID Discord diambil dari sesi authorize di server, bukan dari kiriman browser
         if (me && me.handle && me.handle.toLowerCase() === discord.toLowerCase()) {
@@ -4066,7 +4157,7 @@ async function fulfillOrder(env, order) {
     if (Number(claim?.meta?.changes || 0) === 0) return false;   // sudah diproses request lain
 
     const p = SHOP_PLANS[order.plan];
-    const bonusDays = Math.max(0, Math.floor(Number(order.bonus_days)) || 0);   // bonus hari dari voucher, ditambah ke durasi key
+    const bonusDays = Math.max(0, Math.floor(Number(order.bonus_days)) || 0);   // bonus hari dari promo, ditambah ke durasi key
     const durationSeconds = p.days === 0 ? 0 : (p.days + bonusDays) * 86400;
     let newKey, exists;
     do {
@@ -5327,6 +5418,10 @@ const ROUTES = {
     "/api/shop/methods":    ["GET",  (req, env) => shopMethods(req, env)],
     "/api/shop/order":      ["POST", (req, env) => shopCreateOrder(req, env)],
     "/api/promo":           ["GET",  (req, env) => publicPromo(req, env)],
+    "/api/promo/bonus":     ["GET",  (req, env) => publicBonusPromos(req, env)],
+    "/api/admin/promo-bonus":      ["GET",  (req, env) => adminPromoList(req, env)],
+    "/api/admin/promo-bonus/add":  ["POST", (req, env) => adminPromoAdd(req, env)],
+    "/api/admin/promo-bonus/stop": ["POST", (req, env) => adminPromoStop(req, env)],
     "/api/admin/vouchers/promo": ["POST", (req, env) => adminVoucherPromo(req, env)],
     "/api/admin/vouchers/rename": ["POST", (req, env) => adminVoucherRename(req, env)],
     "/api/shop/voucher":    ["POST", (req, env) => shopCheckVoucher(req, env)],
