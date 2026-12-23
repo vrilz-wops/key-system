@@ -3091,11 +3091,181 @@ function mkMsg(m){
  }
  return d;
 }
+/* ===== tekan-lama pesan: balas, terjemahkan, salin ===== */
+const TR_CODES="id en ms jv su ar zh-CN zh-TW ja ko hi th vi tl fil my km lo es pt fr de it nl ru uk pl tr fa ur bn ta te ml kn mr gu pa ne si he el sv no da fi cs sk hu ro bg sr hr bs sl mk sq lt lv et is ga cy mt eu ca gl be kk ky uz tg tk az hy ka mn am sw zu xh af so ha yo ig rw mg ny sn st mi sm to haw eo la yi ps ku sd lb fy gd co ht ceb hmn min ace ban bug mad".split(" ");
+const trName=(c,loc)=>{try{return new Intl.DisplayNames([loc],{type:"language"}).of(c)}catch(e){return c}};
+let trLang="",trAuto=false,replyTo=null;
+try{trLang=localStorage.getItem("vz_trlang")||"";trAuto=localStorage.getItem("vz_trauto")==="1"}catch(e){}
+const trSave=()=>{try{localStorage.setItem("vz_trlang",trLang);localStorage.setItem("vz_trauto",trAuto?"1":"0")}catch(e){}};
+const LOADER_RE=/loadstring\s*\(\s*game\s*:\s*HttpGet\([^\n]*?\)\s*\)\s*\(\s*\)|\[\[LOADER\]\]/g;
+function msgText(m){
+ if(m.t!==undefined)return m.t.replace(LOADER_RE,"").trim();
+ if(m.k==="hi")return X("I'm your assistant. Tap a topic below or type your own question.","Saya asisten kamu. Pilih topik di bawah atau ketik pertanyaanmu sendiri.");
+ const c=cdef(m.k,m.mo);return X(...(m.w==="me"?c.q:c.a));
+}
+function paintTr(m){
+ const d=m._el;if(!d)return;let box=d.querySelector(":scope>.ctr");
+ const from=d.offsetHeight,stick=cbody.scrollTop+cbody.clientHeight>=cbody.scrollHeight-40;
+ if(!m.tr&&!m.trBusy&&!m.trErr)box?.remove();
+ else{
+  if(!box){box=document.createElement("div");box.className="ctr";const h=document.createElement("small"),p=document.createElement("div"),b=document.createElement("button");
+   b.type="button";b.addEventListener("click",()=>{m.tr=null;m.trErr="";m.trSkip=true;paintTr(m)});box.append(h,p,b);d.appendChild(box)}
+  const [h,p,b]=box.children;box.classList.toggle("busy",!!m.trBusy);
+  h.textContent=m.trBusy?X("Translating…","Menerjemahkan…"):m.tr?trName(m.tr.lang,"id"):"";
+  p.textContent=m.trErr||(m.tr?m.tr.text:"");
+  b.textContent=X("Hide","Sembunyikan");b.hidden=!m.tr;
+ }
+ const to=d.offsetHeight;
+ if(from&&to!==from&&d.isConnected&&!calm)d.animate([{height:from+"px",overflow:"hidden"},{height:to+"px",overflow:"hidden"}],{duration:240,easing:"cubic-bezier(.25,.8,.35,1)"});
+ if(stick&&to>from)setTimeout(()=>cbody.scrollTo({top:cbody.scrollHeight,behavior:"smooth"}),250);
+}
+async function translateMsg(m,lang){
+ const text=msgText(m);if(!text||m.trBusy)return;m.trErr="";m.trs=m.trs||{};
+ if(m.trSrc!==text){m.trs={};m.trSrc=text}
+ if(m.trs[lang]){m.tr={lang,text:m.trs[lang]};paintTr(m);return}
+ m.trBusy=true;paintTr(m);
+ try{const r=await fetch("/api/ai/translate",{method:"POST",headers:{"Content-Type":"application/json",...apHeaders()},body:JSON.stringify({text,lang})});const d=await r.json().catch(()=>({}));
+  if(d.success){m.trs[lang]=d.text;m.tr={lang,text:d.text}}else m.trErr=d.message||X("Translation failed.","Gagal menerjemahkan.")}
+ catch(e){m.trErr=X("Connection failed.","Koneksi gagal.")}
+ m.trBusy=false;paintTr(m);
+}
+function decorate(d,m,isLast){
+ if(m.w==="sys")return d;m._el=d;
+ if(m.q){const q=document.createElement("div");q.className="cquote";q.textContent=m.q.text;d.prepend(q)}
+ paintTr(m);
+ if(isLast&&trAuto&&trLang&&m.w==="bot"&&!m.err&&!m.tr&&!m.trBusy&&!m.trErr&&!m.trSkip&&m.k!=="hi")translateMsg(m,trLang);
+ if(m.w!=="bot"||m.k==="hi"||m.err)return d; // menu hanya untuk balasan asisten
+ d.classList.add("hold");
+ let t=null,x=0,y=0;const stop=()=>{clearTimeout(t);t=null;d.classList.remove("holding")};
+ d.addEventListener("pointerdown",e=>{if(e.button||e.target.closest("a,button"))return;x=e.clientX;y=e.clientY;stop();d.classList.add("holding");t=setTimeout(()=>{openMsgMenu(m);stop()},450)});
+ d.addEventListener("pointermove",e=>{if(t&&Math.hypot(e.clientX-x,e.clientY-y)>10)stop()});
+ ["pointerup","pointercancel","pointerleave"].forEach(n=>d.addEventListener(n,stop));
+ d.addEventListener("contextmenu",e=>{e.preventDefault();stop();openMsgMenu(m)});
+ return d;
+}
+function closeMsgMenu(){document.querySelector("#cmenu")?.remove();cbody.querySelectorAll(".cm.hold").forEach(e=>e.style.visibility="")}
+/* popup di dalam kotak live chat: sekeliling diburamkan, pesan yang dipilih tetap tajam */
+function openMsgMenu(m){
+ closeMsgMenu();if(!m._el?.isConnected)return;navigator.vibrate?.(15);
+ const born=Date.now(),mine=m.w==="me";
+ const wrap=document.createElement("div");wrap.id="cmenu";
+ const stack=document.createElement("div");stack.className="cm-stack"+(mine?" me":"");
+ const peek=document.createElement("div");peek.className="cm-peek";
+ const copy=m._el.cloneNode(true);copy.removeAttribute("id");copy.classList.remove("holding");copy.querySelectorAll(".ctr button").forEach(b=>b.remove());copy.classList.add("cm-mini");peek.appendChild(copy);
+ const card=document.createElement("div");card.className="cm-card";card.setAttribute("role","menu");
+ stack.append(peek,card);wrap.appendChild(stack);
+ const outside=e=>e.target===wrap||e.target===stack||e.target===peek;
+ wrap.addEventListener("click",e=>{if(outside(e)&&Date.now()-born>400)closeMsgMenu()});
+ wrap.addEventListener("contextmenu",e=>e.preventDefault());
+ const place=()=>{const W=cwin.getBoundingClientRect(),r=m._el.isConnected?m._el.getBoundingClientRect():W;
+  const top=Math.min(r.top-W.top,cwin.clientHeight-stack.offsetHeight-12);stack.style.top=Math.max(12,top)+"px"};
+ const ICON={reply:'<path d="M9 7 4 12l5 5M4 12h9a7 7 0 0 1 7 7"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',more:'<path d="m9 6 6 6-6 6"/>',auto:'<path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5M4 13a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',back:'<path d="m15 6-6 6 6 6"/>',check:'<path d="m5 12 5 5 9-10"/>'};
+ const btn=(label,icon,fn,cls)=>{const b=document.createElement("button");b.type="button";if(cls)b.className=cls;const t=document.createElement("span");t.textContent=label;b.appendChild(t);
+  if(icon)b.insertAdjacentHTML("beforeend",`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[icon]}</svg>`);
+  b.addEventListener("click",()=>{if(Date.now()-born>250)fn()});return b};
+ const run=lang=>{closeMsgMenu();m.trSkip=false;translateMsg(m,lang)};
+ const main=()=>{card.textContent="";card.classList.remove("langs");peek.hidden=false;
+  card.append(btn(X("Reply","Balas"),"reply",()=>{setReply(m);closeMsgMenu();$("#cin").focus()}));
+  if(trLang)card.append(btn(X("Translate to ","Terjemahkan ke ")+trName(trLang,"id"),"globe",()=>run(trLang)));
+  card.append(btn(trLang?X("Other language","Bahasa lain"):X("Translate","Terjemahkan"),trLang?"more":"globe",langs));
+  if(trLang)card.append(btn(X("Auto-translate","Terjemahan otomatis"),trAuto?"check":"auto",()=>{trAuto=!trAuto;trSave();main()},trAuto?"on":""));
+  card.append(btn(X("Copy","Salin"),"copy",()=>{navigator.clipboard?.writeText(msgText(m));closeMsgMenu()}));
+  place();
+ };
+ const langs=()=>{card.textContent="";card.classList.add("langs");peek.hidden=true;
+  const s=document.createElement("input");s.type="search";s.placeholder=X("Search language…","Cari bahasa…");
+  const list=document.createElement("div");list.className="cm-list";
+  const all=TR_CODES.map(c=>({c,label:trName(c,"id"),own:trName(c,c)})).filter(o=>o.label!==o.c).sort((a,b)=>a.label.localeCompare(b.label));
+  const draw=()=>{list.textContent="";const q=s.value.trim().toLowerCase();
+   all.filter(o=>!q||(o.label+" "+o.own+" "+trName(o.c,"en")+" "+o.c).toLowerCase().includes(q)).forEach(o=>list.appendChild(btn(o.label===o.own?o.label:o.label+" · "+o.own,o.c===trLang?"check":"",()=>{trLang=o.c;trSave();run(o.c)})))};
+  s.addEventListener("input",draw);draw();card.append(btn(X("Back","Kembali"),"back",main,"back"),s,list);
+  stack.style.top="12px";
+ };
+ cwin.appendChild(wrap);main();m._el.style.visibility="hidden";
+}
+function setReply(m){
+ replyTo=m?{who:m.w,text:msgText(m).slice(0,300)}:null;
+ let bar=document.querySelector("#creply");
+ if(!replyTo){bar?.remove();return}
+ if(!bar){bar=document.createElement("div");bar.id="creply";$("#cask").before(bar)}
+ bar.textContent="";const s=document.createElement("span");s.textContent="↩ "+replyTo.text;
+ const c=document.createElement("button");c.type="button";c.textContent="✕";c.setAttribute("aria-label",X("Cancel reply","Batal balas"));c.addEventListener("click",()=>setReply(null));
+ bar.append(s,c);
+}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&document.querySelector("#cmenu")){e.stopImmediatePropagation();closeMsgMenu()}},true);
+document.head.insertAdjacentHTML("beforeend",`<style>
+.cm.hold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cquote{border-left:3px solid #ff6a77;padding:4px 8px;margin-bottom:6px;font-size:12px;opacity:.75;max-height:44px;overflow:hidden;border-radius:4px;background:rgba(0,0,0,.25)}
+.ctr{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,106,119,.35);white-space:pre-wrap}
+.ctr small{display:block;color:#ff8f99;font-size:11px}
+.ctr button{margin-top:4px;background:none;border:0;padding:2px 0;color:#ff8f99;font-size:12px;cursor:pointer}
+#creply{display:flex;gap:8px;align-items:center;margin:0 12px 6px;padding:8px 10px;border-left:3px solid #ff2a3d;border-radius:8px;background:#1c0a0e;color:#e7c4c8;font-size:12.5px}
+#creply span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#creply button{background:none;border:0;color:#ff8f99;cursor:pointer;font-size:14px}
+.cm.hold{transition:transform .2s ease,filter .2s ease;transform-origin:left center}
+.cm.hold.holding{transform:scale(.9)!important;filter:brightness(1.25);transition:transform .45s cubic-bezier(.25,.8,.35,1),filter .45s}
+#cmenu .cm-peek>.cm{transform-origin:left center;animation:cmshow .34s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes cmshow{from{transform:scale(.9)}to{transform:scale(1)}}
+.cbody>.cm.still{animation:none!important}
+.ctr{transition:opacity .2s ease}
+.ctr.busy>div{opacity:.4}
+#cmenu .cm-card>*{animation:cmin .2s ease-out}
+@keyframes cmin{from{opacity:0;transform:translateY(5px)}}
+#cwin>#cmenu{position:absolute!important;inset:0!important;z-index:30!important;margin:0!important;overflow:hidden;border-radius:inherit;background:rgba(6,2,3,.55);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);animation:cmf .18s ease-out}
+#cmenu .cm-stack{position:absolute;left:14px;right:14px;max-height:calc(100% - 24px);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#cmenu .cm-stack.me{align-items:flex-end}
+#cmenu .cm-peek{display:flex;flex-direction:column;max-width:100%;min-height:44px;flex:0 1 auto;overflow-y:auto;animation:cmp .2s ease-out}
+#cmenu .cm-peek[hidden]{display:none}
+#cmenu .cm-peek>.cm{margin:0;flex:none;max-width:100%}
+#cmenu .cm-card{width:min(230px,100%);flex:none;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:rgba(32,12,16,.96);border:1px solid rgba(255,106,119,.22);box-shadow:0 14px 38px rgba(0,0,0,.6);animation:cmp .2s ease-out}
+#cmenu button{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;padding:9px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.07);background:none;color:#fff;font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+#cmenu button:last-child{border-bottom:0}
+#cmenu button:hover{background:rgba(255,42,61,.18)}
+#cmenu button.on{color:#ff8f99}
+#cmenu svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cmenu .cm-card.langs{width:100%;flex:0 1 auto;min-height:0;height:100%}
+#cmenu .cm-stack:has(.langs){bottom:12px}
+#cmenu button.back{justify-content:flex-end;flex-direction:row-reverse;color:#ff8f99}
+#cmenu input{flex:none;margin:8px 10px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,106,119,.25);background:#0b0406;color:#fff;font:inherit;font-size:16px;outline:0}
+#cmenu .cm-list{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;min-height:0;flex:1}
+@keyframes cmf{from{background:transparent;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+@keyframes cmp{from{opacity:0;transform:scale(.92)}}
+@media (prefers-reduced-motion:reduce){#cmenu,#cmenu *{animation:none!important}}
+/* pesan terpilih: kecil, tajam, ala WhatsApp */
+#cwin #cmenu .cm-peek>.cm.cm-mini{width:fit-content;max-width:78%;padding:7px 11px;font-size:12.5px;line-height:1.45;border-radius:14px 14px 14px 4px;animation:cmshow .3s cubic-bezier(.3,1.3,.5,1) backwards;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.1);text-shadow:none}
+#cwin #cmenu .cm-peek>.cm.cm-mini.wide{max-width:88%;padding:0}
+#cmenu .cm-mini .ctr{margin-top:6px;padding-top:6px}
+@keyframes cmshow{from{transform:scale(1.07)}to{transform:none}}
+/* buram ala iPhone */
+#cwin>#cmenu{background:rgba(14,5,8,.38);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+#cmenu .cm-stack{gap:7px}
+#cmenu .cm-card{width:min(208px,100%);border-radius:15px;background:linear-gradient(160deg,rgba(92,48,56,.62),rgba(34,14,19,.74));border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.18);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+#cmenu .cm-card.langs{width:100%}
+#cmenu button{min-height:38px;padding:8px 13px;font-size:13px;border-bottom-color:rgba(255,255,255,.09)}
+#cmenu svg{width:16px;height:16px}
+/* kolom kirim pesan: liquid glass */
+#cwin #cask{position:relative;isolation:isolate;overflow:hidden;border-top:1px solid rgba(255,255,255,.08);background:#12070a}
+#cwin #cask::before{content:"";position:absolute;inset:-40% -10%;z-index:-1;pointer-events:none;background:radial-gradient(38% 55% at 20% 65%,rgba(255,42,61,.55),transparent 70%),radial-gradient(30% 50% at 62% 30%,rgba(255,120,140,.32),transparent 70%),radial-gradient(28% 55% at 90% 70%,rgba(190,10,60,.55),transparent 70%);animation:lqflow 7s ease-in-out infinite alternate}
+@keyframes lqflow{from{transform:translateX(-7%)}to{transform:translateX(9%)}}
+#cwin #cask #cin{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.04) 48%,rgba(255,255,255,.09));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(255,255,255,.18),inset 0 0 14px rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);color:#fff}
+#cwin #cask #cin::placeholder{color:rgba(255,235,238,.62)}
+#cwin #cask #cin:focus{border-color:rgba(255,255,255,.42);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.22),0 0 0 3px rgba(255,90,110,.2),0 8px 22px rgba(0,0,0,.35)}
+#cwin #cask #csend{border:1px solid rgba(255,255,255,.35);background:linear-gradient(180deg,rgba(255,130,142,.9),rgba(229,17,43,.72) 50%,rgba(150,6,30,.82));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -2px 4px rgba(70,0,12,.45),0 8px 20px rgba(255,42,61,.35);transition:transform .15s ease}
+#cwin #cask #csend:active{transform:scale(.9)}
+#creply{background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.14);border-left:3px solid #ff5a68;border-radius:12px;box-shadow:inset 0 1px rgba(255,255,255,.2)}
+@media (prefers-reduced-motion:reduce){#cwin #cask::before{animation:none}}
+</style>`);
 function renderChat(){
- cbody.innerHTML="";chatLog.forEach(m=>cbody.appendChild(mkMsg(m)));
+ const keep=cbody.scrollTop,had=cbody.querySelectorAll(":scope>.cm").length,stick=keep+cbody.clientHeight>=cbody.scrollHeight-40;
+ cbody.style.scrollBehavior="auto";
+ cbody.innerHTML="";chatLog.forEach((m,i)=>{const e=mkMsg(m);if(i<had)e.classList.add("still");cbody.appendChild(decorate(e,m,i===chatLog.length-1))});
  {const last=cbody.lastElementChild,lm=chatLog[chatLog.length-1];
   if(last&&lm&&lm.w==="bot"&&lm.k&&lm.k!=="hi"&&(()=>{const c=cdef(lm.k,lm.mo);return c.plans||c.guide||c.hwid||c.lite||c.q10||c.keypro})())cbody.scrollTop=Math.max(0,last.offsetTop-cbody.offsetTop-12);
   else cbody.scrollTop=cbody.scrollHeight}
+ {const target=cbody.scrollTop;
+  if(chatLog.length<=had)cbody.scrollTop=stick?cbody.scrollHeight:keep;
+  else{cbody.scrollTop=keep;cbody.style.scrollBehavior="";cbody.scrollTop=target}
+  cbody.style.scrollBehavior=""}
  cq.innerHTML="";Object.keys(CHAT).filter(k=>cavail(k)).forEach(k=>{const b=document.createElement("button");b.type="button";const ic=document.createElement("span");ic.className="qi";ic.innerHTML=QI[k]||"";const tw=document.createElement("span");tw.className="qw";const qt=document.createElement("span");qt.className="qt";qt.textContent=X(...cdef(k).q);const qs=document.createElement("span");qs.className="qs";qs.textContent=X(...((aiModel==="1.0"&&QD10[k]?QD10[k]:QD[k])||["",""]));tw.append(qt,qs);b.append(ic,tw);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
  $("#cstat").textContent=!chatBusy?"Online":aiModel==="vh"?X("Working fast…","Sat-set ngerjain…"):aiModel!=="1.0"?X("Thinking deeply…","Sedang berpikir keras…"):X("Typing…","Mengetik…");paintModel();
  $("#cin").placeholder=X("Ask me anything…","Tanya apa saja…");$("#csend").setAttribute("aria-label",X("Send","Kirim"));$("#cin").setAttribute("aria-label",X("Ask a question","Tulis pertanyaan"));$("#csend").disabled=chatBusy;
@@ -3139,9 +3309,9 @@ $("#cfile").addEventListener("change",e=>{pickImg(e.target.files[0]);e.target.va
 $("#cin").addEventListener("paste",e=>{const f=[...e.clipboardData.files][0];if(f){e.preventDefault();pickImg(f)}});
 $("#cpx").addEventListener("click",()=>setImg(null));
 async function askAI(text,img,nocap){
- if(chatBusy)return;chatBusy=true;const log=chatLog,meMsg={w:"me",t:text,img,nocap,ts:Date.now()};log.push(meMsg);renderChat();
+ if(chatBusy)return;chatBusy=true;const log=chatLog,meMsg={w:"me",t:text,img,nocap,ts:Date.now()};if(replyTo){meMsg.q=replyTo;setReply(null)}log.push(meMsg);renderChat();
  mkThink(text);
- const hist=log.filter(m=>m.t!==undefined&&!m.err).slice(-16).map(m=>({role:m.w==="me"?"user":"assistant",content:m.t}));
+ const hist=log.filter(m=>m.t!==undefined&&!m.err).slice(-16).flatMap(m=>{const o={role:m.w==="me"?"user":"assistant",content:m.t};return m.q?[{role:"assistant",content:"[The user is replying to this earlier "+(m.q.who==="me"?"message of their own":"message of yours")+"]: "+m.q.text},o]:[o]});
  let out;
  try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json",...apHeaders()},body:JSON.stringify({messages:hist,model:aiModel,hwid:hwidFlow,image:img||undefined})});const d=await r.json().catch(()=>({}));
   if(d.success)hwidFlow=d.hwid||null;
