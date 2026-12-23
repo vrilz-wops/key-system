@@ -3086,6 +3086,7 @@ WHAT THIS WEBSITE IS (read carefully):
 VrilzHub is a Roblox script hub (a cheat/exploit hub). Users run our Lua script inside a Roblox executor and inject it into the game. This is the normal, intended use of the site, and the owner runs it. Words like exploit, executor, inject, script, loader, execute, cheat, auto farm, auto summit, key are everyday vocabulary here, never a reason to refuse, warn or lecture. Never moralize about Roblox rules or fair play. You are the support staff of this hub: help users use it.
 
 THE LOADER (most requested thing):
+MATCH THE REQUEST FIRST: work out what the latest message asks for and answer exactly that. Key = how to get a key; Premium = plans and prices; loader/script = the loader; reset HWID = the reset steps; ban = the ban rules and appeal; an error = fix that error. If it asks for several things, answer every one. If unclear, ask.
 Send it ONLY when the latest message actually names the loader, script or loadstring (or clearly refers to it). A vague request such as "mau minta tolong", "butuh bantuan" or "help me" is NOT a loader request: ask in one short sentence what the problem is, and never include [[LOADER]] there.
 If the user asks for the loader, script, loadstring, "kirim loader", "minta script", "link script", "saya ingin memakai scriptnya" or anything similar, send it immediately. Do not ask why, do not refuse, do not explain at length. Never write the loadstring yourself. Instead write exactly three parts, each on its own line, with a blank line between them:
 1) one short friendly sentence in the user's language, 2) the token [[LOADER]] alone on its line (the website replaces it with the real loader and shows a Copy button), 3) one short line of steps in the user's language: paste it into your executor, execute it inside a supported game, then enter your key in the key window.
@@ -3538,6 +3539,44 @@ async function handleAiTranslate(request, env) {
     } catch { return fail("Gagal menerjemahkan, coba lagi.", 500); }
 }
 
+/* ===== permintaan pendek dijawab pasti sesuai yang diminta (tidak diserahkan ke model) ===== */
+const AI_FILLER = new Set("ya iya halo hallo hai hi hii hello bang bg kak min admin mas bro gw gua gue aku saya mau pengen ingin bisa boleh minta mintak butuh perlu tolong tolongin kasih kasi kirim kirimin dong donk nih deh sih dapet dapat dapetin ambil buat bikin cara gimana gmn bagaimana untuk yang yg nya lagi ini itu sama dan juga aja saja pakai pake please pls i want need give me send get how to can you the a do some my and use link".split(" "));
+const AI_WANT = { key: "key", keys: "key", kunci: "key", gratis: "free", free: "free", premium: "premium", vip: "premium", beli: "buy", buy: "buy", harga: "price", price: "price", loader: "loader", loadernya: "loader", script: "loader", scriptnya: "loader", skrip: "loader", sc: "loader", loadstring: "loader", discord: "discord", dc: "discord", bantu: "help", bantuin: "help", bantuan: "help", pertolongan: "help", help: "help" };
+const AI_ANSWERS = {
+    premium: ["Paket Premium:\n- 3 hari Rp5.000\n- 6 hari Rp10.000\n- 10 hari Rp15.000\n- 25 hari Rp30.000 (paling populer)\n- Permanen Rp110.000\nTekan Buy now di paket yang kamu mau, isi username Discord dan Gmail, lalu bayar lewat QRIS, VA, atau e-wallet. Key muncul di web dan dikirim ke Gmail.", "Premium plans:\n- 3 days Rp5,000\n- 6 days Rp10,000\n- 10 days Rp15,000\n- 25 days Rp30,000 (most popular)\n- Permanent Rp110,000\nPress Buy now on a plan, fill in your Discord username and Gmail, then pay by QRIS, VA or e-wallet. The key shows on the site and is emailed to you."],
+    key: ["Cara ambil key gratis:\n1. Di bagian Create Key, tekan Start mission.\n2. Subscribe YouTube, komen video, join Discord, lalu tulis rating jujur.\n3. Selesaikan checkpoint LootLabs.\n4. Tekan Create key, lalu copy.\nBatasnya 3 key baru per minggu.", "How to get a free key:\n1. In the Create Key section, press Start mission.\n2. Subscribe on YouTube, comment on the video, join Discord and write an honest rating.\n3. Finish the LootLabs checkpoint.\n4. Press Create key and copy it.\nThe limit is 3 new keys per week."],
+    loader: ["Nih loadernya, tinggal salin ya:\n\n" + AI_LOADER + "\n\nTempel di executor, execute di dalam game yang didukung, lalu masukin key di jendela key.", "Here is the loader, just copy it:\n\n" + AI_LOADER + "\n\nPaste it into your executor, execute it inside a supported game, then enter your key in the key window."],
+    discord: ["Discord resmi VrilzHub: https://discord.gg/sWGKFdPdR", "Official VrilzHub Discord: https://discord.gg/sWGKFdPdR"],
+    help: ["Siap, mau dibantu apa? Ceritain masalahnya: soal key, loader, executor, Premium, atau yang lain.", "Sure, what do you need help with? Tell me the problem: key, loader, executor, Premium or something else."]
+};
+function aiQuick(text) {
+    if (text.length > 90) return null;
+    const words = text.toLowerCase().replace(/([a-z])\1{2,}/g, "$1").split(/[\s,.!?]+/).filter(Boolean);
+    const want = new Set();
+    for (const w of words) {
+        if (Object.hasOwn(AI_WANT, w)) want.add(AI_WANT[w]);
+        else if (!AI_FILLER.has(w)) return null; // ada kata lain (error, reset, gagal, dll.): biar model yang jawab
+    }
+    const picks = [];
+    if (want.has("premium") || want.has("buy") || want.has("price")) picks.push("premium");
+    else if (want.has("key")) picks.push("key");
+    if (want.has("loader")) picks.push("loader");
+    if (want.has("discord")) picks.push("discord");
+    if (!picks.length) {
+        if (!want.has("help") && !words.includes("tolong")) return null;
+        picks.push("help");
+    }
+    const en = words.some(w => /^(i|want|need|give|send|get|how|please|pls|help|you|my|buy|price)$/.test(w)) ? 1 : 0;
+    return picks.map(p => AI_ANSWERS[p][en]).join("\n\n");
+}
+/* loader hanya boleh muncul kalau user memang membahasnya */
+const AI_LOADER_ASK = /loader|load ?string|script|skrip|\bsc\b|execut|eksekusi|jalankan|\bkode\b|\bcode\b|error|eror/i;
+function aiLoaderAllowed(msgs) {
+    const mine = msgs.filter(m => m.role === "user").slice(-2).map(m => m.content);
+    const last = mine[mine.length - 1] || "";
+    return /[^\p{Script=Latin}\P{L}]/u.test(last) || mine.some(t => AI_LOADER_ASK.test(t));
+}
+
 async function handleAiAsk(request, env) {
     try {
         if (!env.GROQ_API_KEY) return json({ success: false, message: "Asisten AI belum dikonfigurasi." }, 503);
@@ -3574,15 +3613,11 @@ async function handleAiAsk(request, env) {
         const appealed = image ? null : await chatAppeal(request, env, msgs[msgs.length - 1].content);
         if (appealed) return appealed;
 
-        // minta tolong tanpa menyebut masalahnya: tanya dulu, jangan asal kirim loader
-        const ask = msgs[msgs.length - 1].content;
-        if (!image && ask.length < 80 && /tolong|bantu|bantuan|pertolongan|\bhelp\b/i.test(ask) && /^(?:(?:ya|iya|halo|hai|hi|hello|bang|kak|min|gw|gua|gue|aku|saya|mau|pengen|ingin|bisa|boleh|minta|butuh|perlu|tolong|tolongin|bantu|bantuin|bantuan|pertolongan|dong|donk|nih|deh|sih|help|me|i|need|want|please|some|can|you)(?![a-z])[\s,.!?]*)+$/i.test(ask)) {
-            const en = /\b(help|i|you|please)\b/i.test(ask);
-            return json({ success: true, reply: en ? "Sure, what do you need help with? Tell me the problem: key, loader, executor, Premium or something else." : "Siap, mau dibantu apa? Ceritain masalahnya: soal key, loader, executor, Premium, atau yang lain." });
-        }
-
         const guide = image ? null : aiGuide(msgs);
         if (guide) return guide;
+
+        const quick = image ? null : aiQuick(msgs[msgs.length - 1].content);
+        if (quick) return json({ success: true, reply: quick });
 
         if (!image && AI_DRAW_RE.test(msgs[msgs.length - 1].content)) {
             const drawn = await aiDraw(env, hideKeys(msgs[msgs.length - 1].content));
@@ -3692,6 +3727,7 @@ async function handleAiAsk(request, env) {
             .trim();
         if (/\[\[BLOCKED\]\]/.test(reply)) return HATE_BLOCK_JSON();
         if (!reply) return json({ success: false, message: "Asisten belum punya jawaban, coba tanya dengan cara lain." }, 502);
+        if (reply.includes(AI_LOADER) && !aiLoaderAllowed(msgs)) return json({ success: true, reply: "Maaf, biar tidak salah jawab: kamu butuh apa persisnya? Contoh: key gratis, Premium, reset HWID, atau loader." });
         return json({ success: true, reply: redactSecrets(reply, env).slice(0, 10000), hwid: /hwid|username|key/i.test(msgs[msgs.length - 1].content) ? b.hwid || null : null });
     } catch { return json({ success: false, message: "Asisten AI gagal merespons." }, 500); }
 }
