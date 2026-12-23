@@ -2666,13 +2666,13 @@ async function hashPassword(password, salt) {
 }
 
 // Kirim email lewat HTTP API Resend. (SMTP Hostinger tidak bisa dari Worker: smtp.hostinger.com ada di IP Cloudflare, TCP ke situ diblokir.)
-async function sendMail(env, to, subject, html) {
+async function sendMail(env, to, subject, html, name = "VrilzHub") {
     const from = env.MAIL_FROM || "support@vrilzhub.xyz";
     if (!env.RESEND_API_KEY) throw new Error("RESEND_API_KEY belum diisi");
     const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: `VrilzHub <${from}>`, to: [to], subject, html }),
+        body: JSON.stringify({ from: `${name} <${from}>`, to: [to], subject, html }),
         signal: AbortSignal.timeout(10000)
     });
     if (!res.ok) throw new Error("Resend " + res.status + ": " + (await res.text()).slice(0, 300));
@@ -2757,7 +2757,7 @@ async function authRegister(request, env) {
             ON CONFLICT(email) DO UPDATE SET username=excluded.username, salt=excluded.salt, pass_hash=excluded.pass_hash, code_hash=excluded.code_hash, attempts=0, expires_at=excluded.expires_at, created_at=excluded.created_at`)
             .bind(email, username, salt, await hashPassword(password, salt), await hmacSign(email + ":" + code, env.ADMIN_SESSION_SECRET), now + CODE_TTL_MS, now).run();
 
-        try { await sendMail(env, email, "VrilzHub verification code", emailTemplate(code, username)); }
+        try { await sendMail(env, email, "VrilzHub verification code", emailTemplate(code, username), "VrilzHub Register"); }
         catch (e) { console.error("sendMail register:", e.message); return json({ success: false, message: "Gagal mengirim email. Coba lagi nanti." }, 502); }
         return json({ success: true, message: "Kode verifikasi dikirim ke email kamu." });
     } catch { return json({ success: false, message: "Registrasi gagal." }, 500); }
@@ -3975,7 +3975,7 @@ async function fulfillOrder(env, order) {
     try { await syncDiscordRoles(env, order.order_id); } catch {}
 
     // Salinan key ke Gmail pembeli (cadangan kalau halaman tertutup). Gagal kirim tidak membatalkan order.
-    try { await sendMail(env, order.email, "VrilzHub Premium key", keyEmailTemplate(order, p, newKey)); } catch (e) { console.error("sendMail premium key:", e.message); }
+    try { await sendMail(env, order.email, "VrilzHub Premium key", keyEmailTemplate(order, p, newKey), "VrilzHub Key"); } catch (e) { console.error("sendMail premium key:", e.message); }
     return true;
 }
 
