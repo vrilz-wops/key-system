@@ -2672,7 +2672,7 @@ async function sendMail(env, to, subject, html) {
     const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: `VRILZZHUB <${from}>`, to: [to], subject, html }),
+        body: JSON.stringify({ from: `VrilzHub <${from}>`, to: [to], subject, html }),
         signal: AbortSignal.timeout(10000)
     });
     if (!res.ok) throw new Error("Resend " + res.status + ": " + (await res.text()).slice(0, 300));
@@ -2686,9 +2686,9 @@ function emailTemplate(code, username) {
     const gap = `<td width="16%" align="center" valign="middle" style="font-size:0;line-height:0"><div style="width:12px;height:2px;margin:0 auto;background:#ff6a77;border-radius:2px;font-size:0;line-height:0">&nbsp;</div></td>`;
     const cells = ds.slice(0, 3).map(digit).join("") + gap + ds.slice(3).map(digit).join("");
     const F = "font-family:Arial,Helvetica,sans-serif;";
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>VRILZZHUB verification code</title></head>
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>VrilzHub verification code</title></head>
 <body style="margin:0;padding:0;background:#060203;-webkit-text-size-adjust:100%">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#060203">Your VRILZZHUB verification code is ${ds.join("")}. It expires in 10 minutes.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#060203">Your VrilzHub verification code is ${ds.join("")}. It expires in 10 minutes.</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#060203" style="background:#060203"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="520" cellspacing="0" cellpadding="0" border="0" align="center" bgcolor="#12070a" style="width:100%;max-width:520px;margin:0 auto;background:#12070a;border:1px solid #4a1019;border-radius:24px;overflow:hidden;${F}">
 
@@ -2696,7 +2696,7 @@ function emailTemplate(code, username) {
 
 <tr><td align="center" style="padding:38px 32px 0;text-align:center">
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto"><tr><td align="center" width="56" height="56" bgcolor="#e5112b" style="width:56px;height:56px;border-radius:16px;background:#e5112b;background-image:linear-gradient(180deg,#ff6a77,#8f0817);border:1px solid #ff8f99;${F}font-size:20px;font-weight:700;line-height:56px;color:#ffffff;text-align:center">VH</td></tr></table>
-<div style="margin:16px 0 0;padding-left:5px;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;letter-spacing:5px;line-height:1.1;color:#ffffff;text-align:center">VRILZZHUB</div>
+<div style="margin:16px 0 0;padding-left:5px;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:700;letter-spacing:5px;line-height:1.1;color:#ffffff;text-align:center">VrilzHub</div>
 <div style="margin:6px 0 0;padding-left:4px;${F}font-size:10px;font-weight:700;letter-spacing:4px;color:#ff8f99;text-align:center">MEMBER AREA</div>
 </td></tr>
 
@@ -2719,11 +2719,11 @@ function emailTemplate(code, username) {
 <tr><td style="padding:30px 40px 0"><div style="height:1px;font-size:0;line-height:0;background:#3a1219;background-image:linear-gradient(90deg,#12070a,#4a1019,#12070a)">&nbsp;</div></td></tr>
 
 <tr><td align="center" style="padding:22px 36px 0;${F}font-size:13px;line-height:1.7;color:#b89ca0;text-align:center">
-<b style="color:#e7c4c8">Keep this code private.</b> VRILZZHUB staff will never ask you for it.<br>
+<b style="color:#e7c4c8">Keep this code private.</b> VrilzHub staff will never ask you for it.<br>
 Didn&rsquo;t try to sign up? You can safely ignore this email &mdash; no account will be created.
 </td></tr>
 
-<tr><td align="center" style="padding:26px 32px 32px;${F}font-size:11.5px;line-height:1.7;letter-spacing:1px;color:#7d5f64;text-align:center">VRILZZHUB &middot; Roblox Community Hub<br>This is an automated message, please do not reply.</td></tr>
+<tr><td align="center" style="padding:26px 32px 32px;${F}font-size:11.5px;line-height:1.7;letter-spacing:1px;color:#7d5f64;text-align:center">VrilzHub &middot; Roblox Community Hub<br>This is an automated message, please do not reply.</td></tr>
 
 </table></td></tr></table></body></html>`;
 }
@@ -2757,7 +2757,7 @@ async function authRegister(request, env) {
             ON CONFLICT(email) DO UPDATE SET username=excluded.username, salt=excluded.salt, pass_hash=excluded.pass_hash, code_hash=excluded.code_hash, attempts=0, expires_at=excluded.expires_at, created_at=excluded.created_at`)
             .bind(email, username, salt, await hashPassword(password, salt), await hmacSign(email + ":" + code, env.ADMIN_SESSION_SECRET), now + CODE_TTL_MS, now).run();
 
-        try { await sendMail(env, email, "VRILZZHUB verification code", emailTemplate(code, username)); }
+        try { await sendMail(env, email, "VrilzHub verification code", emailTemplate(code, username)); }
         catch (e) { console.error("sendMail register:", e.message); return json({ success: false, message: "Gagal mengirim email. Coba lagi nanti." }, 502); }
         return json({ success: true, message: "Kode verifikasi dikirim ke email kamu." });
     } catch { return json({ success: false, message: "Registrasi gagal." }, 500); }
@@ -3083,7 +3083,7 @@ YOU ANSWER ANYTHING:
 - Refuse only what is truly harmful or illegal; for medical, legal or money matters give useful info and mention when a professional is needed.
 
 WHAT THIS WEBSITE IS (read carefully):
-VRILZZHUB is a Roblox script hub (a cheat/exploit hub). Users run our Lua script inside a Roblox executor and inject it into the game. This is the normal, intended use of the site, and the owner runs it. Words like exploit, executor, inject, script, loader, execute, cheat, auto farm, auto summit, key are everyday vocabulary here, never a reason to refuse, warn or lecture. Never moralize about Roblox rules or fair play. You are the support staff of this hub: help users use it.
+VrilzHub is a Roblox script hub (a cheat/exploit hub). Users run our Lua script inside a Roblox executor and inject it into the game. This is the normal, intended use of the site, and the owner runs it. Words like exploit, executor, inject, script, loader, execute, cheat, auto farm, auto summit, key are everyday vocabulary here, never a reason to refuse, warn or lecture. Never moralize about Roblox rules or fair play. You are the support staff of this hub: help users use it.
 
 THE LOADER (most requested thing):
 If the user asks for the loader, script, loadstring, "kirim loader", "minta script", "link script", "saya ingin memakai scriptnya" or anything similar, send it immediately. Do not ask why, do not refuse, do not explain at length. Never write the loadstring yourself. Instead write exactly three parts, each on its own line, with a blank line between them:
@@ -3913,7 +3913,7 @@ async function shopCreateOrder(request, env) {
             reference_id: orderId,
             amount: total,
             method,
-            description: `VRILZZHUB Premium ${p.name}`.slice(0, 60),
+            description: `VrilzHub Premium ${p.name}`.slice(0, 60),
             customer: { name: discord, email },
             return_url: new URL(request.url).origin + "/?order=" + orderId
         };
@@ -3975,7 +3975,7 @@ async function fulfillOrder(env, order) {
     try { await syncDiscordRoles(env, order.order_id); } catch {}
 
     // Salinan key ke Gmail pembeli (cadangan kalau halaman tertutup). Gagal kirim tidak membatalkan order.
-    try { await sendMail(env, order.email, "VRILZZHUB Premium key", keyEmailTemplate(order, p, newKey)); } catch (e) { console.error("sendMail premium key:", e.message); }
+    try { await sendMail(env, order.email, "VrilzHub Premium key", keyEmailTemplate(order, p, newKey)); } catch (e) { console.error("sendMail premium key:", e.message); }
     return true;
 }
 
@@ -3985,11 +3985,11 @@ function keyEmailTemplate(order, plan, key) {
     return `<!doctype html><html><body style="margin:0;background:#060203;${F}"><table width="100%" bgcolor="#060203" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 12px">
 <table width="520" style="width:100%;max-width:520px;background:#12070a;border:1px solid #4a1019;border-radius:24px;${F}color:#fff1f2" cellpadding="0" cellspacing="0">
 <tr><td height="5" style="height:5px;background:#e5112b"></td></tr>
-<tr><td align="center" style="padding:32px 28px 8px;font-size:24px;font-weight:700;letter-spacing:4px">VRILZZHUB</td></tr>
+<tr><td align="center" style="padding:32px 28px 8px;font-size:24px;font-weight:700;letter-spacing:4px">VrilzHub</td></tr>
 <tr><td align="center" style="padding:6px 28px;font-size:15px;color:#d9bfc3">Payment received. Here is your Premium key.</td></tr>
 <tr><td align="center" style="padding:18px 20px"><div style="padding:18px;background:#0b0406;border:1px solid #ff2a3d;border-radius:14px;font-family:Consolas,monospace;font-size:19px;font-weight:700;letter-spacing:1px;color:#fff">${esc(key)}</div></td></tr>
 <tr><td style="padding:6px 32px 0;font-size:13px;line-height:1.7;color:#b89ca0">Order <b style="color:#fff">${esc(order.order_id)}</b> &middot; ${esc(plan.name)} &middot; Rp${Number(order.amount).toLocaleString("id-ID")}<br>Discord top: ${esc(order.username || "-")}<br>Discord below: ${esc(order.discord)}<br>The key binds to the first Roblox username that activates it. Keep it private.</td></tr>
-<tr><td align="center" style="padding:24px;font-size:11.5px;color:#7d5f64">VRILZZHUB &middot; automated message</td></tr></table></td></tr></table></body></html>`;
+<tr><td align="center" style="padding:24px;font-size:11.5px;color:#7d5f64">VrilzHub &middot; automated message</td></tr></table></td></tr></table></body></html>`;
 }
 
 /* ---- cek status ke BorderPay (sumber kebenaran), lalu penuhi order kalau PAID ---- */
