@@ -3348,17 +3348,18 @@ $("#cfile").addEventListener("change",e=>{pickImg(e.target.files[0]);e.target.va
 $("#cin").addEventListener("paste",e=>{const f=[...e.clipboardData.files][0];if(f){e.preventDefault();pickImg(f)}});
 $("#cpx").addEventListener("click",()=>setImg(null));
 // sensor kata kasar & jorok di bubble chat
-const BAD_WORDS = ["anjing","anjg","ajg","anjir","anjay","anjrit","bangsat","bgst","bajingan","kampret","brengsek","tolol","goblok","goblog","bego","kontol","kntl","memek","mmk","ngentot","ngentod","entot","ngewe","pepek","peler","jembut","jancok","jancuk","pantek","asu","tai","taik","sialan","coli","bokep","fuck","fucking","fucker","motherfucker","shit","bitch","asshole","dick","pussy"];
+const BAD_WORDS = ["anjing","anjg","ajg","anjir","anjay","anjrit","bangsat","bgst","bajingan","kampret","brengsek","tolol","goblok","goblog","bego","kontol","kntl","memek","mmk","ngentot","ngentod","entot","ngewe","pepek","peler","jembut","jancok","jancuk","pantek","asu","tai","taik","sialan","coli","bokep","fuck","fucking","fucker","motherfucker","shit","bitch","asshole","dick","pussy","sange","colmek","toket","tetek","titit","ngaceng","bispak","porno","lonte","perek","pecun","pukimak"];
 const BAD_RE = new RegExp("(?<![A-Za-z0-9_./-])(?:" + BAD_WORDS.map(w => w.replace(/(.)\1*/g, "$1+")).join("|") + ")(?:nya|lu|mu)?(?![A-Za-z0-9_/-])", "gi");
 async function askAI(text,img,nocap){
- if(chatBusy)return;chatBusy=true;if(!nocap)text=String(text).replace(BAD_RE,"***");const log=chatLog,meMsg={w:"me",t:text,img,nocap,ts:Date.now()};if(replyTo){meMsg.q=replyTo;setReply(null)}log.push(meMsg);renderChat();
+ if(chatBusy)return;chatBusy=true;const dirty=!nocap&&String(text).search(BAD_RE)>-1;const log=chatLog,meMsg={w:"me",t:text,img,nocap,ts:Date.now()};if(replyTo){meMsg.q=replyTo;setReply(null)}if(!dirty)log.push(meMsg);renderChat();
  mkThink(text);
- const hist=log.filter(m=>m.t!==undefined&&!m.err).slice(-16).flatMap(m=>{const o={role:m.w==="me"?"user":"assistant",content:m.t};return m.q?[{role:"assistant",content:"[The user is replying to this earlier "+(m.q.who==="me"?"message of their own":"message of yours")+"]: "+m.q.text},o]:[o]});
+ const hist=log.filter(m=>m.t!==undefined&&!m.err&&!m.skip).slice(-16).flatMap(m=>{const o={role:m.w==="me"?"user":"assistant",content:m.t};return m.q?[{role:"assistant",content:"[The user is replying to this earlier "+(m.q.who==="me"?"message of their own":"message of yours")+"]: "+m.q.text},o]:[o]});
+ if(dirty)hist.push({role:"user",content:text});
  let out;
  try{const r=await fetch("/api/ai/ask",{method:"POST",headers:{"Content-Type":"application/json",...apHeaders()},body:JSON.stringify({messages:hist,model:aiModel,hwid:hwidFlow,image:img||undefined})});const d=await r.json().catch(()=>({}));
   if(d.success)hwidFlow=d.hwid||null;
   if(d.blocked){const ix=log.indexOf(meMsg);if(ix>-1)log.splice(ix,1)}
-  out=d.blocked?{w:"bot",t:X("That message was removed because it contained hate speech about race, religion or ethnicity. Please keep it respectful.","Pesan itu dihapus karena mengandung SARA (ras/agama/suku). Tolong jaga ucapan ya."),err:1,ts:Date.now()}:d.success?{w:"bot",t:d.reply,img:d.image,ts:Date.now()}:{w:"bot",t:d.message||X("The assistant is unavailable right now.","Asisten lagi tidak bisa dipakai."),err:1}}
+  out=d.blocked?{w:"bot",t:d.message||X("That message was removed.","Pesan itu dihapus."),skip:1,ts:Date.now()}:d.success?{w:"bot",t:d.reply,img:d.image,ts:Date.now()}:{w:"bot",t:d.message||X("The assistant is unavailable right now.","Asisten lagi tidak bisa dipakai."),err:1}}
  catch(e){out={w:"bot",t:X("Connection failed. Please try again.","Koneksi gagal. Coba lagi."),err:1}}
  chatBusy=false;log.push(out);if(log===chatLog){renderChat();$("#cin").focus()}}
 $("#cask").addEventListener("submit",e=>{e.preventDefault();const i=$("#cin"),t=i.value.trim();if((!t&&!chatImg)||chatBusy)return;const img=chatImg;setImg(null);i.value="";askAI(t||X("Analyze this photo and give me a solution","Analisa foto ini dan kasih solusinya"),img,!t)});
