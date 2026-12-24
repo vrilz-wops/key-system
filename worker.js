@@ -3856,7 +3856,7 @@ async function publicPromo(request, env) {
         const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM order_uses WHERE voucher = ? AND ${VOUCHER_USED}`).bind(v.code, Date.now()).first();
         if (Number(c?.c || 0) >= Number(v.max_uses)) return json({ success: true, promo: null });
     }
-    return json({ success: true, promo: { code: v.code, type: v.type, value: Number(v.value) } });
+    return json({ success: true, promo: { code: v.code, type: v.type, value: Number(v.value), plan: v.plan || "" } });
 }
 
 async function adminVoucherPromo(request, env) {
