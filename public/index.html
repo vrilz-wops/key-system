@@ -3347,8 +3347,11 @@ $("#catt").addEventListener("click",openPhoto);$("#cpimg").addEventListener("cli
 $("#cfile").addEventListener("change",e=>{pickImg(e.target.files[0]);e.target.value=""});
 $("#cin").addEventListener("paste",e=>{const f=[...e.clipboardData.files][0];if(f){e.preventDefault();pickImg(f)}});
 $("#cpx").addEventListener("click",()=>setImg(null));
+// sensor kata kasar & jorok di bubble chat
+const BAD_WORDS = ["anjing","anjg","ajg","anjir","anjay","anjrit","bangsat","bgst","bajingan","kampret","brengsek","tolol","goblok","goblog","bego","kontol","kntl","memek","mmk","ngentot","ngentod","entot","ngewe","pepek","peler","jembut","jancok","jancuk","pantek","asu","tai","taik","sialan","coli","bokep","fuck","fucking","fucker","motherfucker","shit","bitch","asshole","dick","pussy"];
+const BAD_RE = new RegExp("(?<![A-Za-z0-9_./-])(?:" + BAD_WORDS.map(w => w.replace(/(.)\1*/g, "$1+")).join("|") + ")(?:nya|lu|mu)?(?![A-Za-z0-9_/-])", "gi");
 async function askAI(text,img,nocap){
- if(chatBusy)return;chatBusy=true;const log=chatLog,meMsg={w:"me",t:text,img,nocap,ts:Date.now()};if(replyTo){meMsg.q=replyTo;setReply(null)}log.push(meMsg);renderChat();
+ if(chatBusy)return;chatBusy=true;if(!nocap)text=String(text).replace(BAD_RE,"***");const log=chatLog,meMsg={w:"me",t:text,img,nocap,ts:Date.now()};if(replyTo){meMsg.q=replyTo;setReply(null)}log.push(meMsg);renderChat();
  mkThink(text);
  const hist=log.filter(m=>m.t!==undefined&&!m.err).slice(-16).flatMap(m=>{const o={role:m.w==="me"?"user":"assistant",content:m.t};return m.q?[{role:"assistant",content:"[The user is replying to this earlier "+(m.q.who==="me"?"message of their own":"message of yours")+"]: "+m.q.text},o]:[o]});
  let out;
