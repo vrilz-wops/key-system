@@ -3222,8 +3222,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #creply{display:flex;gap:8px;align-items:center;margin:0 12px 6px;padding:8px 10px;border-left:3px solid #ff2a3d;border-radius:8px;background:#1c0a0e;color:#e7c4c8;font-size:12.5px}
 #creply span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #creply button{background:none;border:0;color:#ff8f99;cursor:pointer;font-size:14px}
-.cm.hold{transition:transform .2s ease,filter .2s ease;transform-origin:left center}
-.cm.hold.holding{transform:scale(.9)!important;filter:brightness(1.25);transition:transform .45s cubic-bezier(.25,.8,.35,1),filter .45s}
+.cm.hold{-webkit-tap-highlight-color:transparent}
 #cmenu .cm-peek>.cm{transform-origin:left center;animation:cmshow .34s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes cmshow{from{transform:scale(.9)}to{transform:scale(1)}}
 .cbody>.cm.still{animation:none!important}
@@ -3260,7 +3259,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 @keyframes cmp{from{opacity:0;transform:scale(.92)}}
 @media (prefers-reduced-motion:reduce){#cmenu,#cmenu *{animation:none!important}}
 /* pesan terpilih: kecil, tajam, ala WhatsApp */
-#cwin #cmenu .cm-peek>.cm.cm-mini{width:fit-content;max-width:min(290px,100%);padding:7px 11px;font-size:12.5px;line-height:1.45;border-radius:14px 14px 14px 4px;animation:cmshow .3s cubic-bezier(.3,1.3,.5,1) backwards;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.1);text-shadow:none}
+#cwin #cmenu .cm-peek>.cm.cm-mini{width:fit-content;max-width:min(290px,100%);padding:7px 11px;font-size:12.5px;line-height:1.45;border-radius:14px 14px 14px 4px;animation:none;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.1);text-shadow:none}
 #cwin #cmenu .cm-peek>.cm.cm-mini.wide{max-width:min(330px,100%);padding:0}
 #cmenu .cm-mini .ctr{margin-top:6px;padding-top:6px}
 @keyframes cmshow{from{transform:scale(1.07)}to{transform:none}}
