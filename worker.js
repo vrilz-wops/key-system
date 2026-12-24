@@ -2542,8 +2542,8 @@ async function handleChatPoll(request, env) {
 const LINK_DEFAULTS = {
     yt:      "https://youtube.com/@vrilzwxploit?si=qB6CQDX8PwVlN5fR",
     vid:     "https://youtu.be/Z-njProRzqk?si=MweatKDd67QJ9p08",
-    dc:      "https://discord.gg/KFmbSwHNT",
-    dc_main: "https://discord.gg/sWGKFdPdR"
+    dc:      "https://discord.gg/GaND358H3y",
+    dc_main: "https://discord.gg/GaND358H3y"
 };
 const YT_HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"];
 const DC_HOSTS = ["discord.gg", "discord.com", "www.discord.com"];
@@ -3131,7 +3131,7 @@ WEBSITE STRUCTURE (sections of the main page):
   HWID reset is 3 per day on EVERY paid plan (3, 6, 10, 25 days and Permanent). Only free keys from the LootLabs mission are limited to 1 reset per day. Never say a short plan has 1 reset per day. The plans differ only in duration, price, service hours and priority (first priority is handled before second priority). Quote these exactly if asked what each plan includes or which plan is better; do not invent other perks, and for anything more specific about service hours or priority send them to the official Discord. Press Buy now on a plan, fill in Discord username and Gmail, pick a payment method (QRIS/VA/e-wallet), pay, and the key appears automatically on the website and is emailed. No login needed.
 - Guide and FAQ: step by step usage.
 - Account: members can register with a Gmail address (a 6-digit code is emailed to verify) and log in to a dashboard with balance, a daily mission (+1 day, once per 24 hours) and premium plans.
-- Official Discord for staff help, premium questions, updates and bug reports: https://discord.gg/sWGKFdPdR
+- Official Discord for staff help, premium questions, updates and bug reports: https://discord.gg/GaND358H3y
 - The website does NOT redeem keys. The Lua script inside the executor validates the key.
 
 ACCOUNT AND EMAIL HELP:
@@ -3554,7 +3554,7 @@ const AI_ANSWERS = {
     premium: ["Paket Premium:\n- 3 hari Rp5.000\n- 6 hari Rp10.000\n- 10 hari Rp15.000\n- 25 hari Rp30.000 (paling populer)\n- Permanen Rp110.000\nTekan Buy now di paket yang kamu mau, isi username Discord dan Gmail, lalu bayar lewat QRIS, VA, atau e-wallet. Key muncul di web dan dikirim ke Gmail.", "Premium plans:\n- 3 days Rp5,000\n- 6 days Rp10,000\n- 10 days Rp15,000\n- 25 days Rp30,000 (most popular)\n- Permanent Rp110,000\nPress Buy now on a plan, fill in your Discord username and Gmail, then pay by QRIS, VA or e-wallet. The key shows on the site and is emailed to you."],
     key: ["Cara ambil key gratis:\n1. Di bagian Create Key, tekan Start mission.\n2. Subscribe YouTube, komen video, join Discord, lalu tulis rating jujur.\n3. Selesaikan checkpoint LootLabs.\n4. Tekan Create key, lalu copy.\nBatasnya 3 key baru per minggu.", "How to get a free key:\n1. In the Create Key section, press Start mission.\n2. Subscribe on YouTube, comment on the video, join Discord and write an honest rating.\n3. Finish the LootLabs checkpoint.\n4. Press Create key and copy it.\nThe limit is 3 new keys per week."],
     loader: ["Nih loadernya, tinggal salin ya:\n\n" + AI_LOADER + "\n\nTempel di executor, execute di dalam game yang didukung, lalu masukin key di jendela key.", "Here is the loader, just copy it:\n\n" + AI_LOADER + "\n\nPaste it into your executor, execute it inside a supported game, then enter your key in the key window."],
-    discord: ["Discord resmi VrilzHub: https://discord.gg/sWGKFdPdR", "Official VrilzHub Discord: https://discord.gg/sWGKFdPdR"],
+    discord: ["Discord resmi VrilzHub: https://discord.gg/GaND358H3y", "Official VrilzHub Discord: https://discord.gg/GaND358H3y"],
     help: ["Siap, mau dibantu apa? Ceritain masalahnya: soal key, loader, executor, Premium, atau yang lain.", "Sure, what do you need help with? Tell me the problem: key, loader, executor, Premium or something else."]
 };
 function aiQuick(text) {
