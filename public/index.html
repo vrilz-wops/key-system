@@ -5535,7 +5535,7 @@ async function dcFill(){
  if(open&&st.step===1){const y=root.scrollTop;render();root.scrollTop=y}
 }
 async function dcAuth(){
- try{sessionStorage.setItem("vh_dc_form",JSON.stringify({plan:st.plan,email:st.email}))}catch(e){}
+ try{sessionStorage.setItem("vh_dc_form",JSON.stringify({plan:st.plan,email:st.email,voucher:st.v?st.v.code:st.vin||""}))}catch(e){}
  if(st.dc)await api("/api/discord/logout?for=shop",{method:"POST"});
  location.href="/api/discord/start?from=shop";
 }
@@ -5554,9 +5554,17 @@ function openShop(plan){
 function closeShop(){open=false;root.classList.remove("on");stopTimers();
  if(!document.getElementById("acct")?.classList.contains("on"))document.documentElement.style.overflow=""}
 window.openShop=openShop;
+/* "Pakai sekarang": buka checkout, kode voucher terisi dan langsung dipakai */
+async function useVoucher(code,plan){
+ openShop(plan);
+ if(st.step!==1)return;
+ st.v=null;st.vin=code;st.vmsg="";render();
+ await applyVoucher();
+ document.getElementById("spV")?.scrollIntoView({block:"center",behavior:"smooth"});
+}
 
 document.addEventListener("click",e=>{
- const b=e.target.closest("[data-buy]");if(b){e.preventDefault();openShop(b.dataset.buy);return}
+ const b=e.target.closest("[data-buy]");if(b){e.preventDefault();const p=b.id==="pmBtn"&&window.promoData;if(p)useVoucher(p.code,p.plan||b.dataset.buy);else openShop(b.dataset.buy);return}
  const r=e.target.closest("[data-resume]");if(r){e.preventDefault();openShop()}
 });
 document.getElementById("spX").addEventListener("click",closeShop);
@@ -5572,7 +5580,7 @@ const back=new URLSearchParams(location.search).get("shop");
 if(back==="dc"||back==="dcfail"){
  let f={};try{f=JSON.parse(sessionStorage.getItem("vh_dc_form")||"{}")}catch(e){}
  st.email=f.email||"";history.replaceState(null,"",location.pathname+location.hash);
- openShop(f.plan);
+ if(f.voucher)useVoucher(f.voucher,f.plan);else openShop(f.plan);
  if(back==="dcfail")setTimeout(()=>showToast(X("Discord login failed. Try again.","Login Discord gagal. Coba lagi.")),700);
 }
 })();
