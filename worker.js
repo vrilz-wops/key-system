@@ -3277,6 +3277,8 @@ const AI_VH_CODE_RULES = `VHASTRO CODING RULES (highest priority together with S
 - Still refuse code meant to harm others: malware, stealers, token or cookie grabbers, loggers, phishing, account hacking, attacks on other sites.
 - When refusing, say so in one short friendly sentence and offer what you can do instead.`;
 
+const AI_HUB_RULES = `YOU ARE VHASHUB 3.0 (Generation 5, created on 25 December 2026), the newest VrilzHub model. This replaces every earlier statement about your name, your generation and which model is the newest. If asked, say your name is Vhashub 3.0. You keep all the Vhastro 2.3 style and abilities.`;
+
 let aiReady = false;
 async function ensureAiTable(env) {
     if (aiReady) return;
@@ -3392,7 +3394,7 @@ function redactSecrets(text, env) {
     for (const [name, val] of Object.entries(env)) {
         if (typeof val === "string" && val.length >= 8 && /KEY|SECRET|TOKEN|PASSWORD|WEBHOOK/i.test(name)) text = text.split(val).join("[disembunyikan]");
     }
-    return text.replace(/\b(gsk_|sk-|bp_live_|bp_test_|ghp_)[A-Za-z0-9_-]{12,}/g, "[disembunyikan]");
+    return text.replace(/\b(AIza|AQ\.|gsk_|sk-|bp_live_|bp_test_|ghp_)[A-Za-z0-9_-]{12,}/g, "[disembunyikan]");
 }
 
 // Banding lewat chat: "banding: cerita". Diputuskan oleh alur banding yang sama (mode diatur di admin),
@@ -3627,11 +3629,11 @@ async function handleAiAsk(request, env) {
         const raw = Array.isArray(b.messages) ? b.messages : [];
         const msgs = raw
             .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-            .map(m => ({ role: m.role, content: m.content.split(AI_LOADER).join("[[LOADER]]").trim().slice(0, b.model === "vh" ? 12000 : 4000) }))
+            .map(m => ({ role: m.role, content: m.content.split(AI_LOADER).join("[[LOADER]]").trim().slice(0, b.model === "vh" || b.model === "3.0" ? 12000 : 4000) }))
             .filter(m => m.content)
             .slice(-6);
         // jaga ukuran riwayat supaya tidak mentok limit token Groq
-        while (msgs.length > 1 && msgs.reduce((n, m) => n + m.content.length, 0) > (b.model === "vh" ? 20000 : 12000)) msgs.shift();
+        while (msgs.length > 1 && msgs.reduce((n, m) => n + m.content.length, 0) > (b.model === "vh" || b.model === "3.0" ? 20000 : 12000)) msgs.shift();
         if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ success: false, message: "Pesan kosong." }, 400);
 
         // batas pemakaian: AI_LIMIT_PER_MIN pesan per menit per IP
@@ -3659,7 +3661,7 @@ async function handleAiAsk(request, env) {
         const appealed = image ? null : await chatAppeal(request, env, msgs[msgs.length - 1].content);
         if (appealed) return appealed;
 
-        const coding = b.model === "vh" && /\b(kode|code|coding|cooding|ngoding|script|skrip|function|fungsi|html|css|javascript|python|lua|php|java|sql)\b|```/i.test(said);
+        const coding = (b.model === "vh" || b.model === "3.0") && /\b(kode|code|coding|cooding|ngoding|script|skrip|function|fungsi|html|css|javascript|python|lua|php|java|sql)\b|```/i.test(said);
         const guide = image || coding ? null : aiGuide(msgs);
         if (guide) return guide;
 
@@ -3671,7 +3673,7 @@ async function handleAiAsk(request, env) {
             if (drawn) return drawn;
         }
 
-        if ((b.model === "2.3" || b.model === "vh") && !image) {
+        if ((b.model === "2.3" || b.model === "vh" || b.model === "3.0") && !image) {
             const handled = await hwidChat(request, env, msgs, b.hwid);
             if (handled) return handled;
         }
@@ -3679,7 +3681,7 @@ async function handleAiAsk(request, env) {
 
         const live = await aiContext(env, request, ip);
         if (image) {
-            const ver = b.model === "vh" ? "2.3" : b.model === "1.0" || b.model === "2.3" ? b.model : "1.5";
+            const ver = b.model === "vh" || b.model === "3.0" ? "2.3" : b.model === "1.0" || b.model === "2.3" ? b.model : "1.5";
             const last = msgs[msgs.length - 1];
             const base = ver !== "1.0" ? "" : AI_SYSTEM + "\n\n" + live + "\n\n" + AI_CODE_RULES + "\n\n";
             const seen = await aiSeeImage(env, image, base + AI_IMG_GATE + "\n\n" + AI_IMG_STYLE[ver === "1.0" ? "1.0" : "2.3"] + (ver === "1.0" ? " Reply in the language of the user's message." : ""), last.content, ver);
@@ -3688,7 +3690,7 @@ async function handleAiAsk(request, env) {
             if (ver === "1.0") return json({ success: true, reply: cleanWords(hideKeys(seen)).replace(/\*\*|^#{1,4} |^```.*$/gm, "").split("[[LOADER]]").join(AI_LOADER) });
             // 2.3: periksa ulang laporan terhadap gambar asli (salah baca dikoreksi)
             let report = seen;
-            if (ver === "2.3" && b.model !== "vh") {
+            if (ver === "2.3" && b.model !== "vh" && b.model !== "3.0") {
                 const checked = await aiSeeImage(env, image, AI_IMG_GATE + "\n\nYou are verifying a report against the image. Re-read every text letter by letter, remove anything not actually visible, add what was missed, and output only the corrected report.", "REPORT TO VERIFY:\n" + seen.slice(0, 5000), ver);
                 if (checked && !checked.includes("NOT_RELATED")) report = checked;
             }
@@ -3712,7 +3714,8 @@ async function handleAiAsk(request, env) {
             webData = pages.map((p, i) => `PAGE ${i + 1}: ${urls[i]}\n` + (p.error ? "COULD NOT READ: " + p.error : p.text.replace(/<\/?web_data>/gi, ""))).join("\n\n");
         }
         // [model, effort, pakai alat, batas token]. Kalau satu gagal, lanjut ke berikutnya.
-        const vh = b.model === "vh";
+        const hub = b.model === "3.0";
+        const vh = b.model === "vh" || hub;
         const vhTools = vh && !image && !/vrilz/i.test(q) && (needsTools || /hitung|rumus|integral|turunan|persamaan|calculate|solve|probabilit/.test(q));
         const vhEff = hard ? "medium" : "low";
         const plan = vh ? (webData ? [[main, vhEff, false, 5500], [small, "low", false, 3500]]
@@ -3724,11 +3727,13 @@ async function handleAiAsk(request, env) {
             : short ? [[main, "medium", false, 3000], [small, "medium", false, 3000]]
             : needsTools ? [[main, "medium", true, 4000], [main, "medium", false, 4000], [small, "medium", false, 3000]]
             : [[main, "high", false, hard ? 5000 : 4000], [main, "medium", false, 4000], [small, "medium", false, 3000]];
+        // Vhashub 3.0 saja: Gemini dicoba dulu; kalau gagal/limit habis, lanjut ke Groq di bawahnya
+        if (hub && env.GEMINI_API_KEY && !vhTools) plan.unshift([String(env.GEMINI_MODEL || "gemini-4-hydrogen"), vhEff, false, 12000, true]);
         const noNet = "- You have no internet search. For news, prices or events that may have changed, say your information may be out of date.";
         let res, d;
-        for (const [model, effort, tools, max] of plan) {
+        for (const [model, effort, tools, max, gemini] of plan) {
             let system = AI_SYSTEM + "\n\n" + live;
-            if (vh) system += "\n\n" + AI_23_RULES + "\n\n" + AI_VH_RULES;
+            if (vh) system += "\n\n" + AI_23_RULES + "\n\n" + AI_VH_RULES + (hub ? "\n\n" + AI_HUB_RULES : "");
             else if (b.model === "2.3") system += "\n\n" + AI_23_RULES;
             else if (pro) system += "\n\n" + AI_PRO_RULES;
             else system += "\n\nYOU ARE VHASTRA 1.0 (the fast model, Generation 1, created on 24 October 2026; if asked, say your name is Vhastra 1.0): answer briefly, directly and accurately; quickly check numbers and code before replying. YOUR PURPOSE: quick help in seconds for someone in a hurry. VOICE: crisp and to the point, like a friend giving the fastest route in one breath.";
@@ -3743,14 +3748,15 @@ async function handleAiAsk(request, env) {
                 chat = [...msgs.slice(0, -1), { role: "user", content: `${last.content}\n\n<web_data>\n${webData}\n</web_data>` }];
             }
             const body = { model, messages: [{ role: "system", content: system }, ...chat], temperature: vh ? (hard || vhTools || webData ? 0.2 : 0.7) : hard || needsTools || webData ? 0.3 : 0.7, max_tokens: max };
-            if (model.startsWith("openai/gpt-oss")) {
+            if (gemini) body.reasoning_effort = effort;
+            else if (model.startsWith("openai/gpt-oss")) {
                 body.reasoning_effort = effort;
                 if (tools) body.tools = [{ type: "browser_search" }, { type: "code_interpreter" }];
             }
             try {
-                res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                res = await fetch(gemini ? "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" : "https://api.groq.com/openai/v1/chat/completions", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${env.GROQ_API_KEY}` },
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${gemini ? env.GEMINI_API_KEY : env.GROQ_API_KEY}` },
                     body: JSON.stringify(body),
                     signal: AbortSignal.timeout(pro ? 35000 : 25000)
                 });
