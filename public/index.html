@@ -2150,7 +2150,7 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
  <div class="chd"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><div><b>VrilzHub Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
  <div class="cbody" id="cbody"></div>
  <div class="cq" id="cq"></div>
- <form class="cask" id="cask" autocomplete="off"><button class="catt" id="catt" type="button" aria-label="Kirim foto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.6"/><polyline points="7,17 11,13 13,15 15.5,12.5 18,15"/></svg></button><input id="cfile" type="file" accept="image/*" hidden><div class="cprev" id="cprev" hidden><img id="cpimg" alt="Foto terpilih"><span id="cptxt"></span><button type="button" id="cpx" aria-label="Hapus foto">✕</button></div><input id="cin" type="text" maxlength="400" enterkeyhint="send"><div class="cmodel" id="cmodel" role="group" aria-label="Model AI" hidden><button type="button" data-m="1.0"><b>Vhastra 1.0</b><small></small></button><button type="button" data-m="1.5"><b>Vhastru 1.5</b><small></small></button><button type="button" data-m="2.3"><b>Vhaster 2.3</b><small></small></button><button type="button" data-m="vh"><b>Vhastro 2.3</b><small></small></button></div><button class="cmt" id="cmt" type="button" aria-label="Pilih model AI" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3.5 7l5 5-5 5"/></svg></button><button class="cgo" id="csend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4Z"/></svg></button></form>
+ <form class="cask" id="cask" autocomplete="off"><button class="catt" id="catt" type="button" aria-label="Kirim foto"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.6"/><polyline points="7,17 11,13 13,15 15.5,12.5 18,15"/></svg></button><input id="cfile" type="file" accept="image/*" hidden><div class="cprev" id="cprev" hidden><img id="cpimg" alt="Foto terpilih"><span id="cptxt"></span><button type="button" id="cpx" aria-label="Hapus foto">✕</button></div><input id="cin" type="text" maxlength="400" enterkeyhint="send"><div class="cmodel" id="cmodel" role="group" aria-label="Model AI" hidden><button type="button" data-m="1.0"><b>Vhastra 1.0</b><small></small></button><button type="button" data-m="1.5"><b>Vhastru 1.5</b><small></small></button><button type="button" data-m="2.3"><b>Vhaster 2.3</b><small></small></button><button type="button" data-m="vh"><b>Vhastro 2.3</b><small></small></button><button type="button" data-m="3.0"><b>Vhashub 3.0</b><small></small></button></div><button class="cmt" id="cmt" type="button" aria-label="Pilih model AI" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3.5 7l5 5-5 5"/></svg></button><button class="cgo" id="csend" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4Z"/></svg></button></form>
 </div>
 <button class="totop" id="totop" aria-label="Back to top">↑</button>
 <div id="shop" role="dialog" aria-modal="true" aria-label="Checkout"><nav class="nav" id="spBar"><div class="brand"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span>VrilzHub</div><div class="nr"><button class="sp-x" id="spX" type="button" aria-label="Close">✕</button></div></nav><div class="sp-main" id="spMain"></div></div>
@@ -2887,7 +2887,7 @@ const T23={
 function mk23(k,mo){
  const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
  const btn=(cls,txt,fn)=>{const b=h("button",cls,txt);b.type="button";b.addEventListener("click",fn);return b};
- const V=mo==="vh",P=V?"xv":"x3",card=h("div",V?"xv xv-k-"+k:"x3");
+ const V=mo==="vh"||mo==="3.0",P=V?"xv":"x3",card=h("div",V?"xv xv-k-"+k:"x3");
  const hero=(word,title,text,chips)=>{
   if(V){const d=h("div","xv-hero");d.append(vLogo("xv-crest"),h("span","xv-tag","VHASTRO 2.3 · "+word),h("div","xv-title",title),h("p",null,text));const c=h("div","xv-chips");(chips||[]).forEach(t=>c.appendChild(h("span",null,t)));d.appendChild(c);card.appendChild(d);return}
   const d=h("div","x3-hero");d.append(h("span","x3-ghost",word),h("span","x3-tag","VHASTER 2.3"),h("div","x3-title",title),h("p",null,text));card.appendChild(d)};
@@ -3037,17 +3037,17 @@ const QD={
  use:["5-step setup guide","Panduan 5 langkah"]
 };
 const cbody=$("#cbody"),cq=$("#cq"),cwin=$("#cwin"),cfab=$("#cfab");
-let aiModel="1.5",hwidFlow=null;const hwidFlows={};try{const v=localStorage.getItem("vz_model");if(v==="1.0"||v==="2.3"||v==="vh")aiModel=v}catch(e){}
+let aiModel="1.5",hwidFlow=null;const hwidFlows={};try{const v=localStorage.getItem("vz_model");if(v==="1.0"||v==="2.3"||v==="vh"||v==="3.0")aiModel=v}catch(e){}
 function paintModel(){
  document.querySelectorAll("#cmodel button").forEach(b=>{const on=b.dataset.m===aiModel;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=chatBusy;
-  b.querySelector("small").textContent=b.dataset.m==="1.0"?X("Fast","Cepat"):b.dataset.m==="1.5"?X("Smart","Pintar"):b.dataset.m==="vh"?X("Fastest & most advanced","Tercepat & paling canggih"):X("Advanced","Canggih")});
+  b.querySelector("small").textContent=b.dataset.m==="1.0"?X("Fast","Cepat"):b.dataset.m==="1.5"?X("Smart","Pintar"):b.dataset.m==="3.0"?X("Ultimate intelligence","Kecerdasan tertinggi"):b.dataset.m==="vh"?X("Fastest & most advanced","Tercepat & paling canggih"):X("Advanced","Canggih")});
 }
 document.querySelectorAll("#cmodel button").forEach(b=>b.addEventListener("click",()=>{setModel(b.dataset.m)}));
 function setModel(m){if(m===aiModel){showModels(false);return}aiModel=m;try{localStorage.setItem("vz_model",aiModel)}catch(e){}chatLog=chatLogs[m];if(!chatLog.length)chatLog.push({w:"bot",k:"hi",mo:m});if(chatLog[chatLog.length-1].w==="sys")chatLog.pop();chatLog.push({w:"sys",mo:m});paintModel();showModels(false);if(document.body.classList.contains("chat-open"))renderChat()}
 function showModels(o){document.querySelector("#cmodel").hidden=!o;document.querySelector("#cmt").setAttribute("aria-expanded",o)}
 document.querySelector("#cmt").addEventListener("click",()=>showModels(document.querySelector("#cmodel").hidden));
 addEventListener("click",e=>{if(!e.target.closest("#cmodel,#cmt"))showModels(false)});
-const chatLogs=(a=>({"1.0":a,"1.5":a,"2.3":a,"vh":a}))([]);let chatLog=chatLogs[aiModel],chatBusy=false;/* semua model berbagi satu riwayat, hanya di memori (hilang saat refresh) *//* items: {w:"bot"|"me",k:key|"hi"} */
+const chatLogs=(a=>({"1.0":a,"1.5":a,"2.3":a,"vh":a,"3.0":a}))([]);let chatLog=chatLogs[aiModel],chatBusy=false;/* semua model berbagi satu riwayat, hanya di memori (hilang saat refresh) *//* items: {w:"bot"|"me",k:key|"hi"} */
 function mkCodeCard(code){
  const c=document.createElement("div");c.className="ccode";
  const h=document.createElement("div");h.className="ccode-h";
@@ -3062,7 +3062,7 @@ function mkCodeCard(code){
  const p=document.createElement("pre");p.textContent=code;
  c.append(h,p);return c;
 }
-const MNAME={"1.0":"Vhastra 1.0","1.5":"Vhastru 1.5","2.3":"Vhaster 2.3","vh":"Vhastro 2.3"};
+const MNAME={"1.0":"Vhastra 1.0","1.5":"Vhastru 1.5","2.3":"Vhaster 2.3","vh":"Vhastro 2.3","3.0":"Vhashub 3.0"};
 function mkMsg(m){
  const d=document.createElement("div");d.className="cm "+m.w;
  if(m.w==="sys"){d.classList.add("m-"+m.mo);const t=document.createElement("span");t.className="sys-t";const n=MNAME[m.mo]||m.mo;t.textContent=X("Switched to "+n,"Pindah ke "+n);d.appendChild(t);return d}
@@ -3082,7 +3082,7 @@ function mkMsg(m){
   const c=cdef(m.k,m.mo);
   if(c.plans||c.guide||c.hwid||c.lite||c.q10||c.keypro){
    d.classList.add("wide");
-   const tx=document.createElement("div");tx.className="ctext";const v3=(m.mo==="2.3"||m.mo==="vh")&&!c.hwid&&T23[m.k];tx.textContent=X(...(v3||c.a));
+   const tx=document.createElement("div");tx.className="ctext";const v3=(m.mo==="2.3"||m.mo==="vh"||m.mo==="3.0")&&!c.hwid&&T23[m.k];tx.textContent=X(...(v3||c.a));
    d.append(tx,v3?mk23(m.k,m.mo):c.guide?mkGuideCard():c.hwid?mkHwidCard():c.lite?mkPlanLite():c.q10==="key"?mkQ10Key():c.q10==="use"?mkQ10Use():c.keypro?mkKeyPro():mkPlanCard());
   }else{
    d.textContent=X(...c.a);
@@ -3306,19 +3306,19 @@ function renderChat(){
   else{cbody.scrollTop=keep;cbody.style.scrollBehavior="";cbody.scrollTop=target}
   cbody.style.scrollBehavior=""}
  cq.innerHTML="";Object.keys(CHAT).filter(k=>cavail(k)).forEach(k=>{const b=document.createElement("button");b.type="button";const ic=document.createElement("span");ic.className="qi";ic.innerHTML=QI[k]||"";const tw=document.createElement("span");tw.className="qw";const qt=document.createElement("span");qt.className="qt";qt.textContent=X(...cdef(k).q);const qs=document.createElement("span");qs.className="qs";qs.textContent=X(...((aiModel==="1.0"&&QD10[k]?QD10[k]:QD[k])||["",""]));tw.append(qt,qs);b.append(ic,tw);b.disabled=chatBusy;b.addEventListener("click",()=>askChat(k));cq.appendChild(b)});
- $("#cstat").textContent=!chatBusy?"Online":aiModel==="vh"?X("Working fast…","Sat-set ngerjain…"):aiModel!=="1.0"?X("Thinking deeply…","Sedang berpikir keras…"):X("Typing…","Mengetik…");paintModel();
+ $("#cstat").textContent=!chatBusy?"Online":aiModel==="vh"||aiModel==="3.0"?X("Working fast…","Sat-set ngerjain…"):aiModel!=="1.0"?X("Thinking deeply…","Sedang berpikir keras…"):X("Typing…","Mengetik…");paintModel();
  $("#cin").placeholder=X("Ask me anything…","Tanya apa saja…");$("#csend").setAttribute("aria-label",X("Send","Kirim"));$("#cin").setAttribute("aria-label",X("Ask a question","Tulis pertanyaan"));$("#csend").disabled=chatBusy;
  cfab.setAttribute("aria-label",X("Chat assistant","Asisten chat"));$("#cx").setAttribute("aria-label",X("Close","Tutup"));
 }
 function askChat(k){
- if(chatBusy||!cavail(k))return;if(k==="hwid"&&(aiModel==="2.3"||aiModel==="vh")){askAI(X("I want to reset my HWID","Saya mau reset HWID"));return}chatBusy=true;const mo=aiModel,log=chatLog;
+ if(chatBusy||!cavail(k))return;if(k==="hwid"&&(aiModel==="2.3"||aiModel==="vh"||aiModel==="3.0")){askAI(X("I want to reset my HWID","Saya mau reset HWID"));return}chatBusy=true;const mo=aiModel,log=chatLog;
  log.push({w:"me",k,mo});renderChat();
  const t=document.createElement("div");t.className="ctyp";t.innerHTML="<i></i><i></i><i></i>";cbody.appendChild(t);cbody.scrollTop=cbody.scrollHeight;
- setTimeout(()=>{chatBusy=false;log.push({w:"bot",k,mo});if(log===chatLog)renderChat()},calm?0:(mo==="vh"?120:mo==="1.0"?250:850));
+ setTimeout(()=>{chatBusy=false;log.push({w:"bot",k,mo});if(log===chatLog)renderChat()},calm?0:(mo==="vh"||mo==="3.0"?120:mo==="1.0"?250:850));
 }
 /* indikator berpikir: teks status bergelombang */
 function mkThink(q){
- const s=q.toLowerCase(),pro=aiModel!=="1.0",vh=aiModel==="vh";
+ const s=q.toLowerCase(),pro=aiModel!=="1.0",vh=aiModel==="vh"||aiModel==="3.0";
  const set=/script|kode|code|lua|bug|error|eror/.test(s)?[["Reading your code","Membaca kodenya"],["Tracing the problem","Melacak masalah"],["Writing the fix","Meracik solusi"]]
   :/\d\s*[-+*\/x^=]\s*\d|hitung|rumus|soal|math/.test(s)?[["Reading the problem","Memahami soal"],["Working it out","Menghitung langkahnya"],["Double-checking","Memeriksa ulang hasil"]]
   :/key|loader|premium|bayar|ban|voucher|executor/.test(s)?[["Checking your issue","Mengecek kendalamu"],["Looking up the info","Mencocokkan info"],["Preparing the steps","Menyiapkan langkah"]]
