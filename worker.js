@@ -5658,11 +5658,6 @@ const app = {
             return handler(request, env);
         }
 
-        // Root
-        if (url.pathname === "/" && env.ASSETS) {
-            return env.ASSETS.fetch(new Request(new URL("/index.html", request.url), request));
-        }
-
         // Static files
         if (env.ASSETS) {
             return env.ASSETS.fetch(request);
