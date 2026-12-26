@@ -1,3 +1,5 @@
+import { secured } from "./security.js";
+
 const JSON_HEADERS = {
     "Content-Type": "application/json; charset=UTF-8",
     "Cache-Control": "no-store"
@@ -5610,7 +5612,7 @@ const ROUTES = {
     "/api/admin/ratings/add": ["POST", (req, env) => adminRatingAdd(req, env)],
 };
 
-export default {
+const app = {
 
     // Cron Trigger: "0 17 * * *" (UTC) = 00:00 WIB, "*/2 * * * *" = cek role Discord
     async scheduled(event, env, ctx) {
@@ -5670,3 +5672,5 @@ export default {
     }
 
 };
+
+export default secured(app, { ensureTables: ensureMissionTables, clientIp });
