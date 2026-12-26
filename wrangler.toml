@@ -6,6 +6,8 @@ keep_vars = true
 [assets]
 directory = "./public"
 binding = "ASSETS"
+# Worker jalan dulu (kecuali gambar) supaya filter keamanan juga kena ke halaman HTML
+run_worker_first = ["/*", "!/*.png", "!/*.jpg", "!/*.jpe"]
 
 [[d1_databases]]
 binding = "DB"
@@ -19,6 +21,12 @@ database_id = "7154dd8f-5ee8-4fa5-a114-8b0684fce777"
 
 [ai]
 binding = "AI"
+
+# Anti flood: 300 request API per 60 detik per IP
+[[ratelimits]]
+name = "RL"
+namespace_id = "1001"
+simple = { limit = 300, period = 60 }
 
 [vars]
 DISCORD_CLIENT_ID = "1584414156210184315"
