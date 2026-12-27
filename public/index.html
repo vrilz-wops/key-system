@@ -2497,7 +2497,7 @@ startMission.addEventListener("click",async()=>{
 mback.addEventListener("click",e=>{if(e.target===mback)closeModal()});
 /* ===== Create key dipindah ke halaman /create-key.html ===== */
 function goCreateKey(renewKey){location.href="/create-key.html"+(renewKey?"?renew="+encodeURIComponent(renewKey):"")}
-const LOADER='loadstring(game:HttpGet("https://raw.githubusercontent.com/vrilz-bot-exploit/vrilzhub/main/loader_universal.lua"))()';
+const LOADER='loadstring(game:HttpGet("https://vrilzhub.xyz/api/loader-universal.lua"))()';
 document.querySelectorAll("[data-copy-loader]").forEach(button=>{
  button.addEventListener("click",async()=>{
   try{
