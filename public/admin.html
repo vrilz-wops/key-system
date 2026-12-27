@@ -1349,8 +1349,11 @@ function acSay(text,me){const e=document.createElement("div");e.textContent=text
 async function acSend(body){
  try{const{d}=await api("/api/admin/ai-chat",{method:"POST",body:JSON.stringify(body)});
   const e=acSay(d.reply||d.message||"Gagal");
-  if(d.confirm){const b=document.createElement("button");b.type="button";b.className="btn mini";b.style.cssText="display:block;margin-top:8px";b.textContent=d.confirm.action==="accept"?"Ya, terima":"Ya, tolak";
-   b.onclick=()=>{b.remove();acSend({run:d.confirm})};e.appendChild(b)}
+  if(d.confirm){const w=document.createElement("div");w.style.cssText="display:flex;gap:8px;margin-top:8px";
+   const mk=(label,cls,fn)=>{const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.onclick=()=>{w.remove();fn()};w.appendChild(b)};
+   mk("Ya, jalankan","btn mini",()=>acSend({run:d.confirm.run}));
+   mk("Batal","btn ghost mini",()=>acSay("Dibatalkan. Tidak ada data yang diubah."));
+   e.appendChild(w);$("acLog").scrollTop=1e9}
  }catch(e){acSay("Gagal terhubung ke server.")}}
 $("acForm").addEventListener("submit",e=>{e.preventDefault();const t=$("acIn").value.trim();if(!t)return;$("acIn").value="";acSay(t,true);acSend({message:t})});
 let aiSaved="off";
