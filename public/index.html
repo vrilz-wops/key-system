@@ -2138,6 +2138,20 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
   <div class="step"><i class="spot"></i><h3>Get premium</h3><p>Choose a plan, click Buy now, fill in your Discord and Gmail, pay, and your key appears automatically.</p></div>
  </div>
 </div></section>
+<style>
+#guide .wrap{width:min(1320px,calc(100% - 36px))}
+#guide .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;align-items:stretch}
+#guide .step{display:block;padding:0 34px 40px;border:0;border-top:4px solid var(--ac);border-left:1px solid var(--ln2);border-radius:0;outline:0;background:linear-gradient(180deg,rgba(255,42,61,.2),transparent 85%);box-shadow:0 -10px 30px -12px rgba(255,42,61,.8);transform:none;overflow:visible;transition:background .3s}
+#guide .step:nth-child(1){margin-top:128px}
+#guide .step:nth-child(2){margin-top:64px}
+#guide .step:hover{background:linear-gradient(180deg,rgba(255,42,61,.34),rgba(255,42,61,.03) 90%)}
+#guide .step:after,#guide .spot{display:none}
+#guide .step:before{display:block;width:auto;height:auto;margin:14px 0 18px;border-radius:0;box-shadow:none;font:700 clamp(88px,9vw,140px)/1 var(--serif);background:linear-gradient(180deg,#fff 10%,#ff8f99 50%,#c30f27);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:left}
+#guide .step h3{font:700 clamp(28px,2.8vw,40px)/1.1 var(--serif);margin:0 0 12px;color:var(--tx)}
+#guide .step p{margin:0;max-width:36ch;font-size:15.5px;line-height:1.75}
+@media(max-width:820px){#guide .steps{grid-template-columns:1fr;gap:16px}#guide .step{margin-top:0!important;padding:0 20px 26px}#guide .step:nth-child(1){margin-right:40px}#guide .step:nth-child(2){margin-left:20px;margin-right:20px}#guide .step:nth-child(3){margin-left:40px}#guide .step:before{font-size:72px;margin:10px 0 8px}}
+</style>
+
 
 <section class="section band" id="faq"><div class="wrap">
  <div class="sh"><h2>Questions, answered</h2></div>
