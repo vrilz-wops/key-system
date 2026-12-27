@@ -41,7 +41,7 @@ d.classList.toggle("ld-off",!VX.loader);d.classList.toggle("fx-off",!VX.site)})(
 <style>
 /* One palette only: crimson. Change colors in :root. */
 :root{
-  --bg:#060203;--s1:#12070a;--s2:#1c0a0e;--s3:#260d14;--ln:rgba(255,72,88,.16);--ln2:rgba(255,72,88,.4);
+  --bg:#0c0405;--s1:#16080b;--s2:#1f0b0f;--s3:#260d14;--ln:rgba(255,72,88,.16);--ln2:rgba(255,72,88,.4);
   --ac:#ff2a3d;--ac2:#ff8f99;--tx:#fff1f2;--mu:#b89ca0;--ink:#fff;
   --head:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--body:"DM Sans",system-ui,sans-serif;--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--r:22px;
@@ -93,7 +93,7 @@ h1,h2,h3,h4{font-family:var(--head);margin:0;letter-spacing:-.03em;line-height:1
 
 /* Hero */
 .hero{position:relative;padding:110px 0 92px;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,2,3,.9),rgba(6,2,3,.3) 50%,rgba(6,2,3,.9)),linear-gradient(0deg,var(--bg),transparent 30%,transparent 70%,var(--bg)),url('./vrilzhub-bg.png') center center/contain no-repeat;opacity:.5}
+.hero:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(12,4,5,.9),rgba(12,4,5,.3) 50%,rgba(12,4,5,.9)),linear-gradient(0deg,var(--bg),transparent 30%,transparent 70%,var(--bg)),url('./vrilzhub-bg.png') center center/contain no-repeat;opacity:.5}
 .orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
 .o1{width:480px;height:480px;left:-130px;top:-90px;background:rgba(255,42,61,.3);animation:drift 14s ease-in-out infinite alternate}
 .o2{width:400px;height:400px;right:-90px;bottom:-70px;background:rgba(190,10,35,.34);animation:drift 17s ease-in-out infinite alternate-reverse}
@@ -1927,6 +1927,9 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 @media(max-width:860px){#rtPg .rp-wrap{grid-template-columns:1fr;grid-template-areas:"hero" "side" "main";padding:34px 18px 80px}#rtPg .rp-side{position:static}#rtPg .rt-card{padding:18px 18px 16px}#rtPg .rt-avg{font-size:72px}}
 </style>
 <style id="fix-autofill">:root{color-scheme:dark}html body input:-webkit-autofill,html body textarea:-webkit-autofill,html body select:-webkit-autofill{-webkit-text-fill-color:#fff!important;caret-color:#fff!important;-webkit-background-clip:text!important;background-clip:text!important}</style>
+<style id="bg-merah">
+.section:not(.band),.hero,footer{background-image:radial-gradient(ellipse 75% 60% at 50% 35%,rgba(255,42,61,.055),transparent 70%)}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
@@ -1971,6 +1974,20 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 <div class="marq" aria-hidden="true"><div class="mt"><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span><span>VrilzHub</span><span class="d">◆</span><span>Premium Access</span><span class="d">◆</span><span>Roblox Lua</span><span class="d">◆</span><span>Free Keys</span><span class="d">◆</span><span>Official Discord</span><span class="d">◆</span></div></div>
 
 <div class="pm" id="pm" hidden><div id="pmTitle">Redeem a voucher using this code</div><strong id="pmOff"></strong><code id="pmCode"></code><div><button class="btn primary" type="button" data-buy="30d" id="pmBtn">Use it now</button></div></div>
+<section class="section" id="create"><div class="wrap">
+ <div class="sh"><h2>Create your key</h2><p class="lead">Complete the LootLabs mission, then create your key once server verification succeeds.</p></div>
+ <div class="gen">
+  <div class="gm"><h3>Free key generator</h3>
+   <p>No username is required. Complete the LootLabs mission first to unlock key creation.</p>
+   <div class="bypw" id="bypassWarn" role="alert"></div>
+   <div class="genb"><button class="btn primary" id="startMissionBtn">Start mission</button><a class="btn" href="#premium">View premium</a></div>
+   <p id="missionStatus" role="status">Status: mission has not started.</p>
+   <p class="fine">Free key creation is limited to 3 new keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit: each renewal needs one completed mission, and each mission has a 2-hour cooldown.</p></div>
+  <div class="gs"><div class="rl">After the mission</div><div class="hint">When the mission is verified, you are sent to the Create key page where you create your key and copy it. Redeem it in the script within 1 hour. The 24-hour access starts when it is redeemed. Every key is saved in Your keys below, and expired keys can be renewed after a completed mission.</div></div>
+  <div class="keyTableWrap"><h4>Your keys</h4><table><thead><tr><th>Key</th><th>Time left</th><th>Status</th><th>Actions</th></tr></thead><tbody id="keysTableBody"><tr><td colspan="4" style="color:var(--mu)">No keys yet.</td></tr></tbody></table></div>
+ </div>
+</div></section>
+
 <section class="section" id="daily"><div class="wrap">
  <div class="sh"><h2>Daily keys</h2><p class="lead" id="dkLead">Fresh keys respawn every day at 00:00 WIB. First come, first served: once someone claims a key, it is locked to them.</p></div>
  <div id="dkBreak" hidden></div>
@@ -2038,20 +2055,6 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
   </div>
  </div></div>
  <p class="gnote">Use the <a href="#loader" style="color:var(--ac2);font-weight:700">Loader</a> at the top of the page for every game above.</p>
-</div></section>
-
-<section class="section" id="create"><div class="wrap">
- <div class="sh"><h2>Create your key</h2><p class="lead">Complete the LootLabs mission, then create your key once server verification succeeds.</p></div>
- <div class="gen">
-  <div class="gm"><h3>Free key generator</h3>
-   <p>No username is required. Complete the LootLabs mission first to unlock key creation.</p>
-   <div class="bypw" id="bypassWarn" role="alert"></div>
-   <div class="genb"><button class="btn primary" id="startMissionBtn">Start mission</button><a class="btn" href="#premium">View premium</a></div>
-   <p id="missionStatus" role="status">Status: mission has not started.</p>
-   <p class="fine">Free key creation is limited to 3 new keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit: each renewal needs one completed mission, and each mission has a 2-hour cooldown.</p></div>
-  <div class="gs"><div class="rl">After the mission</div><div class="hint">When the mission is verified, you are sent to the Create key page where you create your key and copy it. Redeem it in the script within 1 hour. The 24-hour access starts when it is redeemed. Every key is saved in Your keys below, and expired keys can be renewed after a completed mission.</div></div>
-  <div class="keyTableWrap"><h4>Your keys</h4><table><thead><tr><th>Key</th><th>Time left</th><th>Status</th><th>Actions</th></tr></thead><tbody id="keysTableBody"><tr><td colspan="4" style="color:var(--mu)">No keys yet.</td></tr></tbody></table></div>
- </div>
 </div></section>
 
 <section class="section band" id="premium"><div class="wrap">
@@ -2143,7 +2146,6 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
  </div>
 </div></section>
 
-<section class="section"><div class="wrap"><div class="cta"><h2>Ready to go further?</h2><p>Need premium, support, or updates? Join the official VrilzHub Discord.</p><a class="btn primary" href="https://discord.gg/GaND358H3y" target="_blank" rel="noopener">Join VrilzHub Discord ↗</a></div></div></section>
 <footer><b>VrilzHub</b><br>Roblox · Community · © 2026 VrilzHub</footer>
 <button class="cfab" id="cfab" type="button" aria-label="Chat assistant" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></button>
 <div class="cwin" id="cwin" role="dialog" aria-label="VrilzHub Assistant">
