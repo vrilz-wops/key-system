@@ -1346,9 +1346,13 @@ $("bnBody").addEventListener("click",async e=>{
  try{const{d}=await api("/api/admin/bans/unban",{method:"POST",body:JSON.stringify({id:Number(reset?b.dataset.wipe:b.dataset.unban),reset})});toast(d.message||"Gagal");loadBans()}catch(e){toast("Gagal membuka blokir")}});
 $("bnReload").addEventListener("click",loadBans);
 function acSay(text,me){const e=document.createElement("div");e.textContent=text;e.style.cssText="padding:10px 12px;border-radius:10px;border:1px solid var(--ln);white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%;align-self:"+(me?"flex-end;background:rgba(232,32,58,.16)":"flex-start");$("acLog").appendChild(e);$("acLog").scrollTop=1e9;return e}
+const acHist=[];
 async function acSend(body){
+ if(body.message)body.history=acHist.slice(-6);
  try{const{d}=await api("/api/admin/ai-chat",{method:"POST",body:JSON.stringify(body)});
   const e=acSay(d.reply||d.message||"Gagal");
+  if(body.message)acHist.push({role:"user",content:body.message});
+  acHist.push({role:"assistant",content:d.reply||d.message||"Gagal"});
   if(d.confirm){const w=document.createElement("div");w.style.cssText="display:flex;gap:8px;margin-top:8px";
    const mk=(label,cls,fn)=>{const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.onclick=()=>{w.remove();fn()};w.appendChild(b)};
    mk("Ya, jalankan","btn mini",()=>acSend({run:d.confirm.run}));
