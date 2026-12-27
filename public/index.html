@@ -247,8 +247,8 @@ h1,h2,h3,h4{font-family:var(--head);margin:0;letter-spacing:-.03em;line-height:1
 .cta:before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac2),transparent)}
 .cta:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--a),transparent 0 50%,var(--ac2) 72%,var(--ac) 86%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite}
 .cta p{color:var(--mu);margin:12px 0 28px;font-size:17px}
-footer{position:relative;overflow:hidden;padding:70px 18px 78px;text-align:center;border-top:1px solid var(--ln);color:var(--mu);font-size:13px}
-footer:before{content:"VrilzHub";position:absolute;left:50%;bottom:-.24em;transform:translateX(-50%);font:700 clamp(70px,19vw,230px)/1 var(--serif);color:rgba(255,42,61,.07);pointer-events:none;white-space:nowrap}
+footer{position:relative;overflow:hidden;padding:70px 18px calc(clamp(70px,19vw,230px) + 48px);text-align:center;border-top:1px solid var(--ln);color:var(--mu);font-size:13px}
+footer:before{content:"VrilzzHub";position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font:700 clamp(70px,19vw,230px)/1 var(--serif);color:rgba(255,42,61,.24);pointer-events:none;white-space:nowrap}
 footer>*{position:relative}
 footer b{font:700 32px var(--serif);color:var(--ac2);letter-spacing:.6px}
 .toast{position:fixed;z-index:99;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:13px 22px;border-radius:999px;background:var(--s2);border:1px solid var(--ac);color:var(--tx);font-size:13px;font-weight:700;transition:.25s;box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 30px rgba(255,42,61,.22)}
@@ -2145,8 +2145,21 @@ mq.addEventListener("touchend",function(){t=setTimeout(function(){mq.classList.r
   <div class="faqi"><i class="spot"></i><h3>Where can I get Premium?</h3><p>Click Buy now on any plan, pay, and your key is created automatically. Staff help is on the official Discord.</p></div>
  </div>
 </div></section>
+<style>
+#faq{padding:96px 0}
+#faq .wrap{width:100%;max-width:none}
+#faq .faq{display:block;max-width:none;border-top:1px solid var(--ln2)}
+#faq .faqi{display:grid;grid-template-columns:5fr 7fr;align-items:center;gap:clamp(24px,5vw,96px);padding:38px clamp(20px,6vw,110px);margin:0;border:0;border-bottom:1px solid var(--ln2);border-radius:0;outline:0;box-shadow:none;transform:none;background:linear-gradient(90deg,rgba(255,42,61,.16),rgba(255,42,61,.03) 45%,transparent) no-repeat left/0 100%,transparent;transition:background-size .5s}
+#faq .faqi:hover{background-size:100% 100%}
+#faq .faqi:after,#faq .spot{display:none}
+#faq .faqi h3{margin:0;font:700 clamp(26px,3.1vw,46px)/1.12 var(--serif);color:var(--tx);text-wrap:balance}
+#faq .faqi p{margin:0;max-width:62ch;padding-left:26px;border-left:2px solid var(--ac);font-size:16px;line-height:1.8;color:var(--mu)}
+#faq .faqi:hover p{color:var(--tx)}
+@media(max-width:760px){#faq{padding:64px 0}#faq .faqi{grid-template-columns:1fr;gap:14px;padding:28px 20px}#faq .faqi p{padding-left:16px;font-size:15px}}
+</style>
 
-<footer><b>VrilzHub</b><br>Roblox · Community · © 2026 VrilzHub</footer>
+
+<footer><b>VrilzzHub</b><br>Roblox · Community · © 2026 VrilzzHub</footer>
 <button class="cfab" id="cfab" type="button" aria-label="Chat assistant" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></button>
 <div class="cwin" id="cwin" role="dialog" aria-label="VrilzHub Assistant">
  <div class="chd"><span class="mark"><svg viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg></span><div><b>VrilzHub Assistant</b><small id="cstat">Online</small></div><button class="cx" id="cx" type="button" aria-label="Close">✕</button></div>
@@ -6231,6 +6244,15 @@ function replyTree(reps){var ids={},by={};reps.forEach(function(x){ids[x.id]=1;b
  async function load(){try{const r=await fetch("/api/promo/bonus",{cache:"no-store"});const d=await r.json();if(d&&d.success){window.bonusPromos=d.promos||[];paintBonus()}}catch(e){}}
  load();setInterval(load,10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();
+</script>
+<style id="fx-ringan">
+html.fx-off *,html.fx-off *:before,html.fx-off *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.fx-off .mt,html.fx-off .ptrack,html.fx-off .gtrack{will-change:transform;backface-visibility:hidden}
+html.fx-off .offlayar,html.fx-off .offlayar:before,html.fx-off .offlayar:after{animation-play-state:paused!important}
+</style>
+<script>
+(()=>{if(!window.IntersectionObserver)return;const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle("offlayar",!e.isIntersecting)),{rootMargin:"120px"});
+const q=".mt,.ptrack,.gtrack,.dcw";document.querySelectorAll(q).forEach(e=>io.observe(e))})();
 </script>
 </body>
 </html>
