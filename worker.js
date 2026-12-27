@@ -1158,12 +1158,7 @@ async function createKeyCheck(request, env) {
         const started = await env.DB.prepare(`SELECT id, returned_at FROM loot_missions WHERE session_id = ? AND status = 'started' AND substr(click_id,1,3) != ? ORDER BY created_at DESC LIMIT 1`).bind(sessionId, STAGE2_PREFIX).first();
         if (started) {
             const final = new URL(request.url).searchParams.get("final") === "1";
-            // Ban hanya kalau BARU SAJA datang lewat link tujuan LootLabs (cookie vz_return)
-            // tapi LootLabs tidak pernah konfirmasi misinya = bypass.
-            // Ketik /create-key manual tidak punya cookie itu: cukup di-redirect.
-            if (final && started.returned_at && cookieValue(request, "vz_return") === "1") {
-                return banResponse(await banBypasser(env, sessionId, ip, "buka link tujuan tanpa menyelesaikan misi"));
-            }
+            // Buka link tujuan tanpa konfirmasi LootLabs tidak diban: cukup diarahkan balik (key tetap tidak bisa dibuat).
             return json({ success: true, state: final ? "no_mission" : "pending" });
         }
 
