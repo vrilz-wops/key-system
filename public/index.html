@@ -2016,7 +2016,14 @@ $("vzmN").onclick=function(){load(n+1,!a.paused)};
 var EV=["click","touchend","keydown"];
 function stop(){EV.forEach(function(e){document.removeEventListener(e,first,true)})}
 function first(e){stop();if(!box.contains(e.target))start()}
-function auto(){EV.forEach(function(e){document.addEventListener(e,first,true)});a.addEventListener("play",stop,{once:true});start()}
+function auto(){EV.forEach(function(e){document.addEventListener(e,first,true)});a.addEventListener("play",stop,{once:true});a.play().catch(function(e){if(e.name==="NotAllowedError")gate()})}
+/* suara diblokir browser: layar masuk, sekali klik lagu nyala */
+function gate(){
+ var g=document.createElement("button");g.type="button";g.id="vzmGate";
+ g.style.cssText="position:fixed;inset:0;z-index:2147483647;width:100%;height:100%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(8,2,3,.95);color:var(--tx);font:700 20px var(--head);cursor:pointer";
+ g.innerHTML='<svg width="110" height="100" viewBox="0 0 120 110" aria-hidden="true"><use href="#vxcrest"/></svg><span>'+(document.documentElement.lang==="id"?"Klik untuk masuk":"Click to enter")+'</span>';
+ g.onclick=function(){start();g.remove()};
+ document.body.appendChild(g);g.focus()}
 fetch("/api/music").then(function(r){return r.json()}).then(function(d){
  if(!d||!d.items||!d.items.length)return;list=d.items;box.hidden=false;a.volume=.7;load(0,false);auto()}).catch(function(){});
 })();
