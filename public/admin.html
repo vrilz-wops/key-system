@@ -384,7 +384,7 @@ th,td{padding:13px 12px}
 @media(max-width:860px){.hw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-st:nth-child(3){border-left:0}.hw-st:nth-child(n+3){border-top:1px solid var(--ln)}.hw-st b{font-size:30px}#hwid .dbtools{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
-.main[data-view=gallery]>#gallery{display:block;animation:in .35s ease}
+.main[data-view=music]>#music,.main[data-view=gallery]>#gallery{display:block;animation:in .35s ease}
 .gagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .gai{display:flex;flex-direction:column;gap:10px;min-width:0;padding:10px;border:1px solid var(--ln);border-radius:6px;background:rgba(0,0,0,.24)}
 .gai img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#050203}
@@ -450,6 +450,7 @@ th,td{padding:13px 12px}
    <button class="nav" data-go="orders">Pembeli</button>
    <div class="nav-h">Sistem</div>
    <button class="nav" data-go="gallery">Galeri Game</button>
+   <button class="nav" data-go="music">Musik</button>
    <button class="nav" data-go="links">Link Settings</button>
   </nav>
   <div class="side-st"><span class="dot"></span>System online<span class="clock" id="wibClock">--:--:--<small>WIB</small></span></div>
@@ -841,6 +842,25 @@ th,td{padding:13px 12px}
    <div class="dbinfo"><span id="gaCount">Memuat…</span><button id="gaReload" class="btn ghost mini" type="button">Refresh</button></div>
    <div class="gagrid" id="gaList"></div>
    <input id="gaRep" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  </div>
+
+  <!-- MUSIK -->
+  <div class="panel card" id="music">
+   <div class="ph"><h2>Musik</h2></div>
+   <p class="sub">Lagu tampil di player paling atas halaman index. Upload file (MP3, MP4, M4A, OGG, WAV, WEBM, FLAC, maksimal 15 MB) atau tempel link https yang langsung ke file musik.</p>
+   <div class="agrid">
+    <div class="abox"><h3>Tambah lagu</h3>
+     <div class="arow" style="grid-template-columns:1fr">
+      <div><label class="lbl" for="muTitle">Judul lagu</label><input id="muTitle" type="text" maxlength="60" autocomplete="off"></div>
+      <div><label class="lbl" for="muFile">File musik</label><input id="muFile" type="file" accept="audio/*,video/mp4,video/webm,.mp3,.mp4,.m4a,.ogg,.wav,.flac" style="height:auto;padding:12px 14px"></div>
+      <div><label class="lbl" for="muUrl">Atau link file (kalau tidak upload)</label><input id="muUrl" type="url" autocomplete="off" placeholder="https://.../lagu.mp3"></div>
+     </div>
+     <div class="hint" id="muHint" role="status">Link YouTube atau Spotify tidak bisa dipakai.</div>
+     <div class="arow"><button class="btn" type="button" id="muAdd" style="grid-column:1/-1">Tambah lagu</button></div>
+    </div>
+   </div>
+   <div class="dbinfo"><span id="muCount">Memuat…</span><button id="muReload" class="btn ghost mini" type="button">Refresh</button></div>
+   <div class="gagrid" id="muList"></div>
   </div>
 
   <!-- PROMO BONUS -->
@@ -1541,6 +1561,41 @@ document.querySelector('[data-go="ratings"]').addEventListener("click",loadRatin
 
 </script>
 <script>
+/* ---- Musik ---- */
+(function(){
+ var $m=function(i){return document.getElementById(i)},list=$m("muList"),items=[];
+ function paint(){
+  $m("muCount").innerHTML="Total lagu: <b>"+items.length+"</b>";
+  list.innerHTML=items.map(function(x){return '<div class="gai"><div><b>'+esc(x.title)+'</b><br><small>'+(x.link?"link luar":(x.size/1048576).toFixed(1)+" MB")+'</small></div><audio controls preload="none" style="width:100%" src="'+esc(x.src)+'"></audio><div class="ra"><button class="btn mini" type="button" data-mu="rename" data-id="'+x.id+'">Ubah judul</button><button class="btn mini dangerline" type="button" data-mu="delete" data-id="'+x.id+'">Hapus</button></div></div>'}).join("")||'<div class="note">Belum ada lagu. Player di index muncul setelah ada lagu.</div>'}
+ async function load(){try{var x=await api("/api/admin/music");if(x.d.success){items=x.d.items;paint()}else $m("muCount").textContent=x.d.message||"Gagal memuat."}catch(e){$m("muCount").textContent="Gagal memuat."}}
+ async function post(path,body){var x=await api(path,{method:"POST",body:body});if(!x.d.success)throw new Error(x.d.message||"Gagal.");return x.d}
+ var MIME={mp3:"audio/mpeg",mp4:"video/mp4",m4a:"audio/mp4",ogg:"audio/ogg",wav:"audio/wav",webm:"video/webm",flac:"audio/flac",aac:"audio/aac"};
+ $m("muAdd").addEventListener("click",async function(){
+  var b=this,h=$m("muHint"),title=$m("muTitle").value.trim(),f=$m("muFile").files[0],url=$m("muUrl").value.trim();
+  if(!title)return toast("Isi judul lagu dulu.");
+  if(!f&&!url)return toast("Pilih file atau isi link.");
+  if(f&&f.size>15*1048576)return toast("File maksimal 15 MB.");
+  b.disabled=true;h.textContent="Menyimpan…";
+  try{
+   if(f){
+    var mime=MIME[f.name.split(".").pop().toLowerCase()]||f.type;
+    var d=await post("/api/admin/music/add",JSON.stringify({title:title,mime:mime,size:f.size}));
+    var total=Math.ceil(f.size/d.chunk);
+    for(var i=0;i<total;i++){h.textContent="Upload "+Math.round(i/total*100)+"%";await post("/api/admin/music/chunk?id="+d.id+"&idx="+i,f.slice(i*d.chunk,(i+1)*d.chunk))}
+    await post("/api/admin/music/action",JSON.stringify({action:"finish",id:d.id}));
+   }else await post("/api/admin/music/add",JSON.stringify({title:title,url:url}));
+   h.textContent="Berhasil ditambahkan.";$m("muTitle").value=$m("muFile").value=$m("muUrl").value="";load();
+  }catch(e){h.textContent=e.message||"Gagal."}
+  b.disabled=false});
+ list.addEventListener("click",async function(e){
+  var b=e.target.closest("[data-mu]");if(!b)return;var id=Number(b.dataset.id),it=items.find(function(x){return x.id===id});if(!it)return;
+  var body={id:id,action:b.dataset.mu};
+  if(body.action==="rename"){var n=prompt("Judul baru:",it.title);if(!n||!n.trim())return;body.title=n.trim()}
+  else if(!await confirmBox("Hapus lagu?",'"'+it.title+'" akan dihapus.'))return;
+  try{var r=await post("/api/admin/music/action",JSON.stringify(body));toast(r.message);load()}catch(err){toast(err.message)}});
+ $m("muReload").addEventListener("click",load);
+ document.querySelector('[data-go="music"]').addEventListener("click",load);
+})();
 /* ---- Galeri Game ---- */
 (function(){
  var list=document.getElementById("gaList"),rep=document.getElementById("gaRep"),repId=0,items=[];
