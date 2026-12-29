@@ -5842,7 +5842,172 @@ async function adminOrderDelete(request, env) {
     }
 }
 
+/* =========================================
+   MUSIC PLAYER (file disimpan per potongan di D1)
+========================================= */
+
+const MUSIC_CHUNK = 512 * 1024;
+const MUSIC_MAX = 15 * 1024 * 1024;
+const MUSIC_MIME = /^(audio\/(mpeg|mp3|mp4|x-m4a|aac|ogg|wav|x-wav|webm|flac)|video\/(mp4|webm))$/;
+
+let musicReady = false;
+async function ensureMusicTables(env) {
+    if (musicReady) return;
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS music_tracks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, mime TEXT NOT NULL DEFAULT '',
+        url TEXT, size INTEGER NOT NULL DEFAULT 0, ready INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL
+    )`).run();
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS music_chunks (
+        track_id INTEGER NOT NULL, idx INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (track_id, idx)
+    )`).run();
+    musicReady = true;
+}
+
+async function musicList(env) {
+    await ensureMusicTables(env);
+    const r = await env.DB.prepare(`SELECT id, title, mime, url, size, updated_at FROM music_tracks WHERE ready = 1 ORDER BY id ASC LIMIT 30`).all();
+    return (r.results || []).map(x => ({
+        id: Number(x.id), title: x.title, mime: x.mime, size: Number(x.size), link: !!x.url,
+        src: x.url || `/api/music/file?id=${x.id}&v=${x.updated_at}`
+    }));
+}
+
+async function publicMusic(request, env) {
+    try { return json({ success: true, items: await musicList(env) }); }
+    catch { return json({ success: false, items: [] }, 500); }
+}
+
+// Dukung Range supaya bisa di-seek dan jalan di iPhone.
+async function musicFile(request, env) {
+    await ensureMusicTables(env);
+    const id = Number(new URL(request.url).searchParams.get("id"));
+    const t = await env.DB.prepare(`SELECT mime, size FROM music_tracks WHERE id = ? AND ready = 1 AND url IS NULL`).bind(id || 0).first();
+    if (!t) return new Response("Not found", { status: 404 });
+    const size = Number(t.size);
+    const headers = { "Content-Type": t.mime, "Accept-Ranges": "bytes", "Cache-Control": "public, max-age=86400" };
+    const chunk = async i => {
+        const row = await env.DB.prepare(`SELECT data FROM music_chunks WHERE track_id = ? AND idx = ?`).bind(id, i).first();
+        if (!row) throw new Error("chunk hilang");
+        return new Uint8Array(row.data);
+    };
+
+    const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") || "");
+    if (m && (m[1] || m[2])) {
+        const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+        let end = m[1] && m[2] ? Number(m[2]) : size - 1;
+        if (start >= size || end < start) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+        const i = Math.floor(start / MUSIC_CHUNK);
+        // Satu potongan per request supaya ringan; browser minta sisanya sendiri.
+        end = Math.min(end, size - 1, (i + 1) * MUSIC_CHUNK - 1);
+        const body = (await chunk(i)).subarray(start - i * MUSIC_CHUNK, end - i * MUSIC_CHUNK + 1);
+        return new Response(body, { status: 206, headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(body.length) } });
+    }
+
+    let i = 0;
+    const total = Math.ceil(size / MUSIC_CHUNK);
+    const stream = new ReadableStream({
+        async pull(c) {
+            c.enqueue(await chunk(i++));
+            if (i >= total) c.close();
+        }
+    });
+    return new Response(stream, { headers });
+}
+
+async function adminMusicList(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try { return json({ success: true, items: await musicList(env) }); }
+    catch { return json({ success: false, message: "Gagal memuat musik." }, 500); }
+}
+
+// Tambah lagu: dari link langsung, atau mulai upload file.
+async function adminMusicAdd(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureMusicTables(env);
+        const b = await request.json();
+        const title = cleanGameName(b.title);
+        if (!title) return json({ success: false, message: "Isi judul lagu dulu." }, 400);
+        const now = Date.now();
+        // bersihkan upload yang putus di tengah jalan
+        await env.DB.prepare(`DELETE FROM music_chunks WHERE track_id IN (SELECT id FROM music_tracks WHERE ready = 0 AND updated_at < ?)`).bind(now - 3600000).run();
+        await env.DB.prepare(`DELETE FROM music_tracks WHERE ready = 0 AND updated_at < ?`).bind(now - 3600000).run();
+        const cnt = await env.DB.prepare(`SELECT COUNT(*) AS c FROM music_tracks`).first();
+        if (Number(cnt?.c || 0) >= 20) return json({ success: false, message: "Maksimal 20 lagu. Hapus salah satu dulu." }, 400);
+
+        if (b.url) {
+            let u;
+            try { u = new URL(String(b.url).trim()); } catch {}
+            if (!u || u.protocol !== "https:" || u.href.length > 500) return json({ success: false, message: "Link harus https dan langsung ke file musik." }, 400);
+            await env.DB.prepare(`INSERT INTO music_tracks (title, url, ready, updated_at) VALUES (?, ?, 1, ?)`).bind(title, u.href, now).run();
+            return json({ success: true, message: "Lagu ditambahkan." });
+        }
+        const size = Number(b.size), mime = String(b.mime || "");
+        if (!MUSIC_MIME.test(mime)) return json({ success: false, message: "Format tidak didukung." }, 400);
+        if (!Number.isInteger(size) || size < 1 || size > MUSIC_MAX) return json({ success: false, message: "Ukuran file maksimal 15 MB." }, 400);
+        const r = await env.DB.prepare(`INSERT INTO music_tracks (title, mime, size, updated_at) VALUES (?, ?, ?, ?)`).bind(title, mime, size, now).run();
+        return json({ success: true, id: r.meta.last_row_id, chunk: MUSIC_CHUNK });
+    } catch {
+        return json({ success: false, message: "Gagal menambah lagu." }, 500);
+    }
+}
+
+async function adminMusicChunk(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureMusicTables(env);
+        const q = new URL(request.url).searchParams;
+        const id = Number(q.get("id")), idx = Number(q.get("idx"));
+        const t = await env.DB.prepare(`SELECT size FROM music_tracks WHERE id = ? AND ready = 0`).bind(id || 0).first();
+        if (!t || !Number.isInteger(idx) || idx < 0 || idx >= Math.ceil(Number(t.size) / MUSIC_CHUNK)) return json({ success: false, message: "Upload tidak valid." }, 400);
+        const data = await request.arrayBuffer();
+        if (data.byteLength !== Math.min(MUSIC_CHUNK, Number(t.size) - idx * MUSIC_CHUNK)) return json({ success: false, message: "Potongan file rusak, coba upload ulang." }, 400);
+        await env.DB.prepare(`INSERT OR REPLACE INTO music_chunks (track_id, idx, data) VALUES (?, ?, ?)`).bind(id, idx, data).run();
+        return json({ success: true });
+    } catch {
+        return json({ success: false, message: "Gagal upload potongan." }, 500);
+    }
+}
+
+// action: finish | rename | delete
+async function adminMusicAction(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        await ensureMusicTables(env);
+        const b = await request.json();
+        const id = Number(b.id);
+        if (!Number.isInteger(id) || id < 1) return json({ success: false, message: "ID tidak valid." }, 400);
+        if (b.action === "finish") {
+            const t = await env.DB.prepare(`SELECT size FROM music_tracks WHERE id = ?`).bind(id).first();
+            const c = await env.DB.prepare(`SELECT COUNT(*) AS c FROM music_chunks WHERE track_id = ?`).bind(id).first();
+            if (!t || Number(c?.c) !== Math.ceil(Number(t.size) / MUSIC_CHUNK)) return json({ success: false, message: "Upload belum lengkap." }, 400);
+            await env.DB.prepare(`UPDATE music_tracks SET ready = 1 WHERE id = ?`).bind(id).run();
+            return json({ success: true, message: "Lagu ditambahkan." });
+        }
+        if (b.action === "rename") {
+            const title = cleanGameName(b.title);
+            if (!title) return json({ success: false, message: "Judul kosong." }, 400);
+            await env.DB.prepare(`UPDATE music_tracks SET title = ? WHERE id = ?`).bind(title, id).run();
+            return json({ success: true, message: "Judul diubah." });
+        }
+        if (b.action === "delete") {
+            await env.DB.prepare(`DELETE FROM music_chunks WHERE track_id = ?`).bind(id).run();
+            await env.DB.prepare(`DELETE FROM music_tracks WHERE id = ?`).bind(id).run();
+            return json({ success: true, message: "Lagu dihapus." });
+        }
+        return json({ success: false, message: "Aksi tidak dikenal." }, 400);
+    } catch {
+        return json({ success: false, message: "Gagal menyimpan." }, 500);
+    }
+}
+
 const ROUTES = {
+    "/api/music":              ["GET",  (req, env) => publicMusic(req, env)],
+    "/api/music/file":         ["GET",  (req, env) => musicFile(req, env)],
+    "/api/admin/music":        ["GET",  (req, env) => adminMusicList(req, env)],
+    "/api/admin/music/add":    ["POST", (req, env) => adminMusicAdd(req, env)],
+    "/api/admin/music/chunk":  ["POST", (req, env) => adminMusicChunk(req, env)],
+    "/api/admin/music/action": ["POST", (req, env) => adminMusicAction(req, env)],
     "/api/admin/orders/role":   ["POST", (req, env) => adminOrderRole(req, env)],
     "/api/admin/orders/delete": ["POST", (req, env) => adminOrderDelete(req, env)],
     // path: [method, handler]
