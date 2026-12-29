@@ -1936,6 +1936,7 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 .section:not(.band),.hero,footer{background-image:radial-gradient(ellipse 75% 60% at 50% 35%,rgba(255,42,61,.055),transparent 70%)}
 </style>
 <style>
+#vzmGate,#vzmGate *{-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #vzmGate{touch-action:none;cursor:default!important;position:fixed;inset:0;z-index:2147483647;width:100%;height:100%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:var(--tx);cursor:pointer;background:rgba(8,2,3,.35);transition:opacity .55s,transform .55s!important}
 #vzmGate.out{opacity:0;transform:scale(1.12);pointer-events:none}
 #vzmGate .gl{position:relative;display:grid;place-items:center;width:220px;height:220px;animation:gfl 3.2s ease-in-out 1.4s infinite!important}
@@ -2052,6 +2053,9 @@ var id=document.documentElement.lang==="id";
  root.style.overflow=document.body.style.overflow="hidden";
  g.addEventListener("touchmove",function(e){e.preventDefault()},{passive:false});
  g.addEventListener("wheel",function(e){e.preventDefault()},{passive:false});
+ ["selectstart","dragstart","contextmenu","copy","cut"].forEach(function(n){g.addEventListener(n,function(e){e.preventDefault()})});
+ g.addEventListener("mousedown",function(e){e.preventDefault()});
+ var sel=window.getSelection();if(sel)sel.removeAllRanges();
  b.onclick=function(){b.onclick=null;start();locked.forEach(function(el){el.inert=false});root.style.overflow=old[0];document.body.style.overflow=old[1];g.classList.add("out");setTimeout(function(){g.remove()},600)};
  document.body.appendChild(g);b.focus()}
 fetch("/api/music").then(function(r){return r.json()}).then(function(d){
