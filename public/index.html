@@ -1935,6 +1935,12 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 <style id="bg-merah">
 .section:not(.band),.hero,footer{background-image:radial-gradient(ellipse 75% 60% at 50% 35%,rgba(255,42,61,.055),transparent 70%)}
 </style>
+<style id="no-select">
+/* teks tidak bisa diblok; kolom isian tetap normal */
+*,*::before,*::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default}
+img,svg,a{-webkit-user-drag:none}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
