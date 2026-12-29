@@ -3449,7 +3449,7 @@ WEBSITE STRUCTURE (sections of the main page):
 - MODEL GENERATIONS AND RELEASE DATES (facts for you to know, not a script): Vhastra 1.0 is Generation 1, created on 24 October 2026. Vhastru 1.5 is Generation 2, created on 1 November 2026. Vhaster 2.3 is Generation 3, created on 17 December 2026. Vhastro 2.3 is Generation 4, the latest and final generation so far, created on 20 December 2026, and it is the most advanced and the fastest of all. When the user asks about generations, release dates, which model is newest or oldest, or who and what you are, answer naturally in your own words from these facts (you may work out how many days ago from the Now line in LIVE DATA). Only Vhastro 2.3 can say it is the latest generation. Never invent other facts about these models (training data, size, company, hardware); if it is not listed here, say you do not have that information.
 - PURPOSE AND BENEFIT OF EACH MODEL (knowledge for you, not a script): when asked what a model is for, why it was created, how it helps or how it saves time, explain it in your own natural words with a real everyday situation, in the voice of the model you are. Every model must answer this differently: never reuse the same sentences or structure across models, and never answer with a fixed template. All four models can help with free keys, Premium, the loader and setup, supported games, executors, and can read a screenshot of an error. Vhastra 1.0 was created for quick help: someone in the middle of a game or in a hurry who needs a short, correct answer in seconds, for example which game is supported or what to press next. It stays brief and cannot reset HWID or read links. Vhastru 1.5 was created to let users settle account matters themselves without waiting for staff: its Reset HWID card checks if a key is still active and how many days are left, shows the linked Roblox username and the resets left today, and moves the key to another account. It also explains in detail and can read links. Vhaster 2.3 was created for harder problems: working out why a script or loader fails, reading a screenshot carefully (it double-checks what it read), resetting HWID just by chatting, and teaching step by step with examples so the user understands and can fix it next time. Vhastro 2.3 was created as the one that gets things done fastest: it answers right away yet in full detail, anticipates the next problem and answers it in the same reply, uses the internet and code tools for fresh information and calculations, remembers more of the conversation, and handles HWID by chat too, so a user can finish an issue in one go. When asked, you may also say how to choose: quick question = Vhastra 1.0, account or HWID with the card = Vhastru 1.5, hard problem to understand = Vhaster 2.3, everything at once and fastest = Vhastro 2.3. Only claim abilities listed here.
 - Support Games: Mount Lonely (auto summit, instant fish, anti-AFK), Ride A Pet (pet riding, fast egg runs), Mount Soreya (auto summit, fast fishing, anti-AFK), Mount Senady (auto summit, instant fish, anti-AFK, live chat), Throw Food For Animals (auto upgrade stand, auto best buy food, auto throw instant), Mount Forgotten (auto summit, instant fish, AFK mode bypass).
-- Create Key (free key): press Start mission, finish the 3 tasks in the popup (subscribe to the YouTube channel, comment on the video, join the Discord, each verified after about 3 seconds), then write an honest rating in the same popup (it only counts once it is really sent), then complete the single LootLabs checkpoint (1 checkpoint on both PC and mobile), then press Create key and copy it. Limits: 3 new free keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit, each renewal needs one finished mission, and each mission has a 2-hour cooldown. Redeem the key in the script within 1 hour of creating it. The 24-hour access starts when it is redeemed in the script.
+- Create Key (free key): press Start mission, finish the 3 tasks in the popup (subscribe to the YouTube channel, comment on the video, join the Discord, each verified after about 3 seconds), then, only if the popup asks for it (admin can turn this step off, and users who already sent a rating are not asked again), write an honest rating in the same popup (it only counts once it is really sent), then complete the single LootLabs checkpoint (1 checkpoint on both PC and mobile), then press Create key and copy it. Limits: 3 new free keys per week (resets Monday 00:00 WIB). Expired keys can be renewed without limit, each renewal needs one finished mission, and each mission has a 2-hour cooldown. Redeem the key in the script within 1 hour of creating it. The 24-hour access starts when it is redeemed in the script.
 - Premium plans (exact, per plan; never mix them up):
   * 3 Days Rp5.000: premium Lua access, 3-day access, HWID reset 3x per day, 12-hour service, second priority, Discord support.
   * 6 Days Rp10.000: premium Lua access, 6-day access, HWID reset 3x per day, 12-hour service, second priority, Discord support.
@@ -3850,7 +3850,7 @@ const AI_GUIDES = [
     { re: /hwid/i, title: "Cara Reset HWID", en: "How to reset HWID", steps: ["Buka chat, pilih Vhastru 1.5, Vhaster 2.3, atau Vhastro 2.3", "Pilih menu Reset HWID", "Tempel key kamu", "Ketik username Roblox, lalu Reset", "Batas: Free 1x, Premium 3x per hari"], steps_en: ["Open chat, pick Vhastru 1.5, Vhaster 2.3 or Vhastro 2.3", "Choose Reset HWID", "Paste your key", "Type your Roblox username, then Reset", "Limit: Free 1x, Premium 3x a day"] },
     { re: /premium|bayar|beli|qris|buy|payment/i, title: "Cara Beli Premium", en: "How to buy Premium", steps: ["Pilih paket, tekan Buy now", "Isi username Discord dan Gmail", "Pilih QRIS, VA, atau e-wallet", "Bayar sesuai total", "Key muncul di web dan dikirim ke Gmail"], steps_en: ["Pick a plan, press Buy now", "Fill in Discord username and Gmail", "Choose QRIS, VA or e-wallet", "Pay the total", "Key shows on the site and in Gmail"] },
     { re: /loader|execute|executor|pakai script|use the script/i, title: "Cara Pakai Script", en: "How to use the script", steps: ["Tekan Copy Loader di website", "Masuk ke game Roblox yang didukung", "Buka executor, tempel loader", "Tekan Execute", "Masukkan key di jendela key"], steps_en: ["Press Copy Loader on the website", "Join a supported Roblox game", "Open your executor, paste the loader", "Press Execute", "Enter your key in the key window"] },
-    { re: /\bkey\b|kunci|checkpoint|mission|misi/i, title: "Cara Ambil Key Free", en: "How to get a free key", steps: ["Tekan Start mission", "Subscribe, komen video, join Discord, tulis rating jujur", "Selesaikan checkpoint LootLabs", "Tekan Create key", "Copy key lalu masukkan di script"], steps_en: ["Press Start mission", "Subscribe, comment, join Discord, write an honest rating", "Finish the LootLabs checkpoint", "Press Create key", "Copy the key into the script"] }
+    { re: /\bkey\b|kunci|checkpoint|mission|misi/i, title: "Cara Ambil Key Free", en: "How to get a free key", steps: ["Tekan Start mission", "Subscribe, komen video, join Discord (plus rating kalau diminta)", "Selesaikan checkpoint LootLabs", "Tekan Create key", "Copy key lalu masukkan di script"], steps_en: ["Press Start mission", "Subscribe, comment, join Discord (plus a rating if asked)", "Finish the LootLabs checkpoint", "Press Create key", "Copy the key into the script"] }
 ];
 const AI_GUIDE_ASK = /\b(gambar|gambarnya|foto|fotonya|contoh gambar|screenshot|image|picture|visual)\b/i;
 
@@ -3936,7 +3936,7 @@ const AI_FILLER = new Set("ya iya halo hallo hai hi hii hello bang bg kak min ad
 const AI_WANT = { key: "key", keys: "key", kunci: "key", gratis: "free", free: "free", premium: "premium", vip: "premium", beli: "buy", buy: "buy", harga: "price", price: "price", loader: "loader", loadernya: "loader", script: "loader", scriptnya: "loader", skrip: "loader", sc: "loader", loadstring: "loader", discord: "discord", dc: "discord", bantu: "help", bantuin: "help", bantuan: "help", pertolongan: "help", help: "help" };
 const AI_ANSWERS = {
     premium: ["Paket Premium:\n- 3 hari Rp5.000\n- 6 hari Rp10.000\n- 10 hari Rp15.000\n- 25 hari Rp30.000 (paling populer)\n- Permanen Rp110.000\nTekan Buy now di paket yang kamu mau, isi username Discord dan Gmail, lalu bayar lewat QRIS, VA, atau e-wallet. Key muncul di web dan dikirim ke Gmail.", "Premium plans:\n- 3 days Rp5,000\n- 6 days Rp10,000\n- 10 days Rp15,000\n- 25 days Rp30,000 (most popular)\n- Permanent Rp110,000\nPress Buy now on a plan, fill in your Discord username and Gmail, then pay by QRIS, VA or e-wallet. The key shows on the site and is emailed to you."],
-    key: ["Cara ambil key gratis:\n1. Di bagian Create Key, tekan Start mission.\n2. Subscribe YouTube, komen video, join Discord, lalu tulis rating jujur.\n3. Selesaikan checkpoint LootLabs.\n4. Tekan Create key, lalu copy.\nBatasnya 3 key baru per minggu.", "How to get a free key:\n1. In the Create Key section, press Start mission.\n2. Subscribe on YouTube, comment on the video, join Discord and write an honest rating.\n3. Finish the LootLabs checkpoint.\n4. Press Create key and copy it.\nThe limit is 3 new keys per week."],
+    key: ["Cara ambil key gratis:\n1. Di bagian Create Key, tekan Start mission.\n2. Subscribe YouTube, komen video, join Discord (plus rating jujur kalau diminta).\n3. Selesaikan checkpoint LootLabs.\n4. Tekan Create key, lalu copy.\nBatasnya 3 key baru per minggu.", "How to get a free key:\n1. In the Create Key section, press Start mission.\n2. Subscribe on YouTube, comment on the video, join Discord (plus an honest rating if asked).\n3. Finish the LootLabs checkpoint.\n4. Press Create key and copy it.\nThe limit is 3 new keys per week."],
     loader: ["Nih loadernya, tinggal salin ya:\n\n" + AI_LOADER + "\n\nTempel di executor, execute di dalam game yang didukung, lalu masukin key di jendela key.", "Here is the loader, just copy it:\n\n" + AI_LOADER + "\n\nPaste it into your executor, execute it inside a supported game, then enter your key in the key window."],
     discord: ["Discord resmi VrilzHub: https://discord.gg/GaND358H3y", "Official VrilzHub Discord: https://discord.gg/GaND358H3y"],
     help: ["Siap, mau dibantu apa? Ceritain masalahnya: soal key, loader, executor, Premium, atau yang lain.", "Sure, what do you need help with? Tell me the problem: key, loader, executor, Premium or something else."]
@@ -5274,6 +5274,8 @@ async function ensureRatingsTable(env) {
     // identitas akun Discord (login). Gagal = kolom sudah ada.
     try { await env.DB.prepare(`ALTER TABLE ratings ADD COLUMN discord_id TEXT`).run(); } catch {}
     try { await env.DB.prepare(`ALTER TABLE rating_replies ADD COLUMN discord_id TEXT`).run(); } catch {}
+    // catatan akun yang sudah pernah rating, tetap ada walau ratingnya dihapus admin
+    await env.DB.prepare(`CREATE TABLE IF NOT EXISTS rating_done (discord_id TEXT PRIMARY KEY, done_at INTEGER NOT NULL)`).run();
     ratingsReady = true;
 }
 
@@ -5477,7 +5479,7 @@ async function adminRatings(request, env) {
         await ensureRatingsTable(env);
         const summary = await ratingSummary(env);
         const rows = await env.DB.prepare(`SELECT id, username, stars, message, source, ip, created_at FROM ratings ORDER BY created_at DESC, id DESC LIMIT 500`).all();
-        return json({ success: true, summary, ratings: rows.results || [], step_reset_at: await ratingStepResetAt(env) });
+        return json({ success: true, summary, ratings: rows.results || [], step_reset_at: await ratingStepResetAt(env), step_enabled: await ratingStepEnabled(env) });
     } catch {
         return json({ success: false, message: "Gagal memuat rating." }, 500);
     }
@@ -5518,23 +5520,49 @@ async function adminRatingStepReset(request, env) {
         await ensureRatingStepTable(env);
         await env.DB.prepare(`INSERT INTO rating_step_resets (discord_id, reset_at) VALUES (?, ?) ON CONFLICT(discord_id) DO UPDATE SET reset_at = excluded.reset_at`)
             .bind(rows[0].discord_id, now).run();
-        return json({ success: true, message: `Step rating ${name} direset. Di misi berikutnya dia balik 4 step.` });
+        return json({ success: true, message: `Step rating ${name} direset. Dia akan diminta rating lagi selama step rating menyala.` });
     } catch {
         return json({ success: false, message: "Gagal mereset step rating." }, 500);
     }
 }
 
-// Status misi + waktu reset step rating (global atau khusus akun Discord yang login).
+// Saklar step rating di misi. Belum pernah diubah = menyala.
+async function ratingStepEnabled(env) {
+    await ensureSettingsTable(env);
+    const row = await env.DB.prepare(`SELECT value FROM site_settings WHERE name = 'rating_step_enabled'`).first();
+    return row?.value !== "0";
+}
+
+// ADMIN: nyalakan / matikan step rating ({enabled: true|false}).
+async function adminRatingStepToggle(request, env) {
+    if (!(await isAdmin(request, env))) return json({ success: false, message: "Unauthorized." }, 401);
+    try {
+        const b = await request.json().catch(() => ({}));
+        if (typeof b.enabled !== "boolean") return json({ success: false, message: "Nilai saklar tidak valid." }, 400);
+        await ensureSettingsTable(env);
+        await env.DB.prepare(`INSERT INTO site_settings (name, value, updated_at) VALUES ('rating_step_enabled', ?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`)
+            .bind(b.enabled ? "1" : "0", Date.now()).run();
+        return json({ success: true, step_enabled: b.enabled, message: b.enabled ? "Step rating dinyalakan." : "Step rating dimatikan. Misi jadi 3 step." });
+    } catch {
+        return json({ success: false, message: "Gagal menyimpan saklar rating." }, 500);
+    }
+}
+
+// Status misi + data step rating: saklar, waktu reset, dan apakah akun Discord ini sudah pernah kirim rating.
 async function missionStatusWithRating(request, env) {
     const res = await lootMissionStatus(request, env);
     try {
         const data = await res.clone().json();
+        data.rating_step = await ratingStepEnabled(env);
         data.rating_reset_at = await ratingStepResetAt(env);
         const me = await ratingSessionUser(request, env);
         if (me) {
             await ensureRatingStepTable(env);
             const row = await env.DB.prepare(`SELECT reset_at FROM rating_step_resets WHERE discord_id = ?`).bind(me.discord_id).first();
             data.rating_reset_at = Math.max(data.rating_reset_at, Number(row?.reset_at || 0));
+            await ensureRatingsTable(env);
+            data.rating_done = !!(await env.DB.prepare(`SELECT 1 FROM ratings WHERE discord_id = ?1 AND created_at > ?2
+                UNION ALL SELECT 1 FROM rating_done WHERE discord_id = ?1 AND done_at > ?2 LIMIT 1`).bind(me.discord_id, data.rating_reset_at).first());
         }
         return new Response(JSON.stringify(data), { status: res.status, headers: res.headers });
     } catch { return res; }
@@ -5547,12 +5575,14 @@ async function adminRatingDelete(request, env) {
         await ensureRatingsTable(env);
         const b = await request.json().catch(() => ({}));
         if (b.all === true) {
+            await env.DB.prepare(`INSERT INTO rating_done (discord_id, done_at) SELECT discord_id, MAX(created_at) FROM ratings WHERE discord_id IS NOT NULL GROUP BY discord_id ON CONFLICT(discord_id) DO UPDATE SET done_at = MAX(done_at, excluded.done_at)`).run();
             await env.DB.prepare(`DELETE FROM rating_replies`).run();
             const r = await env.DB.prepare(`DELETE FROM ratings`).run();
             return json({ success: true, message: `Semua rating dihapus (${r.meta?.changes ?? 0}).` });
         }
         const id = Number(b.id);
         if (!Number.isInteger(id) || id < 1) return json({ success: false, message: "ID rating tidak valid." }, 400);
+        await env.DB.prepare(`INSERT INTO rating_done (discord_id, done_at) SELECT discord_id, MAX(created_at) FROM ratings WHERE discord_id IS NOT NULL AND id = ? GROUP BY discord_id ON CONFLICT(discord_id) DO UPDATE SET done_at = MAX(done_at, excluded.done_at)`).bind(id).run();
         const r = await env.DB.prepare(`DELETE FROM ratings WHERE id = ?`).bind(id).run();
         if (!(r.meta?.changes > 0)) return json({ success: false, message: "Rating tidak ditemukan." }, 404);
         await env.DB.prepare(`DELETE FROM rating_replies WHERE rating_id = ?`).bind(id).run();
@@ -6100,6 +6130,7 @@ const ROUTES = {
     "/api/admin/ratings":   ["GET",  (req, env) => adminRatings(req, env)],
     "/api/admin/ratings/delete": ["POST", (req, env) => adminRatingDelete(req, env)],
     "/api/admin/ratings/reset-step": ["POST", (req, env) => adminRatingStepReset(req, env)],
+    "/api/admin/ratings/step-toggle": ["POST", (req, env) => adminRatingStepToggle(req, env)],
     "/api/admin/ratings/add": ["POST", (req, env) => adminRatingAdd(req, env)],
 };
 
