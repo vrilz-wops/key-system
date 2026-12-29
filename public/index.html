@@ -1950,14 +1950,16 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 #vzmGate svg>:nth-child(n+6):nth-child(-n+8){--y:-70px;animation-delay:.55s!important}
 #vzmGate svg>:nth-child(9){stroke-dasharray:700;animation:gdraw 1.6s .7s ease both!important}
 #vzmGate .gn{font:700 40px var(--serif);letter-spacing:3px;animation:gin .7s .8s both!important}
-#vzmGate .gb{cursor:pointer;padding:15px 34px;border-radius:999px;background:var(--metal);border:1px solid rgba(255,179,186,.6);color:#fff;font:700 16px var(--head);animation:gin .7s 1s both,gpulse 1.8s 1.7s infinite!important}
+#vzmGate .gb{cursor:pointer;padding:15px 34px;border-radius:999px;background:var(--metal);border:1px solid rgba(255,179,186,.6);color:#fff;font:700 16px var(--head);animation:gin .7s 1s both,gpulse 1.8s 1.7s ease-in-out infinite alternate!important}
 #vzmGate .gb:hover{filter:brightness(1.2)}
 @keyframes gin{from{opacity:0;transform:translate(var(--x,0),var(--y,16px)) scale(.7)}}
 @keyframes gdraw{from{stroke-dashoffset:700}}
 @keyframes gfl{50%{transform:translateY(-10px)}}
 @keyframes gsp{to{transform:rotate(360deg)}}
 @keyframes gglow{from{filter:drop-shadow(0 0 8px rgba(255,42,61,.45))}to{filter:drop-shadow(0 0 26px rgba(255,42,61,.95))}}
-@keyframes gpulse{0%{box-shadow:0 0 0 0 rgba(255,72,88,.6)}100%{box-shadow:0 0 0 20px rgba(255,72,88,0)}}
+@keyframes gpulse{from{box-shadow:0 0 6px rgba(255,72,88,.4)}to{box-shadow:0 0 24px rgba(255,72,88,.85)}}
+#vzmGate .gb,#vzmGate .gb:focus,#vzmGate .gb:focus-visible,#vzmGate .gb:active{outline:0!important}
+#vzmGate .gb:focus-visible{filter:brightness(1.2)}
 #vzmGate .gn{text-shadow:0 2px 14px #000}
 </style>
 </head>
