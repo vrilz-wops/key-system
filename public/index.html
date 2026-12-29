@@ -1935,33 +1935,6 @@ html.fx-off .cm.sys.m-vh .sys-t{animation:none!important}
 <style id="bg-merah">
 .section:not(.band),.hero,footer{background-image:radial-gradient(ellipse 75% 60% at 50% 35%,rgba(255,42,61,.055),transparent 70%)}
 </style>
-<style>
-#vzmGate,#vzmGate *{-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#vzmGate{touch-action:none;cursor:default!important;position:fixed;inset:0;z-index:2147483647;width:100%;height:100%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:var(--tx);cursor:pointer;background:rgba(8,2,3,.35);transition:opacity .55s,transform .55s!important}
-#vzmGate.out{opacity:0;transform:scale(1.12);pointer-events:none}
-#vzmGate .gl{position:relative;display:grid;place-items:center;width:220px;height:220px;animation:gfl 3.2s ease-in-out 1.4s infinite!important}
-#vzmGate .gl i{position:absolute;inset:0;border-radius:50%;border:1px solid transparent;border-top-color:#ff4858;border-bottom-color:rgba(255,72,88,.35);animation:gsp 4s linear infinite!important}
-#vzmGate .gl i+i{inset:18px;border-width:2px;border-top-color:transparent;border-bottom-color:transparent;border-left-color:#ffb3ba;animation:gsp 2.6s linear infinite reverse!important}
-#vzmGate svg{width:132px;height:121px;overflow:visible;animation:gglow 2s ease-in-out infinite alternate!important}
-#vzmGate svg>*{transform-box:fill-box;transform-origin:center;animation:gin .9s cubic-bezier(.2,1.4,.4,1) both!important}
-#vzmGate svg>:nth-child(-n+2){--x:-60px}
-#vzmGate svg>:nth-child(3),#vzmGate svg>:nth-child(4){--x:60px}
-#vzmGate svg>:nth-child(5){--y:-40px;animation-delay:.35s!important}
-#vzmGate svg>:nth-child(n+6):nth-child(-n+8){--y:-70px;animation-delay:.55s!important}
-#vzmGate svg>:nth-child(9){stroke-dasharray:700;animation:gdraw 1.6s .7s ease both!important}
-#vzmGate .gn{font:700 40px var(--serif);letter-spacing:3px;animation:gin .7s .8s both!important}
-#vzmGate .gb{cursor:pointer;padding:15px 34px;border-radius:999px;background:var(--metal);border:1px solid rgba(255,179,186,.6);color:#fff;font:700 16px var(--head);animation:gin .7s 1s both,gpulse 1.8s 1.7s ease-in-out infinite alternate!important}
-#vzmGate .gb:hover{filter:brightness(1.2)}
-@keyframes gin{from{opacity:0;transform:translate(var(--x,0),var(--y,16px)) scale(.7)}}
-@keyframes gdraw{from{stroke-dashoffset:700}}
-@keyframes gfl{50%{transform:translateY(-10px)}}
-@keyframes gsp{to{transform:rotate(360deg)}}
-@keyframes gglow{from{filter:drop-shadow(0 0 8px rgba(255,42,61,.45))}to{filter:drop-shadow(0 0 26px rgba(255,42,61,.95))}}
-@keyframes gpulse{from{box-shadow:0 0 6px rgba(255,72,88,.4)}to{box-shadow:0 0 24px rgba(255,72,88,.85)}}
-#vzmGate .gb,#vzmGate .gb:focus,#vzmGate .gb:focus-visible,#vzmGate .gb:active{outline:0!important}
-#vzmGate .gb:focus-visible{filter:brightness(1.2)}
-#vzmGate .gn{text-shadow:0 2px 14px #000}
-</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgA" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ffc4ca"/><stop offset=".35" stop-color="#ff3b4e"/><stop offset="1" stop-color="#b00a20"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c30e25"/><stop offset="1" stop-color="#420209"/></linearGradient><linearGradient id="lgC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffb3ba"/><stop offset="1" stop-color="#ff3b4e"/></linearGradient>
@@ -2039,27 +2012,11 @@ s.oninput=function(){bar(this.value);if(a.duration&&isFinite(a.duration))a.curre
 $("vzmB").onclick=function(){a.paused?start():a.pause()};
 $("vzmP").onclick=function(){load(n-1,!a.paused)};
 $("vzmN").onclick=function(){load(n+1,!a.paused)};
-/* auto on: kalau browser menolak, nyala di klik/ketik pertama di mana saja */
+/* auto on: kalau browser menolak, lagu nyala sendiri di sentuhan/klik/ketik pertama di mana saja (tanpa layar masuk) */
 var EV=["click","touchend","keydown"];
 function stop(){EV.forEach(function(e){document.removeEventListener(e,first,true)})}
-function first(e){stop();if(!box.contains(e.target))start()}
-function auto(){EV.forEach(function(e){document.addEventListener(e,first,true)});a.addEventListener("play",stop,{once:true});a.play().catch(function(e){if(e.name==="NotAllowedError")gate()})}
-/* suara diblokir browser: layar masuk, sekali klik lagu nyala */
-function gate(){
- stop();var g=document.createElement("div");g.id="vzmGate";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");g.setAttribute("aria-label","VrilzHub");
-var id=document.documentElement.lang==="id";
- g.innerHTML='<span class="gl"><i></i><i></i><svg viewBox="0 0 120 110" aria-hidden="true">'+document.getElementById("vxcrest").innerHTML+'</svg></span><b class="gn">VrilzHub</b><button type="button" class="gb">'+(id?"Klik untuk masuk":"Click to enter")+'</button>';
- var b=g.querySelector(".gb"),root=document.documentElement,old=[root.style.overflow,document.body.style.overflow];
- var locked=[].filter.call(document.body.children,function(el){return !el.inert});
- locked.forEach(function(el){el.inert=true});
- root.style.overflow=document.body.style.overflow="hidden";
- g.addEventListener("touchmove",function(e){e.preventDefault()},{passive:false});
- g.addEventListener("wheel",function(e){e.preventDefault()},{passive:false});
- ["selectstart","dragstart","contextmenu","copy","cut"].forEach(function(n){g.addEventListener(n,function(e){e.preventDefault()})});
- g.addEventListener("mousedown",function(e){e.preventDefault()});
- var sel=window.getSelection();if(sel)sel.removeAllRanges();
- b.onclick=function(){b.onclick=null;start();locked.forEach(function(el){el.inert=false});root.style.overflow=old[0];document.body.style.overflow=old[1];g.classList.add("out");setTimeout(function(){g.remove()},600)};
- document.body.appendChild(g);b.focus()}
+function first(e){if(box.contains(e.target))stop();else start()}
+function auto(){EV.forEach(function(e){document.addEventListener(e,first,true)});a.addEventListener("play",stop,{once:true});start()}
 fetch("/api/music").then(function(r){return r.json()}).then(function(d){
  if(!d||!d.items||!d.items.length)return;list=d.items;box.hidden=false;a.volume=.7;load(0,false);auto()}).catch(function(){});
 })();
@@ -2483,10 +2440,9 @@ async function checkMission(){
 /* ===== 2-step mission popup ===== */
 const LINKS={yt:"https://youtube.com/@vrilzwxploit?si=qB6CQDX8PwVlN5fR",vid:"https://youtu.be/Z-njProRzqk?si=MweatKDd67QJ9p08",dc:"https://discord.gg/GaND358H3y"};
 const mback=$("#mback"),mbox=$("#mbox");
-/* step rating: muncul lagi tiap Senin 00:00 WIB, atau kalau admin reset */
-function rtWeekStart(now){const d=new Date(now+7*3600000);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-(d.getUTCDay()+6)%7)-7*3600000}
-let RT_RESET=0;
-function rateDue(){try{const at=+localStorage.getItem("vh_rt_at")||0;return at<=RT_RESET||at<rtWeekStart(Date.now())}catch(e){return true}}
+/* step rating: hanya kalau dinyalakan admin DAN user belum pernah kirim rating (kecuali admin reset) */
+let RT_RESET=0,RT_ON=true,RT_DONE;
+function rateDue(){if(!RT_ON)return false;if(typeof RT_DONE==="boolean")return !RT_DONE;try{const at=+localStorage.getItem("vh_rt_at")||0;return !at||at<=RT_RESET}catch(e){return true}}
 function mkTasks(){var a=[{k:"yt",opened:false,done:false,busy:false},{k:"vid",opened:false,done:false,busy:false},{k:"dc",opened:false,done:false,busy:false}];if(rateDue())a.push({k:"rt",opened:false,done:false,busy:false});return a}
 let tasks=mkTasks();
 const STAY_MS=5000;let awayTask=null,awayMs=0,hiddenAt=0,hiddenVis=false,lastTick=Date.now(),REQ=1;
@@ -2620,7 +2576,7 @@ startMission.addEventListener("click",async()=>{
  await loadLinks();
  let s=null;try{s=await(await fetch("/api/mission/status",{headers:{"Accept":"application/json"},credentials:"same-origin"})).json()}catch(e){}
  if(s&&s.required)REQ=s.required;
- RT_RESET=Number(s&&s.rating_reset_at)||0;
+ RT_RESET=Number(s&&s.rating_reset_at)||0;RT_ON=!(s&&s.rating_step===false);RT_DONE=s?s.rating_done:undefined;
  if(s&&s.banned){showBanned(s.remaining_ms);return}
  if(s&&s.verified&&!(s.cooldown&&s.remaining_ms>0)){goCreateKey();return}
  openModal();
@@ -2792,7 +2748,7 @@ let DISCORD="https://discord.gg/GaND358H3y";
 const CHAT={
  premium:{q:["Need a premium key?","Butuh key premium?"],a:["Level up with Premium! Pick a plan below, pay, and your key appears automatically.","Naik level dengan Premium! Pilih paket di bawah, bayar, lalu key muncul otomatis."],act:["discord",["Order on Discord ↗","Pesan di Discord ↗"]],plans:true},
  hwid:{q:["Reset HWID","Reset HWID"],a:["Paste your key to check it, or release it from your Roblox account so you can use it on another one. Free keys: 1 reset/day. Premium: 3 resets/day.","Tempel key kamu untuk dicek, atau lepaskan dari akun Roblox-mu supaya bisa dipakai di akun lain. Key free: 1x reset/hari. Premium: 3x reset/hari."],hwid:true},
- key:{q:["How to create a key?","Cara buat key?"],a:["Quick steps:\n1. Press Start mission.\n2. Finish the 3 tasks and write a rating in the popup.\n3. Complete the LootLabs checkpoint (just 1).\n4. Press Create key and copy it.\n\nGood to know: 3 new keys per week (resets Monday 00:00 WIB), with a 2-hour pause after each key. Redeem within 1 hour.","Langkah singkat:\n1. Klik Start mission.\n2. Selesaikan 3 tugas dan tulis rating di popup.\n3. Selesaikan 1 checkpoint LootLabs.\n4. Klik Create key lalu salin.\n\nPerlu tahu: maksimal 3 key baru per minggu (reset Senin 00.00 WIB), jeda 2 jam setiap buat key. Redeem maksimal 1 jam setelah key dibuat."],act:["create",["Go to Create Key","Ke Buat Key"]],keypro:true},
+ key:{q:["How to create a key?","Cara buat key?"],a:["Quick steps:\n1. Press Start mission.\n2. Finish the 3 tasks in the popup (plus a rating if asked).\n3. Complete the LootLabs checkpoint (just 1).\n4. Press Create key and copy it.\n\nGood to know: 3 new keys per week (resets Monday 00:00 WIB), with a 2-hour pause after each key. Redeem within 1 hour.","Langkah singkat:\n1. Klik Start mission.\n2. Selesaikan 3 tugas di popup (plus rating kalau diminta).\n3. Selesaikan 1 checkpoint LootLabs.\n4. Klik Create key lalu salin.\n\nPerlu tahu: maksimal 3 key baru per minggu (reset Senin 00.00 WIB), jeda 2 jam setiap buat key. Redeem maksimal 1 jam setelah key dibuat."],act:["create",["Go to Create Key","Ke Buat Key"]],keypro:true},
  use:{q:["How to use the script?","Cara pakai script?"],a:["Here is the quick guide, from copying the loader to your first run.","Ini panduan singkatnya, dari salin loader sampai pertama jalan."],guide:true}
 };
 /* plans: [nameEN, nameID, usd, idr text, days (0 = lifetime), idr number, hot] */
@@ -3049,9 +3005,9 @@ function mk23(k,mo){
  }else if(k==="key"){
   hero("FREE",X("Free Key","Key Gratis"),X("Costs nothing, only a short mission. Once redeemed in the script it stays active for 24 hours.","Tidak bayar, cukup misi singkat. Setelah di-redeem di script, key aktif selama 24 jam."),[X("Free","Gratis"),X("Active 24 hours","Aktif 24 jam"),X("1 checkpoint","1 checkpoint")]);
   sec(X("How to get it","Cara mendapatkannya"));
-  flow([[X("Start mission","Mulai misi"),X("Press Start mission on the website. A popup with three tasks and a rating step opens.","Tekan Start mission di website. Popup berisi tiga tugas dan langkah rating akan terbuka.")],
+  flow([[X("Start mission","Mulai misi"),X("Press Start mission on the website. A popup with three tasks opens.","Tekan Start mission di website. Popup berisi tiga tugas akan terbuka.")],
    [X("Finish 3 tasks","Selesaikan 3 tugas"),X("Subscribe to the YouTube channel, comment on the video and join Discord. Each is checked after about 3 seconds.","Subscribe channel YouTube, komentar di video, dan gabung Discord. Tiap tugas dicek sekitar 3 detik.")],
-   [X("Write a rating","Tulis rating"),X("Write an honest rating in the popup. It only counts once it is really sent.","Tulis rating jujur di popup. Hanya dihitung kalau benar-benar terkirim.")],
+   [X("Write a rating (if asked)","Tulis rating (kalau diminta)"),X("Write an honest rating in the popup. It only counts once it is really sent.","Tulis rating jujur di popup. Hanya dihitung kalau benar-benar terkirim.")],
    [X("Pass the checkpoint","Lewati checkpoint"),X("Just one LootLabs checkpoint, on PC or phone. Finish it normally.","Cuma satu checkpoint LootLabs, di PC maupun HP. Selesaikan dengan normal.")],
    [X("Create and redeem","Buat lalu redeem"),X("Press Create key, copy it, and redeem it in the script within 1 hour.","Tekan Create key, salin, lalu redeem di script maksimal 1 jam.")]]);
   sec(X("Rules to know","Aturan yang perlu diingat"));
@@ -3129,7 +3085,7 @@ function mkQ10Key(){
  b.addEventListener("click",()=>{setChat(false);scrollToSel("#create")});
  c.append(q10Steps([
   [X("Start mission","Mulai misi"),X("Press the button below","Tekan tombol di bawah")],
-  [X("3 tasks + rating","3 tugas + rating"),X("Subscribe, comment, join Discord, then write a rating","Subscribe, komen, join Discord, lalu tulis rating")],
+  [X("3 tasks","3 tugas"),X("Subscribe, comment, join Discord (plus a rating if asked)","Subscribe, komen, join Discord (plus rating kalau diminta)")],
   [X("1 checkpoint","1 checkpoint"),X("Finish LootLabs","Selesaikan LootLabs")],
   [X("Create key","Buat key"),X("Copy it","Lalu salin")]]),
   q10Tip(X("Redeem within 1 hour.","Redeem maksimal 1 jam.")),b);return c;
@@ -3151,7 +3107,7 @@ function mkKeyPro(){
  [["3",X("keys / week","key / minggu")],["24h",X("access","akses")],["1",X("checkpoint","checkpoint")]].forEach(a=>{const d=el("div");d.append(el("b",null,a[0]),el("small",null,a[1]));stats.appendChild(d)});
  const list=el("ol","kp-line");
  [[X("Start mission","Mulai misi"),X("Opens the task popup","Membuka popup tugas")],
-  [X("Finish 3 tasks + rating","Selesaikan 3 tugas + rating"),X("Subscribe, comment, join Discord, then write a rating","Subscribe, komen, join Discord, lalu tulis rating")],
+  [X("Finish 3 tasks","Selesaikan 3 tugas"),X("Subscribe, comment, join Discord (plus a rating if asked)","Subscribe, komen, join Discord (plus rating kalau diminta)")],
   [X("LootLabs checkpoint","Checkpoint LootLabs"),X("Don't bypass it, that gets you banned","Jangan di-bypass, nanti kena ban")],
   [X("Create and redeem","Buat lalu redeem"),X("Redeem within 1 hour","Redeem maksimal 1 jam")]].forEach(a=>{const li=el("li");li.append(el("b",null,a[0]),el("small",null,a[1]));list.appendChild(li)});
  const b=el("button","btn primary pc-cta",X("Start mission now","Mulai misi sekarang"));b.type="button";
