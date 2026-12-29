@@ -35,7 +35,9 @@
 /* toggle animasi loader + efek website: default ON, disimpan di browser */
 (function(){var d=document.documentElement,K={loader:"vrilz_fx_loader",site:"vrilz_fx_site"};
 function g(k){try{return localStorage.getItem(k)!=="0"}catch(e){return true}}
-window.VX={K:K,loader:g(K.loader),site:g(K.site)};
+/* efek website default OFF, ON hanya kalau pengunjung menyalakan */
+function on(k){try{return localStorage.getItem(k)==="1"}catch(e){return false}}
+window.VX={K:K,loader:g(K.loader),site:on(K.site)};
 d.classList.toggle("ld-off",!VX.loader);d.classList.toggle("fx-off",!VX.site)})();
 </script>
 <style>
@@ -2010,8 +2012,13 @@ s.oninput=function(){bar(this.value);if(a.duration&&isFinite(a.duration))a.curre
 $("vzmB").onclick=function(){a.paused?start():a.pause()};
 $("vzmP").onclick=function(){load(n-1,!a.paused)};
 $("vzmN").onclick=function(){load(n+1,!a.paused)};
+/* auto on: kalau browser menolak, nyala di klik/ketik pertama di mana saja */
+var EV=["click","touchend","keydown"];
+function stop(){EV.forEach(function(e){document.removeEventListener(e,first,true)})}
+function first(e){stop();if(!box.contains(e.target))start()}
+function auto(){EV.forEach(function(e){document.addEventListener(e,first,true)});a.addEventListener("play",stop,{once:true});start()}
 fetch("/api/music").then(function(r){return r.json()}).then(function(d){
- if(!d||!d.items||!d.items.length)return;list=d.items;box.hidden=false;a.volume=.7;load(0,false)}).catch(function(){});
+ if(!d||!d.items||!d.items.length)return;list=d.items;box.hidden=false;a.volume=.7;load(0,false);auto()}).catch(function(){});
 })();
 </script>
 <div class="vxt" role="group" aria-label="Display settings">
