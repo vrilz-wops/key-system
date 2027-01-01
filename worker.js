@@ -5644,6 +5644,8 @@ function randomHex(bytes) {
 }
 
 function discordRedirectUri(request, env) {
+    // TAMBAHAN: login yang datang lewat vrilzhub.xyz balik ke vrilzhub.xyz
+    if (request.headers.get("X-Vrilz-Origin") === "https://vrilzhub.xyz") return "https://vrilzhub.xyz/api/discord/callback";
     return env.DISCORD_REDIRECT_URI || `${new URL(request.url).origin}/api/discord/callback`;
 }
 
