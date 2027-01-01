@@ -249,7 +249,7 @@ const card=$("#card");
 let S={name:"loading"},timer=null,renewKey="";
 {const q=(new URLSearchParams(location.search).get("renew")||"").trim();if(/^VRILZ-[A-Z0-9-]{10,40}$/.test(q))renewKey=q}
 
-const GO="https://key-system.vrilzwops.workers.dev/#create";
+const GO=location.hostname==="vrilzhub.xyz"?"/#create":"https://key-system.vrilzwops.workers.dev/#create";
 function steps(n){const L=[t("s1"),t("s2"),t("s3")];let o="";L.forEach((x,i)=>{const k=i+1;o+=(i?`<div class="sln${n>=k?" on":""}"></div>`:"")+`<div class="stp${n>=k?" on":""}${n===k&&n<3?" cur":""}"><i>${n>k||n===3&&k===3?"✓":k}</i>${esc(x)}</div>`});return`<div class="steps">${o}</div>`}
 function fmtLeft(ms){if(!ms||ms<=0)return lang==="id"?"Kedaluwarsa":"Expired";let sec=Math.floor(ms/1000),d=Math.floor(sec/86400);sec%=86400;let h=Math.floor(sec/3600);sec%=3600;let m=Math.floor(sec/60);return lang==="id"?(d?`${d}hr ${h}j`:`${h}j ${m}m`):(d?`${d}d ${h}h`:`${h}h ${m}m`)}
 function left(ms){if(ms>3e11)return lang==="id"?"Permanen":"Permanent";const m=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(m/60);return lang==="id"?`${h}j ${m%60}m`:`${h}h ${m%60}m`}
