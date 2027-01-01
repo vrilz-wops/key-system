@@ -212,6 +212,10 @@ async function weeklyKeyPurge(env) {
 ========================================= */
 
 const LOOTLABS_URL = "https://loot-link.com/s?KSG3W3UY";
+// TAMBAHAN: link khusus pengunjung vrilzhub.xyz
+const LOOTLABS_URL_XYZ = "https://lootdest.org/s?PYDSvjEH";
+const ACC_LOOTLABS_URL_XYZ = "https://lootdest.org/s?R2jzwRNk";
+const isXyz = request => new URL(request.url).hostname === "vrilzhub.xyz";
 const LOOTLABS_URL_2 = "https://lootdest.org/s?OIoDBLI5";
 const STAGE2_PREFIX = "s2_";
 function isMobileRequest(request) {
@@ -1208,7 +1212,8 @@ async function startLootMission(request, env) {
             await saveMissionMeta(env, clickId, ip);
             await ipRecord(env, ip, "start");
         }
-        const link = `${LOOTLABS_URL}${LOOTLABS_URL.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
+        const base = isXyz(request) ? LOOTLABS_URL_XYZ : LOOTLABS_URL;
+        const link = `${base}${base.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
         return withSessionCookie(
             json({ success: true, mission_url: link, message: "Misi dimulai. Selesaikan LootLabs, lalu kembali ke halaman ini." }),
             session.id,
@@ -3245,7 +3250,8 @@ async function accountMissionStart(request, env) {
         await env.DB.prepare(`INSERT INTO loot_missions (click_id, session_id, status, created_at) VALUES (?, ?, 'started', ?)`).bind(clickId, sid, now).run();
         await saveMissionMeta(env, clickId, ip);
     }
-    const url = `${ACC_LOOTLABS_URL}${ACC_LOOTLABS_URL.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
+    const base = isXyz(request) ? ACC_LOOTLABS_URL_XYZ : ACC_LOOTLABS_URL;
+    const url = `${base}${base.includes("?") ? "&" : "?"}puid=${encodeURIComponent(clickId)}`;
     return json({ success: true, mission_url: url });
 }
 
@@ -6192,4 +6198,25 @@ const app = {
 
 };
 
-export default secured(app, { ensureTables: ensureMissionTables, clientIp });
+const guarded = secured(app, { ensureTables: ensureMissionTables, clientIp });
+
+// TAMBAHAN: request dari proxy vrilzhub.xyz (kata rahasia cocok) diperlakukan
+// seperti datang langsung ke vrilzhub.xyz, dengan IP pengunjung yang asli.
+function fromVrilzhub(request, env) {
+    if (!env.PROXY_KEY || request.headers.get("X-Vrilz-Key") !== env.PROXY_KEY) return request;
+    const url = new URL(request.url);
+    url.protocol = "https:";
+    url.hostname = "vrilzhub.xyz";
+    const headers = new Headers(request.headers);
+    headers.set("CF-Connecting-IP", headers.get("X-Vrilz-IP") || "");
+    headers.delete("X-Vrilz-Key");
+    headers.delete("X-Vrilz-IP");
+    return new Request(url.toString(), { method: request.method, headers, body: request.body, redirect: "manual" });
+}
+
+export default {
+    ...guarded,
+    fetch(request, env, ctx) {
+        return guarded.fetch(fromVrilzhub(request, env), env, ctx);
+    }
+};
